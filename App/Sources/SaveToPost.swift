@@ -40,9 +40,21 @@ extension ClipboardController {
     func imageRule(for site: HugoSite) -> (rule: String, learned: Bool, setting: Bool, bundles: Bool) {
         let learned = learnedRule(site)
         let setting = Preferences.shared.imageFolders[site.ref]
-        let rule = PostImages.siteRule(setting: setting, learned: learned.rule, hugo: site.system == .hugo)
+        let rule = PostImages.siteRule(setting: setting, learned: learned.rule, fallback: Self.defaultRule(site))
         return (rule, learned.rule != nil, setting.map { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? false,
                 learned.bundles || site.system == .hugo && rule.isEmpty)
+    }
+
+    /// A site's rule with nothing to learn from: Hugo's `static/images/<slug>/`,
+    /// Jekyll's `assets/images/<slug>/`, Hexo's post asset folder (beside
+    /// the post) or `source/images/<slug>/`, a blog's `images/<slug>/`.
+    static func defaultRule(_ site: HugoSite) -> String {
+        switch site.system {
+        case .hugo: PostImages.hugoDefault
+        case .markdown: PostImages.markdownDefault
+        case .jekyll: PostImages.jekyllDefault
+        case .hexo: site.postAssets ? "" : PostImages.hexoDefault
+        }
     }
 
     func learnedRule(_ site: HugoSite) -> (rule: String?, bundles: Bool) {
@@ -103,8 +115,11 @@ extension ClipboardController {
         let postPath = moving ? PostImages.folderPost(choice.post.file.path) : choice.post.file.path
         // A single-file Hugo post has no folder of its own to put an image beside.
         if hugo, !PostImages.isBundle(postPath), rule.isEmpty { rule = PostImages.hugoDefault }
-        let placed = PostImages.placement(of: fileName, post: postPath, rule: moving ? "" : rule,
-                                          site: choice.site.ref.path, hugo: hugo)
+        let placed = choice.site.postAssets && rule.isEmpty
+            // Hexo's post asset folder: `_posts/<slug>/`, linked by name.
+            ? PostImages.assetFolderPlacement(of: fileName, post: postPath)
+            : PostImages.placement(of: fileName, post: postPath, rule: moving ? "" : rule,
+                                   site: choice.site.ref.path, staticDir: hugo ? "static" : choice.site.system == .hexo ? choice.site.staticDir : "")
         return SavePlan(image: RootPath(root: choice.post.file.root, path: placed.file),
                         markdown: PostImages.markdown(alt: alt, link: placed.link),
                         folderPost: moving ? RootPath(root: choice.post.file.root, path: postPath) : nil,

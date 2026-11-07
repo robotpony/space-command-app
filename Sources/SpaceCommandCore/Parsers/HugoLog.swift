@@ -7,6 +7,9 @@ public struct HugoLookup: Equatable, Sendable {
     /// What the shell is asked. A login shell's profile can print too, so
     /// `found` reads around whatever else comes out.
     public static let script = "printenv PATH; command -v hugo"
+    /// The same for another site's tool: `jekyll`, `bundle` or `npx` (0.158.0).
+    public static func script(for tool: String) -> String { "printenv PATH; command -v \(tool)" }
+    public var script: String { Self.script(for: tool) }
     /// How long a slow profile gets before the shell is stopped.
     public static let timeout = 10
 
@@ -16,6 +19,8 @@ public struct HugoLookup: Equatable, Sendable {
     }
 
     public var shell: String
+    /// What's looked for: `hugo`, or a Jekyll or Hexo site's first word.
+    public var tool = "hugo"
     /// The shell couldn't be run at all.
     public var launchError: String?
     public var status: Int32 = 0
@@ -26,8 +31,9 @@ public struct HugoLookup: Equatable, Sendable {
     public var errors = ""
 
     public init(shell: String, launchError: String? = nil, status: Int32 = 0, signalled: Bool = false,
-                timedOut: Bool = false, seconds: Double = 0, output: String = "", errors: String = "") {
+                timedOut: Bool = false, seconds: Double = 0, output: String = "", errors: String = "", tool: String = "hugo") {
         self.shell = shell
+        self.tool = tool
         self.launchError = launchError
         self.status = status
         self.signalled = signalled
@@ -41,7 +47,7 @@ public struct HugoLookup: Equatable, Sendable {
     /// no line is a path to `hugo`, whatever else a profile printed.
     public var found: Found? {
         let lines = output.split(whereSeparator: \.isNewline).map { String($0).trimmingWhitespace() }
-        guard let at = lines.lastIndex(where: { $0.hasPrefix("/") && $0.hasSuffix("/hugo") && !$0.contains(":") }), at > 0 else {
+        guard let at = lines.lastIndex(where: { $0.hasPrefix("/") && $0.hasSuffix("/" + tool) && !$0.contains(":") }), at > 0 else {
             return nil
         }
         return Found(path: lines[at - 1], hugo: lines[at])
@@ -53,9 +59,9 @@ public struct HugoLookup: Equatable, Sendable {
         if let launchError { return ["The login shell \(shell) couldn't run: \(launchError)"] }
         var lines = [ended]
         if let found {
-            lines += ["hugo: \(found.hugo)", "PATH: \(found.path)"]
+            lines += ["\(tool): \(found.hugo)", "PATH: \(found.path)"]
         } else {
-            lines.append("hugo wasn't found.")
+            lines.append("\(tool) wasn't found.")
             lines += Self.said("Its output", output)
         }
         lines += Self.said("Its errors", errors)

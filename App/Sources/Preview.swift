@@ -39,6 +39,8 @@ final class HugoPreview {
     @ObservationIgnored private var ports: [String: Int] = [:]
     /// `hugo` and the login shell's `PATH`, once it was found on it.
     @ObservationIgnored private var found: HugoLookup.Found?
+    /// Other tools found, by name: Jekyll's, Bundler's, `npx` (0.158.0).
+    @ObservationIgnored private var foundTools: [String: HugoLookup.Found] = [:]
     /// The last look for it, for the report when it wasn't.
     @ObservationIgnored private var lastLookup: HugoLookup?
     /// `hugo version`, for a report when an early failure's output hasn't the banner.
@@ -112,13 +114,14 @@ final class HugoPreview {
         logs[folder] = log
         log.begin("Preview \(site)", folder: folder)
         Task {
-            let path = await hugoPATH(logging: log)
+            let tool = Self.tool(of: command)
+            let path = tool == "hugo" ? await hugoPATH(logging: log) : await toolPATH(tool, logging: log)
             // ■ while the shell was looked in, perhaps then ▶ again.
             guard logs[folder] === log else { return }
             guard let path else {
-                log.note("Not started: Preview needs hugo.")
+                log.note("Not started: Preview needs \(tool).")
                 logs[folder] = nil
-                states[folder] = .missing(.notFound(lastLookup ?? HugoLookup(shell: Self.loginShell()), site: site, folder: folder,
+                states[folder] = .missing(.notFound(lastLookup ?? HugoLookup(shell: Self.loginShell(), tool: tool), site: site, folder: folder,
                                                     date: .now, log: Self.log(of: site).path(percentEncoded: false)))
                 pending[folder] = nil
                 return
@@ -144,6 +147,28 @@ final class HugoPreview {
             Task { version = await Self.hugoVersion(path: path) }
         }
         return found?.path
+    }
+
+    /// The tool a command runs: its first word, past `exec` and `env`
+    /// settings (`bundle exec jekyll serve` runs `bundle`).
+    nonisolated static func tool(of command: String) -> String {
+        let words = command.split(whereSeparator: \.isWhitespace).map(String.init)
+        return words.first { $0 != "exec" && $0 != "env" && !$0.contains("=") }.map { ($0 as NSString).lastPathComponent } ?? "hugo"
+    }
+
+    /// The login shell's `PATH` when `tool` is on it, as `hugoPATH` looks
+    /// for `hugo`.
+    func toolPATH(_ tool: String, logging log: PreviewLog) async -> String? {
+        if let found = foundTools[tool] {
+            log.note(["\(tool) was found earlier: \(found.hugo)", "PATH: \(found.path)"])
+            return found.path
+        }
+        log.note("Looking for \(tool): \(Self.loginShell()) -l -c '\(HugoLookup.script(for: tool))'")
+        let lookup = await Task.detached { Self.lookForHugo(tool: tool) }.value
+        log.note(lookup.report)
+        lastLookup = lookup
+        foundTools[tool] = lookup.found
+        return lookup.found?.path
     }
 
     /// ■: stops the site's server, or puts away its error.
@@ -192,7 +217,10 @@ final class HugoPreview {
         // T154, T161), and a baseURL there, so its pages link the address
         // opened (T165).
         let claimed = Set(ports.values)
-        let command = HugoServer.prepared(given, basePath: basePath, freePort: { Self.freePort(except: claimed).map(Int.init) })
+        let free = { Self.freePort(except: claimed).map(Int.init) }
+        // Jekyll and Hexo get a free port of their own; nothing else is added.
+        let command = Self.tool(of: given) == "hugo" ? HugoServer.prepared(given, basePath: basePath, freePort: free)
+                                                     : StaticBlog.prepared(given, freePort: free)
         ports[folder] = HugoServer.port(in: command)
         let process = Process()
         process.executableURL = URL(filePath: "/bin/sh")
@@ -327,11 +355,11 @@ final class HugoPreview {
         await Task.detached { lookForHugo() }.value
     }
 
-    nonisolated private static func lookForHugo() -> HugoLookup {
+    nonisolated private static func lookForHugo(tool: String = "hugo") -> HugoLookup {
         let shell = loginShell()
         let process = Process()
         process.executableURL = URL(filePath: shell)
-        process.arguments = ["-l", "-c", HugoLookup.script]
+        process.arguments = ["-l", "-c", HugoLookup.script(for: tool)]
         process.standardInput = FileHandle.nullDevice
         let out = Pipe(), err = Pipe()
         process.standardOutput = out
@@ -340,7 +368,7 @@ final class HugoPreview {
         do {
             try process.run()
         } catch {
-            return HugoLookup(shell: shell, launchError: error.localizedDescription)
+            return HugoLookup(shell: shell, launchError: error.localizedDescription, tool: tool)
         }
         let said = LookupOutput()
         let closed = DispatchSemaphore(value: 0)
@@ -374,7 +402,7 @@ final class HugoPreview {
         err.fileHandleForReading.readabilityHandler = nil
         return HugoLookup(shell: shell, status: process.terminationStatus,
                           signalled: process.terminationReason == .uncaughtSignal, timedOut: said.timedOut,
-                          seconds: Date.now.timeIntervalSince(started), output: said.text.output, errors: said.text.errors)
+                          seconds: Date.now.timeIntervalSince(started), output: said.text.output, errors: said.text.errors, tool: tool)
     }
 
     /// What `hugo version` says, for a report, within five seconds.
@@ -525,7 +553,7 @@ private final class ServerOutput: @unchecked Sendable {
         // Whole lines only, so a port cut off mid-read isn't taken.
         let text = isError ? errors : output
         guard let end = text.lastIndex(where: \.isNewline),
-              let address = text[..<end].split(whereSeparator: \.isNewline).lazy.compactMap({ HugoServer.address(in: String($0)) }).first else {
+              let address = text[..<end].split(whereSeparator: \.isNewline).lazy.compactMap({ HugoServer.address(in: String($0)) ?? StaticBlog.address(in: String($0)) }).first else {
             return nil
         }
         found = true

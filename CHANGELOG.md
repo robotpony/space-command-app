@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.158.0 — 2026-11-07
+
+### Added
+
+- Jekyll and Hexo sites are found by their own files and listed on Posts, with their drafts, posts, dates, and Live, as a Hugo site's are. A site inside a project waits for Show Posts. Nothing of the site's own runs to read it.
+- Publish moves a Jekyll or Hexo draft from `_drafts/` into `_posts/`, as their own publish commands do: Jekyll's gets today's date in its name, and Hexo's is named as the site's config says, with its asset folder going too. Unpublish moves it back, and one ⌘Z undoes either.
+- New post on a Jekyll or Hexo site writes the draft into `_drafts/`, from Hexo's draft scaffold when the site has one.
+- ▶ Preview runs a Jekyll or Hexo site's own server (`bundle exec jekyll serve --drafts --future`, or `npx hexo server --draft`), each on a port of its own. Settings › Sites can change the command, and a tool that isn't found says how to install it.
+- Save to Post puts a Jekyll site's images in `assets/images/<post>/`, and a Hexo site's in each post's own folder when it keeps them there, unless the site's posts show otherwise.
+
 ## 0.157.1 — 2026-11-07
 
 ### Fixed

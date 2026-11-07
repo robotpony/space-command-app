@@ -1738,6 +1738,16 @@ final class TasksController {
         changeKept(withWrite: true) { $0.files.remove(file) }
     }
 
+    /// A kept file's focus following its file, moved by the write just
+    /// made (Publish on Jekyll or Hexo), so one ⌘Z takes back both.
+    func moveKeptFocus(from file: RootPath, to target: RootPath) {
+        guard kept.files.contains(file) else { return }
+        changeKept(withWrite: true) {
+            $0.files.remove(file)
+            $0.files.insert(target)
+        }
+    }
+
     // MARK: A project as the focus
 
     func isFocusProject(_ project: RootPath) -> Bool { kept.projects.contains(project) }

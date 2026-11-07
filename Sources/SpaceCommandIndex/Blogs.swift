@@ -7,16 +7,31 @@ public enum SiteSystem: String, Hashable, Sendable, CaseIterable {
     case hugo
     /// A folder of dated Markdown posts, with no build to read.
     case markdown
+    /// Jekyll and Hexo: their own folders for posts and drafts, and a build
+    /// (docs/design/posts.md › Other blogging systems).
+    case jekyll
+    case hexo
 
     public var title: String {
         switch self {
         case .hugo: "Hugo"
         case .markdown: "Markdown"
+        case .jekyll: "Jekyll"
+        case .hexo: "Hexo"
         }
     }
 
     /// Whether the site has an address and a build: View on site and Preview.
-    public var builds: Bool { self == .hugo }
+    public var builds: Bool { self != .markdown }
+
+    /// Jekyll's and Hexo's rules, for the systems that have them.
+    public var staticKind: StaticBlog.Kind? {
+        switch self {
+        case .jekyll: .jekyll
+        case .hexo: .hexo
+        default: nil
+        }
+    }
 }
 
 /// "**notes** looks like a blog": a folder whose Markdown files are mostly

@@ -795,6 +795,59 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T206. Jekyll and Hexo sites on Posts
+
+Since 0.158.0. Run `/reset-tests`, then `/debug`, in `~/projects/test/jekyll-site/` and `hexo-site/`.
+
+1. Posts › All sites lists jekyll-site and hexo-site.
+2. jekyll-site's drafts are Sidebars, revisited (with "the second half" as its note) and Held back. Its posts are Rye week, First loaf and Soup, newest first. Notes isn't listed.
+3. Rye week is dated Oct 20th, from its name.
+4. First loaf reads Live, since `_site/2026/10/01/first-loaf.html` is there. Right-click it: View on site opens https://jekyll.example/2026/10/01/first-loaf.html.
+5. hexo-site's draft is Stew night, and its post is First loaf, which reads Live. About isn't listed.
+6. Settings › Sites: jekyll-site's System reads Jekyll and hexo-site's reads Hexo. New posts reads `_drafts/` and `source/_drafts/`, and Preview's field is blank, with `bundle exec jekyll serve --drafts --future` and `npx hexo server --draft` as its grey text.
+7. In `sourdough-book` and `starter-timer` of the demo world with the help overlay (`tools/demo-world.sh --help-shots`), each project's Posts scope offers "site is a Jekyll site inside sourdough-book" and "blog is a Hexo site inside starter-timer".
+
+### T207. Publish and Unpublish on Jekyll and Hexo
+
+Since 0.158.0. After T206. Watch each folder in Finder or your editor as you go.
+
+1. Publish Sidebars, revisited on jekyll-site: the file moves from `_drafts/` to `_posts/<today>-sidebars-revisited.md`, with today's date as its `date:`, and it's listed with the posts.
+2. Press ⌘Z: it's back in `_drafts/` as it was, with no `date:`, and nothing is left in `_posts/`.
+3. Publish it again, then Unpublish it: it moves back to `_drafts/sidebars-revisited.md`, dropping the date from its name, and keeps its `date:`.
+4. Publish Held back: it stays in `_posts/`, and its `published: false` becomes `published: true`.
+5. Make Sidebars, revisited the focus from its row, then Publish it, and choose Publish As Is: the focus card follows it to `_posts/`. Unpublish it and remove the focus.
+6. Publish Stew night on hexo-site: it moves to `source/_posts/stew-night.md`, and its `stew-night/` folder with `pot.png` moves with it. One ⌘Z puts both back in `source/_drafts/`.
+7. Unpublish First loaf on hexo-site: it moves to `source/_drafts/first-loaf.md`, with its `first-loaf/` folder. ⌘Z puts it back.
+8. `git -C ~/projects/test/jekyll-site status` and `git -C ~/projects/test/hexo-site status` show nothing you didn't leave changed.
+
+### T208. New post on Jekyll and Hexo
+
+Since 0.158.0. After T206.
+
+1. On jekyll-site, click + and type "Bread, Again!": the row says it makes `_drafts/bread-again.md`. Press Return: it opens in your editor, with `layout: post` and `title: "Bread, Again!"`, and it's listed as a draft.
+2. Type "Sidebars, revisited" in a new row: the field rings Amber, as the file is already there. Press Esc.
+3. On hexo-site, add "Pantry list": `source/_drafts/pantry-list.md` has the scaffold's `scaffolded: yes`, with the title filled in.
+4. ⌘Z takes each new post away.
+
+### T209. Preview on Jekyll and Hexo
+
+Since 0.158.0. After T206. Needs Jekyll (`gem install jekyll bundler`, then `bundle install` in jekyll-site) and Node (`npm install` in hexo-site). Steps 1 and 2 also work without them.
+
+1. Without Jekyll: ▶ on jekyll-site says "Preview needs bundle", with `gem install bundler` to install it, and Show Log shows the search.
+2. Without Node: ▶ on hexo-site says "Preview needs npx", with `brew install node`.
+3. With Jekyll: ▶ on jekyll-site pulses "starting", then shows `● :<port>`, not 4000 if another server has it. Click Preview on Sidebars, revisited: its page opens.
+4. With Hexo: ▶ on hexo-site starts it on its own port. Preview on Stew night opens its page.
+5. Settings › Sites › Preview on jekyll-site: enter `jekyll serve --nope`, press Return, and ▶: it fails with Jekyll's own error. Clear the field: the grey default is back, and the next ▶ starts.
+6. Quit the app: `pgrep -fl "jekyll|hexo"` shows none of its servers left.
+
+### T210. Save to Post on Jekyll and Hexo
+
+Since 0.158.0. After T206. Copy `~/projects/test/clipboard/retina-shot.png` in Finder before each step.
+
+1. Save to Post on Sidebars, revisited (jekyll-site): the card says it saves to `assets/images/sidebars-revisited/`, learned from First loaf, with a `/assets/images/sidebars-revisited/…` link.
+2. Save to Post on Stew night (hexo-site): it saves into `source/_drafts/stew-night/`, beside `pot.png`, linked by its name alone, since the site keeps post asset folders.
+3. Settings › Sites › Images on hexo-site: its note reads "Blank follows its posts: each post's own folder." ⌘Z takes each image away.
+
 ### T193. A folder of dated posts becomes a blog
 
 Since 0.156.0. Run `/reset-tests`, then `/debug`, and test on your own copy, in `~/projects/test/blogs/`.

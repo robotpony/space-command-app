@@ -1,0 +1,86 @@
+import Foundation
+import Testing
+@testable import SpaceCommandIndex
+import SpaceCommandCore
+
+/// Jekyll and Hexo sites (docs/design/posts.md › Other blogging systems),
+/// read from Core's `Fixtures/static-sites`, kept as `.fixture` files.
+@Suite(.serialized) struct StaticSiteTests {
+    static let fixtures = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .appending(path: "SpaceCommandCoreTests/Fixtures/static-sites")
+
+    func world() throws -> TempTree {
+        let tree = try TempTree()
+        let walker = FileManager.default.enumerator(at: Self.fixtures, includingPropertiesForKeys: [.isRegularFileKey])
+        while let url = walker?.nextObject() as? URL {
+            guard url.pathExtension == "fixture" else { continue }
+            let relative = String(url.path.dropFirst(Self.fixtures.path.count + 1).dropLast(".fixture".count))
+            try tree.write(relative, try String(contentsOf: url, encoding: .utf8))
+        }
+        return tree
+    }
+
+    func sites() async throws -> [HugoSite] {
+        let tree = try world()
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        return try await index.snapshot().sites
+    }
+
+    @Test func jekyll() async throws {
+        let site = try #require(try await sites().first { $0.ref.path == "jekyll-site" })
+        #expect(site.system == .jekyll)
+        #expect(site.baseURL?.absoluteString == "https://crumb.example/")
+        #expect(site.outputDir == "_site")
+        #expect(site.draftsFolder == "jekyll-site/_drafts")
+        #expect(site.postsFolder == "jekyll-site/_posts")
+        let byTitle = Dictionary(site.posts.map { ($0.title, $0) }, uniquingKeysWith: { a, _ in a })
+        // `notes.md` has no date in its name, so it isn't a post.
+        #expect(Set(byTitle.keys) == ["First loaf", "Rye week", "Not yet", "Soup", "Sidebars, revisited"])
+        #expect(byTitle["Sidebars, revisited"]?.isDraft == true)
+        #expect(byTitle["Sidebars, revisited"]?.note == "the second half")
+        #expect(byTitle["Not yet"]?.isDraft == true)
+        #expect(byTitle["First loaf"]?.isDraft == false)
+        #expect(byTitle["First loaf"]?.pagePath == "2026/10/01/first-loaf.html")
+        #expect(byTitle["Soup"]?.pagePath == "food/2026/09/01/soup.html")
+        // The day comes from the name when the post has no date.
+        #expect(byTitle["Rye week"]?.date == HealthCheck.date("2026-10-20"))
+    }
+
+    @Test func hexo() async throws {
+        let site = try #require(try await sites().first { $0.ref.path == "hexo-site" })
+        #expect(site.system == .hexo)
+        #expect(site.baseURL?.absoluteString == "https://hexo.example/blog/")
+        #expect(site.outputDir == "public")
+        #expect(site.staticDir == "source")
+        #expect(site.postAssets)
+        #expect(site.newPostName == ":title.md")
+        #expect(site.draftsFolder == "hexo-site/source/_drafts")
+        // The about page isn't a post.
+        #expect(Set(site.posts.map(\.title)) == ["First loaf", "Rye week", "Stew night"])
+        #expect(site.posts.first { $0.title == "Stew night" }?.isDraft == true)
+        #expect(site.posts.first { $0.title == "First loaf" }?.pagePath == "2026/10/01/first-loaf/")
+    }
+
+    @Test func nestedInAProject() async throws {
+        let tree = try TempTree()
+        try tree.write("book/.git/HEAD", "ref: refs/heads/main\n")
+        try tree.write("book/README.md", "# Book\n")
+        try tree.write("book/site/_config.yml", "title: Book\n")
+        try tree.write("book/site/_posts/2026-01-02-a-start.md", "---\ntitle: A start\n---\n")
+        try tree.write("blog/_config.yml", "url: https://x.example\n")
+        try tree.write("blog/package.json", #"{"dependencies": {"hexo": "^7"}}"#)
+        try tree.write("blog/source/_posts/one.md", "---\ntitle: One\ndate: 2026-01-01\n---\n")
+        // A _config.yml with no _posts and no Hexo is neither.
+        try tree.write("other/_config.yml", "title: Other\n")
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        let sites = try await index.snapshot().sites
+        let site = try #require(sites.first { $0.ref.path == "book/site" })
+        #expect(site.system == .jekyll)
+        #expect(site.nestedIn?.path == "book")
+        #expect(site.posts.map(\.title) == ["A start"])
+        #expect(sites.first { $0.ref.path == "blog" }?.system == .hexo)
+        #expect(!sites.contains { $0.ref.path == "other" })
+    }
+}

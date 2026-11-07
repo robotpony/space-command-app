@@ -261,7 +261,7 @@ final class PostsController {
     /// Nested sites with posts you haven't turned on, offered only in the
     /// scope of the site they sit in.
     func nestedOffers(in site: HugoSite) -> [HugoSite] {
-        sites.filter { $0.nestedIn == site.ref && $0.system == .hugo && !isShown($0) && !$0.posts.isEmpty }
+        sites.filter { $0.nestedIn == site.ref && $0.system != .markdown && !isShown($0) && !$0.posts.isEmpty }
     }
 
     /// Sites with a scope: those that show, and a project site with no posts
@@ -373,7 +373,8 @@ final class PostsController {
     func isBuilt(_ post: Post, in site: HugoSite) -> Bool {
         guard let root = library.url(of: site.ref.root) else { return false }
         let folder = site.ref.path.isEmpty ? root : root.appending(path: site.ref.path)
-        let built = folder.appending(path: "public").appending(path: HugoContent.publishedFile(of: post.pagePath))
+        let file = site.system.staticKind == nil ? HugoContent.publishedFile(of: post.pagePath) : StaticBlog.builtFile(of: post.pagePath)
+        let built = folder.appending(path: site.outputDir).appending(path: file)
         return FileManager.default.fileExists(atPath: built.path(percentEncoded: false))
     }
 
@@ -468,8 +469,22 @@ final class PostsController {
     }
 
     /// The command the site's Preview runs: its own, else everyone's.
+    /// Jekyll's and Hexo's default is their own, never Hugo's (question 6).
     func previewCommand(for site: HugoSite) -> String {
-        Preferences.shared.previewCommands[site.ref] ?? Preferences.shared.previewCommand
+        Preferences.shared.previewCommands[site.ref] ?? defaultPreviewCommand(for: site)
+    }
+
+    /// What Preview runs when Settings › Sites gives the site nothing of its
+    /// own: everyone's Hugo command, or the system's (Jekyll's through
+    /// Bundler when the site has a Gemfile).
+    func defaultPreviewCommand(for site: HugoSite) -> String {
+        Self.defaultPreviewCommand(for: site, folder: library.folder(of: site.ref))
+    }
+
+    static func defaultPreviewCommand(for site: HugoSite, folder: String) -> String {
+        guard let kind = site.system.staticKind else { return Preferences.shared.previewCommand }
+        let gemfile = FileManager.default.fileExists(atPath: folder + "/Gemfile")
+        return StaticBlog.previewCommand(kind: kind, hasGemfile: gemfile)
     }
 
     private func serve(_ site: HugoSite, then open: ((URL) -> Void)? = nil) {
@@ -512,7 +527,7 @@ final class PostsController {
     private func previewConfig(of site: HugoSite) -> String? {
         let folder = library.folder(of: site.ref)
         let prefs = Preferences.shared
-        guard prefs.previewCommands[site.ref] == nil, !prefs.previewConfigsAsked.contains(folder),
+        guard site.system == .hugo, prefs.previewCommands[site.ref] == nil, !prefs.previewConfigsAsked.contains(folder),
               let main = site.configFile, !main.hasSuffix("/") else { return nil }
         let manager = FileManager.default
         for place in ["", "tools/"] {
@@ -630,7 +645,96 @@ final class PostsController {
 
     func publish(_ post: Post) {
         if post.isDraft { tasks.forgetTakenOut(in: post.file) }
+        if let site = site(of: post), site.system.staticKind != nil { return move(post, in: site) }
         perform(post.isDraft ? "Publish" : "Unpublish", post.file, change(for: post))
+    }
+
+    func site(of post: Post) -> HugoSite? {
+        sites.first { $0.posts.contains { $0.file == post.file } }
+    }
+
+    /// Where Publish or Unpublish moves a Jekyll or Hexo post: a draft in
+    /// `_drafts/` into `_posts/` (Jekyll's named by today, Hexo's by
+    /// `new_post_name`); a post back into `_drafts/`, Jekyll's date dropped
+    /// (docs/design/posts.md › Other blogging systems, questions 7 and 8).
+    /// A post kept back with `published: false` in `_posts/` stays where it is.
+    func moved(_ post: Post, in site: HugoSite) -> RootPath? {
+        guard let kind = site.system.staticKind, let drafts = site.draftsFolder, let postsFolder = site.postsFolder else { return nil }
+        let inDrafts = post.file.path.hasPrefix(drafts + "/")
+        let name = (post.file.path as NSString).lastPathComponent
+        if post.isDraft {
+            guard inDrafts else { return nil }
+            let published = StaticBlog.publishedName(of: name, kind: kind, day: Self.today(), newPostName: site.newPostName)
+            return RootPath(root: post.file.root, path: postsFolder + "/" + published)
+        }
+        return RootPath(root: post.file.root, path: drafts + "/" + StaticBlog.draftName(of: name, kind: kind))
+    }
+
+    /// The moves for a Hexo post's asset folder (`<name>/` beside it): none
+    /// when it has none, nil when one is already where it would go.
+    private func assetMoves(from: RootPath, to target: RootPath) -> [FileChange]? {
+        let folder = (from.path as NSString).deletingPathExtension
+        let moved = (target.path as NSString).deletingPathExtension
+        guard let source = url(of: RootPath(root: from.root, path: folder)) else { return [] }
+        var isFolder: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: source.path(percentEncoded: false), isDirectory: &isFolder), isFolder.boolValue else { return [] }
+        if exists(RootPath(root: target.root, path: moved)) { return nil }
+        var changes: [FileChange] = []
+        let walker = FileManager.default.enumerator(at: source, includingPropertiesForKeys: [.isRegularFileKey])
+        while let file = walker?.nextObject() as? URL {
+            guard (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+                  let data = try? Data(contentsOf: file) else { continue }
+            let inside = String(file.standardizedFileURL.path.dropFirst(source.standardizedFileURL.path.count + 1))
+            changes += [FileChange(RootPath(root: from.root, path: folder + "/" + inside), .remove),
+                        FileChange(RootPath(root: target.root, path: moved + "/" + inside), .createData(data))]
+        }
+        return changes
+    }
+
+    /// Publish or Unpublish on Jekyll or Hexo: a move, as one ⌘Z, with the
+    /// date filled in on Publish. A draft kept back in `_posts/` by
+    /// `published: false` is published in place. `endingFocus` also takes
+    /// out its `#focus`.
+    private func move(_ post: Post, in site: HugoSite, endingFocus: Bool = false) {
+        let label = post.isDraft ? "Publish" : "Unpublish"
+        let day = Self.today()
+        func edited(_ text: String) -> String {
+            let changed = post.isDraft ? StaticBlog.publishText(text, day: day) : text
+            return endingFocus ? FileFocus.removing(from: changed) ?? changed : changed
+        }
+        guard let target = moved(post, in: site) else {
+            return perform(label, post.file, .edit { text in
+                post.isDraft ? MarkdownBlog.publish(text, day: day).map { endingFocus ? FileFocus.removing(from: $0) ?? $0 : $0 }
+                             : MarkdownBlog.unpublish(text, usesPublished: true)
+            }, onDone: { [tasks] in if endingFocus { tasks.endKeptFocus(post.file) } })
+        }
+        refusal = nil
+        guard let url = url(of: post.file), let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) else {
+            refusal = (post.file, RefusalText(message: "Couldn't read \((post.file.path as NSString).lastPathComponent).", open: post.file))
+            return
+        }
+        if exists(target) {
+            refusal = (post.file, RefusalText(message: "\(target.path.dropFirst(site.ref.path.isEmpty ? 0 : site.ref.path.count + 1)) is already there.", open: target))
+            return
+        }
+        let from = post.file
+        var changes = [FileChange(from, .remove), FileChange(target, .createData(Data(edited(text).utf8)))]
+        // Hexo's post asset folder goes with its post, as `hexo publish` moves it.
+        if site.postAssets, let assets = assetMoves(from: from, to: target) {
+            changes += assets
+        } else if site.postAssets {
+            refusal = (post.file, RefusalText(message: "Its asset folder is already in \((target.path as NSString).deletingLastPathComponent).", open: target))
+            return
+        }
+        Task {
+            if let refused = await library.perform(label, changes) {
+                if let text = RefusalText(refused, rootName: rootName, rootURL: rootURL) { refusal = (from, text) }
+                return
+            }
+            if expanded == from { expanded = target }
+            // An app-kept focus goes with the file, or ends with Publish and End Focus.
+            if endingFocus { tasks.endKeptFocus(from) } else { tasks.moveKeptFocus(from: from, to: target) }
+        }
     }
 
     /// A Hugo post's draft flag, or a blog post's as it keeps them, with
@@ -669,6 +773,7 @@ final class PostsController {
     /// one write, so one ⌘Z undoes both (question 42).
     func publishEndingFocus(_ post: Post) {
         tasks.forgetTakenOut(in: post.file)
+        if let site = site(of: post), site.system.staticKind != nil { return move(post, in: site, endingFocus: true) }
         let file = post.file
         let blog = sites.first { $0.posts.contains { $0.file == file } }?.system == .markdown
         let day = Self.today()
@@ -835,7 +940,7 @@ struct PostsView: View {
                                     BlogSuggestionCard(suggestion: suggestion, library: posts.library)
                                 }
                                 ForEach(posts.hiddenSites, id: \.ref) { site in
-                                    SuggestionCard(text: .suggestion("**\(site.name)** is a \(site.system == .hugo ? "Hugo site" : "blog")"),
+                                    SuggestionCard(text: .suggestion("**\(site.name)** is a \(site.system == .markdown ? "blog" : site.system.title + " site")"),
                                                    why: "You hid its posts. They can show here again.",
                                                    choices: [Choice(title: "Show Posts") { posts.show(site) }])
                                 }
@@ -934,7 +1039,7 @@ struct PostsView: View {
         if state.query.isEmpty {
             ForEach(posts.nestedSites(in: ref).offered, id: \.ref) { nested in
                 // A blog here is one you made and then hid (question 150).
-                SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a \(nested.system == .markdown ? "blog" : "Hugo site") inside \(name)"),
+                SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a \(nested.system == .markdown ? "blog" : nested.system.title + " site") inside \(name)"),
                                why: nested.system == .markdown
                                    ? "You made it a blog and hid its \(nested.posts.count) \(nested.posts.count == 1 ? "post" : "posts"). They can show here again."
                                    : "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
@@ -1166,7 +1271,7 @@ struct SiteCard: View {
             if !unbuilt.isEmpty || composing {
                 ItemSection(title: "Drafts") {
                     if composing {
-                        if site.system == .markdown { BlogPostRow(site: site, posts: posts) } else { NewPostRow(site: site, posts: posts, state: state) }
+                        if site.system != .hugo { BlogPostRow(site: site, posts: posts) } else { NewPostRow(site: site, posts: posts, state: state) }
                     }
                     ForEach(unbuilt, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: true) }
                 }

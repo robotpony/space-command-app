@@ -82,6 +82,11 @@ extension PostsController {
     /// its folder (a year folder included), named from the title, by day
     /// when the blog's posts are (question 154).
     func blogPostFile(_ title: String, in site: HugoSite) -> RootPath {
+        // Jekyll's and Hexo's drafts folder, named from the title as `jekyll draft` and `hexo new draft` do.
+        if site.system.staticKind != nil, let drafts = site.draftsFolder {
+            let stem = StaticBlog.fileStem(fromTitle: title)
+            return RootPath(root: site.ref.root, path: drafts + "/" + (stem.isEmpty ? "untitled" : stem) + ".md")
+        }
         let folder = site.posts.first.map { ($0.file.path as NSString).deletingLastPathComponent } ?? site.ref.path
         let name = MarkdownBlog.fileName(title: title, day: Self.today(), namedDays: site.namedDays)
         return RootPath(root: site.ref.root, path: folder.isEmpty ? name : folder + "/" + name)
@@ -98,7 +103,16 @@ extension PostsController {
         let file = blogPostFile(title, in: site)
         let newest = site.posts.first.flatMap { url(of: $0.file) }
             .flatMap { (try? Data(contentsOf: $0)).flatMap { String(data: $0, encoding: .utf8) } }
-        let text = MarkdownBlog.draft(title: title, newest: newest, usesPublished: site.usesPublished)
+        let text: String
+        if let kind = site.system.staticKind {
+            // Hexo's `scaffolds/draft.md`, when the site has one; nothing of Hexo runs.
+            let scaffold = kind == .hexo
+                ? (try? Data(contentsOf: folderURL(of: site).appending(path: "scaffolds/draft.md"))).flatMap { String(data: $0, encoding: .utf8) }
+                : nil
+            text = StaticBlog.newDraft(title: title, kind: kind, scaffold: scaffold, date: Self.now())
+        } else {
+            text = MarkdownBlog.draft(title: title, newest: newest, usesPublished: site.usesPublished)
+        }
         if let refused = await library.perform("New Post", [FileChange(file, .create(text))]) {
             return HugoError(line: RefusalText(refused, rootName: { _ in nil })?.message ?? "Couldn't create \(file.path).")
         }
@@ -106,6 +120,14 @@ extension PostsController {
         expanded = file
         opener.open(file)
         return nil
+    }
+
+    /// "2026-11-07 14:25:00", as Hexo's scaffolds fill `{{ date }}`.
+    static func now() -> String {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return format.string(from: .now)
     }
 
     /// The draft the app writes without `hugo`, in the archetype's format,

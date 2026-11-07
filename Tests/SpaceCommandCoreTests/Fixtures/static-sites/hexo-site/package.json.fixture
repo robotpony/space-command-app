@@ -1,0 +1,5 @@
+{
+  "name": "kitchen",
+  "hexo": { "version": "7.3.0" },
+  "dependencies": { "hexo": "^7.3.0" }
+}

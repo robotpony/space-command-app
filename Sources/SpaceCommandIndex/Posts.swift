@@ -26,6 +26,23 @@ public struct HugoSite: Hashable, Sendable {
     public var usesPublished = false
     /// A blog whose posts are mostly named by day (`2026-11-05-stew.md`).
     public var namedDays = false
+    /// Where its build goes, relative to the site: Hugo's `public`,
+    /// Jekyll's `_site` (`destination`), Hexo's `public` (`public_dir`).
+    public var outputDir = "public"
+    /// Where files served as they are live, for an image at a site path:
+    /// Hugo's `static`, Hexo's `source` (`source_dir`), Jekyll's top.
+    public var staticDir = "static"
+    /// Hexo's `post_asset_folder: true`: each post's images in a folder by its name.
+    public var postAssets = false
+    /// Hexo's `new_post_name`, which Publish names a post by.
+    public var newPostName: String?
+    /// Where New post writes a draft, relative to the root: Jekyll's and
+    /// Hexo's `_drafts`; nil beside the newest post (a blog) or by section (Hugo).
+    public var draftsFolder: String?
+    /// Where Publish moves a draft to, relative to the root: `_posts`.
+    public var postsFolder: String?
+    /// Jekyll's `permalink`, to make a post's page path again when it moves.
+    public var permalink: String?
 
     public var drafts: [Post] { posts.filter(\.isDraft) }
     public var published: [Post] { posts.filter { !$0.isDraft } }

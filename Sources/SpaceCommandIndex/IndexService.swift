@@ -368,10 +368,14 @@ public actor IndexService {
     static func builtFolders(_ paths: some Sequence<String>) -> Set<String> {
         var folders: Set<String> = []
         for path in paths {
-            if path == "public" || path.hasPrefix("public/") {
-                folders.insert("")
-            } else if let range = path.range(of: "/public/") ?? (path.hasSuffix("/public") ? path.range(of: "/public", options: .backwards) : nil) {
-                folders.insert(String(path[..<range.lowerBound]))
+            // Hugo's and Hexo's `public/`, Jekyll's `_site/`.
+            for output in ["public", "_site"] {
+                if path == output || path.hasPrefix(output + "/") {
+                    folders.insert("")
+                } else if let range = path.range(of: "/\(output)/")
+                            ?? (path.hasSuffix("/" + output) ? path.range(of: "/" + output, options: .backwards) : nil) {
+                    folders.insert(String(path[..<range.lowerBound]))
+                }
             }
         }
         return folders
@@ -913,6 +917,29 @@ public actor IndexService {
             snapshot.sites.append(PostIndex.site(ref, name: name, nestedIn: outer, config: config, configFile: file,
                                                  noteField: settings.draftNoteFields[ref] ?? PostFacts.defaultNoteField,
                                                  files: files, absolute: context.absolute))
+        }
+        // Jekyll and Hexo sites, by their own files (0.158.0); one inside a
+        // Hugo site is that site's business.
+        let projectRefsForSites = projects.map(\.ref)
+        for grant in grants {
+            guard let context = live[grant.rootID]?.context else { continue }
+            let markers = ProjectDetector.markersByFolder(folders.filter { $0.rootID == grant.rootID })
+            let found = StaticSiteIndex.find(markers: markers) { path in
+                (try? Data(contentsOf: context.url.appending(path: path))).flatMap(FileText.decode)
+            }
+            for (path, system) in found {
+                let ref = RootPath(root: grant.rootID, path: path)
+                guard !snapshot.sites.contains(where: { $0.ref.contains(ref) }) else { continue }
+                let outer = IndexSnapshot.deepest(projectRefsForSites.filter { $0 != ref }, containing: ref)
+                let folderName = path.isEmpty ? (grant.path as NSString).lastPathComponent : (path as NSString).lastPathComponent
+                let own = name(ref)
+                let title = own ?? outer.map { ProjectInfo.nestedName(folderName, at: path, in: name($0) ?? folderName, at: $0.path) } ?? folderName
+                let (config, file) = StaticSiteIndex.config(at: context.url.appending(path: path), system: system)
+                snapshot.sites.append(StaticSiteIndex.site(ref, name: title, nestedIn: own == nil ? outer : nil, system: system,
+                                                           config: config, configFile: file,
+                                                           noteField: settings.draftNoteFields[ref] ?? PostFacts.defaultNoteField,
+                                                           files: files))
+            }
         }
         // Plain Markdown blogs (question 150): those you made one, or a root's
         // `.spacecommand.toml` names, each a site of its own; the rest of the

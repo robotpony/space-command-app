@@ -1580,6 +1580,12 @@ private struct SiteSection: View {
                     Text("New posts")
                     Text(HugoNewPost.summary(PostsController.sections(of: site), layout: layout)).font(SettingsType.note)
                 }
+            } else if site.system.staticKind != nil {
+                LabeledContent("New posts") {
+                    // The drafts folder, inside the site.
+                    Text((site.draftsFolder ?? "_drafts").dropFirst(site.ref.path.isEmpty ? 0 : site.ref.path.count + 1) + "/")
+                        .font(SettingsType.mono)
+                }
             } else {
                 LabeledContent("New posts") {
                     Text("Beside the newest post")
@@ -1594,15 +1600,17 @@ private struct SiteSection: View {
             LabeledContent("Recent") {
                 Text("\(PostsController.recentCount) posts")
             }
-            if site.system == .hugo {
+            if site.system.builds {
                 LabeledContent("Draft note") {
                     SiteNoteField(site: site)
                 }
                 LabeledContent {
-                    SitePreviewField(site: site)
+                    SitePreviewField(site: site, library: library)
                 } label: {
                     Text("Preview")
-                    Text("Blank runs the command above.").font(SettingsType.note)
+                    // Jekyll's and Hexo's default is their own (question 6).
+                    Text(site.system == .hugo ? "Blank runs the command above." : "Blank runs \(site.system.title)'s own server, found through your login shell.")
+                        .font(SettingsType.note)
                 }
             } else if let library {
                 // How to undo Treat as Blog, where it's kept (question 150).
@@ -1631,12 +1639,13 @@ private struct SiteSection: View {
 /// and a site's preview config).
 private struct SitePreviewField: View {
     let site: HugoSite
+    let library: Library?
     @Bindable private var prefs = Preferences.shared
     @State private var text = ""
     @FocusState private var editing: Bool
 
     var body: some View {
-        TextField("Preview", text: $text, prompt: Text(prefs.previewCommand))
+        TextField("Preview", text: $text, prompt: Text(fallback))
             .labelsHidden()
             .font(SettingsType.mono)
             .multilineTextAlignment(.trailing)
@@ -1647,9 +1656,14 @@ private struct SitePreviewField: View {
             .onChange(of: editing) { _, now in if !now { save() } }
     }
 
+    /// What blank runs: everyone's Hugo command, or Jekyll's or Hexo's own.
+    private var fallback: String {
+        PostsController.defaultPreviewCommand(for: site, folder: library?.folder(of: site.ref) ?? "")
+    }
+
     private func save() {
         let command = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        prefs.previewCommands[site.ref] = command.isEmpty || command == prefs.previewCommand ? nil : command
+        prefs.previewCommands[site.ref] = command.isEmpty || command == fallback ? nil : command
         text = prefs.previewCommands[site.ref] ?? ""
     }
 }
@@ -1670,12 +1684,13 @@ private struct SiteImagesField: View {
         let learned = library.flatMap { library in
             ClipboardController.learnedRule(site) { file in library.url(of: file.root).map { $0.appending(path: file.path) } }.rule
         }
-        return (learned ?? (site.system == .hugo ? PostImages.hugoDefault : PostImages.markdownDefault), learned != nil)
+        return (learned ?? ClipboardController.defaultRule(site), learned != nil)
     }
 
     static func note(_ site: HugoSite, library: Library?) -> String {
         let (rule, learned) = learned(site, library: library)
-        let shown = rule.isEmpty ? "beside each post" : rule + "/"
+        // Hexo's post asset folders: a folder named for each post, beside it.
+        let shown = rule.isEmpty ? (site.postAssets ? "each post's own folder" : "beside each post") : rule + "/"
         return (learned ? "Blank follows its posts: \(shown)." : "Blank is the default: \(shown).")
             + " Save to Post puts an image there; . is beside the post."
     }

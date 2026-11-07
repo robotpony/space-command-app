@@ -1,0 +1,6 @@
+title: Crumb
+url: "https://crumb.example"
+baseurl: ""
+# permalink: default (date)
+exclude:
+  - Gemfile

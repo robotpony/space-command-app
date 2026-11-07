@@ -156,6 +156,37 @@ printf -- '---\ntitle: "On notebooks"\ndate: 2026-11-01\ndraft: true\n---\n\nA s
 # Edited last, so it leads Save to Post's drafts.
 sleep 1
 printf -- '---\ntitle: "Sidebars, revisited"\ndate: 2026-11-05\ndraft: true\n---\n\nA bundle draft.\n' > "$S/content/posts/sidebars-revisited/index.md"
+# jekyll-site and hexo-site: a Jekyll and a Hexo site, each a git repo as
+# real ones are, for Posts' Publish, Unpublish, New post, Live and Preview
+# (0.158.0, T206–T210). Their tools aren't needed until ▶.
+S="$T/jekyll-site"
+mkdir -p "$S/_posts" "$S/food/_posts" "$S/_drafts" "$S/_site/2026/10/01"
+printf 'title: Jekyll test\nurl: "https://jekyll.example"\nbaseurl: ""\n' > "$S/_config.yml"
+printf 'source "https://rubygems.org"\ngem "jekyll", "~> 4.3"\n' > "$S/Gemfile"
+printf -- '---\nlayout: post\ntitle: "First loaf"\ndate: 2026-10-01\n---\n\n![The crumb](/assets/images/first-loaf/crumb.png)\n' > "$S/_posts/2026-10-01-first-loaf.md"
+printf -- '---\nlayout: post\ntitle: "Rye week"\n---\n\nDated by its name.\n' > "$S/_posts/2026-10-20-rye-week.md"
+printf -- '---\nlayout: post\ntitle: "Held back"\npublished: false\n---\n\nIn _posts, kept off the site.\n' > "$S/_posts/2026-11-01-held-back.md"
+printf -- '---\nlayout: post\ntitle: "Soup"\n---\n\nIn the food category.\n' > "$S/food/_posts/2026-09-01-soup.md"
+printf -- '---\nlayout: post\ntitle: "Notes"\n---\nNo date in its name, so not a post.\n' > "$S/_posts/notes.md"
+printf -- '---\nlayout: post\ntitle: "Sidebars, revisited"\nworking_on: the second half\n---\n\nA draft.\n' > "$S/_drafts/sidebars-revisited.md"
+printf '<!doctype html><title>First loaf</title>\n' > "$S/_site/2026/10/01/first-loaf.html"
+printf '_site/\n' > "$S/.gitignore"
+git -C "$S" init -q
+
+S="$T/hexo-site"
+mkdir -p "$S/source/_posts/first-loaf" "$S/source/_drafts/stew-night" "$S/source/about" "$S/scaffolds" "$S/public/2026/10/01/first-loaf"
+printf 'title: Hexo test\nurl: https://hexo.example/blog\nnew_post_name: :title.md\npost_asset_folder: true\npermalink: :year/:month/:day/:title/\n' > "$S/_config.yml"
+printf '{\n  "name": "hexo-test",\n  "hexo": { "version": "7.3.0" },\n  "dependencies": { "hexo": "^7.3.0", "hexo-server": "^3.0.0" }\n}\n' > "$S/package.json"
+printf -- '---\ntitle: {{ title }}\nscaffolded: yes\ntags:\n---\n' > "$S/scaffolds/draft.md"
+printf -- '---\ntitle: First loaf\ndate: 2026-10-01 09:00:00\n---\n\n![Crumb](crumb.png)\n' > "$S/source/_posts/first-loaf.md"
+printf 'not really a png\n' > "$S/source/_posts/first-loaf/crumb.png"
+printf -- '---\ntitle: Stew night\ntags:\n---\n\n![The pot](pot.png)\n' > "$S/source/_drafts/stew-night.md"
+printf 'not really a png\n' > "$S/source/_drafts/stew-night/pot.png"
+printf -- '---\ntitle: About\ndate: 2026-01-01\n---\nA page, not a post.\n' > "$S/source/about/index.md"
+printf '<!doctype html><title>First loaf</title>\n' > "$S/public/2026/10/01/first-loaf/index.html"
+printf 'public/\nnode_modules/\n' > "$S/.gitignore"
+git -C "$S" init -q
+
 # A small PNG at 2× (144 dpi), as a Retina screenshot is, to copy from Finder.
 mkdir -p "$T/clipboard"
 python3 - "$T/clipboard/retina-shot.png" <<'PY'
@@ -1424,6 +1455,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Copies go to the place in view (0.108.0): with the panel open, on Tasks in \`hugo-site\`'s scope, copy a line of text from any app: on Clipboard, it's under hugo-site, not only All copies. On Posts in \`post-tasks\`, copy again: it's under post-tasks. Open "Stew night"'s detail and copy: post-tasks again. On Today, All tasks or All sites, a copy is only in All copies. In \`repo-with-docs-site\`'s Posts scope, turn on its Docs site, open Docs and copy: the Clipboard scope menu lists Docs after the projects, and the copy is there. Close the panel and copy again: it's only in All copies (0.109.1).
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
+- Jekyll and Hexo (0.158.0): \`jekyll-site\` has posts (one in a category folder, one held back with \`published: false\`), a draft with a note, and a built page in \`_site/\`; \`hexo-site\` keeps each post's images in an asset folder beside it and has a draft scaffold. Steps are in TESTING-STEPS.md's T206–T210.
 - Images and Save to Post (0.157.0): \`save-to-post\` is a site of page bundles with a bundle draft and a single-file draft; \`clipboard/retina-shot.png\` is a 2× PNG to copy from Finder or open and copy. Steps are in TESTING-STEPS.md's T200–T204.
 - What Hugo removed (0.148.0): \`preview-removed-field\` has seven pages with \`kind\`, and \`old-hugo-shell.sh\` finds a stand-in \`hugo\` that says it was removed. Steps are in TESTING-STEPS.md's T182.
 - Preview's error popover (0.147.0): \`preview-empty-theme\` and \`preview-empty-folder\` have empty theme folders, and \`preview-bad-config\`'s config can't be read. Steps are in TESTING-STEPS.md's T178.

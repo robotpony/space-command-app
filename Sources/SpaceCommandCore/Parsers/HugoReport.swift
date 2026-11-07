@@ -136,23 +136,32 @@ public struct HugoReport: Equatable, Sendable {
     /// A look for `hugo` that didn't find it: the shell may be why.
     public static func notFound(_ lookup: HugoLookup, site: String, folder: String, date: Date, log: String) -> HugoReport {
         var report = base(.preview, site: site, folder: folder, date: date, log: log, hints: [], outcome: "", ended: "")
-        report.command = "\(lookup.shell) -l -c '\(HugoLookup.script)'"
+        report.command = "\(lookup.shell) -l -c '\(lookup.script)'"
         report.full = lookup.report.joined(separator: "\n")
-        report.fullLabel = "The search for Hugo"
+        let tool = lookup.tool
+        let name = tool == "hugo" ? "Hugo" : tool
+        report.fullLabel = "The search for \(name)"
         if lookup.launchError != nil {
             report.outcome = "the login shell couldn't run"
             report.ended = "the login shell couldn't run"
-            report.problems = [Problem(text: "Your login shell couldn't run, so Hugo wasn't found")]
+            report.problems = [Problem(text: "Your login shell couldn't run, so \(name) wasn't found")]
         } else if lookup.timedOut {
             report.outcome = "the login shell timed out"
             report.ended = "the login shell timed out"
-            report.problems = [Problem(text: "Your login shell took over \(HugoLookup.timeout) s, so Hugo wasn't found")]
+            report.problems = [Problem(text: "Your login shell took over \(HugoLookup.timeout) s, so \(name) wasn't found")]
         } else {
-            report.title = "Preview needs Hugo"
-            report.outcome = "hugo wasn't found"
-            report.ended = "hugo wasn't found"
-            report.hints = [Hint(line: "Preview needs Hugo", text: "It isn't on your login shell's `PATH`. Homebrew installs it:",
-                                 command: "brew install hugo")]
+            report.title = "Preview needs \(name)"
+            report.outcome = "\(tool) wasn't found"
+            report.ended = "\(tool) wasn't found"
+            // How each is usually installed: Hugo and Node from Homebrew, Jekyll as a gem.
+            let install: (String, String) = switch tool {
+            case "jekyll": ("RubyGems installs it, with Bundler:", "gem install jekyll bundler")
+            case "bundle": ("RubyGems installs Bundler:", "gem install bundler")
+            case "npx", "npm", "node": ("Homebrew installs Node, which brings it:", "brew install node")
+            default: ("Homebrew installs it:", "brew install \(tool)")
+            }
+            report.hints = [Hint(line: "Preview needs \(name)", text: "It isn't on your login shell's `PATH`. " + install.0,
+                                 command: install.1)]
         }
         return report
     }

@@ -56,7 +56,7 @@ public enum Writing {
     static func all(in snapshot: IndexSnapshot) -> [RootPath: [WrittenDoc]] {
         let projects = Dictionary(snapshot.projects.map { ($0.ref, $0.project) }, uniquingKeysWith: { first, _ in first })
         let byRoot = Dictionary(grouping: projects.keys, by: \.root)
-        let sites = snapshot.sites.filter { $0.system == .hugo }.map(\.ref)
+        let sites = snapshot.sites.filter { $0.system != .markdown }.map(\.ref)
         // A blog's posts are its own, whichever project holds it (question 150).
         let blogs = Set(snapshot.sites.filter { $0.system == .markdown }.map(\.ref))
         var behind: [RootPath: Date] = [:]

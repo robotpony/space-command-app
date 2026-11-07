@@ -30,3 +30,11 @@ mtime starter-timer/TESTING.md 1
 # The PLAN.md here is a copy of the base one with those two sections added: keep it in step.
 mtime starter-timer/beta-feedback.md 3
 mtime starter-timer/release-notes.md 2
+
+# A Jekyll site and a Hexo site, nested in their projects, so Posts offers each
+# ("site is a Jekyll site inside sourdough-book") until Show Posts or --show-posts:
+# sourdough-book/site's posts are named by @DAY-N@, as Jekyll needs, and its draft
+# "Reading the crumb" has a working_on: note; starter-timer/blog keeps its draft
+# "A warmer kitchen" in source/_drafts.
+mtime sourdough-book/site/_drafts 3
+mtime starter-timer/blog/source/_drafts 2

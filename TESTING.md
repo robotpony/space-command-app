@@ -85,6 +85,11 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T210. Save to Post on Jekyll and Hexo
+- [ ] T209. Preview on Jekyll and Hexo
+- [ ] T208. New post on Jekyll and Hexo
+- [ ] T207. Publish and Unpublish on Jekyll and Hexo
+- [ ] T206. Jekyll and Hexo sites on Posts
 - [ ] T196. New post on a blog
 - [ ] T195. Settings › Sites names each site's system
 - [ ] T194. Publish and Unpublish on a blog

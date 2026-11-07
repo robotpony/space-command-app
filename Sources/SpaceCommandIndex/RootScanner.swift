@@ -29,8 +29,7 @@ struct RootContext: Sendable {
     /// What a saved event ID was recorded against: the config, and which
     /// folders are left to nested roots. When it differs, the root is walked.
     var walkKey: Data? {
-        guard !nested.isEmpty else { return configHash }
-        return FileText.sha256((configHash ?? Data()) + Data(nested.joined(separator: "\n").utf8))
+        FileText.sha256((configHash ?? Data()) + Data(nested.joined(separator: "\n").utf8) + Data(RootScanner.markersRevision.utf8))
     }
 
     /// Reads the root's `.spacecommand.toml`, if it has one. `others` are
@@ -382,7 +381,13 @@ struct RootScanner {
         "content", "archetypes", "themes",
         "hugo.toml", "hugo.yaml", "hugo.yml", "hugo.json",
         "config.toml", "config.yaml", "config.yml", "config.json",
+        // Jekyll and Hexo (0.158.0): their config, posts and drafts folders, and Hexo's package.
+        "_config.yml", "_config.yaml", "_config.toml", "_posts", "_drafts", "package.json", "scaffolds",
     ]
+
+    /// Bumped when what's recorded about folders changes, so each root
+    /// walks once to record it (0.158.0: Jekyll's and Hexo's markers).
+    static let markersRevision = "markers-2"
 
     static func isMarker(_ name: String) -> Bool {
         if exactMarkers.contains(name) { return true }

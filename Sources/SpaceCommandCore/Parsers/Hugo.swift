@@ -513,11 +513,12 @@ public enum HugoServer {
         port(in: command.split(whereSeparator: \.isWhitespace).map(String.init))
     }
 
-    /// The port a command names with `-p`, `--port` or `--port=`.
+    /// The port a command names with `-p` (Jekyll's `-P`), `--port` or `--port=`.
     static func port(in words: [String]) -> Int? {
         for (at, word) in words.enumerated() {
             if word.hasPrefix("--port=") { return Int(word.dropFirst(7)) }
-            if word == "-p" || word == "--port", at + 1 < words.count { return Int(words[at + 1]) }
+            // Jekyll's is `-P`.
+            if word == "-p" || word == "-P" || word == "--port", at + 1 < words.count { return Int(words[at + 1]) }
         }
         return nil
     }

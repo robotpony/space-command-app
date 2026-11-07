@@ -19,6 +19,10 @@ public enum PostImages {
     /// A plain Markdown blog with nothing to learn from: `images/<slug>/`
     /// beside the post, linked relatively (question 5 of 2026-11-07, open).
     public static let markdownDefault = "images/<slug>"
+    /// Jekyll with nothing to learn from: `assets/images/<slug>/`, served from the site's top.
+    public static let jekyllDefault = "/assets/images/<slug>"
+    /// Hexo without `post_asset_folder`: `source/images/<slug>/`.
+    public static let hexoDefault = "/images/<slug>"
 
     /// A post as the rules see it: its path in its folder, whether it's a
     /// page bundle's `index.md`, and its body.
@@ -35,6 +39,8 @@ public enum PostImages {
     public static func slug(of path: String) -> String {
         let name = (path as NSString).lastPathComponent
         if isBundle(path) { return ((path as NSString).deletingLastPathComponent as NSString).lastPathComponent }
+        // Jekyll's and a dated blog's `2026-11-05-stew.md` is `stew`.
+        if StaticBlog.namedDay(name) != nil { return String((name as NSString).deletingPathExtension.dropFirst(11)) }
         return (name as NSString).deletingPathExtension
     }
 
@@ -110,8 +116,13 @@ public enum PostImages {
     /// The rule a site uses: Settings' own, else what its posts show, else
     /// its system's default (`hugo` false for a plain Markdown blog).
     public static func siteRule(setting: String?, learned: String?, hugo: Bool) -> String {
+        siteRule(setting: setting, learned: learned, fallback: hugo ? hugoDefault : markdownDefault)
+    }
+
+    /// The same, with the system's own default.
+    public static func siteRule(setting: String?, learned: String?, fallback: String) -> String {
         if let setting = setting?.trimmingCharacters(in: .whitespaces), !setting.isEmpty { return normalised(setting) }
-        return learned ?? (hugo ? hugoDefault : markdownDefault)
+        return learned ?? fallback
     }
 
     /// A rule as typed in Settings: no trailing slash; `.` or `./` is beside the post.
@@ -137,6 +148,12 @@ public enum PostImages {
     /// A bundle's images go beside it whatever the rule; a site path goes
     /// under `static/` on a Hugo site, or under the blog's folder.
     public static func placement(of name: String, post: String, rule: String, site: String, hugo: Bool) -> Placement {
+        placement(of: name, post: post, rule: rule, site: site, staticDir: hugo ? "static" : "")
+    }
+
+    /// The same, with the folder a site path is served from (`static` on
+    /// Hugo, `source` on Hexo, the site's top on Jekyll or a blog).
+    public static func placement(of name: String, post: String, rule: String, site: String, staticDir: String) -> Placement {
         let postFolder = (post as NSString).deletingLastPathComponent
         func joined(_ parts: String...) -> String { parts.filter { !$0.isEmpty }.joined(separator: "/") }
         let slug = slug(of: post)
@@ -148,9 +165,16 @@ public enum PostImages {
         }
         if folder.hasPrefix("/") {
             let path = String(folder.dropFirst())
-            return Placement(file: joined(site, hugo ? "static" : "", path, name), link: folder + "/" + name)
+            return Placement(file: joined(site, staticDir, path, name), link: folder + "/" + name)
         }
         return Placement(file: joined(postFolder, folder, name), link: joined(folder, name))
+    }
+
+    /// Hexo's post asset folder (`post_asset_folder: true`): the image in a
+    /// folder named for the post, beside it, linked by its name alone.
+    public static func assetFolderPlacement(of name: String, post: String) -> Placement {
+        let folder = (post as NSString).deletingPathExtension
+        return Placement(file: folder + "/" + name, link: name)
     }
 
     /// The first free file name: the slug and a number (`sidebars-revisited-1`),
