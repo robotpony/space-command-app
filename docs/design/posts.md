@@ -79,3 +79,37 @@ The Posts tab: Hugo sites, drafts, post detail, new posts and preview. Part of t
   | Jekyll | Ruby | Beginners, standard blogs, GitHub | Built into GitHub Pages, so a blog needs no build pipeline |
   | Hexo | JavaScript / Node.js | Traditional blogging | Posts, tags, categories and one-command deploy built in |
 
+
+## Other blogging systems
+
+Drafted by the commander for the user's review (2026-11-07). Nothing goes to the coder until questions 6–11 are answered. It builds on the plain Markdown blog (0.156.0): each system is a Markdown blog whose posts, drafts, and dates follow that system's own rules, plus that system's Publish and, if question 6 says so, its Preview. The order is still question 157's: Jekyll, Hexo, Eleventy, Astro. Each gets fixture sites, a demo-world site, a test-folder case, and hand tests before the next one starts (question 93). The per-system facts below come from each system's documented defaults, as of their current major versions. The fixtures check them before each build.
+
+**Shared by all four**
+
+- **Detection by the system's own files, never by running it.** A site is found by its config file at a folder's root. It's listed in Settings › Sites with its system named, and shown on Posts the way a Hugo site is. Space Command never runs a site's JavaScript or Ruby to learn about it. A JavaScript or TypeScript config is read as text for a few plain values (an input folder, a site address). Anything it can't read falls back to the system's default, shown as such in the site's details and changeable in Settings › Sites.
+- **The same Posts.** Drafts, Live drafts, and the years, the filter bar, the new-post row, and the site's details card all work as they do for a Hugo site. A draft whose page is built in the site's output folder reads Live, the way Hugo's `public/` does. View on site is offered when the config names the site's address and the post's built page is found. The coder settles the page matching per system against the fixtures.
+- **Dates.** A post's date comes from the system's date field first, then a `YYYY-MM-DD-` file-name prefix, then the file's last change (question 152's order). Publish fills in the date field when it's missing.
+- **Images for Save to Post.** Learned from the site's own posts first (`clipboard.md` › Images, files and Save to Post). The default in the table applies only when there's nothing to learn from.
+
+**Per system**
+
+| | Jekyll | Hexo | Eleventy | Astro |
+|---|---|---|---|---|
+| Found by | `_config.yml` (or `.toml`) and a `_posts/` folder | `_config.yml` and `hexo` in `package.json` | `eleventy.config.js` (`.mjs`, `.cjs`) or `.eleventy.js` | `astro.config.mjs` (`.ts`, `.js`, `.mts`) |
+| Posts | `_posts/`, and any `<folder>/_posts/`; only files named `YYYY-MM-DD-title.md` are posts | `source/_posts/` (`source_dir` in the config) | No set folder. The Markdown blog rule finds the dated folder in the input folder (`dir.input`, or the root). A folder whose data file sets `tags: posts` counts first | Each content collection of Markdown or MDX: `src/content/<name>/`, or a `glob()` loader's folder in `src/content.config.ts` |
+| Drafts | `_drafts/`, plus `published: false` anywhere | `source/_drafts/`, plus `published: false` | None built in. `draft: true` (the official starter's form), `permalink: false`, and the Markdown blog's rules | None built in. `draft: true` when the collection's posts use the field |
+| Date field | `date:` | `date:` | `date:` (its `Last Modified` and `Created` keywords read as the file's dates) | `pubDate:` (the official template's), then `date:`, `publishDate:` |
+| Publish | Moves the draft into `_posts/` with today's date prefix, as `jekyll publish` does (question 7) | Moves the draft into `_posts/`, named by the config's `new_post_name`, as `hexo publish` does (question 7) | Takes the draft flag off | Sets `draft: false` |
+| New post | In `_drafts/`, named from the title | In `_drafts/`, from `scaffolds/draft.md` when it's there | Beside the newest post, as the Markdown blog does | In the collection's folder, with every field its newest post has, left as `""` so a strict schema still builds (question 9) |
+| Output, address | `_site/` (`destination`); `url` plus `baseurl` | `public/` (`public_dir`); `url` | `_site/` (`dir.output`); `url` in `_data/metadata.json`, when it's there | `dist/`; `site:` in the config |
+| Images default | `assets/images/<slug>/` | The post's asset folder with `post_asset_folder: true`, else `source/images/<slug>/` | `images/<slug>/` beside the post | Beside the post, in the collection's folder |
+| Preview (question 6) | `bundle exec jekyll serve --drafts --future` (`jekyll serve` without a `Gemfile`), port 4000 | `npx hexo server --draft`, port 4000 | `npx @11ty/eleventy --serve`, port 8080 | `npx astro dev`, port 4321 |
+
+**Open (the commander's recommendation first)**
+
+6. Preview: does each system get ▶ in the same pass as its posts, with its command editable in Settings › Sites as Hugo's is, and its tool found through the login shell the way `hugo` is? Recommended: yes. It's one command per system, and a site without Preview feels half-supported. The alternative is posts first and Preview later.
+7. Jekyll and Hexo Publish: move the draft from `_drafts/` into `_posts/`, as their own publish commands do, undone with one ⌘Z? Recommended: yes. Flipping a flag would leave the post in `_drafts/`, which neither system publishes.
+8. Jekyll and Hexo Unpublish: move the post back to `_drafts/`, dropping Jekyll's date prefix, as jekyll-compose's `unpublish` does? Recommended: yes. Writing `published: false` would leave the post in `_posts/`, which works but isn't either system's draft.
+9. An Astro collection with no `draft` field has no drafts: every post goes live on the next build. Should New post add `draft: true` anyway? Recommended: no, since the site would publish it regardless. The new-post row says "Goes live on the next build" instead.
+10. Eleventy and Astro sites with more than one candidate folder or collection: each is its own blog, offered by a card per folder, as the Markdown blog does? Recommended: yes.
+11. Build Jekyll and Hexo in one pass, since they share a layout, then Eleventy, then Astro? Or strictly one at a time, each tested before the next? Recommended: one pass for Jekyll and Hexo, with each tested on its own fixtures. Question 93's one-at-a-time rule was about testing, and that still holds.
