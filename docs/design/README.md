@@ -127,5 +127,5 @@ Architecture lives in [`../architecture.md`](../architecture.md), and the work q
 
 ## Open
 
-- Onboarding inside the panel (a Sage card per step) once the app has been reviewed; the welcome window comes first.
+Nothing open. Onboarding inside the panel was dropped for now (the user, 2026-11-07).
 

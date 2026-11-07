@@ -128,16 +128,11 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
 - [ ] Claude knows the user's own edits made in Space Command (`docs/design/claude.md` › The user's edits): built in 0.146.0, waiting on T175
-- [ ] Send to a running Claude Code session through a channel (`docs/design/claude.md` › Channels)
-
-**Plans and projects**
-
-- [ ] Onboarding inside the panel, after review (moved from Phase 15, 2026-10-27)
 
 **Posts and Clipboard**
 
 - [ ] Blogging systems other than Hugo: a plain Markdown folder first (decided, questions 150–157, with the coder), then Jekyll, Hexo, Eleventy and Astro, each with fixtures and hand tests (question 93; `docs/design/posts.md` › A plain Markdown blog)
-- [ ] Images and files on the Clipboard tab, with Save to Post: decided (questions 105–115; `docs/design/clipboard.md` › Images, files and Save to Post, `mocks/clipboard-images.html`)
+- [ ] Images and files on the Clipboard tab, with Save to Post: decided (questions 105–115; `docs/design/clipboard.md` › Images, files and Save to Post, `mocks/clipboard-images.html`); sent to the coder 2026-11-07
 
 **The tray** (out of scope since 2026-10-16; its design stays in `docs/design/panel.md`)
 
@@ -162,3 +157,4 @@ Features to consider for 2.0, not committed and not before 1.0 (the user, 2026-1
 
 - [ ] System Reminders as a special project, read in with completion only (`docs/design/tasks.md` › System Reminders)
 - [ ] The current focus in VS Code's status bar: the app writes the file since 0.152.2, the extension's side is unbuilt (moved from Phase 25, the user, 2026-11-05; `docs/design/claude.md` › The focus file)
+- [ ] Send to a running Claude Code session through a channel (moved from Phase 24, the user, 2026-11-07; `docs/design/claude.md` › Channels)
