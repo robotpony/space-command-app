@@ -82,7 +82,7 @@ The Posts tab: Hugo sites, drafts, post detail, new posts and preview. Part of t
 
 ## Other blogging systems
 
-Drafted by the commander for the user's review (2026-11-07). Nothing goes to the coder until questions 6–11 are answered. It builds on the plain Markdown blog (0.156.0): each system is a Markdown blog whose posts, drafts, and dates follow that system's own rules, plus that system's Publish and, if question 6 says so, its Preview. The order is still question 157's: Jekyll, Hexo, Eleventy, Astro. Each gets fixture sites, a demo-world site, a test-folder case, and hand tests before the next one starts (question 93). The per-system facts below come from each system's documented defaults, as of their current major versions. The fixtures check them before each build.
+Drafted by the commander (2026-11-07). **Decided (the user, 2026-11-07, questions 6–11, all as recommended)**, and sent to the coder the same day, to build after the Clipboard's images. It builds on the plain Markdown blog (0.156.0): each system is a Markdown blog whose posts, drafts, and dates follow that system's own rules, plus that system's Publish and, if question 6 says so, its Preview. The order is still question 157's: Jekyll, Hexo, Eleventy, Astro. Each gets fixture sites, a demo-world site, a test-folder case, and hand tests before the next one starts (question 93). The per-system facts below come from each system's documented defaults, as of their current major versions. The fixtures check them before each build.
 
 **Shared by all four**
 
@@ -105,7 +105,7 @@ Drafted by the commander for the user's review (2026-11-07). Nothing goes to the
 | Images default | `assets/images/<slug>/` | The post's asset folder with `post_asset_folder: true`, else `source/images/<slug>/` | `images/<slug>/` beside the post | Beside the post, in the collection's folder |
 | Preview (question 6) | `bundle exec jekyll serve --drafts --future` (`jekyll serve` without a `Gemfile`), port 4000 | `npx hexo server --draft`, port 4000 | `npx @11ty/eleventy --serve`, port 8080 | `npx astro dev`, port 4321 |
 
-**Open (the commander's recommendation first)**
+**Decided (all as recommended; the questions as asked)**
 
 6. Preview: does each system get ▶ in the same pass as its posts, with its command editable in Settings › Sites as Hugo's is, and its tool found through the login shell the way `hugo` is? Recommended: yes. It's one command per system, and a site without Preview feels half-supported. The alternative is posts first and Preview later.
 7. Jekyll and Hexo Publish: move the draft from `_drafts/` into `_posts/`, as their own publish commands do, undone with one ⌘Z? Recommended: yes. Flipping a flag would leave the post in `_drafts/`, which neither system publishes.

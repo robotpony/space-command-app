@@ -131,7 +131,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Posts and Clipboard**
 
-- [ ] Blogging systems other than Hugo: a plain Markdown folder first (decided, questions 150–157, with the coder), then Jekyll, Hexo, Eleventy and Astro, each with fixtures and hand tests (question 93; `docs/design/posts.md` › A plain Markdown blog)
+- [ ] Blogging systems other than Hugo: a plain Markdown folder first (decided, questions 150–157, with the coder), then Jekyll, Hexo, Eleventy and Astro, each with fixtures and hand tests (question 93; `docs/design/posts.md` › A plain Markdown blog; the rest specced and decided in › Other blogging systems, sent to the coder 2026-11-07)
 - [ ] Images and files on the Clipboard tab, with Save to Post: decided (questions 105–115; `docs/design/clipboard.md` › Images, files and Save to Post, `mocks/clipboard-images.html`); sent to the coder 2026-11-07
 
 **The tray** (out of scope since 2026-10-16; its design stays in `docs/design/panel.md`)
