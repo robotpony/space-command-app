@@ -242,7 +242,7 @@ Since 0.155.0. Run `/debug` and test on your own copy.
 4. Turn on System Settings › Accessibility › Display › Reduce motion: hide and show the panel, and it fades instead of sliding. Turn it off again.
 5. Settings › Advanced has no Docs may be out of date. A project's health still flags a doc whose reviewed date is more than 30 days behind its activity.
 6. Settings › Clipboard › Chips: Markdown has no ▸ and no style checkboxes. Copy rich text, open the Markdown chip's menu: it lists Standard, Bold headings, Stars and Plain links, with the last one you picked ticked.
-7. Settings › Hugo Sites › Treat Hugo sites inside a project as projects is still there, and your setting is kept. `/debug-test`: the welcome's switch for it starts on.
+7. Settings › Sites › Treat Hugo sites inside a project as projects is still there, and your setting is kept. `/debug-test`: the welcome's switch for it starts on.
 8. Since 0.155.1: Settings › Appearance › Dates has only Format. Its menu lists each format twice, with "· relative within 30 days" and without, in four groups. Pick "2026-09-04": Posts' dates all read as 2026-09-04, none as "3 days ago". Pick "Sep 4th, 2026 · relative within 30 days" again: recent dates read as "3 days ago".
 9. Search Settings for "relative dates": it finds Format. Search for "filter bar", "fewer animations", "window buttons", "docs may be out of date" and "markdown styles": none of them is found. "Latest copy" finds it under General.
 
@@ -325,7 +325,7 @@ Since 0.95.0, in `Tour.md` since 0.150.2, with its first task to see the file an
 5. Check where the card shows. It's on All tasks too. It's gone during a search, on another project, and on Today.
 6. Click Remove Tour: no question (only ticks and tags changed), and the folder goes to the Trash. Press ⌘Z in the panel: it's back, though the card stays gone.
 7. Add a line of your own to the tour's `Tour.md`. Right-click the project's name (its scope title) and choose Remove Tour…: it asks, and says something was edited or added. Cancel.
-8. Quit, run `rm -rf "/tmp/sc-tour/Space Command Tour" /tmp/sc-tour.sqlite*`, and run step 2's command again. In the welcome, turn off Show posts for Hugo sites. The offer no longer says "and your Hugo site", and after Add Tour the project has no "Your Hugo site" section. Progress reads 0 / 5. Turn the switch back on in Settings › Hugo Sites, since it outlasts a reset.
+8. Quit, run `rm -rf "/tmp/sc-tour/Space Command Tour" /tmp/sc-tour.sqlite*`, and run step 2's command again. In the welcome, turn off Show posts for Hugo sites. The offer no longer says "and your Hugo site", and after Add Tour the project has no "Your Hugo site" section. Progress reads 0 / 5. Turn the switch back on in Settings › Sites, since it outlasts a reset.
 9. Quit, run `rm -rf /tmp/sc-tour /tmp/sc-tour.*`, then `/debug`.
 
 ### T43. Resizing the panel
@@ -869,7 +869,7 @@ Run `/reset-tests`, then `/debug`. On Posts:
 Since 0.144.0. Uses `preview-config-site/`.
 
 1. On Posts, ▶ on `preview-config-site`: under its header, "Preview with tools/hugo.preview.toml?" with Not Now · Use It; nothing starts yet.
-2. Use It: the server starts, and its home page reads "Preview config on". Settings › Hugo Sites › preview-config-site's Preview reads `hugo server -D -F --renderToMemory --config hugo.toml,tools/hugo.preview.toml`, and the Projects health card's Preview line shows it.
+2. Use It: the server starts, and its home page reads "Preview config on". Settings › Sites › preview-config-site's Preview reads `hugo server -D -F --renderToMemory --config hugo.toml,tools/hugo.preview.toml`, and the Projects health card's Preview line shows it.
 3. ■, then ▶: no ask. Clear the site's Preview field in Settings: ▶ still doesn't ask, and the home page reads "Preview config off".
 4. `preview-config-waits/` mounts a missing `vendor/` folder: its ▶ starts without asking. `mkdir -p vendor && touch vendor/x` in it, after Settings › Advanced › Reset: ▶ asks.
 5. In w42, ▶ asks about tools/hugo.preview.toml; Use It previews with /cdn/warped.js. Its tools/preview.sh is never run.
@@ -878,7 +878,7 @@ Since 0.144.0. Uses `preview-config-site/`.
 
 Since 0.144.0. Uses `preview-site/`.
 
-1. Settings › Hugo Sites › Preview's command reads `hugo server -D -F --renderToMemory` (a saved `hugo server -D -F` moves to it).
+1. Settings › Sites › Preview's command reads `hugo server -D -F --renderToMemory` (a saved `hugo server -D -F` moves to it).
 2. Note `ls preview-site/public 2>/dev/null | wc -l`. On Posts, ▶ on `preview-site`, then open "A draft to preview": the page's links start http://127.0.0.1:<port>/blog/, never localhost.
 3. ■, then `ls preview-site/public` again: no new files.
 4. In w42, the same: `git status public/` shows nothing new.
@@ -897,7 +897,7 @@ Since 0.142.1.
 
 1. In w42, run `tools/preview.sh` (it serves on :1314 with `tools/hugo.preview.toml`).
 2. On Posts, press ▶ on w42: Space Command starts its own server, on a port nothing else holds (0.143.0: an outside server is never used).
-3. With nothing running, ▶ starts a server that renders as `tools/preview.sh` does (the site's preview config, or a per-site command in Settings › Hugo Sites).
+3. With nothing running, ▶ starts a server that renders as `tools/preview.sh` does (the site's preview config, or a per-site command in Settings › Sites).
 4. A leftover `hugo server` for another site on *:1313 doesn't get opened for this one.
 
 ### T143. All posts, and a note as Today's draft in progress
@@ -1042,7 +1042,7 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 8. Start two sites: each gets its own port.
 9. Start preview-site, then right-click its name › Hide Posts. In Terminal, `pgrep -fl "hugo server"`: no preview-site server. Show Posts: the site is back, stopped.
 10. ▶ on preview-broken: ▶ comes back, with the template error in Dim under the header, then Posts Help · Show Log. Posts Help opens the help, and Show Log opens the log.
-11. Settings › Hugo Sites › Preview: enter `hugo server --nope` and press Return. ▶ on preview-site fails with "command error: unknown flag: --nope", then Preview Settings… · Show Log. Preview Settings… opens Settings › Hugo Sites.
+11. Settings › Sites › Preview: enter `hugo server --nope` and press Return. ▶ on preview-site fails with "command error: unknown flag: --nope", then Preview Settings… · Show Log. Preview Settings… opens Settings › Sites.
 12. Clear the field and press Return: it reads `hugo server -D` again. The next ▶ clears the error and starts the server.
 13. Optional, missing `hugo`: run `brew unlink hugo`, then ▶. It says "Preview needs Hugo: brew install hugo", with How to install hugo. Run `brew link hugo`, then ▶ again: the note goes and the server starts.
 14. Start preview-site, then quit the app. `pgrep -fl "hugo server"`: none of the app's servers are left.
