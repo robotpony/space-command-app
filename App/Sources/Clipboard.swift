@@ -1343,7 +1343,7 @@ final class ClipboardController {
                 return Entry(text: ClipFormats.markdown(runs), original: rich.string.trimmingCharacters(in: .whitespacesAndNewlines),
                              rich: true, links: runs.contains { $0.link != nil }, date: date)
             }
-            guard var entry = Self.mediaFixture(row, date: date) ?? (row["text"] as? String).map({ Entry(text: $0, date: date) })
+            guard var entry = Self.mediaFixture(row, date: date, beside: (args[flag + 1] as NSString).deletingLastPathComponent) ?? (row["text"] as? String).map({ Entry(text: $0, date: date) })
             else { return nil }
             // `"answers": {"70": {"choice": "Yes", "note": "…"}}`, by question number.
             if let given = row["answers"] as? [String: [String: String]], let questions = entry.questions {
@@ -1407,17 +1407,22 @@ final class ClipboardController {
 
     /// A fixture's image or file: `"image": "<png>"` (with `"screenshot"`,
     /// `"source"`, `"half"`, `"jpeg"` and `"savedTo"`), `"file": "<path>"`
-    /// as a Finder copy, or `"tooLarge": <MB>`.
-    private static func mediaFixture(_ row: [String: Any], date: Date) -> Entry? {
+    /// as a Finder copy, or `"tooLarge": <MB>`. A relative path is read
+    /// beside the fixture, so a committed fixture can carry its picture.
+    private static func mediaFixture(_ row: [String: Any], date: Date, beside folder: String) -> Entry? {
         var entry: Entry?
-        if let path = row["image"] as? String, let data = FileManager.default.contents(atPath: path),
+        func resolved(_ key: String) -> String? {
+            guard let path = row[key] as? String else { return nil }
+            return path.hasPrefix("/") ? path : (folder as NSString).appendingPathComponent(path)
+        }
+        if let path = resolved("image"), let data = FileManager.default.contents(atPath: path),
            let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
            var image = ClipImage.make(imageSource, url: URL(filePath: path), bytes: data.count,
                                       screenshot: row["screenshot"] as? Bool ?? true, source: row["source"] as? String) {
             if let half = row["half"] as? Bool { image.half = half }
             if let jpeg = row["jpeg"] as? Bool { image.jpeg = jpeg }
             entry = Entry(media: .image(image), key: "image:" + path, date: date)
-        } else if let path = row["file"] as? String {
+        } else if let path = resolved("file") {
             entry = Entry(media: .files(files([URL(filePath: path)])), key: "file:" + path, date: date)
         } else if let megabytes = row["tooLarge"] as? Double {
             entry = Entry(media: .tooLarge(bytes: Int(megabytes * 1024 * 1024)), key: "large:\(megabytes)", date: date)
