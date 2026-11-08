@@ -35,7 +35,7 @@ needs() {
 make_one() {
   local name="$1" tmp
   tmp="$(mktemp -d "$CACHE/.making-XXXXXX")"
-  echo "Making $name…"
+  echo "Making ${name}…"
   case "$name" in
     jekyll-real)
       (cd "$tmp" && jekyll new site >/dev/null) ;;
