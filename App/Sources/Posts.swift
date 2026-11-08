@@ -245,7 +245,7 @@ final class PostsController {
         // A blog shows unless hidden: you made it one (question 150). A
         // project's site shows unless hidden, or with Settings › Sites'
         // default off, only once shown; a nested one only once shown.
-        if site.system == .markdown { return !hidden.contains(folder) }
+        if site.isChosen { return !hidden.contains(folder) }
         return site.nestedIn == nil && Preferences.shared.postsForSites ? !hidden.contains(folder) : shown.contains(folder)
     }
 
@@ -255,7 +255,7 @@ final class PostsController {
 
     /// A project site you hid, offered again in All sites.
     var hiddenSites: [HugoSite] {
-        sites.filter { ($0.nestedIn == nil || $0.system == .markdown) && !isShown($0) && !$0.posts.isEmpty }
+        sites.filter { ($0.nestedIn == nil || $0.isChosen) && !isShown($0) && !$0.posts.isEmpty }
     }
 
     /// Nested sites with posts you haven't turned on, offered only in the
@@ -313,8 +313,8 @@ final class PostsController {
     /// Hide Posts: the site goes back to being offered, and its preview stops.
     func hide(_ site: HugoSite) {
         let folder = library.folder(of: site.ref)
-        preview.stop(folder, .hidden)
-        if site.nestedIn == nil || site.system == .markdown { hidden.insert(folder) }
+        preview.stop(library.folder(of: site.buildRef), .hidden)
+        if site.nestedIn == nil || site.isChosen { hidden.insert(folder) }
         shown.remove(folder)
     }
 
@@ -372,7 +372,7 @@ final class PostsController {
     /// Live drafts). A local build not yet deployed reads as live too.
     func isBuilt(_ post: Post, in site: HugoSite) -> Bool {
         guard let root = library.url(of: site.ref.root) else { return false }
-        let folder = site.ref.path.isEmpty ? root : root.appending(path: site.ref.path)
+        let folder = site.buildRef.path.isEmpty ? root : root.appending(path: site.buildRef.path)
         let file = site.system.staticKind == nil ? HugoContent.publishedFile(of: post.pagePath) : StaticBlog.builtFile(of: post.pagePath)
         let built = folder.appending(path: site.outputDir).appending(path: file)
         return FileManager.default.fileExists(atPath: built.path(percentEncoded: false))
@@ -409,7 +409,7 @@ final class PostsController {
     /// Stop Treating as Blog, for a blog you made one; one a root's
     /// `.spacecommand.toml` names says so, since only the file takes it back.
     func stopBlogItem(_ site: HugoSite, state: PanelState) -> NSMenuItem? {
-        guard site.system == .markdown else { return nil }
+        guard site.isChosen else { return nil }
         if library.snapshot?.configBlogs.contains(site.ref) == true {
             let item = NSMenuItem(title: "A Blog in .spacecommand.toml", action: nil, keyEquivalent: "")
             item.isEnabled = false
@@ -458,7 +458,7 @@ final class PostsController {
     }
 
     func previewState(of site: HugoSite) -> HugoPreview.State? {
-        preview.state(of: library.folder(of: site.ref))
+        preview.state(of: library.folder(of: site.buildRef))
     }
 
     /// ▶: starts the site's server without opening anything. Where the
@@ -478,17 +478,18 @@ final class PostsController {
     /// own: everyone's Hugo command, or the system's (Jekyll's through
     /// Bundler when the site has a Gemfile).
     func defaultPreviewCommand(for site: HugoSite) -> String {
-        Self.defaultPreviewCommand(for: site, folder: library.folder(of: site.ref))
+        Self.defaultPreviewCommand(for: site, folder: library.folder(of: site.buildRef))
     }
 
     static func defaultPreviewCommand(for site: HugoSite, folder: String) -> String {
+        if site.system == .eleventy { return Eleventy.previewCommand }
         guard let kind = site.system.staticKind else { return Preferences.shared.previewCommand }
         let gemfile = FileManager.default.fileExists(atPath: folder + "/Gemfile")
         return StaticBlog.previewCommand(kind: kind, hasGemfile: gemfile)
     }
 
     private func serve(_ site: HugoSite, then open: ((URL) -> Void)? = nil) {
-        preview.start(library.folder(of: site.ref), site: site.name, command: previewCommand(for: site),
+        preview.start(library.folder(of: site.buildRef), site: site.name, command: previewCommand(for: site),
                       basePath: site.baseURL?.path(percentEncoded: false) ?? "/", then: open)
     }
 
@@ -501,7 +502,7 @@ final class PostsController {
     @ObservationIgnored private var afterAsking: (() -> Void)?
 
     private func starting(_ site: HugoSite, asks: Bool, _ start: @escaping () -> Void) {
-        guard asks, preview.state(of: library.folder(of: site.ref)) == nil, let config = previewConfig(of: site) else { return start() }
+        guard asks, preview.state(of: library.folder(of: site.buildRef)) == nil, let config = previewConfig(of: site) else { return start() }
         previewAsking = (site.ref, config)
         afterAsking = start
     }
@@ -550,7 +551,7 @@ final class PostsController {
     }
 
     func stopPreview(_ site: HugoSite) {
-        preview.stop(library.folder(of: site.ref))
+        preview.stop(library.folder(of: site.buildRef))
     }
 
 
@@ -740,11 +741,14 @@ final class PostsController {
     /// A Hugo post's draft flag, or a blog post's as it keeps them, with
     /// the day filled in on Publish (question 153).
     private func change(for post: Post) -> FileChange.Kind {
-        guard let site = sites.first(where: { $0.posts.contains { $0.file == post.file } }), site.system == .markdown else {
+        guard let site = sites.first(where: { $0.posts.contains { $0.file == post.file } }),
+              site.system == .markdown || site.system == .eleventy else {
             return post.isDraft ? .publish : .unpublish
         }
         if post.isDraft {
             let day = Self.today()
+            // Eleventy's also takes out `permalink: false`.
+            if site.system == .eleventy { return .edit { Eleventy.publish($0, day: day) } }
             return .edit { MarkdownBlog.publish($0, day: day) }
         }
         let usesPublished = site.usesPublished
@@ -775,10 +779,15 @@ final class PostsController {
         tasks.forgetTakenOut(in: post.file)
         if let site = site(of: post), site.system.staticKind != nil { return move(post, in: site, endingFocus: true) }
         let file = post.file
-        let blog = sites.first { $0.posts.contains { $0.file == file } }?.system == .markdown
+        let system = sites.first { $0.posts.contains { $0.file == file } }?.system
         let day = Self.today()
         perform("Publish", file, .edit { text in
-            (blog ? MarkdownBlog.publish(text, day: day) : FrontMatterEditor.publish(text)).map { FileFocus.removing(from: $0) ?? $0 }
+            let published = switch system {
+            case .markdown?: MarkdownBlog.publish(text, day: day)
+            case .eleventy?: Eleventy.publish(text, day: day)
+            default: FrontMatterEditor.publish(text)
+            }
+            return published.map { FileFocus.removing(from: $0) ?? $0 }
         }, onDone: { [tasks] in tasks.endKeptFocus(file) })
     }
 
@@ -940,7 +949,7 @@ struct PostsView: View {
                                     BlogSuggestionCard(suggestion: suggestion, library: posts.library)
                                 }
                                 ForEach(posts.hiddenSites, id: \.ref) { site in
-                                    SuggestionCard(text: .suggestion("**\(site.name)** is a \(site.system == .markdown ? "blog" : site.system.title + " site")"),
+                                    SuggestionCard(text: .suggestion("**\(site.name)** is \(site.system.kindPhrase)"),
                                                    why: "You hid its posts. They can show here again.",
                                                    choices: [Choice(title: "Show Posts") { posts.show(site) }])
                                 }
@@ -1039,7 +1048,7 @@ struct PostsView: View {
         if state.query.isEmpty {
             ForEach(posts.nestedSites(in: ref).offered, id: \.ref) { nested in
                 // A blog here is one you made and then hid (question 150).
-                SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a \(nested.system == .markdown ? "blog" : nested.system.title + " site") inside \(name)"),
+                SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is \(nested.system.kindPhrase) inside \(name)"),
                                why: nested.system == .markdown
                                    ? "You made it a blog and hid its \(nested.posts.count) \(nested.posts.count == 1 ? "post" : "posts"). They can show here again."
                                    : "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
@@ -1366,7 +1375,7 @@ private struct SiteName: View {
                     if state.scope(of: .posts) == site.name { state.setScope(PanelState.allSites) }
                     posts.hide(site)
                 }
-                if site.system == .markdown {
+                if site.isChosen {
                     if posts.library.snapshot?.configBlogs.contains(site.ref) == true {
                         Button("A Blog in .spacecommand.toml") {}.disabled(true)
                     } else {

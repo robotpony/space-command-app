@@ -259,7 +259,7 @@ final class HugoPreview {
         do {
             try process.run()
             servers[folder] = process
-            warnIfStillStarting(folder, process, tool: Self.tool(of: command), log: log)
+            warnIfStillStarting(folder, process, tool: Self.tool(of: command), eleventy: command.contains("eleventy"), log: log)
         } catch {
             log.note("Couldn't run it: \(error.localizedDescription)")
             logs[folder] = nil
@@ -272,7 +272,7 @@ final class HugoPreview {
 
     /// A server still starting after a while says so in its log, in case the
     /// "Web Server is available at" line never comes.
-    private func warnIfStillStarting(_ folder: String, _ process: Process, tool: String, log: PreviewLog) {
+    private func warnIfStillStarting(_ folder: String, _ process: Process, tool: String, eleventy: Bool, log: PreviewLog) {
         Task {
             try? await Task.sleep(for: .seconds(Self.startWarning))
             guard servers[folder] === process, states[folder] == .starting else { return }
@@ -280,6 +280,7 @@ final class HugoPreview {
             let line = switch tool {
             case "hugo": "\"Web Server is available at\""
             case "bundle", "jekyll": "\"Server address:\""
+            case _ where eleventy: "\"Server at\""
             default: "\"Hexo is running at\""
             }
             log.note("Still starting after \(Self.startWarning) s: \(tool) is running, but hasn't said \(line). ■ stops it.")
@@ -530,6 +531,11 @@ private final class LookupOutput: @unchecked Sendable {
 /// stream kept for its error line, watched for the "Web Server is available
 /// at …" line.
 private final class ServerOutput: @unchecked Sendable {
+    /// The address a server's line gives: Hugo's, Jekyll's, Hexo's or Eleventy's.
+    static func serverAddress(in line: String) -> URL? {
+        HugoServer.address(in: line) ?? StaticBlog.address(in: line) ?? Eleventy.address(in: line)
+    }
+
     private let lock = NSLock()
     private let log: PreviewLog
     private var written = 0
@@ -559,7 +565,7 @@ private final class ServerOutput: @unchecked Sendable {
         // Whole lines only, so a port cut off mid-read isn't taken.
         let text = isError ? errors : output
         guard let end = text.lastIndex(where: \.isNewline),
-              let address = text[..<end].split(whereSeparator: \.isNewline).lazy.compactMap({ HugoServer.address(in: String($0)) ?? StaticBlog.address(in: String($0)) }).first else {
+              let address = text[..<end].split(whereSeparator: \.isNewline).lazy.compactMap({ Self.serverAddress(in: String($0)) }).first else {
             return nil
         }
         found = true

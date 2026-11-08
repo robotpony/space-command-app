@@ -383,11 +383,13 @@ struct RootScanner {
         "config.toml", "config.yaml", "config.yml", "config.json",
         // Jekyll and Hexo (0.158.0): their config, posts and drafts folders, and Hexo's package.
         "_config.yml", "_config.yaml", "_config.toml", "_posts", "_drafts", "package.json", "scaffolds",
+        // Eleventy's config (0.160.0).
+        "eleventy.config.js", "eleventy.config.mjs", "eleventy.config.cjs", ".eleventy.js",
     ]
 
     /// Bumped when what's recorded about folders changes, so each root
-    /// walks once to record it (0.158.0: Jekyll's and Hexo's markers).
-    static let markersRevision = "markers-2"
+    /// walks once to record it (0.158.0: Jekyll's and Hexo's markers; 0.160.0: Eleventy's).
+    static let markersRevision = "markers-3"
 
     static func isMarker(_ name: String) -> Bool {
         if exactMarkers.contains(name) { return true }

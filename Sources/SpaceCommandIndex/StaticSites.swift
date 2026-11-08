@@ -98,3 +98,92 @@ enum StaticSiteIndex {
         return site
     }
 }
+
+/// Eleventy sites: found by their config, with their blogs in the input
+/// folder (docs/design/posts.md › Other blogging systems, question 10).
+enum EleventyIndex {
+    struct Root {
+        var ref: RootPath
+        var dirs: Eleventy.Dirs
+        var configFile: String
+        var address: URL?
+        /// The input folder, relative to the root.
+        var input: String { [ref.path, dirs.input].filter { !$0.isEmpty }.joined(separator: "/") }
+    }
+
+    /// Each folder with an Eleventy config, its folders and address read as text.
+    static func roots(markers: [String: [String]], root: RootID, read: (String) -> Data?) -> [Root] {
+        markers.sorted { $0.key < $1.key }.compactMap { path, own in
+            guard let config = Eleventy.configs.first(where: own.contains) else { return nil }
+            let file = { (name: String) in path.isEmpty ? name : path + "/" + name }
+            let text = read(file(config)).flatMap(FileText.decode) ?? ""
+            let dirs = Eleventy.Dirs(config: text)
+            let input = [path, dirs.input].filter { !$0.isEmpty }.joined(separator: "/")
+            let data = [input, dirs.data, "metadata.json"].filter { !$0.isEmpty }.joined(separator: "/")
+            return Root(ref: RootPath(root: root, path: path), dirs: dirs, configFile: config,
+                        address: read(data).flatMap(Eleventy.address(metadata:)))
+        }
+    }
+
+    /// The input folder's Markdown files, outside its output and packages.
+    static func inputFiles(_ root: Root, files: [FileRecord]) -> [FileRecord] {
+        let prefix = root.input.isEmpty ? "" : root.input + "/"
+        let output = [root.ref.path, root.dirs.output].filter { !$0.isEmpty }.joined(separator: "/") + "/"
+        return files.filter { $0.rootID == root.ref.root && $0.path.hasPrefix(prefix) && !$0.path.hasPrefix(output) }
+    }
+
+    /// The folders that are its blogs on their own: those whose data file
+    /// tags them `posts`, first; else the one folder of mostly dated posts.
+    /// Several dated folders are each offered instead, as a blog is.
+    static func blogs(_ root: Root, files: [FileRecord], read: (String) -> Data?) -> [String] {
+        let inside = inputFiles(root, files: files)
+        let folders = Set(inside.compactMap { BlogIndex.folder(of: $0.path) }).filter { !BlogIndex.isLeftOut($0) }
+        let tagged = folders.filter { folder in
+            Eleventy.dataFiles(of: folder).contains { name in
+                read(folder + "/" + name).flatMap(FileText.decode).map(Eleventy.tagsPosts) ?? false
+            }
+        }
+        if !tagged.isEmpty { return tagged.sorted() }
+        let dated = BlogIndex.candidates(inside, root: root.ref.root, sites: []).map(\.folder.path)
+        return dated.count == 1 ? dated : []
+    }
+
+    /// A blog of an Eleventy site: a Markdown blog's posts, with Eleventy's
+    /// drafts and page paths, previewed and built from the site's folder.
+    static func site(_ ref: RootPath, in root: Root, name: String, nestedIn: RootPath?, chosen: Bool, files: [FileRecord]) -> HugoSite {
+        var site = BlogIndex.site(ref, name: name, nestedIn: nestedIn, files: files)
+        // Folder posts too (`blog/rye-week/index.md`), which a plain blog leaves out.
+        let blogPrefix = ref.path.isEmpty ? "" : ref.path + "/"
+        for file in files where file.rootID == ref.root && file.path.hasPrefix(blogPrefix) {
+            let parts = file.path.dropFirst(blogPrefix.count).split(separator: "/")
+            guard parts.count == 2, ["index.md", "index.markdown"].contains(parts[1].lowercased()) else { continue }
+            let modified = Date(timeIntervalSince1970: file.mtime)
+            let facts = file.post
+            site.posts.append(Post(file: file.rootPath, title: facts?.title ?? BlogIndex.title(from: String(parts[0]) + ".md"),
+                                   date: MarkdownBlog.day(file.path, post: facts).flatMap(HealthCheck.date) ?? Calendar.current.startOfDay(for: modified),
+                                   isDraft: false, note: nil, section: nil, pagePath: "", modified: modified,
+                                   titleFocus: facts?.titleFocus == true))
+        }
+        let byPath = Dictionary(files.filter { $0.rootID == ref.root }.map { ($0.path, $0) }, uniquingKeysWith: { a, _ in a })
+        let prefix = root.input.isEmpty ? "" : root.input + "/"
+        site.posts = site.posts.map { post in
+            var post = post
+            guard let file = byPath[post.file.path] else { return post }
+            let draft = Eleventy.isDraft(post: file.post, note: file.note)
+            post.isDraft = draft
+            post.note = draft ? file.post?.note ?? file.note?.note : nil
+            let inside = post.file.path.hasPrefix(prefix) ? String(post.file.path.dropFirst(prefix.count)) : post.file.path
+            post.pagePath = Eleventy.pagePath(inside: inside, permalink: file.post?.fields?["permalink"])
+            return post
+        }
+        .sorted(by: PostIndex.newestFirst)
+        site.system = .eleventy
+        site.chosenBlog = chosen
+        site.configFile = root.configFile
+        site.baseURL = root.address
+        site.outputDir = root.dirs.output
+        site.staticDir = ""
+        site.buildRoot = root.ref == ref ? nil : root.ref
+        return site
+    }
+}

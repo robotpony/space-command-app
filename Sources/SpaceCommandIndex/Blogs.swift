@@ -11,6 +11,8 @@ public enum SiteSystem: String, Hashable, Sendable, CaseIterable {
     /// (docs/design/posts.md › Other blogging systems).
     case jekyll
     case hexo
+    /// A blog folder in an Eleventy site, with its build.
+    case eleventy
 
     public var title: String {
         switch self {
@@ -18,6 +20,16 @@ public enum SiteSystem: String, Hashable, Sendable, CaseIterable {
         case .markdown: "Markdown"
         case .jekyll: "Jekyll"
         case .hexo: "Hexo"
+        case .eleventy: "Eleventy"
+        }
+    }
+
+    /// "a blog", "a Hugo site", "an Eleventy site", for the cards that offer one.
+    public var kindPhrase: String {
+        switch self {
+        case .markdown: "a blog"
+        case .eleventy: "an Eleventy site"
+        default: "a \(title) site"
         }
     }
 

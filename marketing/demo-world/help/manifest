@@ -38,3 +38,6 @@ mtime starter-timer/release-notes.md 2
 # "A warmer kitchen" in source/_drafts.
 mtime sourdough-book/site/_drafts 3
 mtime starter-timer/blog/source/_drafts 2
+# starter-timer/docs is an Eleventy site whose content/news is tagged posts, with
+# "What's coming in 0.5" a draft (draft: true) with a working_on: note.
+mtime starter-timer/docs/content/news/version-0-5.md 1

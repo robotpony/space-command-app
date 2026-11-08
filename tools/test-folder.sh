@@ -187,6 +187,35 @@ printf '<!doctype html><title>First loaf</title>\n' > "$S/public/2026/10/01/firs
 printf 'public/\nnode_modules/\n' > "$S/.gitignore"
 git -C "$S" init -q
 
+# eleventy-site: an Eleventy site whose content/blog is tagged posts by its
+# data file, with a draft: true draft, a permalink: false one, a folder post,
+# a built page in _site/, and a second dated folder (notes) to offer;
+# eleventy-two has two dated folders and no tagged one, so each is offered
+# (0.160.0, T212–T214).
+S="$T/eleventy-site"
+mkdir -p "$S/_data" "$S/content/blog/rye-week" "$S/content/notes" "$S/_site/blog/first-loaf"
+printf 'export default async function (eleventyConfig) {}\n\nexport const config = {\n  dir: { input: "content", data: "../_data" },\n};\n' > "$S/eleventy.config.js"
+printf '{\n  "title": "Eleventy test",\n  "url": "https://eleventy.example/"\n}\n' > "$S/_data/metadata.json"
+printf '{\n  "devDependencies": { "@11ty/eleventy": "^3.0.0" }\n}\n' > "$S/package.json"
+printf 'export default {\n  tags: ["posts"],\n};\n' > "$S/content/blog/blog.11tydata.js"
+printf -- '---\ntitle: First loaf\ndate: 2026-10-01\n---\n\nBuilt.\n' > "$S/content/blog/first-loaf.md"
+printf -- '---\ntitle: Rye week\ndate: 2026-10-20\n---\n\nA folder post.\n' > "$S/content/blog/rye-week/index.md"
+printf -- '---\ntitle: Sidebars, revisited\ndraft: true\nworking_on: the second half\n---\n\nA draft.\n' > "$S/content/blog/sidebars-revisited.md"
+printf -- '---\ntitle: Held back\ndate: 2026-11-01\npermalink: false\n---\n\nNot written out.\n' > "$S/content/blog/held-back.md"
+for d in 01 02 03; do printf -- '# Note %s\n' "$d" > "$S/content/notes/2026-01-$d-note.md"; done
+printf '<!doctype html><title>First loaf</title>\n' > "$S/_site/blog/first-loaf/index.html"
+printf '_site/\nnode_modules/\n' > "$S/.gitignore"
+git -C "$S" init -q
+
+S="$T/eleventy-two"
+mkdir -p "$S/src/news" "$S/src/journal"
+printf 'module.exports = function () {\n  return { dir: { input: "src" } };\n};\n' > "$S/.eleventy.js"
+for d in 01 02 03; do
+  printf -- '---\ntitle: News %s\n---\n' "$d" > "$S/src/news/2026-03-$d-news.md"
+  printf -- '---\ntitle: Day %s\n---\n' "$d" > "$S/src/journal/2026-04-$d-day.md"
+done
+git -C "$S" init -q
+
 # A small PNG at 2× (144 dpi), as a Retina screenshot is, to copy from Finder.
 mkdir -p "$T/clipboard"
 python3 - "$T/clipboard/retina-shot.png" <<'PY'
@@ -1460,6 +1489,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 - Jekyll and Hexo (0.158.0): \`jekyll-site\` has posts (one in a category folder, one held back with \`published: false\`), a draft with a note, and a built page in \`_site/\`; \`hexo-site\` keeps each post's images in an asset folder beside it and has a draft scaffold. Steps are in TESTING-STEPS.md's T206–T210.
+- Eleventy (0.160.0): \`eleventy-site\`'s \`content/blog\` is tagged posts, with two kinds of draft, a folder post and a built page; \`eleventy-two\` has two dated folders to offer. Steps are in TESTING-STEPS.md's T212–T214.
 - Copy for Claude (0.159.0): \`clipboard/\` has a screenshot named as macOS names one and \`Meeting notes (draft).txt\`, to copy in Finder. Steps are in TESTING-STEPS.md's T211.
 - Images and Save to Post (0.157.0): \`save-to-post\` is a site of page bundles with a bundle draft and a single-file draft; \`clipboard/retina-shot.png\` is a 2× PNG to copy from Finder or open and copy. Steps are in TESTING-STEPS.md's T200–T204.
 - What Hugo removed (0.148.0): \`preview-removed-field\` has seven pages with \`kind\`, and \`old-hugo-shell.sh\` finds a stand-in \`hugo\` that says it was removed. Steps are in TESTING-STEPS.md's T182.

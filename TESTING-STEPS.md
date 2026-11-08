@@ -795,6 +795,35 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T212. Eleventy sites on Posts
+
+Since 0.160.0. Run `/reset-tests`, then `/debug`, in `~/projects/test/eleventy-site/` and `eleventy-two/`.
+
+1. Posts › All sites lists eleventy-site, its posts from `content/blog/`, the folder its data file tags `posts`.
+2. Its drafts are Sidebars, revisited (with "the second half" as its note) and Held back (`permalink: false`). Its posts are Rye week (a folder post) and First loaf.
+3. First loaf reads Live, since `_site/blog/first-loaf/index.html` is there. Right-click it: View on site opens https://eleventy.example/blog/first-loaf/.
+4. All posts offers "notes looks like a blog" for `eleventy-site/content/notes`, and two cards for eleventy-two: `src/news` and `src/journal`.
+5. Click Treat as Blog on news: it's listed as a site of its own. Settings › Sites names its System Eleventy and has Stop Treating as Blog. Its posts' View on site isn't offered, as the site names no address.
+6. Settings › Sites: eleventy-site's System reads Eleventy, New posts reads "Beside the newest post", and Preview's grey text is `npx @11ty/eleventy --serve`.
+7. In the demo world with the help overlay, starter-timer's Posts scope offers its docs site's news ("… is an Eleventy site inside starter-timer") beside its Hexo blog. Show Posts lists "What's coming in 0.5" as a draft with "the screenshots" as its note.
+
+### T213. Publish, Unpublish and New post on Eleventy
+
+Since 0.160.0. After T212. Watch each file in your editor.
+
+1. Publish Sidebars, revisited: `draft: true` becomes `draft: false`, and today's date is added as its `date:`. ⌘Z puts it back.
+2. Publish Held back: its `permalink: false` line goes, and it keeps its own `date:`. ⌘Z puts it back.
+3. Unpublish First loaf: it gets `draft: true`. ⌘Z puts it back.
+4. Click + and add "Pantry list": it's written in `content/blog/`, beside the newest post, not inside `rye-week/`. ⌘Z takes it away.
+
+### T214. Preview on Eleventy
+
+Since 0.160.0. After T212. Needs Node, then `npm install` in eleventy-site. Step 1 also works without it.
+
+1. Without Node: ▶ says "Preview needs npx", with `brew install node`.
+2. With Node: ▶ on eleventy-site pulses "starting", then shows `● :<port>`, its own port rather than 8080 if that's taken. Preview on First loaf opens /blog/first-loaf/.
+3. Quit the app: `pgrep -fl eleventy` shows none of its servers left.
+
 ### T206. Jekyll and Hexo sites on Posts
 
 Since 0.158.0. Run `/reset-tests`, then `/debug`, in `~/projects/test/jekyll-site/` and `hexo-site/`.

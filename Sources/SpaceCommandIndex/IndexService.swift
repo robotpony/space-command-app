@@ -941,6 +941,32 @@ public actor IndexService {
                                                            files: files))
             }
         }
+        // Eleventy sites (0.160.0): each blog folder in the input folder that
+        // its data file tags `posts`, else its one folder of dated posts; with
+        // several, each is offered as a blog is (question 10).
+        var eleventyRoots: [EleventyIndex.Root] = []
+        for grant in grants {
+            guard let context = live[grant.rootID]?.context else { continue }
+            let read = { (path: String) in try? Data(contentsOf: context.url.appending(path: path)) }
+            let markers = ProjectDetector.markersByFolder(folders.filter { $0.rootID == grant.rootID })
+            for root in EleventyIndex.roots(markers: markers, root: grant.rootID, read: read)
+            where !snapshot.sites.contains(where: { $0.ref.contains(root.ref) || root.ref.contains($0.ref) }) {
+                eleventyRoots.append(root)
+                let blogs = EleventyIndex.blogs(root, files: files, read: read)
+                let own = name(root.ref)
+                let outer = IndexSnapshot.deepest(projectRefsForSites.filter { $0 != root.ref }, containing: root.ref)
+                let folderName = root.ref.path.isEmpty ? (grant.path as NSString).lastPathComponent : (root.ref.path as NSString).lastPathComponent
+                let siteName = own ?? outer.map { ProjectInfo.nestedName(folderName, at: root.ref.path, in: name($0) ?? folderName, at: $0.path) } ?? folderName
+                for blog in blogs {
+                    let ref = RootPath(root: grant.rootID, path: blog)
+                    // One blog takes the site's name; several, each its folder's too.
+                    let title = blogs.count == 1 ? siteName
+                        : ProjectInfo.nestedName((blog as NSString).lastPathComponent, at: blog, in: siteName, at: root.ref.path)
+                    snapshot.sites.append(EleventyIndex.site(ref, in: root, name: title, nestedIn: own == nil ? outer : nil,
+                                                             chosen: false, files: files))
+                }
+            }
+        }
         // Plain Markdown blogs (question 150): those you made one, or a root's
         // `.spacecommand.toml` names, each a site of its own; the rest of the
         // folders that look like one are offered.
@@ -958,6 +984,12 @@ public actor IndexService {
             let folderName = blog.path.isEmpty ? (grants.first { $0.rootID == blog.root }.map { ($0.path as NSString).lastPathComponent } ?? "")
                 : (blog.path as NSString).lastPathComponent
             let title = own ?? outer.map { ProjectInfo.nestedName(folderName, at: blog.path, in: name($0) ?? folderName, at: $0.path) } ?? folderName
+            // A folder of an Eleventy site you made a blog is that site's.
+            if let root = eleventyRoots.first(where: { $0.ref.contains(blog) }) {
+                snapshot.sites.append(EleventyIndex.site(blog, in: root, name: title, nestedIn: own == nil ? outer : nil,
+                                                         chosen: true, files: files))
+                continue
+            }
             snapshot.sites.append(BlogIndex.site(blog, name: title, nestedIn: own == nil ? outer : nil, files: files))
         }
         let dismissedBlogs = Set(dismissed.filter { $0.kind == BlogSuggestion.dismissalKind }.map { RootPath(root: $0.rootID, path: $0.path) })

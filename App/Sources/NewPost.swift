@@ -87,7 +87,11 @@ extension PostsController {
             let stem = StaticBlog.fileStem(fromTitle: title)
             return RootPath(root: site.ref.root, path: drafts + "/" + (stem.isEmpty ? "untitled" : stem) + ".md")
         }
-        let folder = site.posts.first.map { ($0.file.path as NSString).deletingLastPathComponent } ?? site.ref.path
+        // Beside a folder post (`blog/rye-week/index.md`) is in `blog/`.
+        let folder = site.posts.first.map { post -> String in
+            let parent = (post.file.path as NSString).deletingLastPathComponent
+            return PostImages.isBundle(post.file.path) ? (parent as NSString).deletingLastPathComponent : parent
+        } ?? site.ref.path
         let name = MarkdownBlog.fileName(title: title, day: Self.today(), namedDays: site.namedDays)
         return RootPath(root: site.ref.root, path: folder.isEmpty ? name : folder + "/" + name)
     }

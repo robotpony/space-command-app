@@ -85,6 +85,9 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T214. Preview on Eleventy
+- [ ] T213. Publish, Unpublish and New post on Eleventy
+- [ ] T212. Eleventy sites on Posts
 - [ ] T210. Save to Post on Jekyll and Hexo
 - [ ] T209. Preview on Jekyll and Hexo
 - [ ] T208. New post on Jekyll and Hexo

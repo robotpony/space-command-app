@@ -1612,7 +1612,8 @@ private struct SiteSection: View {
                     Text(site.system == .hugo ? "Blank runs the command above." : "Blank runs \(site.system.title)'s own server, found through your login shell.")
                         .font(SettingsType.note)
                 }
-            } else if let library {
+            }
+            if site.isChosen, let library {
                 // How to undo Treat as Blog, where it's kept (question 150).
                 if library.snapshot?.configBlogs.contains(site.ref) == true {
                     LabeledContent("Kept in") {

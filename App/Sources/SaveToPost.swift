@@ -51,7 +51,7 @@ extension ClipboardController {
     static func defaultRule(_ site: HugoSite) -> String {
         switch site.system {
         case .hugo: PostImages.hugoDefault
-        case .markdown: PostImages.markdownDefault
+        case .markdown, .eleventy: PostImages.markdownDefault
         case .jekyll: PostImages.jekyllDefault
         case .hexo: site.postAssets ? "" : PostImages.hexoDefault
         }

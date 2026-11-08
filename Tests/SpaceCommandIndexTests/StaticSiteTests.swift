@@ -83,4 +83,39 @@ import SpaceCommandCore
         #expect(sites.first { $0.ref.path == "blog" }?.system == .hexo)
         #expect(!sites.contains { $0.ref.path == "other" })
     }
+
+    @Test func eleventy() async throws {
+        let tree = try world()
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        var snapshot = try await index.snapshot()
+        // The folder its data file tags `posts` is the blog, named for the site.
+        let site = try #require(snapshot.sites.first { $0.ref.path == "eleventy-site/content/blog" })
+        #expect(site.system == .eleventy)
+        #expect(site.name == "eleventy-site")
+        #expect(site.buildRef.path == "eleventy-site")
+        #expect(site.outputDir == "_site")
+        #expect(site.baseURL?.absoluteString == "https://eleventy.example/")
+        let byTitle = Dictionary(site.posts.map { ($0.title, $0) }, uniquingKeysWith: { a, _ in a })
+        #expect(Set(byTitle.keys) == ["First loaf", "Rye week", "Sidebars, revisited", "Held back", "Custom page"])
+        #expect(byTitle["Sidebars, revisited"]?.isDraft == true)
+        #expect(byTitle["Sidebars, revisited"]?.note == "the second half")
+        #expect(byTitle["Held back"]?.isDraft == true)
+        #expect(byTitle["First loaf"]?.pagePath == "blog/first-loaf/")
+        #expect(byTitle["Rye week"]?.pagePath == "blog/rye-week/")
+        #expect(byTitle["Custom page"]?.pagePath == "soup/")
+        // The other dated folder is offered, as a blog is.
+        #expect(snapshot.blogSuggestions.map(\.folder.path).contains("eleventy-site/content/notes"))
+
+        // Two dated folders and no tagged one: each offered; made a blog, it's Eleventy's.
+        #expect(!snapshot.sites.contains { $0.ref.path.hasPrefix("eleventy-two") })
+        #expect(Set(snapshot.blogSuggestions.map(\.folder.path)).isSuperset(of: ["eleventy-two/src/news", "eleventy-two/src/journal"]))
+        try await index.setBlog(RootPath(root: root, path: "eleventy-two/src/news"), true)
+        snapshot = try await index.snapshot()
+        let news = try #require(snapshot.sites.first { $0.ref.path == "eleventy-two/src/news" })
+        #expect(news.system == .eleventy)
+        #expect(news.chosenBlog)
+        #expect(news.buildRef.path == "eleventy-two")
+        #expect(news.posts.first?.pagePath == "news/2026-01-03-c/")
+    }
 }

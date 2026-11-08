@@ -43,6 +43,17 @@ public struct HugoSite: Hashable, Sendable {
     public var postsFolder: String?
     /// Jekyll's `permalink`, to make a post's page path again when it moves.
     public var permalink: String?
+    /// The folder the site builds from, when it isn't `ref`: an Eleventy
+    /// blog's site, which Preview runs in and Live looks under.
+    public var buildRoot: RootPath?
+    /// A blog you made one with Treat as Blog (or `.spacecommand.toml`),
+    /// rather than one found: it shows unless hidden, and Stop Treating as
+    /// Blog takes it back.
+    public var chosenBlog = false
+
+    public var buildRef: RootPath { buildRoot ?? ref }
+    /// Shown unless hidden, as a blog you chose or a plain one is.
+    public var isChosen: Bool { system == .markdown || chosenBlog }
 
     public var drafts: [Post] { posts.filter(\.isDraft) }
     public var published: [Post] { posts.filter { !$0.isDraft } }

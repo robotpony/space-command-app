@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.160.0 — 2026-11-07
+
+### Added
+
+- Eleventy sites are found by their config and listed on Posts. The blog is the folder its data file tags `posts`, or else the one folder of dated posts. When there are several, each is offered as a blog, and one you make a blog is the site's. Drafts are `draft: true` or `permalink: false`, Live reads the site's `_site/`, and View on site uses the address in `_data/metadata.json`.
+- Publish on Eleventy takes the draft off, removing `permalink: false` too, and fills in the date when there's none. Unpublish marks it `draft: true`, and New post goes beside the newest post.
+- ▶ Preview runs `npx @11ty/eleventy --serve` on a port of its own, which Settings › Sites can change.
+
+### Changed
+
+- A slow Jekyll, Hexo, or Eleventy preview's log names its own server, not Hugo.
+
 ## 0.159.0 — 2026-11-07
 
 ### Added
