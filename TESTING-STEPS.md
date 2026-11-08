@@ -254,6 +254,7 @@ Found on 0.161.1, the first launch after an update. Run `/debug` with your real 
 2. Nothing is drawn over or under the project's card: no text shows through it.
 3. Once caught up, a project with no posts says "No posts in <project>" below its card, clear of it.
 4. Relaunch without the flag and with a newer build, so the index catches up for longer: the same holds.
+5. Since 0.161.2, with `--hold-read 15` again, pick a project with no tasks on Tasks, then Today's Drafts and Stale with it picked: none says "Nothing to do here.", "No drafts." or "Nothing has gone stale." until the catch-up is done.
 
 ### T197. The panel waits at launch rather than asking for folders
 
@@ -1181,6 +1182,14 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 14. Start preview-site, then quit the app. `pgrep -fl "hugo server"`: none of the app's servers are left.
 
 ## Clipboard and Q&A
+
+### T219. An open image's tile fits the image
+
+Since 0.161.2. Any folders. Take three screenshots: a wide strip of the menu bar (⌘⇧4 across the screen, a few rows tall), an ordinary window, and a tall narrow one (a sidebar).
+
+1. Open each copy on Clipboard. Each picture runs the tile's width, or up to about 320 pt tall for the tall one, with no blank band above or below it.
+2. The time, Half Size, JPEG and the buttons sit right under the picture.
+3. Opening a tile never moves its picture up: the buttons below only move down.
 
 ### T211. Copy for Claude on file and image tiles
 

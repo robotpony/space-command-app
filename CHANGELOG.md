@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.161.2 — 2026-11-07
+
+### Fixed
+
+- While Space Command catches up at launch, a project with nothing on a tab no longer says "No posts in …", "Nothing to do here." and the like before it knows. On Posts, that line also showed through the project's card. It now waits until the catch-up is done, then sits below the card.
+
+### Changed
+
+- An open image on Clipboard is as tall as its shape needs, up to about a third of the panel, with no blank band above or below it.
+
 ## 0.161.1 — 2026-11-07
 
 ### Changed

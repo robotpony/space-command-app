@@ -218,16 +218,53 @@ struct MediaHeader: View {
         }
     }
 
-    private func thumbnail(_ image: ClipImage) -> some View {
+    @ViewBuilder private func thumbnail(_ image: ClipImage) -> some View {
+        if open {
+            OpenThumbnail(image: image)
+        } else {
+            picture(image)
+                .frame(maxHeight: 110, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    fileprivate static func picture(_ image: ClipImage) -> some View {
         Image(nsImage: image.thumbnail)
             .resizable()
             .interpolation(.high)
             .aspectRatio(contentMode: .fit)
             .clipShape(.rect(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.edge))
-            .frame(maxWidth: open ? .infinity : nil, maxHeight: open ? 320 : 110, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityLabel(image.kind)
+    }
+
+    private func picture(_ image: ClipImage) -> some View { Self.picture(image) }
+}
+
+/// An open image: as tall as its shape needs at the tile's width, up to
+/// 320 pt (question 21). A flexible frame took the whole 320 pt whatever
+/// the shape, leaving bands above and below. Opened, it's never shorter
+/// than closed (the closed thumbnail is at most its own height at that
+/// width), so the buttons under it only move down; a sliver of a banner
+/// keeps 48 pt, its picture at the top.
+private struct OpenThumbnail: View {
+    let image: ClipImage
+    @State private var width: CGFloat = 0
+
+    static let tallest: CGFloat = 320
+    static let shortest: CGFloat = 48
+
+    var body: some View {
+        let size = image.thumbnail.size
+        let ratio = size.width > 0 ? size.height / size.width : 1
+        // Its own height at the tile's width, kept between the two, and no
+        // taller than the picture itself would be at its own size.
+        let natural = width * ratio
+        let height = width == 0 ? Self.shortest : min(Self.tallest, max(Self.shortest, natural))
+        MediaHeader.picture(image)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: height, alignment: .topLeading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 }
 

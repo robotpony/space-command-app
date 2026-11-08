@@ -953,7 +953,8 @@ struct PostsView: View {
                             nested(in: ref, name: state.scope(of: .posts))
                         } else {
                             let entries = allEntries
-                            if entries.isEmpty && posts.hiddenSites.isEmpty && (posts.library.snapshot?.blogSuggestions.isEmpty ?? true) {
+                            if entries.isEmpty && posts.hiddenSites.isEmpty && (posts.library.snapshot?.blogSuggestions.isEmpty ?? true),
+                               !state.query.isEmpty || !posts.library.catchingUp {
                                 EmptyNote(text: state.query.isEmpty ? "No posts, notes or docs in your folders." : "Nothing matches.")
                             }
                             ForEach(entries) { entry in

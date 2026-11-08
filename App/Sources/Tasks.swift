@@ -2850,7 +2850,10 @@ struct TasksView: View {
                         case .stale:
                             staleBlocks(list, scope: scope, selection: selection)
                         case .all, .top, .new, .projects:
-                            if list.groups.isEmpty, list.quietGroups == 0, list.foldedGroups.isEmpty {
+                            // While catching up, last launch's lists can be short of
+                            // what this one finds: no "nothing here" note (T218).
+                            if list.groups.isEmpty, list.quietGroups == 0, list.foldedGroups.isEmpty,
+                               !search.isEmpty || !tasks.library.catchingUp {
                                 EmptyNote(text: !search.isEmpty ? "No matching tasks."
                                               : choice == .top ? "Nothing is #p0 or #p1."
                                               : choice == .new ? "Nothing new or changed since this morning."
@@ -2989,7 +2992,7 @@ struct TasksView: View {
         let groups = posts?.allDrafts(within: state.todayProject) ?? []
         if let posts, !groups.isEmpty {
             DraftCards(groups: groups, posts: posts, state: state)
-        } else {
+        } else if !tasks.library.catchingUp {
             EmptyNote(text: "No drafts.")
         }
     }
@@ -3006,7 +3009,8 @@ struct TasksView: View {
         let cold = posts?.allDrafts(within: project, before: TasksController.staleBefore()) ?? []
         let finished = tasks.todayFinished(within: project)
         let copies = clipboard?.oldCopies(in: project).count ?? 0
-        if stale.isEmpty, snoozed == nil, failed == nil, cold.isEmpty, finished.isEmpty, copies == 0 {
+        if stale.isEmpty, snoozed == nil, failed == nil, cold.isEmpty, finished.isEmpty, copies == 0,
+           !state.query.isEmpty || !tasks.library.catchingUp {
             EmptyNote(text: state.query.isEmpty ? "Nothing has gone stale." : "No matching tasks.")
         }
         if !stale.isEmpty {

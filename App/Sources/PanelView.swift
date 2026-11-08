@@ -753,14 +753,21 @@ struct PanelView: View {
                     } else if state.focusDetail != nil {
                         FocusDetail(state: state, tasks: tasks)
                     } else if state.pickMissing, let name = state.pickName {
-                        // A repo picked on Posts, say (question 56).
-                        Group {
+                        // A repo picked on Posts, say (question 56): its card,
+                        // then the note below it, stacked, not layered in the
+                        // ZStack (T218). While catching up, last launch's
+                        // lists may not have what this one finds, so no note:
+                        // the Catching up line says why it's quiet (T197).
+                        VStack(alignment: .leading, spacing: 12) {
                             if let project = state.cardProject {
                                 ProjectCard(project: project, state: state, tasks: tasks)
                                     .id(project)
                             }
-                            EmptyNote(text: state.tab.nothing(in: name))
+                            if !library.catchingUp {
+                                EmptyNote(text: state.tab.nothing(in: name))
+                            }
                         }
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
                     } else if state.tab.kind == .tasks {
                         TasksView(state: state, tasks: tasks, clipboard: clipboard)
                     } else if state.tab == .posts {

@@ -917,7 +917,10 @@ struct ProjectBoard: View {
                     let rows = all.filter { !quiet.contains($0.ref) }
                     let quietRows = all.filter { quiet.contains($0.ref) }
                     if all.isEmpty {
-                        EmptyNote(text: !state.query.isEmpty ? "No projects match." : "No projects yet.")
+                        // Not while catching up (T218): the projects may yet come.
+                        if !state.query.isEmpty || !tasks.library.catchingUp {
+                            EmptyNote(text: !state.query.isEmpty ? "No projects match." : "No projects yet.")
+                        }
                     } else {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(rows) { row in
