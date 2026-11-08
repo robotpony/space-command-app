@@ -146,6 +146,9 @@ The small, decided items from Phase 24, built beside the local testing (the user
 
 - [x] Done (squashed; 0.147.0–0.154.4; in full with `git show 420ad0e2:PLAN.md`): Projects as a filter, with four tabs (questions 131–134); a project's page showing what's next (0.149.0); renaming a project without its folder (0.151.0–0.153.0); Space Command for Claude Code, plugin 0.3.0 from its zip on the site (T190 passed 2026-11-05); answers sent straight to a session (0.152.0); the `CLAUDE.md` snippet for reveal links (`docs/help/tips.md`); and links that underline on hover (0.153.5, T189).
 - [x] Copy for Claude on Clipboard's file and image tiles (`docs/design/clipboard.md` › Copy for Claude) (0.159.0)
+- [ ] No second click on a tab, on every tab (`docs/design/panel.md` › No second click on a tab)
+- [ ] A click on a post opens its detail; the expanded row goes (`docs/design/posts.md` › A click on a post opens its detail)
+- [ ] The focus folds into the header, Sage with a star, when you're inside it (`docs/design/focus.md` › The focus folds into the header)
 
 ## Future
 
