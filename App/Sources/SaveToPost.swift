@@ -52,6 +52,8 @@ extension ClipboardController {
         switch site.system {
         case .hugo: PostImages.hugoDefault
         case .markdown, .eleventy: PostImages.markdownDefault
+        // Beside the post, in the collection's folder.
+        case .astro: ""
         case .jekyll: PostImages.jekyllDefault
         case .hexo: site.postAssets ? "" : PostImages.hexoDefault
         }

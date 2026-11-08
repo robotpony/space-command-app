@@ -51,6 +51,12 @@ public struct HugoSite: Hashable, Sendable {
     /// Blog takes it back.
     public var chosenBlog = false
 
+    /// An Astro collection whose posts keep `draft:`; one that doesn't has
+    /// no drafts, so every post goes live on the next build (question 9).
+    public var usesDraft = true
+    /// The date field Publish fills in: Astro's `pubDate`, or what the posts use.
+    public var dateKey = "date"
+
     public var buildRef: RootPath { buildRoot ?? ref }
     /// Shown unless hidden, as a blog you chose or a plain one is.
     public var isChosen: Bool { system == .markdown || chosenBlog }

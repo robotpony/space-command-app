@@ -41,3 +41,6 @@ mtime starter-timer/blog/source/_drafts 2
 # starter-timer/docs is an Eleventy site whose content/news is tagged posts, with
 # "What's coming in 0.5" a draft (draft: true) with a working_on: note.
 mtime starter-timer/docs/content/news/version-0-5.md 1
+# sourdough-book/companion is an Astro site with one collection, recipes, whose
+# "A starter from scratch" is a draft (draft: true) with a working_on: note.
+mtime sourdough-book/companion/src/content/recipes/a-starter-from-scratch.md 2

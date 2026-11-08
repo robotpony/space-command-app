@@ -85,6 +85,9 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T217. Preview on Astro
+- [ ] T216. Publish, Unpublish and New post on Astro
+- [ ] T215. Astro sites on Posts
 - [ ] T214. Preview on Eleventy
 - [ ] T213. Publish, Unpublish and New post on Eleventy
 - [ ] T212. Eleventy sites on Posts

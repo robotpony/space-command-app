@@ -89,7 +89,8 @@ struct RootScanner {
     var progress: ScanProgress?
 
     /// Text types the scanner reads, beyond any a custom format names.
-    static let textExtensions: Set<String> = ["md", "markdown", "txt"]
+    /// `mdx` since 0.161.0, for Astro's posts.
+    static let textExtensions: Set<String> = ["md", "markdown", "mdx", "txt"]
 
     func indexable(_ path: String, _ root: RootContext) -> Bool {
         let ext = (path as NSString).pathExtension.lowercased()
@@ -385,11 +386,13 @@ struct RootScanner {
         "_config.yml", "_config.yaml", "_config.toml", "_posts", "_drafts", "package.json", "scaffolds",
         // Eleventy's config (0.160.0).
         "eleventy.config.js", "eleventy.config.mjs", "eleventy.config.cjs", ".eleventy.js",
+        // Astro's (0.161.0).
+        "astro.config.mjs", "astro.config.ts", "astro.config.js", "astro.config.mts",
     ]
 
     /// Bumped when what's recorded about folders changes, so each root
-    /// walks once to record it (0.158.0: Jekyll's and Hexo's markers; 0.160.0: Eleventy's).
-    static let markersRevision = "markers-3"
+    /// walks once to record it (0.158.0: Jekyll's and Hexo's markers; 0.160.0: Eleventy's; 0.161.0: Astro's, and .mdx files).
+    static let markersRevision = "markers-4"
 
     static func isMarker(_ name: String) -> Bool {
         if exactMarkers.contains(name) { return true }

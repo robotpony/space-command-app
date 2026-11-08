@@ -83,7 +83,7 @@ extension PostsController {
     /// when the blog's posts are (question 154).
     func blogPostFile(_ title: String, in site: HugoSite) -> RootPath {
         // Jekyll's and Hexo's drafts folder, named from the title as `jekyll draft` and `hexo new draft` do.
-        if site.system.staticKind != nil, let drafts = site.draftsFolder {
+        if site.system.staticKind != nil || site.system == .astro, let drafts = site.draftsFolder {
             let stem = StaticBlog.fileStem(fromTitle: title)
             return RootPath(root: site.ref.root, path: drafts + "/" + (stem.isEmpty ? "untitled" : stem) + ".md")
         }
@@ -108,7 +108,10 @@ extension PostsController {
         let newest = site.posts.first.flatMap { url(of: $0.file) }
             .flatMap { (try? Data(contentsOf: $0)).flatMap { String(data: $0, encoding: .utf8) } }
         let text: String
-        if let kind = site.system.staticKind {
+        if site.system == .astro {
+            // Every field its newest post has (question 9).
+            text = Astro.newPost(title: title, newest: newest, day: Self.today(), dateKey: site.dateKey, usesDraft: site.usesDraft)
+        } else if let kind = site.system.staticKind {
             // Hexo's `scaffolds/draft.md`, when the site has one; nothing of Hexo runs.
             let scaffold = kind == .hexo
                 ? (try? Data(contentsOf: folderURL(of: site).appending(path: "scaffolds/draft.md"))).flatMap { String(data: $0, encoding: .utf8) }
@@ -340,7 +343,9 @@ struct BlogPostRow: View {
         let shown = Text(inside).font(Typeface.code(byMeta: true))
         EditCard(action: "New post in", destination: Text(site.name),
                  note: taken ? Text("\(shown) is already there.")
-                     : working ? Text("Creating \(shown)…") : Text("Makes \(shown) as a draft."),
+                     : working ? Text("Creating \(shown)…")
+                     // An Astro collection with no drafts publishes it on the next build (question 9).
+                     : site.usesDraft ? Text("Makes \(shown) as a draft.") : Text("Makes \(shown). It goes live on the next build."),
                  warns: taken, verb: "Create Post", canSubmit: ready,
                  cancel: { posts.composing = nil }, submit: { if ready { create(trimmed) } },
                  field: AnyView(CardField(text: $title, placeholder: "Title", focus: 0, label: "New post title in \(site.name)",

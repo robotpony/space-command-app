@@ -259,7 +259,7 @@ final class HugoPreview {
         do {
             try process.run()
             servers[folder] = process
-            warnIfStillStarting(folder, process, tool: Self.tool(of: command), eleventy: command.contains("eleventy"), log: log)
+            warnIfStillStarting(folder, process, tool: Self.tool(of: command), command: command, log: log)
         } catch {
             log.note("Couldn't run it: \(error.localizedDescription)")
             logs[folder] = nil
@@ -272,7 +272,7 @@ final class HugoPreview {
 
     /// A server still starting after a while says so in its log, in case the
     /// "Web Server is available at" line never comes.
-    private func warnIfStillStarting(_ folder: String, _ process: Process, tool: String, eleventy: Bool, log: PreviewLog) {
+    private func warnIfStillStarting(_ folder: String, _ process: Process, tool: String, command: String, log: PreviewLog) {
         Task {
             try? await Task.sleep(for: .seconds(Self.startWarning))
             guard servers[folder] === process, states[folder] == .starting else { return }
@@ -280,7 +280,8 @@ final class HugoPreview {
             let line = switch tool {
             case "hugo": "\"Web Server is available at\""
             case "bundle", "jekyll": "\"Server address:\""
-            case _ where eleventy: "\"Server at\""
+            case _ where command.contains("eleventy"): "\"Server at\""
+            case _ where command.contains("astro"): "where it's running (\"Local\")"
             default: "\"Hexo is running at\""
             }
             log.note("Still starting after \(Self.startWarning) s: \(tool) is running, but hasn't said \(line). ■ stops it.")
@@ -533,7 +534,7 @@ private final class LookupOutput: @unchecked Sendable {
 private final class ServerOutput: @unchecked Sendable {
     /// The address a server's line gives: Hugo's, Jekyll's, Hexo's or Eleventy's.
     static func serverAddress(in line: String) -> URL? {
-        HugoServer.address(in: line) ?? StaticBlog.address(in: line) ?? Eleventy.address(in: line)
+        HugoServer.address(in: line) ?? StaticBlog.address(in: line) ?? Eleventy.address(in: line) ?? Astro.address(in: line)
     }
 
     private let lock = NSLock()

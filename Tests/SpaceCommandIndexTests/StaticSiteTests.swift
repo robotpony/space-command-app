@@ -118,4 +118,38 @@ import SpaceCommandCore
         #expect(news.buildRef.path == "eleventy-two")
         #expect(news.posts.first?.pagePath == "news/2026-01-03-c/")
     }
+
+    @Test func astro() async throws {
+        let tree = try world()
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        var snapshot = try await index.snapshot()
+        let site = try #require(snapshot.sites.first { $0.ref.path == "astro-site/src/content/blog" })
+        #expect(site.system == .astro)
+        #expect(site.name == "astro-site")
+        #expect(site.buildRef.path == "astro-site")
+        #expect(site.outputDir == "dist")
+        #expect(site.baseURL?.absoluteString == "https://astro.example/")
+        #expect(site.usesDraft)
+        #expect(site.dateKey == "pubDate")
+        #expect(site.draftsFolder == "astro-site/src/content/blog")
+        let byTitle = Dictionary(site.posts.map { ($0.title, $0) }, uniquingKeysWith: { a, _ in a })
+        #expect(Set(byTitle.keys) == ["First post", "Using MDX", "Sidebars, revisited"])
+        #expect(byTitle["Sidebars, revisited"]?.isDraft == true)
+        #expect(byTitle["Sidebars, revisited"]?.note == "the second half")
+        #expect(byTitle["First post"]?.date == HealthCheck.date("2022-07-08"))
+        #expect(byTitle["First post"]?.pagePath == "blog/first-post/")
+        #expect(byTitle["Using MDX"]?.pagePath == "blog/using-mdx/")
+
+        // Two collections: each offered; made a blog, it's Astro's, with no drafts.
+        #expect(!snapshot.sites.contains { $0.ref.path.hasPrefix("astro-two") })
+        #expect(Set(snapshot.blogSuggestions.map(\.folder.path)).isSuperset(of: ["astro-two/src/content/blog", "astro-two/src/content/notes"]))
+        try await index.setBlog(RootPath(root: root, path: "astro-two/src/content/notes"), true)
+        snapshot = try await index.snapshot()
+        let notes = try #require(snapshot.sites.first { $0.ref.path == "astro-two/src/content/notes" })
+        #expect(notes.system == .astro)
+        #expect(notes.chosenBlog)
+        #expect(!notes.usesDraft)
+        #expect(notes.posts.first?.pagePath == "notes/two/")
+    }
 }

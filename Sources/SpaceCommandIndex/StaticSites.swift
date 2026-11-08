@@ -187,3 +187,84 @@ enum EleventyIndex {
         return site
     }
 }
+
+/// Astro sites: found by their config, with a blog per content collection
+/// of Markdown or MDX (docs/design/posts.md › Other blogging systems,
+/// questions 9 and 10).
+enum AstroIndex {
+    struct Root {
+        var ref: RootPath
+        var config: Astro.Config
+        var configFile: String
+        /// Its collections' folders, relative to the root, and how many posts each holds.
+        var collections: [(folder: String, posts: Int, dated: Int)]
+    }
+
+    static func roots(markers: [String: [String]], root: RootID, files: [FileRecord], read: (String) -> Data?) -> [Root] {
+        markers.sorted { $0.key < $1.key }.compactMap { path, own in
+            guard let configName = Astro.configs.first(where: own.contains) else { return nil }
+            let join = { (parts: [String]) in parts.filter { !$0.isEmpty }.joined(separator: "/") }
+            let text = read(join([path, configName])).flatMap(FileText.decode) ?? ""
+            // glob() loaders' folders, else every folder of src/content.
+            var defined: String?
+            for name in Astro.collectionConfigs where defined == nil {
+                defined = read(join([path, name])).flatMap(FileText.decode)
+            }
+            var folders = defined.map(Astro.globBases)?.map { join([path, $0]) } ?? []
+            let content = join([path, "src/content"]) + "/"
+            let posts = files.filter { $0.rootID == root && Astro.isPost($0.path) }
+            if folders.isEmpty {
+                folders = Array(Set(posts.compactMap { file -> String? in
+                    guard file.path.hasPrefix(content) else { return nil }
+                    let rest = file.path.dropFirst(content.count)
+                    guard let name = rest.split(separator: "/").first, rest.contains("/") else { return nil }
+                    return content + name
+                })).sorted()
+            }
+            let collections = folders.compactMap { folder -> (String, Int, Int)? in
+                let inside = posts.filter { $0.path.hasPrefix(folder + "/") }
+                guard !inside.isEmpty else { return nil }
+                return (folder, inside.count, inside.count { Astro.day(fields: $0.post?.fields, date: $0.post?.date) != nil })
+            }
+            return Root(ref: RootPath(root: root, path: path), config: Astro.Config(text: text), configFile: configName,
+                        collections: collections)
+        }
+    }
+
+    /// A collection's posts, newest first, as the official template keeps them.
+    static func site(_ ref: RootPath, in root: Root, name: String, nestedIn: RootPath?, chosen: Bool, files: [FileRecord],
+                     read: (String) -> Data?) -> HugoSite {
+        let prefix = ref.path.isEmpty ? "" : ref.path + "/"
+        let members = files.filter { $0.rootID == ref.root && $0.path.hasPrefix(prefix) && Astro.isPost($0.path) }
+        // The fields the newest posts write, read from their front matter:
+        // whether they keep `draft:`, and which date field.
+        let keys = members.sorted { $0.mtime > $1.mtime }.prefix(30).map { file -> Set<String> in
+            guard let data = read(file.path), let text = FileText.decode(data),
+                  let frontMatter = FrontMatter(MarkdownDocument(text)) else { return [] }
+            return Set(frontMatter.fields.map(\.key))
+        }
+        let usesDraft = keys.contains { $0.contains("draft") }
+        let posts = members.map { file -> Post in
+            let facts = file.post
+            let modified = Date(timeIntervalSince1970: file.mtime)
+            let day = Astro.day(fields: facts?.fields, date: facts?.date) ?? MarkdownBlog.namedDay(file.path)
+            let draft = facts?.draft == true
+            let inside = String(file.path.dropFirst(prefix.count))
+            return Post(file: file.rootPath, title: facts?.title ?? BlogIndex.title(from: file.path),
+                        date: day.flatMap(HealthCheck.date) ?? Calendar.current.startOfDay(for: modified),
+                        isDraft: draft, note: draft ? facts?.note : nil, section: nil,
+                        pagePath: Astro.pagePath(collection: ref.path, inside: inside, slug: facts?.fields?["slug"]),
+                        modified: modified, titleFocus: facts?.titleFocus == true)
+        }
+        var site = HugoSite(ref: ref, name: name, nestedIn: nestedIn, contentDir: "", configFile: root.configFile,
+                            baseURL: root.config.address, posts: posts.sorted(by: PostIndex.newestFirst), system: .astro)
+        site.chosenBlog = chosen
+        site.outputDir = root.config.outDir
+        site.staticDir = "public"
+        site.buildRoot = root.ref == ref ? nil : root.ref
+        site.draftsFolder = ref.path
+        site.usesDraft = usesDraft
+        site.dateKey = Astro.dateKey(Array(keys))
+        return site
+    }
+}

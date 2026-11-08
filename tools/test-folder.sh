@@ -216,6 +216,30 @@ for d in 01 02 03; do
 done
 git -C "$S" init -q
 
+# astro-site: an Astro site whose one collection (src/content/blog, from its
+# content.config.ts) has an .md post dated "Jul 08 2022", an .mdx post, a
+# draft: true draft, and a built page in dist/; astro-two has two
+# collections with no draft field, so each is offered and its posts have
+# no drafts (0.161.0, T215–T217).
+S="$T/astro-site"
+mkdir -p "$S/src/content/blog" "$S/src/content/authors" "$S/dist/blog/first-post"
+printf "import { defineConfig } from 'astro/config';\n\nexport default defineConfig({\n\tsite: 'https://astro.example',\n});\n" > "$S/astro.config.mjs"
+printf "import { defineCollection, z } from 'astro:content';\nimport { glob } from 'astro/loaders';\n\nconst blog = defineCollection({\n\tloader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),\n});\n\nexport const collections = { blog };\n" > "$S/src/content.config.ts"
+printf -- "---\ntitle: 'First post'\ndescription: 'Lorem ipsum'\npubDate: 'Jul 08 2022'\nheroImage: '../../assets/hero.jpg'\ntags: [bread]\n---\n\nThe first.\n" > "$S/src/content/blog/first-post.md"
+printf -- "---\ntitle: 'Using MDX'\ndescription: 'An MDX post'\npubDate: 'Jun 01 2024'\ndraft: false\n---\n\n<Note>An MDX post.</Note>\n" > "$S/src/content/blog/using-mdx.mdx"
+printf -- "---\ntitle: 'Sidebars, revisited'\ndescription: ''\npubDate: 'Nov 01 2026'\ndraft: true\nworking_on: the second half\n---\n\nA draft.\n" > "$S/src/content/blog/sidebars-revisited.md"
+printf '{ "name": "B" }\n' > "$S/src/content/authors/b.json"
+printf '<!doctype html><title>First post</title>\n' > "$S/dist/blog/first-post/index.html"
+printf 'dist/\nnode_modules/\n' > "$S/.gitignore"
+git -C "$S" init -q
+
+S="$T/astro-two"
+mkdir -p "$S/src/content/blog" "$S/src/content/notes"
+printf 'import { defineConfig } from "astro/config";\nexport default defineConfig({});\n' > "$S/astro.config.ts"
+printf -- '---\ntitle: One\npubDate: 2026-01-01\n---\n' > "$S/src/content/blog/one.md"
+printf -- '---\ntitle: Two\npubDate: 2026-01-02\n---\n' > "$S/src/content/notes/two.md"
+git -C "$S" init -q
+
 # A small PNG at 2× (144 dpi), as a Retina screenshot is, to copy from Finder.
 mkdir -p "$T/clipboard"
 python3 - "$T/clipboard/retina-shot.png" <<'PY'
@@ -1489,6 +1513,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 - Jekyll and Hexo (0.158.0): \`jekyll-site\` has posts (one in a category folder, one held back with \`published: false\`), a draft with a note, and a built page in \`_site/\`; \`hexo-site\` keeps each post's images in an asset folder beside it and has a draft scaffold. Steps are in TESTING-STEPS.md's T206–T210.
+- Astro (0.161.0): \`astro-site\` has one collection with an MDX post, a draft and a built page; \`astro-two\` has two collections without drafts. Steps are in TESTING-STEPS.md's T215–T217.
 - Eleventy (0.160.0): \`eleventy-site\`'s \`content/blog\` is tagged posts, with two kinds of draft, a folder post and a built page; \`eleventy-two\` has two dated folders to offer. Steps are in TESTING-STEPS.md's T212–T214.
 - Copy for Claude (0.159.0): \`clipboard/\` has a screenshot named as macOS names one and \`Meeting notes (draft).txt\`, to copy in Finder. Steps are in TESTING-STEPS.md's T211.
 - Images and Save to Post (0.157.0): \`save-to-post\` is a site of page bundles with a bundle draft and a single-file draft; \`clipboard/retina-shot.png\` is a 2× PNG to copy from Finder or open and copy. Steps are in TESTING-STEPS.md's T200–T204.

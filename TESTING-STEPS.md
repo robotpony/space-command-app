@@ -795,6 +795,36 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T215. Astro sites on Posts
+
+Since 0.161.0. Run `/reset-tests`, then `/debug`, in `~/projects/test/astro-site/` and `astro-two/`.
+
+1. Posts › All sites lists astro-site, its posts from `src/content/blog`, the one collection its `content.config.ts` names.
+2. Its draft is Sidebars, revisited, with "the second half" as its note. Its posts are Using MDX (an `.mdx` file) and First post, dated Jul 8th, 2022 from `pubDate: 'Jul 08 2022'`.
+3. First post reads Live, since `dist/blog/first-post/index.html` is there. Right-click it: View on site opens https://astro.example/blog/first-post/.
+4. All posts offers two cards for astro-two, `src/content/blog` and `src/content/notes`. Treat as Blog on notes: it's listed as a site, and Settings › Sites names its System Astro.
+5. Settings › Sites: astro-site's New posts reads `src/content/blog/`, and Preview's grey text is `npx astro dev`.
+6. In the demo world with the help overlay, sourdough-book's Posts scope offers its companion site's recipes ("… is an Astro site inside sourdough-book") beside its Jekyll site. Show Posts lists "A starter from scratch" as a draft, with "day five's photos" as its note.
+
+### T216. Publish, Unpublish and New post on Astro
+
+Since 0.161.0. After T215. Watch each file in your editor.
+
+1. Publish Sidebars, revisited: `draft: true` becomes `draft: false`, and its `pubDate` stays. ⌘Z puts it back.
+2. Unpublish First post: it gets `draft: true`. ⌘Z puts it back.
+3. On astro-two's notes, Unpublish Two: it says the collection has no drafts, so the next build publishes it anyway, and nothing changes.
+4. On astro-site, click + and type "Pantry list": the row says it makes `src/content/blog/pantry-list.md` as a draft. Press Return: it has every field Sidebars, revisited has, with the title filled in, today as `pubDate`, `draft: true`, and `description: ""`.
+5. On astro-two's notes, the + row says it goes live on the next build, and the new post has no `draft:`.
+6. ⌘Z takes each new post away.
+
+### T217. Preview on Astro
+
+Since 0.161.0. After T215. Needs Node, then `npm create astro@latest`'s packages (`npm install astro` in astro-site). Step 1 also works without them.
+
+1. Without Node: ▶ says "Preview needs npx", with `brew install node`.
+2. With Astro: ▶ on astro-site pulses "starting", then shows `● :<port>`, its own port rather than 4321 if that's taken. Preview on Sidebars, revisited opens /blog/sidebars-revisited/.
+3. Quit the app: `pgrep -fl "astro dev"` shows none of its servers left.
+
 ### T212. Eleventy sites on Posts
 
 Since 0.160.0. Run `/reset-tests`, then `/debug`, in `~/projects/test/eleventy-site/` and `eleventy-two/`.

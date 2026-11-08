@@ -2,5 +2,5 @@
 /// No file or network I/O happens here; the index reads, the writer writes.
 public enum SpaceCommandCore {
     /// Kept in step with the top entry of `CHANGELOG.md` and `MARKETING_VERSION` in `project.yml`.
-    public static let version = "0.160.0"
+    public static let version = "0.161.0"
 }

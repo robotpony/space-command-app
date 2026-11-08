@@ -1,0 +1,9 @@
+---
+title: 'Using MDX'
+pubDate: 'Jun 01 2024'
+draft: false
+---
+
+import Note from '../../components/Note.astro';
+
+<Note>An MDX post.</Note>

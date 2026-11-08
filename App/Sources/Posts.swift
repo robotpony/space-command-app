@@ -483,6 +483,7 @@ final class PostsController {
 
     static func defaultPreviewCommand(for site: HugoSite, folder: String) -> String {
         if site.system == .eleventy { return Eleventy.previewCommand }
+        if site.system == .astro { return Astro.previewCommand }
         guard let kind = site.system.staticKind else { return Preferences.shared.previewCommand }
         let gemfile = FileManager.default.fileExists(atPath: folder + "/Gemfile")
         return StaticBlog.previewCommand(kind: kind, hasGemfile: gemfile)
@@ -742,8 +743,19 @@ final class PostsController {
     /// the day filled in on Publish (question 153).
     private func change(for post: Post) -> FileChange.Kind {
         guard let site = sites.first(where: { $0.posts.contains { $0.file == post.file } }),
-              site.system == .markdown || site.system == .eleventy else {
+              site.system == .markdown || site.system == .eleventy || site.system == .astro else {
             return post.isDraft ? .publish : .unpublish
+        }
+        if site.system == .astro {
+            let day = Self.today()
+            let key = site.dateKey
+            if post.isDraft { return .edit { Astro.publish($0, day: day, dateKey: key) } }
+            // A collection without `draft:` has no drafts: its posts go live
+            // on every build, whatever the post says (question 9).
+            guard site.usesDraft else {
+                return .edit { _ in .failure(.notApplicable("This collection has no drafts, so the next build publishes it anyway.")) }
+            }
+            return .unpublish
         }
         if post.isDraft {
             let day = Self.today()
@@ -779,12 +791,15 @@ final class PostsController {
         tasks.forgetTakenOut(in: post.file)
         if let site = site(of: post), site.system.staticKind != nil { return move(post, in: site, endingFocus: true) }
         let file = post.file
-        let system = sites.first { $0.posts.contains { $0.file == file } }?.system
+        let site = sites.first { $0.posts.contains { $0.file == file } }
+        let system = site?.system
+        let dateKey = site?.dateKey ?? "pubDate"
         let day = Self.today()
         perform("Publish", file, .edit { text in
             let published = switch system {
             case .markdown?: MarkdownBlog.publish(text, day: day)
             case .eleventy?: Eleventy.publish(text, day: day)
+            case .astro?: Astro.publish(text, day: day, dateKey: dateKey)
             default: FrontMatterEditor.publish(text)
             }
             return published.map { FileFocus.removing(from: $0) ?? $0 }

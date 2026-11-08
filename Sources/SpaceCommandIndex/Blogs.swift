@@ -13,6 +13,8 @@ public enum SiteSystem: String, Hashable, Sendable, CaseIterable {
     case hexo
     /// A blog folder in an Eleventy site, with its build.
     case eleventy
+    /// A content collection of an Astro site, with its build.
+    case astro
 
     public var title: String {
         switch self {
@@ -21,6 +23,7 @@ public enum SiteSystem: String, Hashable, Sendable, CaseIterable {
         case .jekyll: "Jekyll"
         case .hexo: "Hexo"
         case .eleventy: "Eleventy"
+        case .astro: "Astro"
         }
     }
 
@@ -29,6 +32,7 @@ public enum SiteSystem: String, Hashable, Sendable, CaseIterable {
         switch self {
         case .markdown: "a blog"
         case .eleventy: "an Eleventy site"
+        case .astro: "an Astro site"
         default: "a \(title) site"
         }
     }

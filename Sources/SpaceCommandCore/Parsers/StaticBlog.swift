@@ -270,6 +270,7 @@ public enum StaticBlog {
               let port = freePort() else { return command }
         if words.contains("jekyll") { return command + " --port \(port)" }
         if words.contains("hexo") { return command + " -p \(port)" }
+        if words.contains("astro") { return command + " --port \(port)" }
         if words.contains(where: { $0 == "@11ty/eleventy" || $0 == "eleventy" || $0.hasPrefix("@11ty/eleventy@") }) { return command + " --port=\(port)" }
         return command
     }

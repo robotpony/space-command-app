@@ -967,6 +967,29 @@ public actor IndexService {
                 }
             }
         }
+        // Astro sites (0.161.0): one content collection of Markdown or MDX is
+        // the blog; with several, each is offered, as a blog is (question 10).
+        var astroRoots: [AstroIndex.Root] = []
+        var astroOffers: [BlogSuggestion] = []
+        for grant in grants {
+            guard let context = live[grant.rootID]?.context else { continue }
+            let read = { (path: String) in try? Data(contentsOf: context.url.appending(path: path)) }
+            let markers = ProjectDetector.markersByFolder(folders.filter { $0.rootID == grant.rootID })
+            for root in AstroIndex.roots(markers: markers, root: grant.rootID, files: files, read: read)
+            where !snapshot.sites.contains(where: { $0.ref.contains(root.ref) || root.ref.contains($0.ref) }) {
+                astroRoots.append(root)
+                let own = name(root.ref)
+                let outer = IndexSnapshot.deepest(projectRefsForSites.filter { $0 != root.ref }, containing: root.ref)
+                let folderName = root.ref.path.isEmpty ? (grant.path as NSString).lastPathComponent : (root.ref.path as NSString).lastPathComponent
+                let siteName = own ?? outer.map { ProjectInfo.nestedName(folderName, at: root.ref.path, in: name($0) ?? folderName, at: $0.path) } ?? folderName
+                guard root.collections.count == 1, let only = root.collections.first else {
+                    astroOffers += root.collections.map { BlogSuggestion(folder: RootPath(root: grant.rootID, path: $0.folder), posts: $0.posts, dated: $0.dated) }
+                    continue
+                }
+                snapshot.sites.append(AstroIndex.site(RootPath(root: grant.rootID, path: only.folder), in: root, name: siteName,
+                                                      nestedIn: own == nil ? outer : nil, chosen: false, files: files, read: read))
+            }
+        }
         // Plain Markdown blogs (question 150): those you made one, or a root's
         // `.spacecommand.toml` names, each a site of its own; the rest of the
         // folders that look like one are offered.
@@ -984,6 +1007,12 @@ public actor IndexService {
             let folderName = blog.path.isEmpty ? (grants.first { $0.rootID == blog.root }.map { ($0.path as NSString).lastPathComponent } ?? "")
                 : (blog.path as NSString).lastPathComponent
             let title = own ?? outer.map { ProjectInfo.nestedName(folderName, at: blog.path, in: name($0) ?? folderName, at: $0.path) } ?? folderName
+            // A collection of an Astro site you made a blog is that site's.
+            if let root = astroRoots.first(where: { $0.ref.contains(blog) }), let context = live[blog.root]?.context {
+                snapshot.sites.append(AstroIndex.site(blog, in: root, name: title, nestedIn: own == nil ? outer : nil, chosen: true,
+                                                      files: files, read: { try? Data(contentsOf: context.url.appending(path: $0)) }))
+                continue
+            }
             // A folder of an Eleventy site you made a blog is that site's.
             if let root = eleventyRoots.first(where: { $0.ref.contains(blog) }) {
                 snapshot.sites.append(EleventyIndex.site(blog, in: root, name: title, nestedIn: own == nil ? outer : nil,
@@ -994,7 +1023,10 @@ public actor IndexService {
         }
         let dismissedBlogs = Set(dismissed.filter { $0.kind == BlogSuggestion.dismissalKind }.map { RootPath(root: $0.rootID, path: $0.path) })
         for grant in grants {
-            for found in BlogIndex.candidates(files, root: grant.rootID, sites: hugoSites) where !chosenBlogs.contains(found.folder) {
+            let astro = astroOffers.filter { $0.folder.root == grant.rootID }
+            let general = BlogIndex.candidates(files, root: grant.rootID, sites: hugoSites)
+                .filter { found in !astro.contains { $0.folder == found.folder } }
+            for found in (astro + general).sorted(by: { $0.folder < $1.folder }) where !chosenBlogs.contains(found.folder) {
                 if dismissedBlogs.contains(found.folder) { snapshot.hidden.blogSuggestions.append(found) } else { snapshot.blogSuggestions.append(found) }
             }
         }

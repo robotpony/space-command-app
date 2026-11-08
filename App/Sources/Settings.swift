@@ -1580,10 +1580,10 @@ private struct SiteSection: View {
                     Text("New posts")
                     Text(HugoNewPost.summary(PostsController.sections(of: site), layout: layout)).font(SettingsType.note)
                 }
-            } else if site.system.staticKind != nil {
+            } else if site.system.staticKind != nil || site.system == .astro {
                 LabeledContent("New posts") {
-                    // The drafts folder, inside the site.
-                    Text((site.draftsFolder ?? "_drafts").dropFirst(site.ref.path.isEmpty ? 0 : site.ref.path.count + 1) + "/")
+                    // The drafts folder (Astro's, the collection's), inside the site.
+                    Text((site.draftsFolder ?? "_drafts").dropFirst(site.buildRef.path.isEmpty ? 0 : site.buildRef.path.count + 1) + "/")
                         .font(SettingsType.mono)
                 }
             } else {

@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.161.0 — 2026-11-07
+
+### Added
+
+- Astro sites are found by their config and listed on Posts. A content collection of Markdown or MDX posts is the blog, and when there are several, each is offered as a blog. Dates come from `pubDate` (written "Jul 08 2022" too), then `date`. Live reads the site's `dist/`, and View on site uses its `site:`.
+- Publish on Astro sets `draft: false`, and Unpublish sets `draft: true`. A collection whose posts have no `draft:` has no drafts, so Unpublish says the next build publishes the post anyway.
+- New post on Astro writes into the collection's folder, with every field its newest post has, so a strict schema still finds each one. Where the collection has no drafts, the row says the post goes live on the next build.
+- ▶ Preview runs `npx astro dev` on a port of its own, which Settings › Sites can change.
+- MDX files are read like Markdown, so their tasks and tags show too.
+
 ## 0.160.0 — 2026-11-07
 
 ### Added
