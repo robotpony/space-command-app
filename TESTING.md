@@ -26,6 +26,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### First run and the panel
 
+- [ ] T226. The stoplights show in dark mode #p0
 - [ ] T220. A click on the open tab does nothing
 - [x] T197. The panel waits at launch rather than asking for folders
 - [x] T191. The cut settings are gone, and what they did stays

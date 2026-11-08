@@ -232,6 +232,15 @@ Since 0.69.1. This writes to the file.
 
 ## First run and the panel
 
+### T226. The stoplights show in dark mode
+
+From the fix's version. `/debug`, your own folders, Window buttons on (Settings › Appearance).
+
+1. In dark mode, click another app so the panel isn't key: the red and green lights read as grey dots, clearly visible against the header.
+2. Hover them: they colour and show their glyphs, as in any window.
+3. Click the panel: they're red and green.
+4. Repeat in light mode: the grey dots are visible there too.
+
 ### T220. A click on the open tab does nothing
 
 Since 0.162.0. `/debug`, your own folders.
