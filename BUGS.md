@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- **While catching up at launch, Posts says "No posts in <project>" over the project's card, for about 5 s** (0.161.1, the user, 2026-11-07). T218.
 
 ## Fixed
 

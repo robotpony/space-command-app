@@ -246,6 +246,15 @@ Since 0.155.0. Run `/debug` and test on your own copy.
 8. Since 0.155.1: Settings › Appearance › Dates has only Format. Its menu lists each format twice, with "· relative within 30 days" and without, in four groups. Pick "2026-09-04": Posts' dates all read as 2026-09-04, none as "3 days ago". Pick "Sep 4th, 2026 · relative within 30 days" again: recent dates read as "3 days ago".
 9. Search Settings for "relative dates": it finds Format. Search for "filter bar", "fewer animations", "window buttons", "docs may be out of date" and "markdown styles": none of them is found. "Latest copy" finds it under General.
 
+### T218. Posts while catching up at launch
+
+Found on 0.161.1, the first launch after an update. Run `/debug` with your real folders granted, with a project that has no posts (b❤2c) picked on Posts.
+
+1. Quit and relaunch with `--hold-read 15` (`tools/debug.sh -- --hold-read 15`). While "Catching up · N folders" shows, Posts shows the project's card and last launch's posts, dimmed, or the wait, never "No posts in <project>".
+2. Nothing is drawn over or under the project's card: no text shows through it.
+3. Once caught up, a project with no posts says "No posts in <project>" below its card, clear of it.
+4. Relaunch without the flag and with a newer build, so the index catches up for longer: the same holds.
+
 ### T197. The panel waits at launch rather than asking for folders
 
 Since the fix for the launch wait (`docs/design/panel.md` › The panel at launch). Run `/debug` with your real folders granted.
