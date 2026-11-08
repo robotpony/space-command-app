@@ -6,7 +6,7 @@ Space Command keeps one thing in front of you and the rest out of the way. It as
 
 `#focus` marks what you're working on now. A project can hold several, as a queue. Its focus card shows one at a time, with "1 of 5" when others wait behind it. Ones you place from the panel keep their place. Others come in this order: one set today first, then the highest priority, then the most recently changed file.
 
-The focus card leads every tab and stays put at the top while the list scrolls under it. The focus also shows as a row in its own section, with its `#focus` tag, so you see it in context. Ticking it there is the same as ticking the card. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and on Today and Tasks its group leads the list.
+The focus card leads every tab and stays put at the top while the list scrolls under it, except when you're inside the focus, where it folds into the header (see [Inside the focus](#inside-the-focus)). The focus also shows as a row in its own section, with its `#focus` tag, so you see it in context. Ticking it there is the same as ticking the card. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and on Today and Tasks its group leads the list.
 
 ![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3" between ‹ and ›, with the project's card and the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus "The focus card leads, and the focus shows in its list too.")
 
@@ -47,6 +47,16 @@ To open the focus in your editor, at its line:
 2. Click the focus's title on the card in full.
 
 Click the header's title, or ‹, to go back.
+
+### Inside the focus
+
+When what's in view is the focus itself, the card would only repeat it, so it folds into the header: the title turns the focus's green, with a green star after it, as in "starter-timer · Focus ★". You're inside the focus:
+
+- In the focus's own detail.
+- In a post's detail, when the post is the focus, holds it, or is on a site that's the focus.
+- With a focused project picked on Today or Tasks.
+
+Go anywhere else and the card comes back. The `#p0`s as the focus never fold, since they aren't in one place.
 
 ### Setting a focus
 

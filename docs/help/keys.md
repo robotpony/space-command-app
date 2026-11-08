@@ -67,7 +67,7 @@ Click the title at the top of the panel to pick a project. The picker opens with
 | Key | Does |
 | --- | --- |
 | Type | Narrow the list to the projects whose names match |
-| <kbd>↑</kbd> <kbd>↓</kbd> | Move through All, Recent, and the projects |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move through All, Today, and the projects |
 | <kbd>Return</kbd> | Pick the one marked |
 | <kbd>Esc</kbd> | Close the picker without changing the pick |
 
@@ -87,8 +87,6 @@ You can click too:
 - The magnifier opens search, over the choices.
 - Search's ⓧ clears it and folds it back.
 - The small faint ⓧ at the bar's right end hides the bar.
-
-With the bar hidden, clicking the tab you're on still steps through its choices. A click that steps on from **All** brings the bar back, so you can see where you are. Hide it again, and it stays hidden as you keep clicking, until you come round to **All** and step on from it.
 
 The bar stays as you left it, after you quit too. **Settings › Advanced › Reset the panel** brings it back. While it's hidden, the title still names the choice, as in "All tasks · Ideas".
 

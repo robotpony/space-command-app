@@ -26,9 +26,8 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Open About | Choose **About Space Command** from the ⋮. |
 | Open these help pages | Click the ⋮, and choose **Space Command Help**. |
 | Switch tabs | Click the tab, or press <kbd>⌘1</kbd> to <kbd>⌘4</kbd>: Today, Tasks, Posts, and Clipboard. |
-| Pick a project | Click the title, then type part of its name, or choose it from Recent or its folder. Press <kbd>⌥⌘1</kbd> for All. |
+| Pick a project | Click the title, then type part of its name, or choose it from Today or its folder. Press <kbd>⌥⌘1</kbd> for All. |
 | See a project's menu | Right-click the title. |
-| Step through a tab's filter bar | Click the tab you're on. Each click picks the next choice, then back to **All**. The tooltip names the next one. |
 | Show tasks or ideas, drafts or published posts, or links or saved references | Click a choice in the filter bar, under the header. |
 | Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet**. |
@@ -84,7 +83,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 
 | To | Do this |
 | --- | --- |
-| See a post's opening paragraph and note | Click the post. |
+| See a post on its own, with its tasks and note | Click the post. ‹ comes back. |
 | Open a post in your editor | Double-click it. |
 | Open a note or doc in your editor | Click it. |
 | Publish or unpublish a post | Right-click it. |

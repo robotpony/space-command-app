@@ -1,6 +1,6 @@
 # Tasks and ideas
 
-Space Command finds tasks and ideas in the Markdown and text files you already keep. They're tags in your own files, so they sync, diff, and travel with everything else. This page covers the tags, the Tasks tab, and what happens to your files when you change an item.
+Space Command finds tasks and ideas in the Markdown (MDX included) and text files you already keep. They're tags in your own files, so they sync, diff, and travel with everything else. This page covers the tags, the Tasks tab, and what happens to your files when you change an item.
 
 ## Where tasks come from
 
@@ -169,7 +169,7 @@ The title at the top of the panel names the project you're in, or what All is on
 2. Type part of the project's name, or find it in the list.
 3. Click it, or press <kbd>Return</kbd>.
 
-The picker lists All first, named for the tab you're on, such as **All tasks** or **All posts**, then **All projects**, which opens the [projects board](projects.md#the-projects-board) on Today, then **Recent**, the last five you picked, then each folder's projects, with their health dot, kind (repo, vault, site, or folder), and activity bars. A folder that's itself a project has no heading: its row leads the group, with the projects inside it indented under it. An indented project reads its path inside its parent, such as "themes/fugu", while search and **Recent** show its full name. With [Quiet](focus.md#quiet) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
+The picker lists All first, named for the tab you're on, such as **All tasks** or **All posts**, then **All projects**, which opens the [projects board](projects.md#the-projects-board) on Today, then **Today**, up to five of the projects All today lists, in the same order, the focus card's project first, then each folder's projects, with their health dot and activity bars. The project you're on isn't repeated under **Today**, and a ✓ marks it where its dot would be. **Settings › Tasks › Today** shapes both lists. A folder that's itself a project has no heading: its row leads the group, with the projects inside it indented under it. An indented project reads its path inside its parent, such as "themes/fugu", while search and **Today** show its full name. With [Quiet](focus.md#quiet) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
 
 The pick holds on every tab, and the project's [card](projects.md#a-projects-card) leads each one. With a project picked, Today shows [what's next](projects.md#whats-next) for it, Tasks lists only its tasks, Posts shows its site or docs, and Clipboard its copies. A tab with nothing for the project says so, such as "No posts in starter-timer."
 
@@ -225,7 +225,7 @@ Today's filter bar holds search, then five choices. Only the choice that's on sh
 
 ![Today with New picked, titled "All today · New". Under the focus card, starter-timer's Release lists "Feeding reminder fires twice after a time-zone change" with #p0 and "Write the download page", and its Later lists two more tasks added earlier, each with the time it was added.](shot:today-new "New: what you added or changed today, newest first.")
 
-The focus card leads every choice. The draft and latest-copy lines, the progress line, and the `#p0` card show only on **All**. Click the Today tab while you're on it to step through the choices, and anything but **All** shows in the title, as in "All today · Top".
+The focus card leads every choice. The draft and latest-copy lines, the progress line, and the `#p0` card show only on **All**. Anything but **All** shows in the title, as in "All today · Top".
 
 **Stale** reaches past Today's two days, to what's been untouched longer than **Settings › General › Projects › Stale after** (30 days, by default), by when each line last changed. It lists them in blocks, each with its action on its line:
 
@@ -258,8 +258,6 @@ On Tasks, the filter bar, under the header, holds search and what the list shows
 | **Bugs** | Items from `BUGS.md` or `ISSUES.md` |
 
 Plan, Tests, and Bugs narrow the list to one kind of file, tasks and ideas alike, and search looks only in those files. A file choice the project has no file for is greyed out. Tests show only under **All** and **Tests**, in every project, and the progress line doesn't count them.
-
-Click the Tasks tab while you're on it to step through the choices: **All**, **Tasks**, **Ideas**, then each file choice the project has. After the last, it goes back to **All**. The tab's tooltip names the next one.
 
 Anything but **All** shows in the title, as in "All tasks · Ideas" or "starter-timer · Bugs". The focus card still shows whatever you pick.
 

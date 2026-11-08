@@ -1,6 +1,6 @@
 # Clipboard
 
-**Text copied to the clipboard shows here, on any tab, while the panel is open.** The Clipboard tab doesn't need to be the one in front, but the panel must be showing. Copies made while the panel is hidden aren't listed, except the last one, which shows when you open the panel.
+**Text and images copied to the clipboard show here, on any tab, while the panel is open.** The Clipboard tab doesn't need to be the one in front, but the panel must be showing. Copies made while the panel is hidden aren't listed, except the last one, which shows when you open the panel.
 
 To keep every copy, with the panel open or closed:
 
@@ -12,7 +12,7 @@ Without Allow, nothing is watched while the panel is closed, since macOS would a
 
 Today shows your latest copy in one line under the focus card. Click it to open that copy on the Clipboard tab. Turn it off with **Settings › General › Projects › Latest copy**. [Quiet](focus.md#quiet) hides it too.
 
-The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out reflowed, rich text comes out as Markdown, and any copy can become a task or a saved reference.
+The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out reflowed, rich text comes out as Markdown, and any copy can become a task or a saved reference. Screenshots and images can go straight into a draft post (see [Images and files](#images-and-files)).
 
 Copies are kept in memory only, and gone when you quit, unless you save one as a reference.
 
@@ -172,6 +172,65 @@ To see your references, choose **Saved** in the filter bar. With a project picke
 
 **Settings › Clipboard › Save copies to** names a different file. It's never read for tasks. **Settings › Clipboard › All copies save to**, beside it, shows which folder All copies saves to, and changes it.
 
+## Images and files
+
+Screenshots and images you copy get a tile of their own, with a thumbnail. Its line says what it is ("Screenshot", or "Image" and the app it came from), with its size in pixels and bytes.
+
+Click the tile to open it:
+
+| Choice | Does |
+| --- | --- |
+| **Half Size** | Halves the image, as a Retina screenshot shows on screen. On by default for a screenshot |
+| **JPEG** | Makes it a JPEG, smaller, for photos |
+| **Save to Post…** | Saves it into a draft and copies the Markdown that shows it (see below) |
+| **Open** | Opens it in Preview |
+| **Copy for Claude** | Copies it where a Claude Code session can read it (see [Copy for Claude](#copy-for-claude)) |
+| **Copy** | Copies it, as Half Size and JPEG make it |
+
+Half Size and JPEG change only what's written or copied. The size in the tile's line follows them.
+
+Files copied in Finder are kept as their paths, as in "first.txt and 1 more". An open file's tile has **Copy for Claude** and **Copy**, and an image file's has a thumbnail, Half Size, JPEG, and **Save to Post…** too. Right-click it for **Reveal in Finder** and **Copy Path**, which copies one path a line. A file that's moved or been deleted since reads "Moved or deleted", and keeps only **Copy Path**.
+
+Images are kept on this Mac only, while their copies are listed, and gone when you quit, as other copies are. One over 20 MB isn't kept, and its tile says "Too large to keep". To keep images out of the list altogether, turn off **Settings › Clipboard › Keep images**.
+
+### Saving an image to a post
+
+To put an image in a draft:
+
+1. Open the image's tile.
+2. Click **Save to Post…**.
+3. Pick the draft on the card's first line, "Save to <post> ▾": the drafts are newest first, with your focus leading.
+4. Type alt text, if you like, and change the file name if you want another.
+5. Click **Save to Post**, or press <kbd>Return</kbd>.
+
+The line under the fields names the file before anything is written, and the Markdown it copies, as in "Saves static/images/rye-week/rye-week-1.png, where the site's posts keep theirs, and copies ![…](/images/rye-week/rye-week-1.png). ⌘Z removes the file." Once saved, the tile reads "✓ in <post>", and the Markdown arrives as your next copy, ready to paste. Press <kbd>⌘Z</kbd> to take the save back.
+
+**Save to Post…** shows in **All copies**, and in a project with a site that has drafts.
+
+The image goes where the site's own posts keep theirs, read from its newest posts' image links. With nothing to learn from, each system has its own place:
+
+| System | The image goes |
+| --- | --- |
+| **Hugo** | Beside a page bundle's `index.md`, or in `static/images/<post>/` for a single-file post |
+| **Jekyll** | `assets/images/<post>/` |
+| **Hexo** | In the post's own folder, when the site keeps assets with each post, or else `source/images/<post>/` |
+| **Eleventy** and a Markdown blog | `images/<post>/`, beside the post |
+| **Astro** | Beside the post, in its collection's folder |
+
+To set the place yourself, use **Images** in the site's group in **Settings › Sites** (see [Site settings](posts.md#site-settings)).
+
+On a Hugo site of page bundles, saving to a single-file post offers **Folder post**, ticked: `on-notebooks.md` becomes `on-notebooks/index.md`, with the image beside it. One <kbd>⌘Z</kbd> puts both back. Untick it to save the image in `static/images/<post>/` instead.
+
+Save to Post never uploads an image or runs a site's own scripts.
+
+### Copy for Claude
+
+A Claude Code session can't open files on your Desktop, or in Documents or Downloads, so a path you paste from there fails. **Copy for Claude** copies the file, or the image as Half Size and JPEG make it, to `/tmp/space-command/` under a plain name, such as `screenshot-2026-11-07-1425.png`, and puts that path on the clipboard. Paste it into the session.
+
+With several files, each is copied, and the clipboard gets one path a line. Nothing is written in your own folders, and the copies are cleared a day after you make them. It's on the right-click menu too, under **Copy**.
+
+Copy for Claude is in the direct download only.
+
 ## Answering questions
 
 A Claude session, or anything else, can ask you numbered questions. Copy the list, and you can answer it on the Clipboard tab, then paste your answers back. [Space Command for Claude Code](claude-code.md), a plugin, copies a session's questions for you, with the **␣⌘ Questions** line on top.
@@ -251,8 +310,6 @@ The Clipboard tab shows the copies of the project picked in the title, or every 
 
 A copy made while the panel is open belongs to the project picked when it's made, on whichever tab is open. On Posts, a post on its own files it under its site's project. A site that isn't a project files under the project it sits inside. With **All** picked, it goes to **All copies** only.
 
-Click the Clipboard tab while you're on it to step through the filter bar's choices, then back to **All**. The tab's tooltip names the next one.
-
 **Copy**, on a task's, heading's, project's, or post's right-click menu, files its copy under that item's project, whatever's in view (see [Copying from a menu](tasks.md#copying-from-a-menu)).
 
 With the panel closed, only a ␣⌘ line or an app's tag places a copy (see [Naming a copy's place](#naming-a-copys-place)). Any other copy goes to **All copies** only, as does one that waits for [access](#allowing-access) while the panel is closed. Every copy shows in **All copies** too.
@@ -280,7 +337,7 @@ The scope is either:
 - A name as the picker or Posts shows it, in any case, such as `w42`, or a project's folder name or earlier name (see [Earlier names](projects.md#earlier-names)).
 - A folder's path, such as `~/projects/sites/w42`. It goes to the deepest project holding that folder.
 
-A Hugo site that isn't a project has no place of its own: a copy naming it goes to the project it sits inside. Make the site a project (see [Projects](projects.md)) to give it its own.
+A site that isn't a project has no place of its own: a copy naming it goes to the project it sits inside. Make the site a project (see [Projects](projects.md)) to give it its own.
 
 A `␣⌘ Copy` line only files the copy. The tile doesn't show it, and **Copy** leaves it out, along with the blank lines after it. A `␣⌘ Questions` line stays, as it always has.
 

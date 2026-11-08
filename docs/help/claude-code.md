@@ -77,6 +77,10 @@ What the plugin tells a session becomes part of that session, under Claude Code'
 
 Run `/space-command:agent-map` in any session to copy a map of the sessions running on your Mac. See [Agent maps](clipboard.md#agent-maps).
 
+### Screenshots and files, from Space Command
+
+A session can't read files on your Desktop, or in Documents or Downloads. **Copy for Claude**, on an image's or a file's tile on the Clipboard tab, copies it to `/tmp/space-command/` and puts its path on the clipboard, ready to paste into the session. It works without the plugin too. See [Copy for Claude](clipboard.md#copy-for-claude).
+
 ## If the plugin stops loading
 
 To see the plugin's state, run this in Terminal:

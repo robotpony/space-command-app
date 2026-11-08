@@ -1,10 +1,10 @@
 # Posts
 
-The Posts tab lists your writing, drafts first: every Hugo site's posts, a [Markdown blog](#markdown-blogs)'s, a vault's notes, and a repo's docs (see [Notes and docs](#notes-and-docs)). It reads the front matter you already write, and changes a post only when you publish or unpublish it. It can also start a [new post](#new-post), and run a site's `hugo` server, to [preview](#preview) a post before it goes live.
+The Posts tab lists your writing, drafts first: the posts of every Hugo, [Jekyll, Hexo, Eleventy, and Astro](#jekyll-hexo-eleventy-and-astro) site, a [Markdown blog](#markdown-blogs)'s, a vault's notes, and a repo's docs (see [Notes and docs](#notes-and-docs)). It reads the front matter you already write, and changes a post only when you publish or unpublish it. It can also start a [new post](#new-post), and run the site's own server, to [preview](#preview) a post before it goes live.
 
 ## Which sites show
 
-A Hugo site that's a project shows its posts straight away, while **Settings › Sites › Show posts for Hugo sites** is on (the default, also set in the welcome). Turned off, each site waits on a dashed card until you show it, as a nested site does. Space Command reads its config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`.
+A Hugo site that's a project shows its posts straight away, while **Settings › Sites › Show posts for sites** is on (the default, also set in the welcome). Turned off, each site waits on a dashed card until you show it, as a nested site does. Space Command reads a Hugo site's config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`. Jekyll, Hexo, Eleventy, and Astro sites are found by their own config files (see [Finding the site](#finding-the-site)).
 
 A Hugo site inside another project, such as a theme's example site, waits on a dashed card with that project picked on Posts, such as "**exampleSite** is a Hugo site inside fugu".
 
@@ -65,8 +65,6 @@ The filter bar, under the header, picks which posts show. Each choice is an icon
 
 The bar shows only their icons, the marks rows carry (below); point at one for its name. Drafts, Live, and Published never overlap. Anything but **All** shows in the title, as in "w42 · Drafts", and it's kept while the bar is hidden. A site with nothing to show says "No drafts.", "No live drafts.", or "No published posts."
 
-Click the Posts tab while you're on it to step through the choices, then back to **All**. The tab's tooltip names the next one.
-
 | Pick | Shows |
 | --- | --- |
 | **All** | Each site's drafts, then its most recent posts (three), under Published. **More** opens the whole site. |
@@ -80,7 +78,7 @@ Each row's mark shows where the post stands:
 | The Sage ring with its lower half filled | A live draft: its page is built in the site's `public/` folder, ready to deploy |
 | A filled Oak dot | A published post |
 
-In **All**, live drafts have their own heading, **Live drafts**, above **Drafts**; each heading shows only when it has posts. **Live** in the filter bar lists them alone. Click a live draft, and its date line starts with "live". A local build you haven't deployed yet counts as live too, and the mark follows `public/` as it changes, so building the site updates it. Each row shows the post's section and date.
+In **All**, live drafts have their own heading, **Live drafts**, above **Drafts**; each heading shows only when it has posts. **Live** in the filter bar lists them alone. A live draft's detail reads **Live draft**. A local build you haven't deployed yet counts as live too, and the mark follows `public/` as it changes, so building the site updates it. Each row shows the post's section and date. A Jekyll, Hexo, Eleventy, or Astro site's build folder works the same way (see [Finding the site](#finding-the-site)).
 
 | To | Do this |
 | --- | --- |
@@ -126,7 +124,7 @@ A folder of posts you make a [blog](#markdown-blogs) leaves the notes and lists 
 
 ![The kitchen-notes vault on Posts. Under Drafts, "Proofing in the cold" with a hollow ring and its note, "needs Sunday's timings", then "Starter swap at the market", "who brings the jars". Under 2026, its other notes, each with a page mark, starting with "Weeknight meals".](shot:notes "A vault's notes, its drafts first.")
 
-A Hugo site inside the project you picked shows on Posts with it.
+A site inside the project you picked shows on Posts with it.
 
 | To | Do this |
 | --- | --- |
@@ -143,7 +141,7 @@ A folder of dated Markdown posts can be a blog: news, links, essays, or anything
 
 Space Command suggests a blog and never assumes one. When three or more of a folder's Markdown files, and over half of them, are dated, Posts shows a card such as "**news** looks like a blog", with its reason: "4 of its 5 Markdown files are dated, by date: or by their names."
 
-A file is dated when its front matter has `date:`, or its name starts with a date, as in `2026-09-04-three-soups.md`. A file named only by its date, such as a daily note `2026-09-04.md`, isn't. A blog holds the Markdown files in its folder, plus those one level down in year folders, such as `2026/`. Folders inside a Hugo site, ignored folders, and test folders are never suggested.
+A file is dated when its front matter has `date:`, or its name starts with a date, as in `2026-09-04-three-soups.md`. A file named only by its date, such as a daily note `2026-09-04.md`, isn't. A blog holds the Markdown files in its folder, plus those one level down in year folders, such as `2026/`. Folders inside a site, ignored folders, and test folders are never suggested.
 
 | To | Do this |
 | --- | --- |
@@ -180,24 +178,79 @@ Posts go newest first by `date:`, then by the date in the file's name, then by w
 
 It also adds `date:`, with today's date, when the post has none, making a front matter if there isn't one. **Unpublish** marks the post a draft the way the blog's other posts do, `draft: true` or `published: false`, with a front matter if it needs one. Press <kbd>⌘Z</kbd> to undo either. Publishing your focus asks first, as on a Hugo site (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)).
 
+## Jekyll, Hexo, Eleventy, and Astro
+
+Jekyll, Hexo, Eleventy, and Astro sites list on Posts as a Hugo site does: drafts first, live drafts, the years, the filter bar, new posts, the site's details, and Preview. Space Command reads the site's files and never runs the site's own code to learn about it.
+
+A site inside a project waits on a dashed card until you click **Show Posts**, as a nested Hugo site does. A Jekyll or Hexo folder on its own is a site on Posts, not a project; in a Git repo, the repo is a project as usual.
+
+### Finding the site
+
+| System | Found by | Its posts | Its drafts |
+| --- | --- | --- | --- |
+| **Jekyll** | `_config.yml` (or `.toml`) and a `_posts/` folder | Files in `_posts/`, or a category's `food/_posts/`, named by date, such as `2026-09-01-soup.md` | Files in `_drafts/` (a category's too), and any post with `published: false` |
+| **Hexo** | `_config.yml`, with `hexo` in `package.json` | `source/_posts/` | `source/_drafts/`, and any post with `published: false` |
+| **Eleventy** | `eleventy.config.js` (`.mjs`, `.cjs`) or `.eleventy.js` | The folder its data file tags `posts`, or else its one folder of dated posts | `draft: true` or `permalink: false` |
+| **Astro** | `astro.config.mjs` (`.ts`, `.js`, `.mts`) | A content collection of Markdown or MDX posts, in `src/content/` | `draft: true`, when the collection's posts use it |
+
+When an Eleventy or Astro site has several folders that could be its blog, each gets a card, as a [Markdown blog](#finding-a-blog) does, and the one you make a blog is the site's. An Astro collection's card says it's one of the site's collections. When two such folders share a name, each card says where it is, as in "notes in astro-two".
+
+A post's date comes from its front matter's `date:` (on Astro, `pubDate:` first, written as `2022-07-08` or `Jul 08 2022`), then the date in its file's name, then when the file last changed.
+
+A draft is a live draft once its page is in the site's build folder, and **View on site** opens the post on the live site:
+
+| System | Build folder | Live address |
+| --- | --- | --- |
+| **Jekyll** | `_site/` | `url` plus `baseurl`, from the config |
+| **Hexo** | `public/` | `url`, from the config |
+| **Eleventy** | `_site/` | `url`, in `_data/metadata.json` |
+| **Astro** | `dist/` | `site:` plus `base:`, from the config |
+
+Astro doesn't fix where a post's page goes, so Space Command assumes `<collection>/<post>/`, as Astro's blog template has it. A site that routes its posts another way may not read Live or View on site right.
+
+### Publishing on these sites
+
+| System | Publish | Unpublish |
+| --- | --- | --- |
+| **Jekyll** | Moves the draft from `_drafts/` into `_posts/`, with today's date in its name, as `jekyll publish` does | Moves the post back to `_drafts/`, without the date in its name |
+| **Hexo** | Moves the draft from `source/_drafts/` into `source/_posts/`, named as the config's `new_post_name` says, as `hexo publish` does. Its asset folder goes with it. | Moves it back to `source/_drafts/`, keeping its name |
+| **Eleventy** | Takes `draft: true` off, and a `permalink: false` line out, and fills in the date when there's none | Marks it `draft: true` |
+| **Astro** | Sets `draft: false`, and fills in the date when there's none | Sets `draft: true` |
+
+A Jekyll post in a category folder stays in its category: Unpublish moves `food/_posts/` to `food/_drafts/`, and Publish moves it back. A Jekyll post held back in `_posts/` with `published: false` publishes where it is, as `published: true`.
+
+An Astro collection whose posts have no `draft:` has no drafts: every post goes live on the next build. There, Unpublish changes nothing, and the row says "This collection has no drafts, so the next build publishes it anyway."
+
+Press <kbd>⌘Z</kbd> to undo either, file moves included. Publishing your focus, or a draft with open tasks, asks first (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)).
+
+### New posts on these sites
+
+| System | The new draft |
+| --- | --- |
+| **Jekyll** | In `_drafts/`, named from its title |
+| **Hexo** | In `source/_drafts/`, from the site's `scaffolds/draft.md` when it has one |
+| **Eleventy** | Beside the newest post |
+| **Astro** | In the collection's folder, with every field its newest post has, so a strict schema still finds each one: the title, today's date, and the rest left empty. It gets `draft: true` only when the collection keeps drafts; otherwise the row says the post goes live on the next build. |
+
+The line under the field names the whole path inside the site, as in "Makes src/content/blog/pantry-list.md". `hugo` never runs.
+
 ## Opening and publishing
 
 | To | Do this |
 | --- | --- |
-| See a post's opening paragraph, note, and date | Click the post. |
-| See a post's file | Click the post, then click its title. The **File** line shows its path. |
-| See a post on its own, with its tasks and front matter | Click the post, then click its title (see [A post on its own](#a-post-on-its-own)). |
+| See a post on its own, with its tasks, note, and front matter | Click the post (see [A post on its own](#a-post-on-its-own)). ‹ comes back. |
+| See a post's file | Click the post, then click its summary line. The **File** line shows its path. |
 | Open a post in your editor | Double-click the post, or click it and click **Edit**. |
-| Publish a draft | Click the draft, then click **Publish** (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)). |
+| Publish a draft | Click the draft, then click **Publish**, or right-click it and choose **Publish** (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)). |
 | Unpublish a post | Right-click the post, and choose **Unpublish**. |
-| See a post on your Mac, before it's live | Click the post, then click **Preview** (see [Preview](#preview)). Hugo sites only. |
-| See a post's live page | Click the post, then click **View on site**. Hugo sites only. |
+| See a post on your Mac, before it's live | Click the post, then click **Preview** (see [Preview](#preview)). Not on a Markdown blog. |
+| See a post's live page | Click the post, then click **View on site**. Not on a Markdown blog. |
 
-On a Hugo site, **Publish** sets `draft: false` in the post's front matter, and **Unpublish** sets `draft: true`. Press <kbd>⌘Z</kbd> to undo either. A blog's posts keep their own form (see [A blog's drafts and dates](#a-blogs-drafts-and-dates)).
+On a Hugo site, **Publish** sets `draft: false` in the post's front matter, and **Unpublish** sets `draft: true`. Press <kbd>⌘Z</kbd> to undo either. A blog's posts keep their own form (see [A blog's drafts and dates](#a-blogs-drafts-and-dates)), and Jekyll's and Hexo's drafts move between folders (see [Publishing on these sites](#publishing-on-these-sites)).
 
 **View on site** shows only when Hugo has built the post's page in the site's `public/` folder. Its address is the site's `baseURL` plus the post's path, with `slug:` replacing the last part and `url:` the whole path. A draft that's already built shows it too, and a post not built yet doesn't.
 
-An expanded draft shows **Focus**, **Edit**, **Preview**, and **Publish**. A published post shows **Edit**, **Preview**, and **View on site**, once its page is built.
+A draft's detail ends with **Focus**, **Edit**, **Preview**, and **Publish**. A published post's ends with **Edit**, **Preview**, and **View on site**, once its page is built.
 
 The right-click menu has **Publish** (or **Unpublish**) and **Focus**, then **Edit**, **Preview**, **View on site** once the page is built, **Open With**, and **Show in Finder**, then **Copy**, which copies the post's title and its live address, or its file's path while it's a draft. The copy is filed under the site on the Clipboard tab.
 
@@ -205,9 +258,9 @@ The right-click menu has **Publish** (or **Unpublish**) and **Focus**, then **Ed
 
 A post can hold its own tasks, written as in any note, such as `- [ ] Check the bake times #todo` or `(#todo find link)` in a sentence (see [Tasks and ideas](tasks.md#a-tagged-line)).
 
-A folded draft with open tasks shows a count beside its title, such as "☐ 3". Click the post to see them: "Tasks · 3 open" heads the list, in the order they're written, each with its `##` section and line under it, such as "Shaping · line 42".
+A draft with open tasks shows a count beside its title, such as "☐ 3". Click the post to see them in its detail: "Tasks · 3 open" heads them, grouped by their `##` sections, in the order they're written.
 
-![The crumb-notes.blog site with the draft "What a starter actually is" open. Its title reads "What a starter actually is →", with a focus chip. Under its opening line and date, "Tasks · 3 open" with a + lists each task as written: "Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." and "Photograph the jar at its peak #todo", both under The guests, and "Check the 1:5:5 ratio against chapter 3 #todo", under Feeding, each with its line. Below are the post's file, then Focused, Edit, Preview, and Publish.](shot:post-tasks "A draft with its tasks, as the focus.")
+![The draft "What a starter actually is" on its own, as the focus. "Tasks · 3 open" with a + lists each task as written: "Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." and "Photograph the jar at its peak #todo", both under The guests, and "Check the 1:5:5 ratio against chapter 3 #todo", under Feeding. Focused, Edit, and Publish sit at the foot.](shot:post-tasks "A draft with its tasks, as the focus.")
 
 | To | Do this |
 | --- | --- |
@@ -251,15 +304,17 @@ Publishing the focus always asks, tasks open or not. The warning says why: "Its 
 | **Publish As Is** | Publishes the post and leaves its focus as it is, in case you meant it. |
 | **Cancel** | Leaves the draft as it was. |
 
-Publish from a right-click menu asks too, and opens the post's row to show it.
+Publish from a right-click menu asks too, and opens the post's detail to ask there.
 
 A published post lists its tasks only when it has some.
 
 ## A post on its own
 
-An expanded post's title reads "Title →". Click it to see the post on its own, with its tasks and front matter. The header reads "<site> · Post", such as "w42 · Post ▾", with a long site name cut short before the " · Post", and ‹ goes back to where you were.
+Click a post to see it on its own, with its tasks and front matter. The header reads "<site> · Post", such as "w42 · Post ▾", with a long site name cut short before the " · Post", and ‹ goes back to where you were. A double-click opens the post in your editor instead, with its detail already open behind it.
 
-![The post "What a starter actually is" on its own, headed "crumb… · Post". Under the focus card, a raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 26th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Edit, and Publish sit at the foot.](shot:post-detail "A post on its own.")
+When the post is your focus, holds it, or is on a site that's the focus, the focus card folds into the header: the title turns the focus's green, with a green star after it, as in "crumb-… · Post ★" (see [Inside the focus](focus.md#inside-the-focus)).
+
+![The post "What a starter actually is" on its own, headed "crumb… · Post ★" in green, since it's the focus. A raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 26th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Edit, and Publish sit at the foot.](shot:post-detail "A post on its own.")
 
 The card leads, with the title in full on its first line and Preview's deck at its right (see [Preview](#preview)). Under the title, one line sums up the post, such as "Draft · Nov 24th · 3 of 7 done", with a bar. Click that line to open the card:
 
@@ -307,9 +362,9 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | Label | Shows |
 | --- | --- |
 | **Folder** | The site's folder. **Show in Finder** shows it there. |
-| **Config** | The site's config file. Click it to open it. Hugo sites only. |
+| **Config** | The site's config file. Click it to open it. Not on a Markdown blog. |
 | **Content** | The content folder |
-| **Live** | The live site's address, from `baseURL`. Click it to open it. Hugo sites only. |
+| **Live** | The live site's address, from `baseURL` or the system's own setting (see [Finding the site](#finding-the-site)). Click it to open it. Not on a Markdown blog. |
 
 **Site settings…**, at the end, opens the site's group in **Settings › Sites**. Click the line again to fold the details away.
 
@@ -321,15 +376,16 @@ The line under the site's name sums it up: where it's published, its drafts, and
 
 | Setting | Does |
 | --- | --- |
-| **System** | What the site is: **Hugo**, or **Markdown blog** |
-| **New posts** | How [new posts](#new-post) are laid out: **Match each section** (the default), **Folders**, or **Single files**. Under it, a summary names only the sections that differ, such as "Single files, except recipes/ (folders)". |
+| **System** | What the site is: **Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog** |
+| **New posts** | On a Hugo site, how [new posts](#new-post) are laid out: **Match each section** (the default), **Folders**, or **Single files**. Under it, a summary names only the sections that differ, such as "Single files, except recipes/ (folders)". On Jekyll, Hexo, and Astro, the folder new drafts go in, such as `_drafts/` |
+| **Images** | Where [Save to Post](clipboard.md#saving-an-image-to-a-post) puts the site's images. Blank follows what its posts show, or the system's default, and the note under it says which. `.` is beside the post. |
 | **Recent** | How many of the site's published posts show with **All** picked: three. You can't change it yet. |
-| **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)). Hugo sites only |
-| **Preview** | The site's own command for ▶. Leave it blank to use the command every site shares (see [The command](#the-command)). Hugo sites only |
+| **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)). Not on a Markdown blog |
+| **Preview** | The site's own command for ▶. Blank uses the command every Hugo site shares, or the system's own server (see [The command](#the-command)). Not on a Markdown blog |
 
-A blog's group reads "Beside the newest post" for **New posts**, since a blog has no sections, and ends with **Stop Treating as Blog**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
+On Eleventy and on a blog, **New posts** reads "Beside the newest post". A blog's group ends with **Stop Treating as Blog**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
 
-![Settings › Sites. Under Show posts for Hugo sites and Treat Hugo sites inside a project as projects, both on, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Recent at 3 posts, Draft note set to working_on, and Preview, blank, showing the shared command in grey with "Blank runs the command above." under it.](shot:settings-hugo-sites "A site's group in Settings › Sites.")
+![Settings › Sites. Under Show posts for sites and Treat Hugo sites inside a project as projects, both on, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Images, Recent at 3 posts, Draft note set to working_on, and Preview, blank, showing the shared command in grey with "Blank runs the command above." under it.](shot:settings-hugo-sites "A site's group in Settings › Sites.")
 
 ## New post
 
@@ -366,7 +422,7 @@ If `hugo new` fails, the line under the field names the cause and ends in **Deta
 
 Without `hugo`, Space Command writes the front matter itself, in the site's YAML or TOML: the title, the date, and `draft: true`, plus the archetype's fields and body lines that hold no `{{ }}`.
 
-Either way, the new draft opens expanded at the top of Drafts, and in your editor. Press <kbd>⌘Z</kbd> to remove it, and a bundle's folder, while you haven't changed it.
+Either way, the new draft shows at the top of Drafts, and opens in your editor. Press <kbd>⌘Z</kbd> to remove it, and a bundle's folder, while you haven't changed it.
 
 ### On a blog
 
@@ -374,9 +430,11 @@ A blog's **+** opens the same card, without the section menu. The post goes besi
 
 The new post's front matter has its `title:`, the draft mark the blog's posts use, and the other fields its newest post has, left empty. It has no `date:` until you publish it. `hugo` never runs.
 
+On Jekyll, Hexo, Eleventy, and Astro, the card is the same, without the section menu, and the draft goes where that system keeps them (see [New posts on these sites](#new-posts-on-these-sites)).
+
 ## Preview
 
-Preview runs the site's own `hugo` server, so you can read a post as it will look, drafts included, before you publish it. It renders in memory, so nothing is written to the site's `public/` folder.
+Preview runs the site's own server, so you can read a post as it will look, drafts included, before you publish it. On a Hugo site, it's `hugo server`, which renders in memory, so nothing is written to the site's `public/` folder. Jekyll, Hexo, Eleventy, and Astro run their own servers (see [On other sites](#on-other-sites)).
 
 ![The crumb-notes.blog site with its preview server running. At the header's right are a Sage dot and :1313, ■ to stop it, and + for a new post.](shot:preview "A site's preview server, running on port 1313.")
 
@@ -417,6 +475,27 @@ To change the command for every site, such as to add a flag, edit **Settings ›
 To give one site a command of its own, fill in the **Preview** field in its group, under [Site settings](#site-settings). Blank uses the shared command.
 
 Either way, a `hugo server` command that doesn't set its own port gets a free one, and a matching address.
+
+### On other sites
+
+▶ on a Jekyll, Hexo, Eleventy, or Astro site runs that system's own server, found on your login shell's `PATH` as `hugo` is, each on a port of its own:
+
+| System | Command |
+| --- | --- |
+| **Jekyll** | `bundle exec jekyll serve --drafts --future`, or `jekyll serve --drafts --future` when the site has no `Gemfile` |
+| **Hexo** | `npx hexo server --draft` |
+| **Eleventy** | `npx @11ty/eleventy --serve` |
+| **Astro** | `npx astro dev` |
+
+To change one site's command, fill in **Preview** in its group in **Settings › Sites** (see [Site settings](#site-settings)). Blank runs the system's own command. **Settings › Sites › Preview › Command** is for Hugo sites only.
+
+When the tool isn't found, the line under the header says so, and **Details** names how to install it:
+
+| Missing | Install it with |
+| --- | --- |
+| `jekyll` | `gem install jekyll bundler` |
+| `bundle` | `gem install bundler` |
+| `npx`, `npm`, or `node` | `brew install node` |
 
 ### A preview config
 

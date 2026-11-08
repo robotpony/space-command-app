@@ -50,7 +50,7 @@ Three defaults, set before anything is scanned. Each can be changed later in Set
 
 | Setting | Starts | Does |
 | --- | --- | --- |
-| **Show posts for Hugo sites** | On | Lists each site's drafts and posts on the Posts tab |
+| **Show posts for sites** | On | Lists each site's drafts and posts on the Posts tab |
 | **Suggest folders that look like projects** | On | Suggests folders with a `PLAN.md` or numbered chapters. Each becomes a project only if you say yes |
 | **Treat Hugo sites inside a project as projects** | On | Makes a site inside a repo, like its `docs/` site, a project of its own |
 
@@ -96,7 +96,7 @@ To add the tour:
 1. Under "Add a tour?", pick the folder it goes in from the **In** menu.
 2. Click **Add Tour**.
 
-Space Command writes one file, `Space Command Tour/Tour.md`, into that folder, and treats it as a project. It's never written again, so the tour is yours to edit. If your folders have a Hugo site and **Show posts for Hugo sites** is on, the tour has a section for it too.
+Space Command writes one file, `Space Command Tour/Tour.md`, into that folder, and treats it as a project. It's never written again, so the tour is yours to edit. If your folders have a Hugo site and **Show posts for sites** is on, the tour has a section for it too.
 
 ![The Space Command Tour project on Tasks, at 0 of 7. Under "Try these" are five tasks: Click the → above to see this file, Tick this box in the panel, Click this one, then give it p1, Click this one, then Focus, and Click this one, then Snooze; search still finds it. Under "Your Hugo site" are two more: On Posts, press ▶ on a site to preview it, and Press + on it to start a draft post. One idea is listed too: A thought on any line can be an #idea.](shot:tour "The tour, as it starts.")
 
@@ -407,17 +407,18 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 
 | Setting | Does |
 | --- | --- |
-| **Show posts for Hugo sites** | Lists each Hugo site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Which sites show](posts.md#which-sites-show)) |
+| **Show posts for sites** | Lists each site's posts on the Posts tab, whatever its system. Off, a site's posts wait until you show it there (on by default; see [Which sites show](posts.md#which-sites-show)) |
 | **Treat Hugo sites inside a project as projects** | Makes a site inside a project a project of its own in the picker (on by default; see [Microsites as projects](posts.md#microsites-as-projects)) |
 | **Never treat these as Hugo sites** | Folders that look like sites but aren't, such as test fixtures |
-| **Preview › Command** | The command **Preview** runs (see [The command](posts.md#the-command)) |
-| A site's group | Names its system, **Hugo** or **Markdown blog**, and sets how the site's new posts are laid out, how many of its posts show with **All** picked, and, for a Hugo site, its draft note's field and its own Preview command. A blog's group has **Stop Treating as Blog** (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
+| **Preview › Command** | The command **Preview** runs on a Hugo site (see [The command](posts.md#the-command)) |
+| A site's group | Names its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**), shows where its new posts go, and sets where Save to Post puts its images. For every system but a blog, it also sets the draft note's field and the site's own Preview command. A blog's group has **Stop Treating as Blog** (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
 
 ### Clipboard
 
 | Setting | Does |
 | --- | --- |
 | **Copies › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
+| **Copies › Keep images** | Gives screenshots, images, and files copied in Finder tiles of their own, kept on this Mac only. An image over 20 MB isn't kept (on by default; see [Images and files](clipboard.md#images-and-files)) |
 | **Copies › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)), and how long Today's draft line stays after your last edit |
 | **Chips** | Turns each chip on or off, with its keyboard shortcut. Off hides the chip only (see [Choosing the chips](clipboard.md#choosing-the-chips)) |
 | **Unindent ▸ On by default** and **Starts at** | Whether a copy with an indent opens with Unindent on (on, by default), and the mode it opens in (Flush, by default; see [Unindent](clipboard.md#unindent)) |
