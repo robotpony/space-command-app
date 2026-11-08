@@ -849,7 +849,7 @@ final class TasksController {
         let entries = TaskList.scopes(in: snapshot).compactMap { entry -> PickerEntry? in
             guard case .project(let ref) = entry.scope else { return nil }
             let signals = snapshot.project(ref)?.project.signals ?? []
-            let kind = signals.contains(.hugo) ? "site" : signals.contains(.git) ? "repo" : signals.contains(.vault) ? "vault" : "folder"
+            let kind = signals.contains(.hugo) || signals.contains(.site) ? "site" : signals.contains(.git) ? "repo" : signals.contains(.vault) ? "vault" : "folder"
             // The nearest listed project it sits in, for its path under it.
             let parent = listed.filter { $0 != ref && $0.contains(ref) }.max { $0.path.count < $1.path.count }
             let short = parent.map { ref.path.dropFirst($0.path.isEmpty ? 0 : $0.path.count + 1) }.map(String.init)

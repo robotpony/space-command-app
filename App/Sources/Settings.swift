@@ -1395,7 +1395,7 @@ private struct ProjectsSection: View {
     }
 }
 
-/// What a project is: a repo, an Obsidian vault, a Hugo site, or a folder
+/// What a project is: a repo, an Obsidian vault, a Hugo site, another site, or a folder
 /// marked as a project.
 private struct ProjectKind: View {
     let project: Project
@@ -1403,6 +1403,7 @@ private struct ProjectKind: View {
     var body: some View {
         let (symbol, label) = project.signals.contains(.vault) ? ("shippingbox", "Obsidian vault")
             : project.signals.contains(.hugo) ? ("globe", "Hugo site")
+            : project.signals.contains(.site) ? ("globe", "Site inside a project")
             : project.signals.contains(.git) ? ("arrow.triangle.branch", "Git repo")
             : ("folder", "Folder you made a project")
         Image(systemName: symbol)
@@ -1492,8 +1493,8 @@ private struct HugoSitesSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Show posts for sites", also: "blog posts hugo jekyll hexo eleventy astro"),
-        SettingsEntry("Treat Hugo sites inside a project as projects", also: "microsite docs"),
-        SettingsEntry("Never treat these as Hugo sites", also: "not sites fixtures"),
+        SettingsEntry("Treat sites inside a project as projects", also: "microsite docs hugo jekyll hexo eleventy astro blog"),
+        SettingsEntry("Never treat these as sites", also: "not sites fixtures hugo"),
         SettingsEntry("Command", group: "Preview", also: "hugo server preview"),
         SettingsEntry("New posts", group: "Sites", also: "folders single files bundles section layout"),
         SettingsEntry("Recent", group: "Sites", also: "all sites published count"),
@@ -1535,9 +1536,9 @@ private struct HugoSitesSettings: View {
                 }
             }
             Section {
-                Toggle("Treat Hugo sites inside a project as projects", isOn: $prefs.micrositesAreProjects)
+                Toggle("Treat sites inside a project as projects", isOn: $prefs.micrositesAreProjects)
             } footer: { Group {
-                Text("A Hugo site inside a project, like a docs/ site, is a project of its own in the picker, rather than a suggestion.")
+                Text("A site inside a project, like a docs/ site or a blog, is a project of its own in the picker, rather than a suggestion. Any kind counts: Hugo, Jekyll, Hexo, Eleventy, Astro, or a Markdown blog.")
                     .foregroundStyle(.secondary)
             }.font(SettingsType.note)
             }
@@ -1777,8 +1778,8 @@ private struct PreviewSection: View {
     }
 }
 
-/// Settings › Hugo Sites › Never treat these as Hugo sites: the folders
-/// whose Hugo sites are fixtures (a theme's `exampleSite`, its test sites),
+/// Settings › Sites › Never treat these as sites: the folders whose
+/// sites, of any kind, are fixtures (a theme's `exampleSite`, its test sites),
 /// which stay inside their project rather than becoming projects. Their
 /// files are read all the same; ignores are what skip files.
 private struct NotSitesSection: View {
@@ -1808,7 +1809,7 @@ private struct NotSitesSection: View {
                     .onExitCommand { newEntry = nil }
             }
         } header: { Group {
-            Text("Never treat these as Hugo sites")
+            Text("Never treat these as sites")
         }.font(SettingsType.header)
         } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {

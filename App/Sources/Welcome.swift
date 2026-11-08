@@ -207,7 +207,7 @@ struct WelcomeView: View {
             Switch("Show posts for sites", "Drafts and posts on the Posts tab.", isOn: $prefs.postsForSites)
             Switch("Suggest folders that look like projects", "A PLAN.md or numbered chapters; you say yes to each.",
                    isOn: $prefs.suggestProjects)
-            Switch("Treat Hugo sites inside a project as projects", "A repo's docs/ site, say.",
+            Switch("Treat sites inside a project as projects", "A repo's docs/ site or blog, say.",
                    isOn: $prefs.micrositesAreProjects)
         }
         Self.clipboardNote

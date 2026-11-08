@@ -42,7 +42,8 @@ public enum Writing {
     /// docs; a site, only its posts.
     public static func style(of project: Project) -> Style {
         let signals = project.signals
-        if signals.contains(.hugo) { return .none }
+        // A site of any kind, made a project inside one (question 23), too.
+        if signals.contains(.hugo) || signals.contains(.site) { return .none }
         if signals.contains(.vault) { return .notes }
         return signals.contains(.git) ? .docs : .notes
     }

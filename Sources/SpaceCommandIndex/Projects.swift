@@ -49,8 +49,11 @@ enum ProjectDetector {
 
     /// - Parameters:
     ///   - promoted: folders the user marked, from the UI and the root's `.spacecommand.toml`.
-    ///   - microsites: a Hugo site inside a project is a project too, without
-    ///     the suggestion (Settings › Folders › Treat microsites as projects).
+    ///   - microsites: a site inside a project is a project too, without
+    ///     the suggestion (Settings › Sites › Treat sites inside a project
+    ///     as projects): a Hugo site by its signal, any other by `sites`.
+    ///   - sites: the root's other sites' folders (Jekyll, Hexo, Eleventy,
+    ///     Astro, and blogs), which count only inside a project.
     ///   - notSites: with `microsites`, the folders whose sites are fixtures
     ///     and stay inside their project (`isFixture`).
     /// - Returns: the projects, nested repos included, and the other folders
@@ -60,7 +63,7 @@ enum ProjectDetector {
     ///   sites `notSites` kept from being projects, by the project they're
     ///   in; they aren't suggested, and Settings › Advanced › Hidden lists them.
     static func detect(folders: [FolderRecord], promoted: Set<String>, rootName: String,
-                       microsites: Bool = false, notSites: [String] = [])
+                       microsites: Bool = false, notSites: [String] = [], sites: Set<String> = [])
         -> (projects: [Project], nested: [String: String], fixtures: [String: String]) {
         var projects: [Project] = []
         var nested: [String: String] = [:]
@@ -70,16 +73,17 @@ enum ProjectDetector {
         for folder in folders.sorted(by: { $0.path < $1.path }) {
             var signals = signals(of: folder.path, in: markers)
             if promoted.contains(folder.path) { signals.insert(.promoted) }
-            guard !signals.isEmpty else { continue }
+            let otherSite = microsites && sites.contains(folder.path)
+            guard !signals.isEmpty || otherSite else { continue }
             // A repo inside a project (a submodule, a theme's clone) is a
             // project of its own; a vault inside one stays part of it; anything
             // else inside one is only suggested.
             if !signals.contains(.promoted), !signals.contains(.git),
                let outer = projects.last(where: { contains($0.path, folder.path) }) {
-                if microsites, signals.contains(.hugo) {
+                if microsites, signals.contains(.hugo) || otherSite {
                     guard isFixture(folder.path, inside: outer.path, globs: notSites) else {
                         projects.append(Project(name: (folder.path as NSString).lastPathComponent,
-                                                path: folder.path, signals: signals))
+                                                path: folder.path, signals: otherSite ? signals.union([.site]) : signals))
                         continue
                     }
                     fixtures[folder.path] = outer.path
@@ -88,6 +92,8 @@ enum ProjectDetector {
                 }
                 continue
             }
+            // Another kind of site is only counted inside a project.
+            guard !signals.isEmpty else { continue }
             let name = folder.path.isEmpty ? rootName : (folder.path as NSString).lastPathComponent
             projects.append(Project(name: name, path: folder.path, signals: signals))
         }

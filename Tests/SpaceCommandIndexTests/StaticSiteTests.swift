@@ -49,6 +49,30 @@ import SpaceCommandCore
         #expect(byTitle["Rye week"]?.date == HealthCheck.date("2026-10-20"))
     }
 
+    /// A Jekyll site and an Astro site inside a repo, with "Treat sites
+    /// inside a project as projects" on, are projects and sites of their own
+    /// (question 23).
+    @Test func sitesInsideAProject() async throws {
+        let tree = try TempTree()
+        try tree.write("app/.git/HEAD", "ref: refs/heads/main\n")
+        try tree.write("app/TODO.md", "# App\n")
+        let walker = FileManager.default.enumerator(at: Self.fixtures, includingPropertiesForKeys: [.isRegularFileKey])
+        while let url = walker?.nextObject() as? URL {
+            guard url.pathExtension == "fixture" else { continue }
+            let relative = String(url.path.dropFirst(Self.fixtures.path.count + 1).dropLast(".fixture".count))
+            for (from, to) in [("jekyll-site/", "app/blog/"), ("astro-site/", "app/companion/")] where relative.hasPrefix(from) {
+                try tree.write(to + relative.dropFirst(from.count), try String(contentsOf: url, encoding: .utf8))
+            }
+        }
+        let index = IndexService(store: try Store(), watching: false)
+        try await index.update(settings: IndexSettings(micrositesAreProjects: true))
+        _ = try await index.addRoot(tree.url)
+        let snapshot = try await index.snapshot()
+        #expect(Set(snapshot.projects.map(\.ref.path)) == ["app", "app/blog", "app/companion"])
+        let sites = snapshot.sites.map { "\($0.ref.path) \($0.system) \($0.name) \($0.nestedIn?.path ?? "-")" }.sorted()
+        #expect(sites == ["app/blog jekyll app/blog -", "app/companion/src/content/blog astro app/companion -"])
+    }
+
     @Test func hexo() async throws {
         let site = try #require(try await sites().first { $0.ref.path == "hexo-site" })
         #expect(site.system == .hexo)

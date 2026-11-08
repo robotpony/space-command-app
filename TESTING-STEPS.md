@@ -832,6 +832,17 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T224. Every kind of site inside a project is a project
+
+Since 0.163.0. Run `/reset-tests`, then `/debug`, in `~/projects/test/sites-in-project/`.
+
+1. Settings › Sites reads "Treat sites inside a project as projects" (on) and "Never treat these as sites". Search Settings for "jekyll": the switch is found.
+2. The picker lists sites-in-project, and under it sites-in-project/blog and sites-in-project/companion as projects of their own. Settings › Folders marks both with a globe.
+3. Posts lists the blog as a Jekyll site, with Inside, draft and Inside, first, and the companion as an Astro site with Companion note. Neither shows twice, and neither has a Notes list.
+4. tests/demo isn't a project: Settings › Advanced › Hidden lists it, and Treat as Project makes it one.
+5. Turn the switch off: blog and companion stop being projects, and Posts shows them under sites-in-project, as sites inside it (offered with Show Posts if they wait). Turn it back on.
+6. On a plain repo of yours, Treat as Blog on a dated folder inside it: the folder becomes a project of its own. Stop Treating as Blog takes it back.
+
 ### T221. A click on a post opens its detail
 
 Since 0.162.0. `/debug`, a site with drafts and published posts.

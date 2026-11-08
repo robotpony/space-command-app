@@ -13,6 +13,11 @@ public struct Project: Hashable, Sendable, Codable {
         case promoted
         /// An Obsidian vault (`.obsidian/`).
         case vault
+        /// A site of another kind inside a project, made a project of its
+        /// own by "Treat sites inside a project as projects": Jekyll, Hexo,
+        /// Eleventy or Astro by its config, or a folder you made a blog
+        /// (docs/design/posts.md › The Sites settings cover every kind of site).
+        case site
     }
 
     /// The name it shows under: the folder's, or the one the user gave it

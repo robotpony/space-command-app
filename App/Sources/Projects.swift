@@ -783,6 +783,7 @@ private struct ProjectInfoView: View {
         let signals = project?.project.signals ?? []
         if signals.contains(.git) { found.append("Git repo"); from.append(".git/") }
         if signals.contains(.hugo) { found.append("Hugo site"); from.append("its Hugo config") }
+        if signals.contains(.site) { found.append("Site inside a project"); from.append("Treat sites inside a project as projects") }
         if signals.contains(.vault) { found.append("Obsidian vault"); from.append(".obsidian/") }
         if names.contains("Package.swift") { found.append("Swift package"); from.append("Package.swift") }
         if let xcode = names.sorted().first(where: { $0.hasSuffix(".xcodeproj") }) { found.append("Xcode project"); from.append(xcode) }

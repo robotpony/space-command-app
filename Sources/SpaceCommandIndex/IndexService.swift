@@ -437,15 +437,33 @@ public actor IndexService {
         settings.notSites + context.config.notSites
     }
 
+    /// The root's sites other than Hugo's, by folder, for "Treat sites
+    /// inside a project as projects": Jekyll and Hexo, Eleventy and Astro by
+    /// their config, and the blogs you made one or its config names.
+    private func otherSites(_ id: RootID, folders: [FolderRecord]) -> Set<String> {
+        guard settings.micrositesAreProjects, let context = live[id]?.context else { return [] }
+        let markers = ProjectDetector.markersByFolder(folders)
+        var found = Set(StaticSiteIndex.find(markers: markers) { path in
+            (try? Data(contentsOf: context.url.appending(path: path))).flatMap(FileText.decode)
+        }.map(\.path))
+        for (path, own) in markers where own.contains(where: { Eleventy.configs.contains($0) || Astro.configs.contains($0) }) {
+            found.insert(path)
+        }
+        found.formUnion(((try? store.blogs()) ?? []).filter { $0.root == id }.map(\.path))
+        found.formUnion(context.config.blogs.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "/")) })
+        return found
+    }
+
     /// Re-derives the root's projects from its folders. Git facts are read
     /// again only for repos whose `.git` changed (nil: all of them).
     private func refreshProjects(_ id: RootID, gitChanged: Set<String>?) throws {
         guard let context = live[id]?.context else { return }
         let promoted = Set(context.config.promote).union(try store.promotions().filter { $0.rootID == id }.map(\.path))
-        let detected = ProjectDetector.detect(folders: try store.folders(in: id), promoted: promoted,
+        let folders = try store.folders(in: id)
+        let detected = ProjectDetector.detect(folders: folders, promoted: promoted,
                                               rootName: context.url.lastPathComponent,
                                               microsites: settings.micrositesAreProjects,
-                                              notSites: notSites(context)).projects
+                                              notSites: notSites(context), sites: otherSites(id, folders: folders)).projects
         let existing = Dictionary(uniqueKeysWithValues: try store.projectRecords().filter { $0.rootID == id }.map { ($0.path, $0) })
         let records = detected.map { project -> ProjectRecord in
             var record = ProjectRecord(rootID: id, path: project.path, name: project.name,
@@ -526,6 +544,8 @@ public actor IndexService {
     /// root's `.spacecommand.toml` can name blogs too, which this leaves alone.
     public func setBlog(_ folder: RootPath, _ on: Bool) throws {
         try store.setBlog(folder, on)
+        // A blog inside a project is a project of its own with the switch on.
+        if settings.micrositesAreProjects { try refreshProjects(folder.root, gitChanged: []) }
         changed.yield(folder.root)
     }
 
@@ -822,7 +842,8 @@ public actor IndexService {
             let detected = ProjectDetector.detect(folders: rootFolders, promoted: promoted,
                                                   rootName: URL(filePath: grant.path).lastPathComponent,
                                                   microsites: settings.micrositesAreProjects,
-                                                  notSites: live[grant.rootID].map { notSites($0.context) } ?? settings.notSites)
+                                                  notSites: live[grant.rootID].map { notSites($0.context) } ?? settings.notSites,
+                                                  sites: otherSites(grant.rootID, folders: rootFolders))
             let nested = detected.nested
             // Fixture sites stay sites inside their project, for Posts.
             nestedByRoot[grant.rootID] = nested.merging(detected.fixtures) { first, _ in first }

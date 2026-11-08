@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.163.0 — 2026-11-07
+
+### Changed
+
+- Settings › Sites › Treat sites inside a project as projects now covers every kind of site: a Jekyll, Hexo, Eleventy or Astro site inside a project, or a folder you made a blog, is a project of its own in the picker, as a Hugo site already was. The welcome's switch reads the same.
+- Never treat these as sites now keeps test and demo sites of every kind inside their project, not only Hugo's.
+
 ## 0.162.1 — 2026-11-07
 
 ### Changed

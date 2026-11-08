@@ -68,6 +68,29 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         #expect(detected.nested.isEmpty)
     }
 
+    /// Every kind of site, not only Hugo's (question 23): another site
+    /// inside a project is a project with the switch on, a fixture under a
+    /// Not sites folder, and nothing on its own at the top.
+    @Test func otherSitesInsideAProjectAreProjects() {
+        let folders = [
+            folder("app", [".git"]),
+            folder("app/blog", ["_config.yml", "_posts"]),
+            folder("app/tests/site", ["astro.config.mjs"]),
+            folder("app/notes/news", []),
+            folder("loose", ["eleventy.config.js"]),
+        ]
+        let sites: Set<String> = ["app/blog", "app/tests/site", "app/notes/news", "loose"]
+        let on = ProjectDetector.detect(folders: folders, promoted: [], rootName: "projects",
+                                        microsites: true, notSites: IndexSettings.defaultNotSites, sites: sites)
+        #expect(on.projects.map(\.path) == ["app", "app/blog", "app/notes/news"])
+        #expect(on.projects.first { $0.path == "app/blog" }?.signals == [.site])
+        #expect(on.fixtures == ["app/tests/site": "app"])
+        let off = ProjectDetector.detect(folders: folders, promoted: [], rootName: "projects",
+                                         microsites: false, notSites: IndexSettings.defaultNotSites, sites: sites)
+        #expect(off.projects.map(\.path) == ["app"])
+        #expect(off.fixtures.isEmpty)
+    }
+
     @Test func notSitesMatchFoldersAtAnyDepth() {
         let defaults = IndexSettings.defaultNotSites
         #expect(ProjectDetector.isFixture("a/exampleSite", inside: "a", notSites: defaults))

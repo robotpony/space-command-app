@@ -240,6 +240,21 @@ printf -- '---\ntitle: One\npubDate: 2026-01-01\n---\n' > "$S/src/content/blog/o
 printf -- '---\ntitle: Two\npubDate: 2026-01-02\n---\n' > "$S/src/content/notes/two.md"
 git -C "$S" init -q
 
+# sites-in-project: a repo holding a Jekyll site (blog/), an Astro site
+# (companion/), and a Jekyll site under tests/, a fixture by the default
+# Never treat these as sites (0.163.0, T224).
+S="$T/sites-in-project"
+mkdir -p "$S/blog/_posts" "$S/blog/_drafts" "$S/companion/src/content/blog" "$S/tests/demo/_posts"
+printf '# Sites in a project\n\n- [ ] Look at each site on Posts\n' > "$S/TODO.md"
+printf 'title: In-project blog\nurl: https://inside.example\n' > "$S/blog/_config.yml"
+printf -- '---\ntitle: "Inside, first"\n---\n\nA post.\n' > "$S/blog/_posts/2026-10-02-inside-first.md"
+printf -- '---\ntitle: "Inside, draft"\n---\n\nA draft.\n' > "$S/blog/_drafts/inside-draft.md"
+printf "import { defineConfig } from 'astro/config';\nexport default defineConfig({ site: 'https://companion.example' });\n" > "$S/companion/astro.config.mjs"
+printf -- "---\ntitle: 'Companion note'\npubDate: 'Oct 03 2026'\n---\n\nA note.\n" > "$S/companion/src/content/blog/companion-note.md"
+printf 'title: Demo\n' > "$S/tests/demo/_config.yml"
+printf -- '---\ntitle: "A fixture post"\n---\n' > "$S/tests/demo/_posts/2026-10-01-fixture.md"
+git -C "$S" init -q
+
 # A small PNG at 2× (144 dpi), as a Retina screenshot is, to copy from Finder.
 mkdir -p "$T/clipboard"
 python3 - "$T/clipboard/retina-shot.png" <<'PY'
@@ -1513,6 +1528,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 - Jekyll and Hexo (0.158.0): \`jekyll-site\` has posts (one in a category folder, one held back with \`published: false\`), a draft with a note, and a built page in \`_site/\`; \`hexo-site\` keeps each post's images in an asset folder beside it and has a draft scaffold. Steps are in TESTING-STEPS.md's T206–T210.
+- Sites in a project (0.163.0): \`sites-in-project\` is a repo with a Jekyll site in \`blog/\`, an Astro site in \`companion/\`, and a test site in \`tests/demo/\`. Steps are in TESTING-STEPS.md's T224.
 - Astro (0.161.0): \`astro-site\` has one collection with an MDX post, a draft and a built page; \`astro-two\` has two collections without drafts. Steps are in TESTING-STEPS.md's T215–T217.
 - Eleventy (0.160.0): \`eleventy-site\`'s \`content/blog\` is tagged posts, with two kinds of draft, a folder post and a built page; \`eleventy-two\` has two dated folders to offer. Steps are in TESTING-STEPS.md's T212–T214.
 - Copy for Claude (0.159.0): \`clipboard/\` has a screenshot named as macOS names one and \`Meeting notes (draft).txt\`, to copy in Finder. Steps are in TESTING-STEPS.md's T211.

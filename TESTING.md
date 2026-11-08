@@ -88,6 +88,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T224. Every kind of site inside a project is a project
 - [ ] T221. A click on a post opens its detail
 - [ ] T218. Posts while catching up at launch
 - [ ] T217. Preview on Astro
