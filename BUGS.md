@@ -8,10 +8,10 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- **While catching up at launch, Posts says "No posts in <project>" over the project's card, for about 5 s** (0.161.1, the user, 2026-11-07). T218.
 
 ## Fixed
 
+- 2026-11-07 (0.161.2, 6ad22d55): while catching up at launch, no tab says there's nothing here, and a project's empty note sits below its card. T218.
 - 2026-11-07 (0.157.1, 987a5f4a): the focus detail's card has the focus card's whole menu, so Copy, Go to Project and Open are on both. T205.
 - 2026-11-06 (0.156.3, 7465a5bf): the project picker's activity bars end in one column with the ✓, and every row shows eight slots. T198.
 - 2026-11-06 (0.156.2, 6660db0a): at launch the panel shows last launch's lists, dimmed, under "Catching up · N folders", or "Reading N folders…" with no index yet, and asks for a folder only when none is granted. T197.
