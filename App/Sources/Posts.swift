@@ -459,7 +459,7 @@ final class PostsController {
     }
 
     /// What Preview runs when Settings › Sites gives the site nothing of its
-    /// own: everyone's Hugo command, or the system's (Jekyll's through
+    /// own: Hugo's server, or the system's (Jekyll's through
     /// Bundler when the site has a Gemfile).
     func defaultPreviewCommand(for site: HugoSite) -> String {
         Self.defaultPreviewCommand(for: site, folder: library.folder(of: site.buildRef))
@@ -468,7 +468,8 @@ final class PostsController {
     static func defaultPreviewCommand(for site: HugoSite, folder: String) -> String {
         if site.system == .eleventy { return Eleventy.previewCommand }
         if site.system == .astro { return Astro.previewCommand }
-        guard let kind = site.system.staticKind else { return Preferences.shared.previewCommand }
+        // Hugo's own, or the old shared command until it's copied in (question 94).
+        guard let kind = site.system.staticKind else { return Preferences.shared.sharedHugoPreview ?? HugoServer.defaultCommand }
         let gemfile = FileManager.default.fileExists(atPath: folder + "/Gemfile")
         return StaticBlog.previewCommand(kind: kind, hasGemfile: gemfile)
     }

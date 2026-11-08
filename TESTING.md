@@ -89,6 +89,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T228. A Preview command you set before 0.163.3 moves to each Hugo site
 - [ ] T227. Settings › Sites lists sites, each with its own page
 - [ ] T225. Preview on each real starter blog
 - [ ] T224. Every kind of site inside a project is a project

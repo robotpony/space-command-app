@@ -143,6 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SingleCopy.answer { [unowned self] in panel.show() }
         updates.start()
         offerWelcome()
+        adoptSharedPreview()
         // Reopen where you left it: shown or hidden, floating or docked, and
         // where it was, as at the last quit (question 74). Shown as a click
         // on the mark shows it.
@@ -348,6 +349,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         #endif
+    }
+
+    /// The old shared Preview command goes into each Hugo site without its
+    /// own, once the first scan has found the sites (question 94). A launch
+    /// that never gets there leaves it for the next.
+    private func adoptSharedPreview(since start: Date = .now) {
+        guard Preferences.shared.sharedHugoPreview != nil else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [self] in
+            guard let snapshot = library.snapshot, library.adding.isEmpty, !library.catchingUp else {
+                if Date.now.timeIntervalSince(start) < 120 { adoptSharedPreview(since: start) }
+                return
+            }
+            Preferences.shared.adoptSharedPreview(into: snapshot.sites.filter { $0.system == .hugo }.map(\.ref))
+        }
     }
 
     /// The welcome, once the index has read what it has, when no folder is

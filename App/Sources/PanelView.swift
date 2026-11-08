@@ -303,9 +303,9 @@ final class PanelState {
     @ObservationIgnored var showAbout: () -> Void = {}
     /// Opens Settings, for empty views that need a folder.
     @ObservationIgnored var showSettings: () -> Void = {}
-    /// Opens Settings at a tab: Preview Settings… opens Hugo Sites.
+    /// Opens Settings at a tab.
     @ObservationIgnored var showSettingsTab: (SettingsTab) -> Void = { _ in }
-    /// Opens Settings › Hugo Sites at a site: its details' Site settings….
+    /// Opens Settings › Sites on a site's page: Site settings…, Preview Settings….
     @ObservationIgnored var showSiteSettings: (RootPath) -> Void = { _ in }
     /// ⌘Z, while the panel is key.
     @ObservationIgnored var undo: () -> Void = {}

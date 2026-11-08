@@ -103,10 +103,21 @@ final class Preferences {
         didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
     }
 
-    /// Settings › Hugo Sites › Preview: what runs in a site's folder, from
-    /// the login shell's `PATH`. Blank is the default.
-    var previewCommand: String {
-        didSet { defaults.set(previewCommand, forKey: Key.previewCommand) }
+    /// The shared Preview command Settings › Sites had until 0.163.3, when
+    /// the user changed it from Hugo's default: kept only until it's copied
+    /// into each Hugo site without a command of its own, then dropped
+    /// (question 94). Until then, a Hugo site without one still runs it.
+    private(set) var sharedHugoPreview: String?
+
+    /// Copies the old shared command into each of these Hugo sites that has
+    /// none of its own, once, then forgets it.
+    func adoptSharedPreview(into hugoSites: [RootPath]) {
+        guard let shared = sharedHugoPreview else { return }
+        var commands = previewCommands
+        for ref in hugoSites where commands[ref] == nil { commands[ref] = shared }
+        if commands != previewCommands { previewCommands = commands }
+        sharedHugoPreview = nil
+        defaults.removeObject(forKey: Key.previewCommand)
     }
 
     /// Settings › Hugo Sites › Never treat these as Hugo sites: folders whose Hugo sites are fixtures.
@@ -476,8 +487,8 @@ final class Preferences {
         postsForSites = defaults.object(forKey: Key.postsForSites) as? Bool ?? true
         suggestProjects = defaults.object(forKey: Key.suggestProjects) as? Bool ?? true
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
-        previewCommand = defaults.string(forKey: Key.previewCommand)
-            .flatMap { $0.isEmpty || HugoServer.oldDefaults.contains($0) ? nil : $0 } ?? HugoServer.defaultCommand
+        sharedHugoPreview = defaults.string(forKey: Key.previewCommand)
+            .flatMap { $0.isEmpty || $0 == HugoServer.defaultCommand || HugoServer.oldDefaults.contains($0) ? nil : $0 }
         previewCommands = defaults.data(forKey: Key.previewCommands)
             .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         previewConfigsAsked = defaults.stringArray(forKey: Key.previewConfigsAsked) ?? []

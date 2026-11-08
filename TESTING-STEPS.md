@@ -843,16 +843,28 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ### T227. Settings › Sites lists sites, each with its own page
 
-Since 0.163.2. `/debug`, your own folders, with at least two sites.
+Since 0.163.2 (the heading and the missing Preview row since 0.163.3). `/debug`, your own folders, with at least two sites.
 
-1. Open Settings › Sites: the shared settings come first, then a Sites group with one row per site, its kind under its name and a › at the end.
+1. Open Settings › Sites: Show posts for sites, Treat sites inside a project as projects and (with it on) Never treat these as sites come first, with no Preview section, then a Site settings group with one row per site, its kind under its name and a › at the end.
 2. A site with its own Preview command or image folder says so under its name, e.g. "Hugo · own Preview · own Images"; one with nothing of its own shows just its kind.
 3. Click a row: the pane shows "‹ Sites", the site's name as its title, and every row it had before, System and Recent included.
 4. Set its Images field, then click ‹ Sites: the list is back, and the row now ends "own Images". Clear the field again.
 5. Open a site, then click Sites in the sidebar: the list is back.
 6. In Posts, open a site's details and click Site settings…: Settings opens straight on that site's page.
-7. Type part of a site's name in Settings search: it's listed by its name, with Sites under it; click it and its page opens.
+7. Type part of a site's name in Settings search: it's listed by its name, with Sites › Site settings under it; click it and its page opens.
 8. Search for "draft note": its match opens the Sites list.
+9. Open a Hugo site's page with its Preview field blank: the field's grey prompt is Hugo's command, and the note under Preview reads "Blank runs Hugo's own server."
+10. Search for "command": there's no shared Preview › Command match any more.
+
+### T228. A Preview command you set before 0.163.3 moves to each Hugo site
+
+Since 0.163.3. Only if you changed Settings › Sites › Preview › Command before 0.163.3; otherwise mark it passed.
+
+1. Before updating, note your shared Preview command and which Hugo sites have their own.
+2. Run `/debug` on 0.163.3 and wait for the first scan.
+3. Open each Hugo site's page in Settings › Sites: one that had no command of its own now shows your old shared command in its Preview field, and one that had its own keeps it.
+4. Press ▶ on one of those sites in Posts: it runs that command.
+5. Quit and relaunch: nothing changes, and a Hugo site added later starts blank, running Hugo's own server.
 
 ### T225. Preview on each real starter blog
 

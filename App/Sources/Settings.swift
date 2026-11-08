@@ -86,7 +86,7 @@ final class SettingsWindow {
     private func siteEntries(_ tab: SettingsTab) -> [SettingsEntry] {
         guard tab == .hugoSites else { return [] }
         return sites().map { site in
-            SettingsEntry(site.name, site: site.ref)
+            SettingsEntry(site.name, group: "Site settings", site: site.ref)
         }
     }
 
@@ -1517,14 +1517,13 @@ private struct HugoSitesSettings: View {
         SettingsEntry("Show posts for sites", also: "blog posts hugo jekyll hexo eleventy astro"),
         SettingsEntry("Treat sites inside a project as projects", also: "microsite docs hugo jekyll hexo eleventy astro blog"),
         SettingsEntry("Never treat these as sites", also: "not sites fixtures hugo"),
-        SettingsEntry("Command", group: "Preview", also: "hugo server preview"),
-        SettingsEntry("New posts", group: "Sites", also: "folders single files bundles section layout"),
-        SettingsEntry("Recent", group: "Sites", also: "all sites published count"),
-        SettingsEntry("Draft note", group: "Sites", also: "working_on front matter field"),
-        SettingsEntry("Images", group: "Sites", also: "save to post image folder static bundle screenshots"),
-        SettingsEntry("Preview", group: "Sites", also: "hugo server command config preview.toml"),
-        SettingsEntry("System", group: "Sites", also: "hugo markdown blog plain"),
-        SettingsEntry("Stop Treating as Blog", group: "Sites", also: "markdown blog folder"),
+        SettingsEntry("New posts", group: "Site settings", also: "folders single files bundles section layout"),
+        SettingsEntry("Recent", group: "Site settings", also: "all sites published count"),
+        SettingsEntry("Draft note", group: "Site settings", also: "working_on front matter field"),
+        SettingsEntry("Images", group: "Site settings", also: "save to post image folder static bundle screenshots"),
+        SettingsEntry("Preview", group: "Site settings", also: "hugo server command config preview.toml"),
+        SettingsEntry("System", group: "Site settings", also: "hugo markdown blog plain"),
+        SettingsEntry("Stop Treating as Blog", group: "Site settings", also: "markdown blog folder"),
     ]
     /// Read in the body, so the groups follow the index.
     let sites: () -> [HugoSite]
@@ -1565,7 +1564,6 @@ private struct HugoSitesSettings: View {
             if prefs.micrositesAreProjects {
                 NotSitesSection()
             }
-            PreviewSection()
             // One row per site, opening its own page (question 89).
             if !all.isEmpty {
                 Section {
@@ -1573,7 +1571,7 @@ private struct HugoSitesSettings: View {
                         SiteRow(site: site) { nav.site = site.ref }
                     }
                 } header: { Group {
-                    Text("Sites")
+                    Text("Site settings")
                 }.font(SettingsType.header)
                 } footer: { Group {
                     Text("Each site's own settings: new posts, images, Preview.")
@@ -1677,7 +1675,7 @@ private struct SiteSection: View {
                 } label: {
                     Text("Preview")
                     // Jekyll's and Hexo's default is their own (question 6).
-                    Text(site.system == .hugo ? "Blank runs the command above." : "Blank runs \(site.system.title)'s own server, found through your login shell.")
+                    Text(site.system == .hugo ? "Blank runs Hugo's own server." : "Blank runs \(site.system.title)'s own server, found through your login shell.")
                         .font(SettingsType.note)
                 }
             }
@@ -1803,42 +1801,6 @@ private struct SiteNoteField: View {
         let field = text.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: ":"))
         prefs.draftNoteFields[site.ref] = field.isEmpty || field == PostFacts.defaultNoteField ? nil : field
         text = field.isEmpty ? PostFacts.defaultNoteField : field
-    }
-}
-
-/// Settings › Hugo Sites › Preview: the command ▶ and Preview run in a
-/// site's folder. Return or leaving the field saves it; blank is the default.
-private struct PreviewSection: View {
-    @Bindable private var prefs = Preferences.shared
-    @State private var text = ""
-    @FocusState private var editing: Bool
-
-    var body: some View {
-        Section {
-            LabeledContent("Command") {
-                TextField("Command", text: $text, prompt: Text(HugoServer.defaultCommand))
-                    .labelsHidden()
-                    .font(SettingsType.mono)
-                    .multilineTextAlignment(.trailing)
-            }
-                .focused($editing)
-                .onAppear { text = prefs.previewCommand }
-                .onSubmit(save)
-                .onChange(of: editing) { _, now in if !now { save() } }
-        } header: { Group {
-            Text("Preview")
-        }.font(SettingsType.header)
-        } footer: { Group {
-            Text("Runs in the site's folder, from your shell's PATH. It's stopped when you quit.")
-                .foregroundStyle(.secondary)
-        }.font(SettingsType.note)
-        }
-    }
-
-    private func save() {
-        let command = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        prefs.previewCommand = command.isEmpty ? HugoServer.defaultCommand : command
-        text = prefs.previewCommand
     }
 }
 

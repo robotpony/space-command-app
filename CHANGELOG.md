@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.163.3 — 2026-11-07
+
+### Changed
+
+- Settings › Sites no longer has a Preview command shared by every site. Each site's own Preview field is now the only place to set it; a Hugo site's blank field runs Hugo's own server, as other kinds run theirs. If you had changed the shared command, it's copied into each Hugo site that didn't have its own, so nothing you set is lost.
+- The list of sites in Settings › Sites is headed Site settings.
+- Preview Settings…, on a Preview error, opens that site's own page in Settings.
+
 ## 0.163.2 — 2026-11-07
 
 ### Changed

@@ -39,7 +39,7 @@ struct HugoErrorLine: View {
             HugoErrorDetails(report: report, close: { open = false }, addTask: {
                 adding = true
                 open = false
-            }, showLog: { HugoPreview.showLog(of: site.name) }, showSettings: { state.showSettingsTab(.hugoSites) }, openPage: { page in
+            }, showLog: { HugoPreview.showLog(of: site.name) }, showSettings: { state.showSiteSettings(site.ref) }, openPage: { page in
                 let path = site.ref.path.isEmpty ? page.path : site.ref.path + "/" + page.path
                 posts.open(RootPath(root: site.ref.root, path: path), line: page.line)
             })
@@ -170,7 +170,7 @@ struct HugoErrorDetails: View {
     @ViewBuilder private var way: some View {
         switch report.failure {
         case .command?:
-            LinkButton(title: "Preview Settings…", help: "Change the Preview command in Settings") {
+            LinkButton(title: "Preview Settings…", help: "Change this site's Preview command in Settings") {
                 close()
                 showSettings()
             }
