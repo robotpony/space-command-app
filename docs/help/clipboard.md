@@ -176,6 +176,8 @@ To see your references, choose **Saved** in the filter bar. With a project picke
 
 Screenshots and images you copy get a tile of their own, with a thumbnail. Its line says what it is ("Screenshot", or "Image" and the app it came from), with its size in pixels and bytes.
 
+![An opened screenshot tile on Clipboard, under crumb-notes.blog's focus card: a bar chart, "Starter rise, last 7 feeds", then "2 min ago · Screenshot · 600 × 360 · 23 KB", the Half Size chip on and JPEG off, and Save to Post…, Open, Copy for Claude, and Copy.](shot:clipboard-image "A screenshot, opened.")
+
 Click the tile to open it:
 
 | Choice | Does |
@@ -199,9 +201,11 @@ To put an image in a draft:
 
 1. Open the image's tile.
 2. Click **Save to Post…**.
-3. Pick the draft on the card's first line, "Save to <post> ▾": the drafts are newest first, with your focus leading.
+3. Check the draft on the card's first line, "Save to <post>". With more than one draft, click it to pick another: they're newest first, with your focus leading.
 4. Type alt text, if you like, and change the file name if you want another.
 5. Click **Save to Post**, or press <kbd>Return</kbd>.
+
+![The same screenshot tile with its Save to Post card open: "Save to What a starter actually is", an Alt text field reading "What the image shows (optional)", the File name what-a-starter-actually-is-1, and the line "Saves static/images/what-a-starter-actually-is/what-a-starter-actually-is-1.png, since this post is a single file, and copies ![](/images/what-a-starter-actually-is/what-a-starter-actually-is-1.png). ⌘Z removes the file.", then Cancel beside Save to Post.](shot:clipboard-save-to-post "Save to Post, naming the file before it writes.")
 
 The line under the fields names the file before anything is written, and the Markdown it copies, as in "Saves static/images/rye-week/rye-week-1.png, where the site's posts keep theirs, and copies ![…](/images/rye-week/rye-week-1.png). ⌘Z removes the file." Once saved, the tile reads "✓ in <post>", and the Markdown arrives as your next copy, ready to paste. Press <kbd>⌘Z</kbd> to take the save back.
 

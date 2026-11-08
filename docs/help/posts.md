@@ -384,7 +384,7 @@ The line under the site's name sums it up: where it's published, its drafts, and
 
 On Eleventy and on a blog, **New posts** reads "Beside the newest post". A blog's group ends with **Stop Treating as Blog**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
 
-![Settings › Sites. Under Show posts for sites and Treat Hugo sites inside a project as projects, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Images, blank, with "Blank is the default: /images/<slug>/." under it, Recent at 3 posts, and Draft note set to working_on.](shot:settings-hugo-sites "A site's group in Settings › Sites.")
+![Settings › Sites. Under Show posts for sites and Treat Hugo sites inside a project as projects, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Images, blank, with "Blank is the default: /images/<slug>/." under it, Recent at 3 posts, and Draft note set to working_on.](shot:settings-sites "A site's group in Settings › Sites.")
 
 ## New post
 
