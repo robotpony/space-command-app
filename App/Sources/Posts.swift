@@ -972,13 +972,20 @@ struct PostsView: View {
                     posts.composing = site.ref
                 }
                 // --post-detail opens that post's detail, for --snapshot.
+                // It waits for the post to be listed, and opens it again if a
+                // --scope resolved after the first scan takes its place,
+                // until the detail has held for a second (10 s at most).
                 .task {
-                    guard let title = Self.detailTitle, !Self.detailAtLaunch,
-                          let post = posts.scopeSites.lazy.flatMap(\.posts)
-                              .first(where: { $0.title.localizedCaseInsensitiveCompare(title) == .orderedSame })
-                    else { return }
+                    guard let title = Self.detailTitle, !Self.detailAtLaunch else { return }
                     Self.detailAtLaunch = true
-                    posts.enter(post, state: state)
+                    var held = 0
+                    for _ in 0..<200 where held < 20 {
+                        if let post = posts.scopeSites.lazy.flatMap(\.posts)
+                            .first(where: { $0.title.localizedCaseInsensitiveCompare(title) == .orderedSame }) {
+                            if state.scope(of: .posts) == post.title { held += 1 } else { held = 0; posts.enter(post, state: state) }
+                        }
+                        try? await Task.sleep(for: .milliseconds(50))
+                    }
                 }
                 #endif
             }
