@@ -150,6 +150,7 @@ The small, decided items from Phase 24, built beside the local testing (the user
 - [x] A click on a post opens its detail; the expanded row goes (`docs/design/posts.md` › A click on a post opens its detail)
 - [x] The focus folds into the header, Leaf with a star, when you're inside it (`docs/design/focus.md` › The focus folds into the header)
 - [x] The header's focus fades in and out on entering, then the star fades back on (`docs/design/focus.md` › The header's focus flashes)
+- [ ] The Sites settings cover every kind of site, without "Hugo" in their labels (`docs/design/posts.md` › The Sites settings cover every kind of site)
 
 ## Future
 
