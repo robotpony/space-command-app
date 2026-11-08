@@ -65,6 +65,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Focus
 
+- [ ] T223. The header's focus flashes going inside
 - [ ] T222. The focus folds into the header inside it
 - [x] T205. Copy on the focus card, whatever the focus
 - [ ] T167. The `#p0s` focus ends when lowered or snoozed, and leaves out tests

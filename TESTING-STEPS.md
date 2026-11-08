@@ -625,14 +625,23 @@ Since 0.69.0.
 
 ## Focus
 
+### T223. The header's focus flashes going inside
+
+Since 0.162.1. After T222's setup. Watch the title as you go in.
+
+1. Pick the focused project: the title and a star fade in to green, hold for about a second, both fade out, and the title is back to its usual colour. Then the star fades back on and stays.
+2. Pick another project mid-flash: the star goes at once and the title is its usual colour.
+3. Turn on System Settings › Accessibility › Display › Reduce motion and go inside again: no flash, the star is simply there.
+4. Switch tabs while inside, or relaunch inside: no flash, the star is there.
+
 ### T222. The focus folds into the header inside it
 
 Since 0.162.0. `/debug`, with a project as the focus (its group's Focus Project) and a draft post as a focus too, or with your own focuses. What counts as inside is question 22, still open.
 
-1. Pick the focused project on Tasks or Today: the pinned focus card goes, and the title turns the focus's green, with a green star after it.
+1. Pick the focused project on Tasks or Today: the pinned focus card goes, and a green star follows the title (since 0.162.1 the title flashes green and goes back to its colour, T223).
 2. Pick another project: the card is back and the title is its usual colour.
-3. Open the focus's detail (click the focus card's title): the title is green with the star.
-4. On Posts, open a post's detail when the post is the focus, holds the focus's line, or is on a focused project's site: the card goes and the title is green with the star. A post outside the focus keeps the card.
+3. Open the focus's detail (click the focus card's title): the star follows the title.
+4. On Posts, open a post's detail when the post is the focus, holds the focus's line, or is on a focused project's site: the card goes and the star follows the title. A post outside the focus keeps the card.
 5. Focus the `#p0s`: nothing counts as inside them, so the card always shows.
 
 ### T167. The `#p0s` focus ends when lowered or snoozed, and leaves out tests

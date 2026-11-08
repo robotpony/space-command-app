@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.162.1 — 2026-11-07
+
+### Changed
+
+- Going inside the focus, the title and its star flash green, fade out, and then the star alone fades back and stays, so the title keeps its usual colour. With Reduce Motion on, the star is simply there.
+
 ## 0.162.0 — 2026-11-07
 
 ### Added
