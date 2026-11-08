@@ -408,10 +408,21 @@ final class PostsController {
     // MARK: Preview
 
     /// Preview on Tasks (docs/design/posts.md, Preview on Tasks, questions
-    /// 32–34): the site that's this project, when Posts shows it.
+    /// 32–34, and ▶ on every blog project's group, 99–102): the site this
+    /// project previews.
+    ///
+    /// Any site that builds, with posts or none, shown on Posts or hidden
+    /// (question 102): the project's own folder, or else the one building
+    /// site nested in it. A nested site is its own project with Treat sites
+    /// inside a project as projects on, so its own group carries it; a
+    /// repo with several nested sites carries none, as which is unclear
+    /// (question 101). A plain Markdown blog has no server.
     func previewSite(of project: RootPath?) -> HugoSite? {
         guard let project else { return nil }
-        return sites.first { $0.ref == project && $0.nestedIn == nil && $0.system.builds && isShown($0) && !$0.posts.isEmpty }
+        let building = (library.snapshot?.sites ?? []).filter(\.system.builds)
+        if let own = building.first(where: { $0.ref == project && $0.nestedIn == nil }) { return own }
+        let nested = building.filter { $0.nestedIn == project }
+        return nested.count == 1 ? nested[0] : nil
     }
 
     /// The post at `file`, for a post that's the focus: a click on its card
@@ -433,7 +444,7 @@ final class PostsController {
     }
     #endif
 
-    /// Starting or running: a group header on Tasks shows the deck only then.
+    /// Starting or running.
     func isPreviewing(_ site: HugoSite) -> Bool {
         switch previewState(of: site) {
         case .starting?, .running?: true
@@ -2036,6 +2047,15 @@ struct PreviewNote: View {
         .padding(.horizontal, inset ? 12 : 0)
         .padding(.top, inset ? -4 : 0)
         .padding(.bottom, inset ? 8 : 0)
+    }
+
+    /// Whether it has anything to show: an ask, an error or its task card.
+    static func shows(_ site: HugoSite, posts: PostsController) -> Bool {
+        if posts.previewAsking?.site == site.ref || posts.errorTask?.site == site.ref { return true }
+        switch posts.previewState(of: site) {
+        case .missing?, .failed?: return true
+        default: return false
+        }
     }
 
     static let installHelp = URL(string: "https://space-command.ca/help/posts/#installing-hugo")!

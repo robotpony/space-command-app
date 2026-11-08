@@ -3180,9 +3180,10 @@ struct TasksView: View {
                 } else {
                     Spacer(minLength: 0)
                 }
-                // A site's preview, only while it runs, on Today and All tasks (question 33).
-                if projectScope != nil, let posts, let site = posts.previewSite(of: group.project),
-                   posts.isPreviewing(site) {
+                // A site's preview, stopped or running, on Today and All
+                // tasks (questions 99–102); in its own scope the project
+                // card's folded line carries it (question 100).
+                if projectScope != nil, let posts, let site = posts.previewSite(of: group.project) {
                     PreviewDeck(site: site, posts: posts)
                 }
                 if target != nil {

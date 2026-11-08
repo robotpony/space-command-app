@@ -856,6 +856,19 @@ Since 0.163.2 (the heading and the missing Preview row since 0.163.3). `/debug`,
 9. Open a Hugo site's page with its Preview field blank: the field's grey prompt is Hugo's command, and the note under Preview reads "Blank runs Hugo's own server."
 10. Search for "command": there's no shared Preview › Command match any more.
 
+### T229. ▶ on every site's group and project card, stopped or running
+
+Since 0.163.4. Needs `hugo`. Run `/reset-tests`, then `/debug`, with Settings › Sites › Treat sites inside a project as projects off.
+
+1. On Tasks › All tasks, `preview-no-posts`'s group header has a Dim ▶ at its right, before its +, with nothing running.
+2. Click ▶ there: it pulses "starting", then shows `● :1313` and ■, and stays on the header. Click ■: back to ▶, still on the header.
+3. On Posts, right-click `preview-hidden` › Hide Posts (or leave it hidden if it already is). Back on All tasks, its group still has ▶, and it starts and stops there.
+4. `preview-nested-one`'s group has ▶, and its `:1313` opens the docs site ("Nested docs").
+5. `preview-nested-two`'s group has no ▶. `blogs/` (a plain Markdown blog) has none either.
+6. Pick `preview-no-posts` from the scope menu: its project card's folded line ends with ▶, after the activity bars, and its groups have none. Click ▶: it starts without opening or folding the card. Click the line elsewhere: the card opens, with no Preview row in it.
+7. Break it: in Settings › Sites › `preview-no-posts`, set Preview to `hugo server --nope`, then ▶ on the card: the error line shows under the folded line, with Details. Clear the field again.
+8. Turn on Treat sites inside a project as projects: `preview-nested-one/docs` gets its own group with ▶, and `preview-nested-one`'s group has none.
+
 ### T228. A Preview command you set before 0.163.3 moves to each Hugo site
 
 Since 0.163.3. Only if you changed Settings › Sites › Preview › Command before 0.163.3; otherwise mark it passed.

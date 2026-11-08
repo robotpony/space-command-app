@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.163.4 — 2026-11-08
+
+### Changed
+
+- A site's ▶ now shows on its group in Today and All tasks whether it's running or not, so a site's tasks can start its preview. It's there for a site with no posts yet, and for one you've hidden on Posts.
+- A project with one site inside it, such as a `docs/` site, carries that site's ▶ on its group. A project with several sites inside it has none.
+- With a site's project picked, ▶ sits on its project card's folded line, and the card's Preview row is gone. A preview error shows under that line.
+
 ## 0.163.3 — 2026-11-07
 
 ### Changed

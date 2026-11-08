@@ -345,7 +345,7 @@ struct SinceLine: View {
 /// A project's card, leading every tab under the focus while it's picked:
 /// one line that opens, with the health dot, how active it is, its open flags
 /// and what's new since the last Hide in Amber, and the bars. Open, it holds the news, the
-/// health rows, Preview and Project info, stopping at about half the panel
+/// health rows and Project info, with Preview on its line, stopping at about half the panel
 /// (docs/design/panel.md, Projects is a filter, not a tab).
 struct ProjectCard: View {
     let project: RootPath
@@ -377,36 +377,50 @@ struct ProjectCard: View {
         let _ = reviews
         let health = tasks.library.snapshot?.health[project]
         let open = state.projectCardOpen
+        let site = posts?.previewSite(of: project)
         VStack(alignment: .leading, spacing: 0) {
-            Button {
-                // Folding it folds Project info too, so it doesn't reopen on the next tab.
-                if open, tasks.infoProject == project { tasks.infoProject = nil }
-                withAnimation(Motion.open) { state.projectCardOpen.toggle() }
-            } label: {
-                HStack(spacing: 8) {
-                    Chevron()
-                        .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
-                        .rotationEffect(.degrees(open ? 0 : -90))
-                        .frame(width: 10, height: 10)
-                    Circle()
-                        .fill(health.map { TasksView.colour(TaskList.tone($0)) } ?? .clear)
-                        .frame(width: 7, height: 7)
-                    line(health)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Spacer(minLength: 8)
-                    if let span = health?.span, !span.slots.isEmpty {
-                        ActivityBars(span: span)
+            HStack(spacing: 8) {
+                Button {
+                    // Folding it folds Project info too, so it doesn't reopen on the next tab.
+                    if open, tasks.infoProject == project { tasks.infoProject = nil }
+                    withAnimation(Motion.open) { state.projectCardOpen.toggle() }
+                } label: {
+                    HStack(spacing: 8) {
+                        Chevron()
+                            .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                            .rotationEffect(.degrees(open ? 0 : -90))
+                            .frame(width: 10, height: 10)
+                        Circle()
+                            .fill(health.map { TasksView.colour(TaskList.tone($0)) } ?? .clear)
+                            .frame(width: 7, height: 7)
+                        line(health)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        Spacer(minLength: 8)
+                        if let span = health?.span, !span.slots.isEmpty {
+                            ActivityBars(span: span)
+                        }
                     }
+                    .padding(.leading, 12)
+                    .padding(.trailing, site == nil ? 12 : 0)
+                    .frame(minHeight: 34)
+                    .contentShape(.rect)
                 }
-                .padding(.horizontal, 12)
-                .frame(minHeight: 34)
-                .contentShape(.rect)
+                .buttonStyle(.plain)
+                .onHover { hovering = $0 }
+                .help(open ? "Fold this project's card" : "Show this project's health and info")
+                .accessibilityValue(open ? "Shown" : "Folded")
+                // A site's preview, on the folded line, outside its fold
+                // click, as on a post's detail (question 100).
+                if let site, let posts {
+                    PreviewDeck(site: site, posts: posts, asks: true)
+                        .padding(.trailing, 12)
+                }
             }
-            .buttonStyle(.plain)
-            .onHover { hovering = $0 }
-            .help(open ? "Fold this project's card" : "Show this project's health, Preview and info")
-            .accessibilityValue(open ? "Shown" : "Folded")
+            if let site, let posts, PreviewNote.shows(site, posts: posts) {
+                PreviewNote(site: site, posts: posts, state: state, inset: false)
+                    .padding(EdgeInsets(top: 0, leading: 12, bottom: 10, trailing: 12))
+            }
             if open {
                 Rectangle().fill(Palette.edge).frame(height: 1)
                 CappedText(open: true) {
@@ -414,10 +428,6 @@ struct ProjectCard: View {
                         SinceLine(project: project, tasks: tasks) { reviews += 1 }
                         VStack(alignment: .leading, spacing: 6) {
                             HealthRows(project: project, tasks: tasks, leavesOutRecency: true)
-                            // A site shown on Posts: its preview, as a row (question 32, C).
-                            if let posts, let site = posts.previewSite(of: project) {
-                                PreviewRow(site: site, posts: posts, state: state)
-                            }
                             ProjectInfoFold(project: project, tasks: tasks)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -492,37 +502,6 @@ struct GroupStatus: View {
                 ActivityBars(span: span)
                     .fixedSize()
             }
-        }
-    }
-}
-
-/// "Preview" with its command under it in Faint, and the site's deck at
-/// the right; a failed start's line and links under that, as on Posts.
-private struct PreviewRow: View {
-    let site: HugoSite
-    let posts: PostsController
-    let state: PanelState
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                // A health row's dot column, empty: it's a tool, not a signal.
-                Color.clear.frame(width: 7, height: 7)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Preview")
-                        .font(Typeface.prose())
-                        .foregroundStyle(Palette.text)
-                    Text(posts.previewCommand(for: site))
-                        .font(Typeface.code(byMeta: true))
-                        .foregroundStyle(Palette.faint)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-                Spacer(minLength: 8)
-                PreviewDeck(site: site, posts: posts, asks: true)
-            }
-            PreviewNote(site: site, posts: posts, state: state, inset: false)
-                .padding(.leading, 14)
         }
     }
 }

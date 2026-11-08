@@ -287,7 +287,7 @@ struct FocusDetail: View {
             // The #p0s are from every project, so only Tasks and Since.
             if !p0s {
             row("Project") {
-                Text(tasks.placeName(item) + (site != nil && isProject ? " · Hugo site" : ""))
+                Text(tasks.placeName(item) + (site?.ref == item.project && site?.system == .hugo && isProject ? " · Hugo site" : ""))
                     .foregroundStyle(Palette.text)
             }
             row("File") {

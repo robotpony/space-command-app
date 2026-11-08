@@ -1417,6 +1417,46 @@ printf -- '# Rye, again\n\nSecond try.\n' > "$B/journal/2026/2026-02-14-rye-agai
 printf -- '---\ntitle: Today\n---\n\nToday.\n' > "$B/journal/2026-11-05-today.md"
 for d in 01 02 03; do printf -- '- Fed the starter\n' > "$B/daily/2026-11-$d.md"; done
 
+# Preview on every site's group (0.163.4, T229): a site with no posts, one
+# to hide on Posts, a repo with one site in docs/ and a repo with two. Each
+# has a PLAN.md task, so its group shows on Tasks › All tasks.
+tiny_site() {
+  mkdir -p "$1/layouts"
+  printf 'baseURL = "https://example.org/"\ntitle = "%s"\n' "$2" > "$1/hugo.toml"
+  printf '<!doctype html><title>{{ .Site.Title }}</title><h1>{{ .Site.Title }}</h1>{{ range .Site.RegularPages }}<p>{{ .Title }}</p>{{ end }}\n' > "$1/layouts/home.html"
+  printf '<!doctype html><title>{{ .Title }}</title><h1>{{ .Title }}</h1>{{ .Content }}\n' > "$1/layouts/single.html"
+  printf '<!doctype html><title>{{ .Title }}</title><h1>{{ .Title }}</h1>\n' > "$1/layouts/list.html"
+}
+tiny_post() {
+  mkdir -p "$1/content/posts"
+  printf -- '---\ntitle: "A post"\ndate: 2026-11-01\n---\n\nBody.\n' > "$1/content/posts/a-post.md"
+}
+S="$T/preview-no-posts"
+tiny_site "$S" "No posts yet"
+printf '# Plan\n\n## Phase 1\n\n- [ ] Pick the theme colours\n' > "$S/PLAN.md"
+git -C "$S" init -q
+S="$T/preview-hidden"
+tiny_site "$S" "Hidden site"
+tiny_post "$S"
+printf '# Plan\n\n## Phase 1\n\n- [ ] Check the header\n' > "$S/PLAN.md"
+git -C "$S" init -q
+R="$T/preview-nested-one"
+mkdir -p "$R"
+printf '# Repo with one docs site\n' > "$R/README.md"
+printf '# Plan\n\n## Phase 1\n\n- [ ] Review the docs site\n' > "$R/PLAN.md"
+tiny_site "$R/docs" "Nested docs"
+tiny_post "$R/docs"
+git -C "$R" init -q
+R="$T/preview-nested-two"
+mkdir -p "$R"
+printf '# Repo with two sites\n' > "$R/README.md"
+printf '# Plan\n\n## Phase 1\n\n- [ ] Pick which site stays\n' > "$R/PLAN.md"
+tiny_site "$R/docs" "Docs one"
+tiny_site "$R/site" "Docs two"
+tiny_post "$R/docs"
+tiny_post "$R/site"
+git -C "$R" init -q
+
 cat > "$T/README.md" <<EOF
 $MARK
 
@@ -1530,6 +1570,7 @@ App-side state isn't reset here: bring back Not Now answers and hidden checks in
 - Jekyll and Hexo (0.158.0): \`jekyll-site\` has posts (one in a category folder, one held back with \`published: false\`), a draft with a note, and a built page in \`_site/\`; \`hexo-site\` keeps each post's images in an asset folder beside it and has a draft scaffold. Steps are in TESTING-STEPS.md's T206–T210.
 - Real starters (0.163.0): \`jekyll-real\`, \`hexo-real\`, \`eleventy-real\` and \`astro-real\` are each tool's own starter blog, copied from the cache \`tools/test-starters.sh\` makes (\`/test-starters\`; \`refresh\` makes them again). One whose tool wasn't installed when the cache was made is missing. Steps are in TESTING-STEPS.md's T225.
 - Sites in a project (0.163.0): \`sites-in-project\` is a repo with a Jekyll site in \`blog/\`, an Astro site in \`companion/\`, and a test site in \`tests/demo/\`. Steps are in TESTING-STEPS.md's T224.
+- Preview on every site's group (0.163.4): \`preview-no-posts\` is a Hugo site with no posts, \`preview-hidden\` one to hide on Posts, \`preview-nested-one\` a repo with one site in \`docs/\`, and \`preview-nested-two\` a repo with two. Steps are in TESTING-STEPS.md's T229.
 - Astro (0.161.0): \`astro-site\` has one collection with an MDX post, a draft and a built page; \`astro-two\` has two collections without drafts. Steps are in TESTING-STEPS.md's T215–T217.
 - Eleventy (0.160.0): \`eleventy-site\`'s \`content/blog\` is tagged posts, with two kinds of draft, a folder post and a built page; \`eleventy-two\` has two dated folders to offer. Steps are in TESTING-STEPS.md's T212–T214.
 - Copy for Claude (0.159.0): \`clipboard/\` has a screenshot named as macOS names one and \`Meeting notes (draft).txt\`, to copy in Finder. Steps are in TESTING-STEPS.md's T211.
