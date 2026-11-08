@@ -832,6 +832,15 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T225. Preview on each real starter blog
+
+Since 0.163.0. Install the tools you want to try (`gem install jekyll bundler`, and Node for the rest), run `/test-starters` once (it downloads each starter), then `/reset-tests` and `/debug`. Each starter is in `~/projects/test` as `jekyll-real`, `hexo-real`, `eleventy-real` or `astro-real`; one whose tool wasn't installed is missing.
+
+1. Posts lists each real starter as its kind of site, with the starter's own posts.
+2. ▶ on each: it pulses "starting", then shows `● :<port>`, and Preview on a post opens its page in the browser, styled by the starter's own layout.
+3. Publish and Unpublish a post on each, and New post: the starter's server picks the change up, and the page follows on reload.
+4. Quit the app: no server is left (`pgrep -fl "jekyll|hexo|eleventy|astro"`).
+
 ### T224. Every kind of site inside a project is a project
 
 Since 0.163.0. Run `/reset-tests`, then `/debug`, in `~/projects/test/sites-in-project/`.

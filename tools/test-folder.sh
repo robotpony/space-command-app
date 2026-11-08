@@ -1528,6 +1528,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 - Jekyll and Hexo (0.158.0): \`jekyll-site\` has posts (one in a category folder, one held back with \`published: false\`), a draft with a note, and a built page in \`_site/\`; \`hexo-site\` keeps each post's images in an asset folder beside it and has a draft scaffold. Steps are in TESTING-STEPS.md's T206–T210.
+- Real starters (0.163.0): \`jekyll-real\`, \`hexo-real\`, \`eleventy-real\` and \`astro-real\` are each tool's own starter blog, copied from the cache \`tools/test-starters.sh\` makes (\`/test-starters\`; \`refresh\` makes them again). One whose tool wasn't installed when the cache was made is missing. Steps are in TESTING-STEPS.md's T225.
 - Sites in a project (0.163.0): \`sites-in-project\` is a repo with a Jekyll site in \`blog/\`, an Astro site in \`companion/\`, and a test site in \`tests/demo/\`. Steps are in TESTING-STEPS.md's T224.
 - Astro (0.161.0): \`astro-site\` has one collection with an MDX post, a draft and a built page; \`astro-two\` has two collections without drafts. Steps are in TESTING-STEPS.md's T215–T217.
 - Eleventy (0.160.0): \`eleventy-site\`'s \`content/blog\` is tagged posts, with two kinds of draft, a folder post and a built page; \`eleventy-two\` has two dated folders to offer. Steps are in TESTING-STEPS.md's T212–T214.
@@ -1553,6 +1554,9 @@ EOF
   echo "Took the test/ entries out of $CONFIG (the old copy is $CONFIG.bak):"
   diff "$CONFIG.bak" "$CONFIG" || true
 fi
+
+# Real starter blogs, from the cache tools/test-starters.sh makes (T225).
+"$(dirname "$0")/test-starters.sh" copy "$T"
 
 echo "Rebuilt $T:"
 ls -1 "$T"
