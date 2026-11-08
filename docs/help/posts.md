@@ -258,9 +258,8 @@ The right-click menu has **Publish** (or **Unpublish**) and **Focus**, then **Ed
 
 A post can hold its own tasks, written as in any note, such as `- [ ] Check the bake times #todo` or `(#todo find link)` in a sentence (see [Tasks and ideas](tasks.md#a-tagged-line)).
 
-A draft with open tasks shows a count beside its title, such as "☐ 3". Click the post to see them in its detail: "Tasks · 3 open" heads them, grouped by their `##` sections, in the order they're written.
+A draft with open tasks shows a count beside its title, such as "☐ 3". Click the post to see them in its detail: "Tasks · 3 open" heads them, grouped by their `##` sections, in the order they're written (see [A post on its own](#a-post-on-its-own)).
 
-![The draft "What a starter actually is" on its own, as the focus. "Tasks · 3 open" with a + lists each task as written: "Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." and "Photograph the jar at its peak #todo", both under The guests, and "Check the 1:5:5 ratio against chapter 3 #todo", under Feeding. Focused, Edit, and Publish sit at the foot.](shot:post-tasks "A draft with its tasks, as the focus.")
 
 | To | Do this |
 | --- | --- |
@@ -312,9 +311,9 @@ A published post lists its tasks only when it has some.
 
 Click a post to see it on its own, with its tasks and front matter. The header reads "<site> · Post", such as "w42 · Post ▾", with a long site name cut short before the " · Post", and ‹ goes back to where you were. A double-click opens the post in your editor instead, with its detail already open behind it.
 
-When the post is your focus, holds it, or is on a site that's the focus, the focus card folds into the header: the title turns the focus's green, with a green star after it, as in "crumb-… · Post ★" (see [Inside the focus](focus.md#inside-the-focus)).
+When the post is your focus, holds it, or is on a site that's the focus, the focus card folds into the header, leaving a green star after the title, as in "crumb-… · Post ★" (see [Inside the focus](focus.md#inside-the-focus)).
 
-![The post "What a starter actually is" on its own, headed "crumb… · Post ★" in green, since it's the focus. A raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 26th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Edit, and Publish sit at the foot.](shot:post-detail "A post on its own.")
+![The post "What a starter actually is" on its own, headed "crumb-… · Post ★", the star green, since it's the focus. A raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 26th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Edit, and Publish sit at the foot.](shot:post-detail "A post on its own.")
 
 The card leads, with the title in full on its first line and Preview's deck at its right (see [Preview](#preview)). Under the title, one line sums up the post, such as "Draft · Nov 24th · 3 of 7 done", with a bar. Click that line to open the card:
 
@@ -385,7 +384,7 @@ The line under the site's name sums it up: where it's published, its drafts, and
 
 On Eleventy and on a blog, **New posts** reads "Beside the newest post". A blog's group ends with **Stop Treating as Blog**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
 
-![Settings › Sites. Under Show posts for sites and Treat Hugo sites inside a project as projects, both on, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Images, Recent at 3 posts, Draft note set to working_on, and Preview, blank, showing the shared command in grey with "Blank runs the command above." under it.](shot:settings-hugo-sites "A site's group in Settings › Sites.")
+![Settings › Sites. Under Show posts for sites and Treat Hugo sites inside a project as projects, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Images, blank, with "Blank is the default: /images/<slug>/." under it, Recent at 3 posts, and Draft note set to working_on.](shot:settings-hugo-sites "A site's group in Settings › Sites.")
 
 ## New post
 

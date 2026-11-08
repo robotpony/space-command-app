@@ -50,7 +50,7 @@ Click the header's title, or ‹, to go back.
 
 ### Inside the focus
 
-When what's in view is the focus itself, the card would only repeat it, so it folds into the header: the title turns the focus's green, with a green star after it, as in "starter-timer · Focus ★". You're inside the focus:
+When what's in view is the focus itself, the card would only repeat it, so it folds into the header. Going in, the title and a star after it flash the focus's green and fade, and then the star alone comes back and stays, as in "starter-timer · Focus ★". With Reduce Motion on, the star is simply there. You're inside the focus:
 
 - In the focus's own detail.
 - In a post's detail, when the post is the focus, holds it, or is on a site that's the focus.
