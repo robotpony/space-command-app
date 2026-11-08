@@ -410,8 +410,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | **Show posts for sites** | Lists each site's posts on the Posts tab, whatever its system. Off, a site's posts wait until you show it there (on by default; see [Which sites show](posts.md#which-sites-show)) |
 | **Treat sites inside a project as projects** | Makes a site of any kind inside a project a project of its own in the picker (on by default; see [Microsites as projects](posts.md#microsites-as-projects)) |
 | **Never treat these as sites** | Folders that look like sites but aren't, such as test fixtures |
-| **Preview › Command** | The command **Preview** runs on a Hugo site (see [The command](posts.md#the-command)) |
-| A site's group | Names its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**), shows where its new posts go, and sets where Save to Post puts its images. For every system but a blog, it also sets the draft note's field and the site's own Preview command. A blog's group has **Stop Treating as Blog** (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
+| **Site settings** | One row per site, with its system and what it sets for itself, such as "Hugo · own Preview". Click a row to open the site's page, with **‹ Sites** to go back. The page names its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**), shows where its new posts go, and sets where Save to Post puts its images. For every system but a blog, it also sets the draft note's field and the site's own Preview command (see [The command](posts.md#the-command)). A blog's page has **Stop Treating as Blog**. Search Settings for a site's name to open its page (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
 
 ### Clipboard
 

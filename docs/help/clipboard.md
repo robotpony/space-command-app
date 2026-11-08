@@ -221,7 +221,7 @@ The image goes where the site's own posts keep theirs, read from its newest post
 | **Eleventy** and a Markdown blog | `images/<post>/`, beside the post |
 | **Astro** | Beside the post, in its collection's folder |
 
-To set the place yourself, use **Images** in the site's group in **Settings › Sites** (see [Site settings](posts.md#site-settings)).
+To set the place yourself, use **Images** on the site's page in **Settings › Sites** (see [Site settings](posts.md#site-settings)).
 
 On a Hugo site of page bundles, saving to a single-file post offers **Folder post**, ticked: `on-notebooks.md` becomes `on-notebooks/index.md`, with the image beside it. One <kbd>⌘Z</kbd> puts both back. Untick it to save the image in `static/images/<post>/` instead.
 

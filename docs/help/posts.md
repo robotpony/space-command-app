@@ -101,10 +101,10 @@ working_on: "needs the photos from Sunday"
 To read notes from another field, such as `status`:
 
 1. Open **Settings › Sites**.
-2. Find the site's group, under its name.
+2. Click the site's row, under **Site settings**.
 3. Enter the field's name in **Draft note**.
 
-**Site settings…**, in the site's [details](#a-sites-header), opens the same group.
+**Site settings…**, in the site's [details](#a-sites-header), opens the same page.
 
 ## Notes and docs
 
@@ -148,7 +148,7 @@ A file is dated when its front matter has `date:`, or its name starts with a dat
 | Make the folder a blog | Click **Treat as Blog** on its card. Press <kbd>⌘Z</kbd> to take it back. |
 | Put the card away | Click **Not Now**. **Settings › Advanced › Hidden** lists it as "Looks like a blog", with **Show Again**. |
 | Make a folder a blog without its card | In a vault, or a folder you made a project, right-click a note in the folder and choose **Treat “news” as Blog**, named for its folder. |
-| Stop treating it as a blog | Right-click the blog's name and choose **Stop Treating as Blog**, or click **Stop Treating as Blog** in its group in **Settings › Sites**. Its posts go back to being notes. |
+| Stop treating it as a blog | Right-click the blog's name and choose **Stop Treating as Blog**, or click **Stop Treating as Blog** on its page in **Settings › Sites**. Its posts go back to being notes. |
 
 A blog inside a project gets its own group, as a Hugo site does. **Hide Posts**, on the blog's right-click menu, puts it on a dashed card with **Show Posts**: "**news** is a blog inside kitchen-notes" with its project picked, or "**news** is a blog" on **All**.
 
@@ -158,7 +158,7 @@ To keep a blog in a watched folder's `.spacecommand.toml`, name it by its path i
 blogs = ["kitchen-notes/news"]
 ```
 
-Its group in **Settings › Sites** then reads "Kept in .spacecommand.toml", and its right-click menu shows **A Blog in .spacecommand.toml**, greyed, in place of **Stop Treating as Blog**. Take it out of the file to stop.
+Its page in **Settings › Sites** then reads "Kept in .spacecommand.toml", and its right-click menu shows **A Blog in .spacecommand.toml**, greyed, in place of **Stop Treating as Blog**. Take it out of the file to stop.
 
 ![The kitchen-notes vault on Posts, scrolled to its end. Under its last notes, Kitchen notes and Pantry, the blog kitchen-notes/news has its own group, with + at its right and no ▶. Under Drafts, "Starter swap at the market", "who brings the jars". Under Published, "Three soups for a cold week" (2 weeks ago), "A better pantry list" (4 weeks ago), and "The market opens Saturdays again" (Sep 25th, 2026).](shot:blog "A blog inside a vault, as a group of its own.")
 
@@ -365,13 +365,17 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | **Content** | The content folder |
 | **Live** | The live site's address, from `baseURL` or the system's own setting (see [Finding the site](#finding-the-site)). Click it to open it. Not on a Markdown blog. |
 
-**Site settings…**, at the end, opens the site's group in **Settings › Sites**. Click the line again to fold the details away.
+**Site settings…**, at the end, opens the site's own page in **Settings › Sites**, with **‹ Sites** above its name to go back to the list. Click the line again to fold the details away.
 
 ![The crumb-notes.blog site with its details open, under its focus card. Under the site's header, the line "crumb-notes.example · 1 draft · 2026" has folded out Folder, with Show in Finder, Config (hugo.toml), Content (content/), and Live (https://crumb-notes.example/), then Site settings…. Drafts follow.](shot:site-details "A site's details, folded out.")
 
 ### Site settings
 
-**Settings › Sites** has a group for each site, after **Preview**:
+**Settings › Sites** starts with the settings every site shares, then lists your sites under **Site settings**, one row each. A row shows the site's name and, under it, its system and what it sets for itself, such as "Hugo · own Preview". A site that sets nothing shows its system alone.
+
+Click a row to open the site's own page. **‹ Sites**, above the site's name, goes back to the list, as does clicking **Sites** in the sidebar. To go straight to a site, search Settings for its name (<kbd>⌘F</kbd>) and choose it.
+
+A site's page has:
 
 | Setting | Does |
 | --- | --- |
@@ -380,11 +384,13 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | **Images** | Where [Save to Post](clipboard.md#saving-an-image-to-a-post) puts the site's images. Blank follows what its posts show, or the system's default, and the note under it says which. `.` is beside the post. |
 | **Recent** | How many of the site's published posts show with **All** picked: three. You can't change it yet. |
 | **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)). Not on a Markdown blog |
-| **Preview** | The site's own command for ▶. Blank uses the command every Hugo site shares, or the system's own server (see [The command](#the-command)). Not on a Markdown blog |
+| **Preview** | The site's own command for ▶. Blank runs the system's own server, and the field shows that command (see [The command](#the-command)). Not on a Markdown blog |
 
-On Eleventy and on a blog, **New posts** reads "Beside the newest post". A blog's group ends with **Stop Treating as Blog**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
+On Eleventy and on a blog, **New posts** reads "Beside the newest post". A blog's page ends with **Stop Treating as Blog**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
 
-![Settings › Sites. Under Show posts for sites and Treat sites inside a project as projects, the folders never treated as sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Images, blank, with "Blank is the default: /images/<slug>/." under it, Recent at 3 posts, and Draft note set to working_on.](shot:settings-sites "A site's group in Settings › Sites.")
+![Settings › Sites. Under Show posts for sites, Treat sites inside a project as projects, and the folders never treated as sites (exampleSite, tests/, test/, testdata/, fixtures/), Site settings lists five sites, each with its system under its name and a › at its end: crumb-notes.blog (Hugo), sourdough-book/companion (Astro), sourdough-book/site (Jekyll), starter-timer/blog (Hexo), and starter-timer/docs (Eleventy).](shot:settings-sites "Settings › Sites, with a row for each site.")
+
+![crumb-notes.blog's page in Settings › Sites, with ‹ Sites above its name. System reads Hugo, New posts is set to Match each section with "Single files everywhere" under it, Images is blank with "Blank is the default: /images/<slug>/." under it, Recent reads 3 posts, Draft note reads working_on, and Preview is blank, showing hugo server -D -F --renderToMemory, with "Blank runs Hugo's own server." under it.](shot:settings-site "A site's own page.")
 
 ## New post
 
@@ -407,7 +413,7 @@ Under the sections, the same menu picks how the post is laid out:
 | **Folder** | `content/<section>/<slug>/index.md`, a page bundle, with room for its images |
 | **Single file** | `content/<section>/<slug>.md` |
 
-It starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, choose under **New posts** in its group in **Settings › Sites** (see [Site settings](#site-settings)): **Match each section** (the default), **Folders**, or **Single files**. Its summary names the sections that differ from the rest.
+It starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, choose under **New posts** on its page in **Settings › Sites** (see [Site settings](#site-settings)): **Match each section** (the default), **Folders**, or **Single files**. Its summary names the sections that differ from the rest.
 
 The file it will make shows under the field, as in "Makes content/posts/sidebars-revisited.md as a draft, with hugo new.", and follows the title, section, and layout as you change them. Its name comes from the title, lowercased, with accents dropped, apostrophes left out, and hyphens between words. "Crème Brûlée, Again!" becomes `creme-brulee-again`.
 
@@ -469,9 +475,11 @@ The same deck shows on the other tabs for a site that's a project, and one serve
 
 `hugo` runs in the site's folder, found on your login shell's `PATH` (fish, zsh, or bash), so it works even when Space Command starts from the Dock.
 
-To change the command for every site, such as to add a flag, edit **Settings › Sites › Preview**. It's `hugo server -D -F --renderToMemory` by default: `-D` shows drafts, `-F` posts dated in the future, and `--renderToMemory` keeps it out of `public/`. If you'd kept an older default, `hugo server -D` or `hugo server -D -F`, it reads as the new one. Clear the field to put the default back.
+It's `hugo server -D -F --renderToMemory` by default: `-D` shows drafts, `-F` posts dated in the future, and `--renderToMemory` keeps it out of `public/`.
 
-To give one site a command of its own, fill in the **Preview** field in its group, under [Site settings](#site-settings). Blank uses the shared command.
+To change it, such as to add a flag, fill in the **Preview** field on the site's page, under [Site settings](#site-settings). Each site has its own; a blank field shows the default and runs it. Clear the field to put the default back.
+
+Earlier versions had one Preview command shared by every Hugo site. If you'd changed it, it's copied into each Hugo site that had no command of its own, so nothing you set is lost.
 
 Either way, a `hugo server` command that doesn't set its own port gets a free one, and a matching address.
 
@@ -486,7 +494,7 @@ Either way, a `hugo server` command that doesn't set its own port gets a free on
 | **Eleventy** | `npx @11ty/eleventy --serve` |
 | **Astro** | `npx astro dev` |
 
-To change one site's command, fill in **Preview** in its group in **Settings › Sites** (see [Site settings](#site-settings)). Blank runs the system's own command. **Settings › Sites › Preview › Command** is for Hugo sites only.
+To change one site's command, fill in **Preview** on its page in **Settings › Sites** (see [Site settings](#site-settings)). Blank runs the system's own command.
 
 When the tool isn't found, the line under the header says so, and **Details** names how to install it:
 
@@ -503,7 +511,7 @@ Some sites keep a config just for previewing, such as `tools/hugo.preview.toml`.
 The first time you press ▶ on such a site, once the folders the config mounts are there, it asks "Preview with tools/hugo.preview.toml?":
 
 - **Use It** sets the site's own Preview command to layer that config over the site's main one.
-- **Not Now** keeps the shared command.
+- **Not Now** keeps the site's command as it was.
 
 Either answer is remembered. A site's own preview script is never run.
 
@@ -527,7 +535,7 @@ Click **Details** to see all of it:
 | The trouble | The link |
 | --- | --- |
 | `hugo` isn't installed | **Install Help** (see [Installing hugo](#installing-hugo)) |
-| The command or a flag is wrong | **Preview Settings…**, to fix the command |
+| The command or a flag is wrong | **Preview Settings…**, which opens the site's page in **Settings › Sites**, to fix its command |
 | The site itself has an error, such as a broken config or template | **Posts Help**, this page |
 
 ![Details on a failed start, headed "Preview couldn't start" with Copy. A hint reads "kind in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 7 pages use it:", with five page paths, then "and 2 more". Below are two errors, each with its place, then a folded Full error, then Add as Task, Show Log, and Posts Help.](shot:preview-details "Details, with a hint about a field Hugo removed.")
