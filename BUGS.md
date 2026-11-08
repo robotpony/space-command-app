@@ -8,11 +8,10 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **The stoplights are hard to see in dark mode while the panel isn't key: near-black on the header** (0.163.0, the user, 2026-11-07, screenshot). T226.
-
 
 ## Fixed
 
+- 2026-11-07 (0.163.1, 53c4ba57): the stoplights were near-black on the header while the panel wasn't key; they now draw as grey dots that read in dark and light, and colour on hover. T226.
 - 2026-11-07 (0.161.2, 6ad22d55): while catching up at launch, no tab says there's nothing here, and a project's empty note sits below its card. T218.
 - 2026-11-07 (0.157.1, 987a5f4a): the focus detail's card has the focus card's whole menu, so Copy, Go to Project and Open are on both. T205.
 - 2026-11-06 (0.156.3, 7465a5bf): the project picker's activity bars end in one column with the ✓, and every row shows eight slots. T198.
