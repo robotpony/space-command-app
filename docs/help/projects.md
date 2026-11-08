@@ -54,7 +54,7 @@ Folders that look like projects are suggested under the board, such as "**essays
 
 To answer a suggestion:
 
-1. Click it. It says why it looks like a project: a `PLAN.md`, numbered chapters, a `project:` note, or a Hugo site inside another project.
+1. Click it. It says why it looks like a project: a `PLAN.md`, numbered chapters, a `project:` note, or a site inside another project.
 2. Click **Treat as Project** to make it a project, or **Not Now** to put it away.
 
 Press <kbd>⌘Z</kbd> to take back a promotion you just made.
@@ -205,4 +205,4 @@ A project with open tasks under `tests/` or `fixtures/` gets a one-time card on 
 | A test-folder card, or a tag matching two projects, answered Not Now | **Ask Again** |
 | A hidden health check, or an ignored setup file | **Show Again** |
 | An unlinked tag | **Link Again** |
-| A test site, kept out of projects by "Never treat these as Hugo sites" (see [Posts](posts.md)) | **Treat as Project** |
+| A test site, kept out of projects by "Never treat these as sites" (see [Posts](posts.md)) | **Treat as Project** |

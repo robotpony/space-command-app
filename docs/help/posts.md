@@ -23,9 +23,9 @@ Its dashed card offers **Show Posts** again.
 
 ### Microsites as projects
 
-To make a Hugo site inside a project, like a `docs/` site, a project of its own, use **Settings › Sites › Treat Hugo sites inside a project as projects**. It's on by default; turn it off to keep such sites inside their project.
+To make a site inside a project, like a repo's `docs/` site or blog, a project of its own, use **Settings › Sites › Treat sites inside a project as projects**. It covers every kind of site: Hugo, Jekyll, Hexo, Eleventy, Astro, and a folder you made a [blog](#markdown-blogs). The new project is named for its place, such as "app/blog". It's on by default; turn it off to keep such sites inside their project.
 
-Sites that are only test fixtures stay inside their project, with their dashed cards. The "Never treat these as Hugo sites" list under the switch names their folders. Their files are still read, so their tasks still show; to skip a folder's files, add it to that folder's ignores in **Settings › Folders**. It shows only while the switch is on. By default it holds:
+Sites that are only test fixtures stay inside their project, with their dashed cards. The "Never treat these as sites" list under the switch names their folders. Their files are still read, so their tasks still show; to skip a folder's files, add it to that folder's ignores in **Settings › Folders**. It shows only while the switch is on. By default it holds:
 
 - `exampleSite`, a theme's example site
 - `tests/`, `test/`, `testdata/`, and `fixtures/`
@@ -33,7 +33,7 @@ Sites that are only test fixtures stay inside their project, with their dashed c
 
 Each entry names a folder at any depth inside the project.
 
-To add a folder, click **+** under "Never treat these as Hugo sites". To take one off, select it and click **−**.
+To add a folder, click **+** under "Never treat these as sites". To take one off, select it and click **−**.
 
 To add entries for one folder only, list them in its `.spacecommand.toml`:
 
@@ -182,7 +182,7 @@ It also adds `date:`, with today's date, when the post has none, making a front 
 
 Jekyll, Hexo, Eleventy, and Astro sites list on Posts as a Hugo site does: drafts first, live drafts, the years, the filter bar, new posts, the site's details, and Preview. Space Command reads the site's files and never runs the site's own code to learn about it.
 
-A site inside a project waits on a dashed card until you click **Show Posts**, as a nested Hugo site does. A Jekyll or Hexo folder on its own is a site on Posts, not a project; in a Git repo, the repo is a project as usual.
+A site inside a project becomes a project of its own while **Treat sites inside a project as projects** is on, as a Hugo site does (see [Microsites as projects](#microsites-as-projects)). With it off, the site waits on a dashed card until you click **Show Posts**. A Jekyll, Hexo, Eleventy, or Astro folder on its own, outside any project, is a site on Posts but not a project; in a Git repo, the repo is a project as usual.
 
 ### Finding the site
 
@@ -384,7 +384,7 @@ The line under the site's name sums it up: where it's published, its drafts, and
 
 On Eleventy and on a blog, **New posts** reads "Beside the newest post". A blog's group ends with **Stop Treating as Blog**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
 
-![Settings › Sites. Under Show posts for sites and Treat Hugo sites inside a project as projects, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Images, blank, with "Blank is the default: /images/<slug>/." under it, Recent at 3 posts, and Draft note set to working_on.](shot:settings-sites "A site's group in Settings › Sites.")
+![Settings › Sites. Under Show posts for sites and Treat sites inside a project as projects, the folders never treated as sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Images, blank, with "Blank is the default: /images/<slug>/." under it, Recent at 3 posts, and Draft note set to working_on.](shot:settings-sites "A site's group in Settings › Sites.")
 
 ## New post
 

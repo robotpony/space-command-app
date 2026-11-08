@@ -52,7 +52,7 @@ Three defaults, set before anything is scanned. Each can be changed later in Set
 | --- | --- | --- |
 | **Show posts for sites** | On | Lists each site's drafts and posts on the Posts tab |
 | **Suggest folders that look like projects** | On | Suggests folders with a `PLAN.md` or numbered chapters. Each becomes a project only if you say yes |
-| **Treat Hugo sites inside a project as projects** | On | Makes a site inside a repo, like its `docs/` site, a project of its own |
+| **Treat sites inside a project as projects** | On | Makes a site inside a repo, like its `docs/` site or blog, a project of its own |
 
 Click **Scan Folders** to read your folders.
 
@@ -408,8 +408,8 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | Setting | Does |
 | --- | --- |
 | **Show posts for sites** | Lists each site's posts on the Posts tab, whatever its system. Off, a site's posts wait until you show it there (on by default; see [Which sites show](posts.md#which-sites-show)) |
-| **Treat Hugo sites inside a project as projects** | Makes a site inside a project a project of its own in the picker (on by default; see [Microsites as projects](posts.md#microsites-as-projects)) |
-| **Never treat these as Hugo sites** | Folders that look like sites but aren't, such as test fixtures |
+| **Treat sites inside a project as projects** | Makes a site of any kind inside a project a project of its own in the picker (on by default; see [Microsites as projects](posts.md#microsites-as-projects)) |
+| **Never treat these as sites** | Folders that look like sites but aren't, such as test fixtures |
 | **Preview › Command** | The command **Preview** runs on a Hugo site (see [The command](posts.md#the-command)) |
 | A site's group | Names its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**), shows where its new posts go, and sets where Save to Post puts its images. For every system but a blog, it also sets the draft note's field and the site's own Preview command. A blog's group has **Stop Treating as Blog** (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
 
