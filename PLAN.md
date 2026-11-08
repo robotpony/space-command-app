@@ -148,7 +148,7 @@ The small, decided items from Phase 24, built beside the local testing (the user
 - [x] Copy for Claude on Clipboard's file and image tiles (`docs/design/clipboard.md` › Copy for Claude) (0.159.0)
 - [x] No second click on a tab, on every tab (`docs/design/panel.md` › No second click on a tab)
 - [x] A click on a post opens its detail; the expanded row goes (`docs/design/posts.md` › A click on a post opens its detail)
-- [x] The focus folds into the header, Sage with a star, when you're inside it (`docs/design/focus.md` › The focus folds into the header)
+- [x] The focus folds into the header, Leaf with a star, when you're inside it (`docs/design/focus.md` › The focus folds into the header)
 
 ## Future
 
