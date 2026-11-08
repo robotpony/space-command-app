@@ -36,13 +36,15 @@ import SpaceCommandCore
         #expect(site.postsFolder == "jekyll-site/_posts")
         let byTitle = Dictionary(site.posts.map { ($0.title, $0) }, uniquingKeysWith: { a, _ in a })
         // `notes.md` has no date in its name, so it isn't a post.
-        #expect(Set(byTitle.keys) == ["First loaf", "Rye week", "Not yet", "Soup", "Sidebars, revisited"])
+        #expect(Set(byTitle.keys) == ["First loaf", "Rye week", "Not yet", "Soup", "Sidebars, revisited", "Stock"])
         #expect(byTitle["Sidebars, revisited"]?.isDraft == true)
         #expect(byTitle["Sidebars, revisited"]?.note == "the second half")
         #expect(byTitle["Not yet"]?.isDraft == true)
         #expect(byTitle["First loaf"]?.isDraft == false)
         #expect(byTitle["First loaf"]?.pagePath == "2026/10/01/first-loaf.html")
         #expect(byTitle["Soup"]?.pagePath == "food/2026/09/01/soup.html")
+        #expect(byTitle["Stock"]?.isDraft == true)
+        #expect(byTitle["Stock"]?.section == "food")
         // The day comes from the name when the post has no date.
         #expect(byTitle["Rye week"]?.date == HealthCheck.date("2026-10-20"))
     }

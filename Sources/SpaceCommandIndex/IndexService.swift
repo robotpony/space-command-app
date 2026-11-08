@@ -983,7 +983,7 @@ public actor IndexService {
                 let folderName = root.ref.path.isEmpty ? (grant.path as NSString).lastPathComponent : (root.ref.path as NSString).lastPathComponent
                 let siteName = own ?? outer.map { ProjectInfo.nestedName(folderName, at: root.ref.path, in: name($0) ?? folderName, at: $0.path) } ?? folderName
                 guard root.collections.count == 1, let only = root.collections.first else {
-                    astroOffers += root.collections.map { BlogSuggestion(folder: RootPath(root: grant.rootID, path: $0.folder), posts: $0.posts, dated: $0.dated) }
+                    astroOffers += root.collections.map { BlogSuggestion(folder: RootPath(root: grant.rootID, path: $0.folder), posts: $0.posts, dated: $0.dated, astro: true) }
                     continue
                 }
                 snapshot.sites.append(AstroIndex.site(RootPath(root: grant.rootID, path: only.folder), in: root, name: siteName,

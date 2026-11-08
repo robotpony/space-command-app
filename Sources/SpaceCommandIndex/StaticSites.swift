@@ -68,7 +68,12 @@ enum StaticSiteIndex {
             var draft = facts?.published == false || facts?.draft == true
             var categories: [String] = []
             switch place {
-            case .draft: draft = true
+            case .draft:
+                draft = true
+                // A Jekyll draft in `food/_drafts/` is in the `food` category.
+                if kind == .jekyll, let at = inside.split(separator: "/").firstIndex(of: "_drafts") {
+                    categories = inside.split(separator: "/").prefix(at).map(String.init)
+                }
             case .post(let found): categories = found
             }
             // Hexo's title is its path inside `_posts/`; Jekyll's its slug.

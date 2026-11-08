@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.161.1 — 2026-11-07
+
+### Changed
+
+- A Jekyll post in a category folder keeps it: Unpublish moves `food/_posts/` to `food/_drafts/`, and Publish moves it back. Drafts in a category's `_drafts/` folder are listed too.
+- A file on Clipboard shows Copy for Claude and Copy. Reveal in Finder and Copy Path are in its right-click menu.
+- Show posts for Hugo sites is now Show posts for sites, in Settings › Sites and the welcome, since it covers every kind of site.
+- When two folders with the same name are offered as blogs, each card says where it is ("notes in astro-two"). An Astro collection's card says it's one of the site's collections.
+
+### Fixed
+
+- New post on an Eleventy or Astro site named the new file without its folders. It now shows the whole path, such as `src/content/blog/pantry-list.md`.
+
 ## 0.161.0 — 2026-11-07
 
 ### Added

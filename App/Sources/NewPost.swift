@@ -337,7 +337,9 @@ struct BlogPostRow: View {
     var body: some View {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let file = posts.blogPostFile(trimmed.isEmpty ? "untitled" : trimmed, in: site)
-        let inside = site.ref.path.isEmpty ? file.path : String(file.path.dropFirst(site.ref.path.count + 1))
+        // Inside the site's own folder (an Eleventy or Astro blog's site, not its blog folder).
+        let top = site.buildRef.path
+        let inside = top.isEmpty ? file.path : String(file.path.dropFirst(top.count + 1))
         let taken = !trimmed.isEmpty && posts.exists(file)
         let ready = !trimmed.isEmpty && !taken && !working
         let shown = Text(inside).font(Typeface.code(byMeta: true))

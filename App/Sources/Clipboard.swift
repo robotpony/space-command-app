@@ -1726,6 +1726,12 @@ private struct ClipRow: View {
                    media.image != nil || (media.files.map { !$0.gone } ?? false) {
                     Button("Copy for Claude") { clipboard.copyForClaude(entry) }
                 }
+                // A Finder file's place: only here since question 19.
+                if let files = entry.media?.files {
+                    Divider()
+                    if !files.gone { Button("Reveal in Finder") { clipboard.revealFiles(entry) } }
+                    Button("Copy Path") { clipboard.copyPath(entry) }
+                }
             }
             Divider()
             Button("Remove") { withAnimation(.snappy(duration: 0.2)) { clipboard.remove(entry) } }
@@ -1778,9 +1784,10 @@ private struct ClipRow: View {
         }
     }
 
-    /// An image: its options, then Save to Post… · Open · Copy. Finder
-    /// files: Save to Post… on an image file, Reveal in Finder · Copy Path ·
-    /// Copy; a file that's gone offers only Copy Path.
+    /// An image: its options, then Save to Post… · Open · Copy for Claude ·
+    /// Copy. Finder files: Save to Post… on an image file, Copy for Claude ·
+    /// Copy, with Reveal in Finder and Copy Path on the right-click
+    /// (question 19); a file that's gone has only the right-click's Copy Path.
     @ViewBuilder private var mediaDetails: some View {
         let copy = Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)")
         // Before Copy, the direct build only (question 17).
@@ -1795,12 +1802,10 @@ private struct ClipRow: View {
             ChoiceRow(choices: save + [Choice(title: "Open", help: "Open it in Preview") { clipboard.openImage(entry) }] + claude + [copy])
                 .padding(.top, 10)
         case .files(let files)?:
-            let path = Choice(title: clipboard.pathCopied == entry.id ? "Copied" : "Copy Path", help: "Copy the path as text") { clipboard.copyPath(entry) }
-            if files.gone {
-                ChoiceRow(choices: [path]).padding(.top, 10)
-            } else {
+            // Reveal in Finder and Copy Path are on the right-click (question 19).
+            if !files.gone {
                 if files.image != nil { imageChips.padding(.top, 10) }
-                ChoiceRow(choices: save + [Choice(title: "Reveal in Finder") { clipboard.revealFiles(entry) }, path] + claude + [copy])
+                ChoiceRow(choices: save + claude + [copy])
                     .padding(.top, 10)
             }
         default:

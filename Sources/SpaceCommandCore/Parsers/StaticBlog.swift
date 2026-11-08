@@ -101,9 +101,14 @@ public enum StaticBlog {
         let parts = inside.split(separator: "/").map(String.init)
         switch kind {
         case .jekyll:
-            if parts.first == "_drafts" { return .draft }
+            // `food/_posts/` holds the `food` category's posts, and Jekyll reads
+            // `food/_drafts/` the same way; folders starting `_` are its own.
+            if let at = parts.firstIndex(of: "_drafts") {
+                let above = parts[..<at]
+                guard !above.contains(where: { $0.hasPrefix("_") || $0.hasPrefix(".") }) else { return nil }
+                return .draft
+            }
             guard let at = parts.firstIndex(of: "_posts"), namedDay(name) != nil else { return nil }
-            // `blog/_posts/` holds the `blog` category's posts; folders starting `_` are Jekyll's own.
             let above = parts[..<at]
             guard !above.contains(where: { $0.hasPrefix("_") || $0.hasPrefix(".") }) else { return nil }
             return .post(categories: Array(above))
@@ -116,6 +121,17 @@ public enum StaticBlog {
             default: return nil
             }
         }
+    }
+
+    /// The same file's place in the other folder of its pair: a Jekyll
+    /// post's `_posts` becomes `_drafts` and back, its category folders
+    /// kept (`food/_posts/` and `food/_drafts/`, question 18). Nil when it's
+    /// in neither.
+    public static func swappedFolder(of path: String) -> String? {
+        var parts = path.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+        guard let at = parts.dropLast().lastIndex(where: { $0 == "_posts" || $0 == "_drafts" }) else { return nil }
+        parts[at] = parts[at] == "_posts" ? "_drafts" : "_posts"
+        return parts.dropLast().joined(separator: "/")
     }
 
     /// A post's slug: its name without the extension or Jekyll's date.

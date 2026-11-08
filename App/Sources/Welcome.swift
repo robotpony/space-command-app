@@ -204,7 +204,7 @@ struct WelcomeView: View {
         Title("How should it read them?",
               sub: "Defaults for everything it finds. Each one can be changed later in Settings.")
         Card {
-            Switch("Show posts for Hugo sites", "Drafts and posts on the Posts tab.", isOn: $prefs.postsForSites)
+            Switch("Show posts for sites", "Drafts and posts on the Posts tab.", isOn: $prefs.postsForSites)
             Switch("Suggest folders that look like projects", "A PLAN.md or numbered chapters; you say yes to each.",
                    isOn: $prefs.suggestProjects)
             Switch("Treat Hugo sites inside a project as projects", "A repo's docs/ site, say.",

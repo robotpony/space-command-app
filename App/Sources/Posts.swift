@@ -662,14 +662,18 @@ final class PostsController {
     /// A post kept back with `published: false` in `_posts/` stays where it is.
     func moved(_ post: Post, in site: HugoSite) -> RootPath? {
         guard let kind = site.system.staticKind, let drafts = site.draftsFolder, let postsFolder = site.postsFolder else { return nil }
-        let inDrafts = post.file.path.hasPrefix(drafts + "/")
         let name = (post.file.path as NSString).lastPathComponent
+        // Jekyll's category folders stay: `food/_drafts/` publishes to
+        // `food/_posts/` and back (question 18). Hexo has the one pair.
+        let swapped = kind == .jekyll ? StaticBlog.swappedFolder(of: post.file.path) : nil
+        let inDrafts = kind == .jekyll ? ((post.file.path as NSString).deletingLastPathComponent as NSString).lastPathComponent == "_drafts"
+                                       : post.file.path.hasPrefix(drafts + "/")
         if post.isDraft {
             guard inDrafts else { return nil }
             let published = StaticBlog.publishedName(of: name, kind: kind, day: Self.today(), newPostName: site.newPostName)
-            return RootPath(root: post.file.root, path: postsFolder + "/" + published)
+            return RootPath(root: post.file.root, path: (swapped ?? postsFolder) + "/" + published)
         }
-        return RootPath(root: post.file.root, path: drafts + "/" + StaticBlog.draftName(of: name, kind: kind))
+        return RootPath(root: post.file.root, path: (swapped ?? drafts) + "/" + StaticBlog.draftName(of: name, kind: kind))
     }
 
     /// The moves for a Hexo post's asset folder (`<name>/` beside it): none
@@ -1100,13 +1104,26 @@ struct BlogSuggestionCard: View {
                                  Choice(title: "Treat as Blog") { library.treatAsBlog(suggestion.folder) }])
     }
 
-    /// The folder's own name, or its root's for the root itself.
+    /// The folder's own name, or its root's for the root itself; with
+    /// where it sits when another card offers a folder of the same name
+    /// ("**notes** in eleventy-site").
     static func name(_ folder: RootPath, in snapshot: IndexSnapshot?) -> String {
-        folder.path.isEmpty ? snapshot?.roots.first { $0.id == folder.root }?.name ?? folder.root : (folder.path as NSString).lastPathComponent
+        guard !folder.path.isEmpty else { return snapshot?.roots.first { $0.id == folder.root }?.name ?? folder.root }
+        let own = (folder.path as NSString).lastPathComponent
+        let offered = (snapshot?.blogSuggestions ?? []) + (snapshot?.hidden.blogSuggestions ?? [])
+        guard offered.contains(where: { $0.folder != folder && ($0.folder.path as NSString).lastPathComponent == own }) else { return own }
+        let projects = snapshot?.projects.map(\.ref) ?? []
+        let place = IndexSnapshot.deepest(projects.filter { $0 != folder }, containing: folder).flatMap { ref in
+            snapshot?.projects.first { $0.ref == ref }?.project.name
+        } ?? folder.path.split(separator: "/").first.map(String.init)
+        return place.map { "\(own)** in **\($0)" } ?? own
     }
 
     static func why(_ suggestion: BlogSuggestion) -> String {
-        "\(suggestion.dated) of its \(suggestion.posts) Markdown files are dated, by date: or by their names."
+        if suggestion.astro {
+            return "An Astro content collection of \(suggestion.posts) \(suggestion.posts == 1 ? "post" : "posts"), one of the site's several."
+        }
+        return "\(suggestion.dated) of its \(suggestion.posts) Markdown files are dated, by date: or by their names."
     }
 }
 

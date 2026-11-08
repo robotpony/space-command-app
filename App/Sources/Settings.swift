@@ -1491,7 +1491,7 @@ private struct Updating: View {
 private struct HugoSitesSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
-        SettingsEntry("Show posts for Hugo sites", also: "blog posts"),
+        SettingsEntry("Show posts for sites", also: "blog posts hugo jekyll hexo eleventy astro"),
         SettingsEntry("Treat Hugo sites inside a project as projects", also: "microsite docs"),
         SettingsEntry("Never treat these as Hugo sites", also: "not sites fixtures"),
         SettingsEntry("Command", group: "Preview", also: "hugo server preview"),
@@ -1530,7 +1530,7 @@ private struct HugoSitesSettings: View {
         Form {
             Section {
                 Toggle(isOn: $prefs.postsForSites) {
-                    Text("Show posts for Hugo sites")
+                    Text("Show posts for sites")
                     Text("Off, a site's posts wait until you show them from the Posts tab.").font(SettingsType.note)
                 }
             }

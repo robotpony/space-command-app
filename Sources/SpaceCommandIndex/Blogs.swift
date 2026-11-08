@@ -57,6 +57,8 @@ public struct BlogSuggestion: Hashable, Sendable {
     /// Its Markdown files, as a blog would list them, and how many are dated.
     public var posts: Int
     public var dated: Int
+    /// An Astro site's content collection, offered as one of several.
+    public var astro = false
 
     static let dismissalKind = "treatAsBlog"
 }

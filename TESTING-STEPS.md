@@ -325,7 +325,7 @@ Since 0.95.0, in `Tour.md` since 0.150.2, with its first task to see the file an
 5. Check where the card shows. It's on All tasks too. It's gone during a search, on another project, and on Today.
 6. Click Remove Tour: no question (only ticks and tags changed), and the folder goes to the Trash. Press ⌘Z in the panel: it's back, though the card stays gone.
 7. Add a line of your own to the tour's `Tour.md`. Right-click the project's name (its scope title) and choose Remove Tour…: it asks, and says something was edited or added. Cancel.
-8. Quit, run `rm -rf "/tmp/sc-tour/Space Command Tour" /tmp/sc-tour.sqlite*`, and run step 2's command again. In the welcome, turn off Show posts for Hugo sites. The offer no longer says "and your Hugo site", and after Add Tour the project has no "Your Hugo site" section. Progress reads 0 / 5. Turn the switch back on in Settings › Sites, since it outlasts a reset.
+8. Quit, run `rm -rf "/tmp/sc-tour/Space Command Tour" /tmp/sc-tour.sqlite*`, and run step 2's command again. In the welcome, turn off Show posts for sites (Show posts for Hugo sites before 0.161.1). The offer no longer says "and your Hugo site", and after Add Tour the project has no "Your Hugo site" section. Progress reads 0 / 5. Turn the switch back on in Settings › Sites, since it outlasts a reset.
 9. Quit, run `rm -rf /tmp/sc-tour /tmp/sc-tour.*`, then `/debug`.
 
 ### T43. Resizing the panel
@@ -876,8 +876,9 @@ Since 0.158.0. After T206. Watch each folder in Finder or your editor as you go.
 4. Publish Held back: it stays in `_posts/`, and its `published: false` becomes `published: true`.
 5. Make Sidebars, revisited the focus from its row, then Publish it, and choose Publish As Is: the focus card follows it to `_posts/`. Unpublish it and remove the focus.
 6. Publish Stew night on hexo-site: it moves to `source/_posts/stew-night.md`, and its `stew-night/` folder with `pot.png` moves with it. One ⌘Z puts both back in `source/_drafts/`.
-7. Unpublish First loaf on hexo-site: it moves to `source/_drafts/first-loaf.md`, with its `first-loaf/` folder. ⌘Z puts it back.
-8. `git -C ~/projects/test/jekyll-site status` and `git -C ~/projects/test/hexo-site status` show nothing you didn't leave changed.
+7. Since 0.161.1, Unpublish Soup on jekyll-site: it moves to `food/_drafts/soup.md`, keeping its category folder, and its row still shows food. Publish it: it's back in `food/_posts/`, named by today. Nothing is added to the post.
+8. Unpublish First loaf on hexo-site: it moves to `source/_drafts/first-loaf.md`, with its `first-loaf/` folder. ⌘Z puts it back.
+9. `git -C ~/projects/test/jekyll-site status` and `git -C ~/projects/test/hexo-site status` show nothing you didn't leave changed.
 
 ### T208. New post on Jekyll and Hexo
 
@@ -1181,7 +1182,7 @@ Since 0.159.0. Run `/reset-tests`, then `/debug`, on the direct build. Uses `~/p
 3. Turn on JPEG, then Copy for Claude again: a `.jpg` path, with `-2` added if the minute's name is taken.
 4. In Finder, copy `Screenshot 2026-11-07 at 2.25.10 PM.png`. Copy for Claude on its tile pastes `/tmp/space-command/screenshot-2026-11-07-at-2.25.10-pm.png`.
 5. In Finder, copy `Meeting notes (draft).txt` and `retina-shot.png` together. Copy for Claude pastes two paths, one a line, the first `/tmp/space-command/meeting-notes-draft.txt`.
-6. Right-click each tile: Copy for Claude is under Copy. A file that's been moved since it was copied doesn't offer it.
+6. Right-click each tile: Copy for Claude is under Copy, and a file tile's Reveal in Finder and Copy Path follow. A file that's been moved since it was copied doesn't offer Copy for Claude.
 7. In a Claude Code session, paste a path and ask it to read the file: it can.
 8. Nothing new is in `~/projects/test/clipboard/` (`ls`).
 9. The store build (`/debug` with `store`): no tile offers Copy for Claude.
@@ -1231,10 +1232,10 @@ Since 0.157.0. Run `/debug` and test on your own copy, after `/reset-tests`, in 
 Since 0.157.0. Run `/debug` and test on your own copy, after `/reset-tests`.
 
 1. In Finder, select `~/projects/test/clipboard/retina-shot.png` and press ⌘C: a tile shows the file's icon, "retina-shot.png" and its path, then "File from Finder · 320 × 200 · …".
-2. Open it: its thumbnail shows, then Half Size and JPEG, then Save to Post… (in a site's scope or All copies), Reveal in Finder, Copy Path and Copy.
-3. Click Reveal in Finder: Finder shows the file. Click Copy Path: the path is on the clipboard as text. Click Copy, then paste in a Finder folder: the file is copied there, as Finder would.
+2. Open it: its thumbnail shows, then Half Size and JPEG, then Save to Post… (in a site's scope or All copies), Copy for Claude and Copy. Since 0.161.1, Reveal in Finder and Copy Path are only on its right-click.
+3. Right-click › Reveal in Finder: Finder shows the file. Right-click › Copy Path: the path is on the clipboard as text. Click Copy, then paste in a Finder folder: the file is copied there, as Finder would.
 4. Copy a text file and two files at once in Finder: each is a tile; the pair reads "first.txt and 1 more".
-5. Move `retina-shot.png` to the Trash: its tile reads "Moved or deleted" in Amber, and opened it offers only Copy Path.
+5. Move `retina-shot.png` to the Trash: its tile reads "Moved or deleted" in Amber; opened, it has no buttons, and its right-click offers Copy Path but not Reveal in Finder.
 
 ### T204. Keep Images and a site's image folder
 
