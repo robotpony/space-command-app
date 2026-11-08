@@ -1,0 +1,319 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings Sites</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-11-07). The user: "the sites config page is long, let's mock a few alternatives: 1. add search
+  2. two steps to open a given site's settings? make suggestions". Draws Settings › Sites as it is in 0.163.1
+  (the shared settings, then one group of five or six rows per site), then four ways to shorten it: a filter
+  field, a list of sites that opens one site's page, a site picker, and folded rows. Plus two trims that apply
+  to any of them. The panes are live: type in A's field, click a site in B, pick in C, open a row in D.
+  Questions are numbered from 89. Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1240px; }
+:root { --w-bg:#ececec; --w-group:#fff; --w-sep:#e2e2e2; --w-text:#1d1d1f; --w-dim:#6e6e73; --w-accent:#0a84ff; --w-ctl:#e5e5ea; --w-field:#fff; --old:#b4472c; --new:#1f7a52; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --w-bg:#262626; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --w-field:#1e1e1e; --old:#ff8a6b; --new:#5fd39a; } }
+:root[data-theme="dark"] { --w-bg:#262626; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --w-field:#1e1e1e; --old:#ff8a6b; --new:#5fd39a; }
+
+.bar-top { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:12px 0; margin:10px 0 18px; background:var(--page); border-bottom:1px solid var(--rule); font-size:12.5px; color:var(--ink-dim); }
+.btn { font:inherit; font-size:12px; font-weight:600; border:1px solid var(--rule); background:var(--card); color:var(--ink); border-radius:8px; padding:5px 12px; cursor:pointer; }
+.btn.main { background:var(--ink); color:var(--card); border-color:var(--ink); }
+.copied { color:var(--new); font-weight:600; opacity:0; transition:opacity .3s; }
+.copied.on { opacity:1; }
+
+section.part { margin:0 0 38px; }
+section.part > h2 { margin:0 0 6px; }
+section.part > p { margin:0 0 14px; color:var(--ink-dim); font-size:13px; max-width:80ch; }
+.two { display:grid; grid-template-columns:minmax(0, 420px) 1fr; gap:28px; align-items:start; }
+.notes { font-size:13px; color:var(--ink); display:grid; gap:10px; max-width:62ch; }
+.notes p { margin:0; }
+.notes .pro::before { content:"+ "; color:var(--new); font-weight:700; }
+.notes .con::before { content:"− "; color:var(--old); font-weight:700; }
+.notes .pro, .notes .con { color:var(--ink-dim); }
+.k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin:0 0 6px 2px; color:var(--ink-dim); }
+.k.rec { color:var(--new); }
+
+/* A Settings pane, as macOS's grouped form draws it, in a fixed-height window so its length shows. */
+.pane { background:var(--w-bg); border-radius:12px; padding:12px; display:grid; gap:10px; align-content:start; font:13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color:var(--w-text); height:560px; overflow:auto; box-sizing:border-box; }
+.pane.tall { height:auto; max-height:none; }
+.pane > .t { font-weight:700; font-size:15px; padding:0 2px 2px; display:flex; align-items:center; gap:6px; }
+.pane > .t .back { font-weight:400; color:var(--w-accent); cursor:pointer; font-size:14px; }
+.grp { background:var(--w-group); border-radius:9px; border:1px solid var(--w-sep); }
+.gh { padding:0 4px 4px; font-weight:600; font-size:11.5px; color:var(--w-dim); }
+.foot { padding:4px 4px 0; font-size:11px; color:var(--w-dim); }
+.row { display:flex; gap:10px; align-items:center; padding:7px 12px; position:relative; }
+.row + .row { border-top:1px solid var(--w-sep); }
+.lab { flex:1; min-width:0; }
+.sub { font-size:11px; color:var(--w-dim); margin-top:2px; }
+.val { color:var(--w-dim); flex:none; }
+.mono { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:11.5px; }
+.tg { display:inline-block; width:26px; height:15px; border-radius:8px; background:var(--w-ctl); position:relative; flex:none; }
+.tg::after { content:""; position:absolute; left:1.5px; top:1.5px; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 1px rgba(0,0,0,.3); }
+.tg.on { background:var(--w-accent); }
+.tg.on::after { left:auto; right:1.5px; }
+.pick { display:inline-flex; gap:6px; align-items:center; font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 6px 2px 8px; flex:none; }
+.pick::after { content:"⌃"; transform:rotate(180deg); font-size:9px; opacity:.6; }
+.fld { font-size:11.5px; background:var(--w-field); border:1px solid var(--w-sep); border-radius:5px; padding:2px 7px; flex:none; min-width:110px; text-align:right; }
+.fld.ph { color:var(--w-dim); }
+.chev { color:var(--w-dim); flex:none; font-size:13px; }
+.row.link { cursor:pointer; }
+.row.link:hover { background:color-mix(in srgb, var(--w-accent) 8%, transparent); }
+.row.hit { background:color-mix(in srgb, var(--w-accent) 14%, transparent); }
+.sys { font-size:10.5px; color:var(--w-dim); border:1px solid var(--w-sep); border-radius:4px; padding:0 5px; flex:none; }
+.more { color:var(--w-dim); font-style:italic; font-size:12px; padding:2px 4px; }
+.search { display:flex; align-items:center; gap:6px; background:var(--w-field); border:1px solid var(--w-sep); border-radius:7px; padding:4px 8px; }
+.search input { flex:1; border:0; background:none; font:inherit; color:var(--w-text); outline:none; min-width:0; }
+.search span { color:var(--w-dim); }
+.popup { display:inline-flex; gap:8px; align-items:center; font-weight:600; font-size:13px; background:var(--w-ctl); border-radius:6px; padding:3px 8px 3px 10px; position:relative; }
+.popup select { position:absolute; inset:0; opacity:0; cursor:pointer; font:inherit; }
+.popup::after { content:"⌃"; transform:rotate(180deg); font-size:9px; opacity:.6; }
+.disc { color:var(--w-dim); width:10px; flex:none; transition:transform .15s; font-size:10px; }
+.fold.open .disc { transform:rotate(90deg); }
+.fold .body { display:none; border-top:1px solid var(--w-sep); padding-left:16px; }
+.fold.open .body { display:block; }
+.fold + .fold { border-top:1px solid var(--w-sep); }
+.fold .body .row + .row { border-top:1px solid var(--w-sep); }
+.cut { text-decoration:line-through; text-decoration-color:var(--old); opacity:.65; }
+mark.n { background:color-mix(in srgb, var(--new) 18%, transparent); color:inherit; border-radius:3px; padding:0 2px; }
+.trims { display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:20px 28px; align-items:start; }
+
+/* The questions. */
+.qs { display:grid; gap:8px; margin-top:16px; max-width:840px; }
+.q { display:grid; grid-template-columns:30px 1fr auto; gap:10px; align-items:center; padding:9px 12px; background:var(--card); border:1px solid var(--rule); border-radius:10px; font-size:13.5px; color:var(--ink); }
+.q .n { font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.q .why { display:block; font-size:12px; color:var(--ink-dim); margin-top:2px; }
+.q .opts { display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end; }
+.q .opts button { font:inherit; font-size:12px; border:1px solid var(--rule); background:none; color:var(--ink-dim); border-radius:6px; padding:3px 9px; cursor:pointer; }
+.q .opts button[aria-pressed="true"] { background:var(--ink); color:var(--card); border-color:var(--ink); }
+@media (max-width:860px) { .two { grid-template-columns:1fr; } .q { grid-template-columns:30px 1fr; } .q .opts { grid-column:2; justify-content:flex-start; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Settings Sites</h1>
+    <p class="lede">Round 1. Settings › Sites shows three shared settings, then a group of five or six rows for every site. With a dozen sites that makes a long scroll, and the site you came for from "Site settings…" sits somewhere in the middle. Below are four ways to shorten it, plus two trims that work with any of them. The panes are live: type in A's field, click a site in B, choose one in C, or open a row in D.</p>
+  </header>
+
+  <div class="bar-top">
+    <span>Recommended: <b style="color:var(--ink)">B, with the trims, and A's filter when there are many sites</b></span>
+    <span style="margin-left:auto" class="copied" id="copied">Copied</span>
+    <button class="btn main" id="copy">Copy Answers</button>
+  </div>
+
+  <section class="part">
+    <h2>Now (0.163.1)</h2>
+    <p>The shared settings, then every site's group in index order. Here that's six sites; real folders can have more (not-a-chef alone had 17 sections). Scroll the pane to see its length.</p>
+    <div class="two">
+      <div class="pane" id="now"></div>
+      <div class="notes">
+        <p>Each group repeats the same rows: System, New posts, Images, Recent, Draft note and Preview, plus Stop Treating as Blog for a folder you chose.</p>
+        <p>Two of those rows aren't settings at all. System is a fact. Recent shows "3 posts" for every site, and nothing changes it.</p>
+        <p>"Site settings…" on Posts scrolls to the site's group, but the groups above and below are still there, so it's easy to lose your place.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>A · A filter field above the sites</h2>
+    <p>A "Filter sites" field heads the site groups, and typing narrows them to the matching names. The shared settings stay above it. This is your option 1.</p>
+    <div class="two">
+      <div class="pane" id="pa"></div>
+      <div class="notes">
+        <p class="pro">One small change, and nothing moves.</p>
+        <p class="pro">Fast when you know the name.</p>
+        <p class="con">Before you type, the page is just as long as now.</p>
+        <p class="con">It overlaps the sidebar's Search, which looks for settings rather than sites. Two search fields in one window is one too many.</p>
+        <p>A lighter version: let the sidebar's Search match site names too, so "crumb" lists <span class="mono">Sites › crumb-notes.blog</span> and opens it. That needs no new field and works with B, C or D.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>B · A list of sites, each opening its own page <span class="k rec" style="display:inline">recommended</span></h2>
+    <p>The pane keeps the shared settings and adds one row per site: its name, its kind and a ›. Clicking a row opens that site's page, with "‹ Sites" to go back. This is System Settings' pattern (General › Storage, Network › Wi-Fi › Details). "Site settings…" on Posts opens the page directly. This is your option 2.</p>
+    <div class="two">
+      <div class="pane" id="pb"></div>
+      <div class="notes">
+        <p class="pro">The pane fits on one screen however many sites you have, about one line per site.</p>
+        <p class="pro">"Site settings…" opens that site's page, and only that page.</p>
+        <p class="pro">The list row can show what's set: the system, plus "Preview: own command" when a site has one.</p>
+        <p class="con">Changing two sites takes a trip back to the list.</p>
+        <p class="con">It's a new kind of navigation in our Settings (the Folders pane has none). SwiftUI's <span class="mono">NavigationStack</span> inside a pane does it, so it's a moderate build.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>C · A site picker</h2>
+    <p>One "Site" group whose header is a pop-up of every site; the group shows only the chosen site's rows. "Site settings…" opens the pane with that site chosen.</p>
+    <div class="two">
+      <div class="pane" id="pc"></div>
+      <div class="notes">
+        <p class="pro">The shortest pane, and the cheapest build: one picker and one group.</p>
+        <p class="pro">Switching between sites is one click, with no trip back.</p>
+        <p class="con">The other sites are out of sight, so you can't see which ones have their own Preview command or image folder without picking each.</p>
+        <p class="con">A pop-up that changes everything under it is less obvious than a list.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>D · Folded rows</h2>
+    <p>Every site is one folded row, like Folders' project groups. Opening one shows its settings beneath it, and only one is open at a time. "Site settings…" opens the pane with that site unfolded and scrolled to.</p>
+    <div class="two">
+      <div class="pane" id="pd"></div>
+      <div class="notes">
+        <p class="pro">It matches the folded groups in Settings › Folders.</p>
+        <p class="pro">The list and the settings stay on one page.</p>
+        <p class="con">With one open, the rows under it get pushed down, and the page jumps as you switch.</p>
+        <p class="con">Disclosure rows in a grouped form are a little fiddly in SwiftUI (a custom row, as Folders' are).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Trims for any of them</h2>
+    <p>These shorten each site's page whichever layout wins.</p>
+    <div class="trims">
+      <div>
+        <div class="k">1 · Drop System and Recent from each site</div>
+        <div class="pane tall">
+          <div class="grp">
+            <div class="row cut"><div class="lab">System</div><span class="val">Hugo</span></div>
+            <div class="row"><div class="lab">New posts<div class="sub">Single files everywhere</div></div><span class="pick">Match each section</span></div>
+            <div class="row"><div class="lab">Images<div class="sub">Blank is /images/&lt;slug&gt;/</div></div><span class="fld ph mono">/images/&lt;slug&gt;</span></div>
+            <div class="row cut"><div class="lab">Recent</div><span class="val">3 posts</span></div>
+            <div class="row"><div class="lab">Draft note</div><span class="fld mono">working_on</span></div>
+            <div class="row"><div class="lab">Preview<div class="sub">Blank runs the command above.</div></div><span class="fld ph mono">hugo server …</span></div>
+          </div>
+        </div>
+        <p class="foot" style="font-size:12px;color:var(--ink-dim)">System moves to the list row (B, D) or the picker (C). Recent is the same fixed count for every site and isn't a setting, so it goes. Six rows become four.</p>
+      </div>
+      <div>
+        <div class="k">2 · The sidebar's Search finds sites by name</div>
+        <div class="pane tall">
+          <div class="search"><span>⌕</span><input value="crumb" readonly></div>
+          <div class="grp">
+            <div class="row hit"><div class="lab"><mark class="n">crumb</mark>-notes.blog<div class="sub">Sites</div></div><span class="chev">›</span></div>
+          </div>
+          <div class="grp">
+            <div class="row"><div class="lab">Images<div class="sub">Sites › <mark class="n">crumb</mark>-notes.blog</div></div><span class="chev">›</span></div>
+          </div>
+        </div>
+        <p class="foot" style="font-size:12px;color:var(--ink-dim)">This is A's search without a second field. Each site's name becomes a Settings search entry that opens its page (B), picks it (C) or unfolds it (D).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Questions</h2>
+    <p>Pick an answer for each; Copy Answers gives a numbered list.</p>
+    <div class="qs" id="qs"></div>
+  </section>
+</div>
+
+<script>
+const SITES = [
+  { name:'crumb-notes.blog', sys:'Hugo', layout:'Match each section', lsub:'Single files everywhere', img:'', note:'working_on', prev:'', builds:true },
+  { name:'atlas/docs', sys:'Hugo', layout:'Folders', lsub:'Folders everywhere', img:'static/img/', note:'', prev:'hugo server -p 1414', builds:true },
+  { name:'field-notes', sys:'Jekyll', layout:'_drafts/', img:'', note:'', prev:'', builds:true },
+  { name:'kiln-log', sys:'Eleventy', layout:'drafts/', img:'.', note:'status', prev:'', builds:true },
+  { name:'lantern/site', sys:'Astro', layout:'src/content/blog/', img:'', note:'', prev:'npm run dev', builds:true },
+  { name:'reading-list', sys:'Markdown blog', layout:'Beside the newest post', img:'', note:'', prev:'', builds:false, chosen:true },
+];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const shared = () => `
+  <div class="grp"><div class="row"><div class="lab">Show posts for sites<div class="sub">Off, a site's posts wait until you show them from the Posts tab.</div></div><span class="tg"></span></div></div>
+  <div><div class="grp"><div class="row"><div class="lab">Treat sites inside a project as projects</div><span class="tg on"></span></div></div>
+    <div class="foot">A site inside a project, like a docs/ site or a blog, is a project of its own in the picker.</div></div>
+  <div><div class="gh">Never treat these as sites</div><div class="grp">
+    <div class="row mono">exampleSite</div><div class="row mono">tests/</div><div class="row mono">fixtures/</div></div></div>
+  <div><div class="gh">Preview</div><div class="grp"><div class="row"><div class="lab">Command</div><span class="mono">hugo server -D -F --renderToMemory</span></div></div></div>`;
+function siteRows(s, trimmed) {
+  const newPosts = s.sys === 'Hugo'
+    ? `<div class="row"><div class="lab">New posts<div class="sub">${s.lsub}</div></div><span class="pick">${s.layout}</span></div>`
+    : `<div class="row"><div class="lab">New posts</div><span class="val ${s.builds ? 'mono' : ''}">${esc(s.layout)}</span></div>`;
+  return [
+    trimmed ? '' : `<div class="row"><div class="lab">System</div><span class="val">${s.sys}</span></div>`,
+    newPosts,
+    `<div class="row"><div class="lab">Images</div><span class="fld mono ${s.img ? '' : 'ph'}">${esc(s.img || '/images/<slug>')}</span></div>`,
+    trimmed ? '' : `<div class="row"><div class="lab">Recent</div><span class="val">3 posts</span></div>`,
+    s.builds ? `<div class="row"><div class="lab">Draft note</div><span class="fld mono ${s.note ? '' : 'ph'}">${s.note || 'working_on'}</span></div>` : '',
+    s.builds ? `<div class="row"><div class="lab">Preview</div><span class="fld mono ${s.prev ? '' : 'ph'}">${esc(s.prev || (s.sys === 'Hugo' ? 'hugo server …' : s.sys.toLowerCase() + ' serve'))}</span></div>` : '',
+    s.chosen ? `<div class="row"><div class="lab">A folder of Markdown posts<div class="sub">You made it a blog.</div></div><span class="pick" style="padding-right:8px">Stop Treating as Blog</span></div>` : '',
+  ].join('');
+}
+const set = s => [s.sys, s.prev ? 'own Preview' : '', s.img ? 'own Images' : ''].filter(Boolean).join(' · ');
+
+// Now
+document.getElementById('now').innerHTML = '<div class="t">Sites</div>' + shared() +
+  SITES.map(s => `<div><div class="gh">${s.name}</div><div class="grp">${siteRows(s, false)}</div></div>`).join('');
+
+// A
+const pa = document.getElementById('pa');
+pa.innerHTML = '<div class="t">Sites</div>' + shared() +
+  `<div class="search"><span>⌕</span><input id="fa" placeholder="Filter sites"></div><div id="la"></div>`;
+function drawA() {
+  const q = document.getElementById('fa').value.toLowerCase();
+  const hits = SITES.filter(s => s.name.toLowerCase().includes(q));
+  document.getElementById('la').innerHTML = hits.length
+    ? hits.map(s => `<div style="margin-bottom:10px"><div class="gh">${s.name}</div><div class="grp">${siteRows(s, true)}</div></div>`).join('')
+    : '<div class="more">No site matches.</div>';
+}
+document.getElementById('fa').addEventListener('input', drawA); drawA();
+
+// B
+const pb = document.getElementById('pb');
+function drawB(i) {
+  if (i == null) {
+    pb.innerHTML = '<div class="t">Sites</div>' + shared() +
+      `<div><div class="gh">Sites</div><div class="grp">${SITES.map((s, j) => `<div class="row link" data-i="${j}"><div class="lab">${s.name}<div class="sub">${set(s)}</div></div><span class="chev">›</span></div>`).join('')}</div>
+       <div class="foot">Each site's own settings: new posts, images, Preview.</div></div>`;
+  } else {
+    const s = SITES[i];
+    pb.innerHTML = `<div class="t"><span class="back" data-back>‹ Sites</span></div><div class="t">${s.name}</div>
+      <div class="foot" style="padding-top:0">${s.sys} · ~/projects/${s.name}</div>
+      <div class="grp">${siteRows(s, true)}</div>
+      <div class="foot">Blank fields use the defaults shown.</div>`;
+  }
+}
+pb.addEventListener('click', e => { const r = e.target.closest('[data-i]'); if (r) drawB(+r.dataset.i); else if (e.target.closest('[data-back]')) drawB(); });
+drawB();
+
+// C
+const pc = document.getElementById('pc');
+pc.innerHTML = '<div class="t">Sites</div>' + shared() +
+  `<div><div class="gh" style="padding-bottom:6px"><span class="popup"><span id="cn">${SITES[0].name}</span><select id="cs">${SITES.map((s, j) => `<option value="${j}">${s.name}</option>`).join('')}</select></span> <span id="csys" style="margin-left:6px;font-weight:400"></span></div><div class="grp" id="cg"></div></div>`;
+function drawC() { const s = SITES[+document.getElementById('cs').value]; document.getElementById('cn').textContent = s.name; document.getElementById('csys').textContent = s.sys; document.getElementById('cg').innerHTML = siteRows(s, true); }
+document.getElementById('cs').addEventListener('change', drawC); drawC();
+
+// D
+const pd = document.getElementById('pd');
+pd.innerHTML = '<div class="t">Sites</div>' + shared() +
+  `<div><div class="gh">Sites</div><div class="grp">${SITES.map((s, j) => `<div class="fold ${j === 0 ? 'open' : ''}" data-f="${j}"><div class="row link"><span class="disc">▶</span><div class="lab">${s.name}</div><span class="sys">${s.sys}</span></div><div class="body">${siteRows(s, true)}</div></div>`).join('')}</div></div>`;
+pd.addEventListener('click', e => { const f = e.target.closest('.fold > .row'); if (!f) return; const me = f.parentElement; const was = me.classList.contains('open'); pd.querySelectorAll('.fold').forEach(x => x.classList.remove('open')); if (!was) me.classList.add('open'); });
+
+// Questions
+const QS = [
+  [89, 'Which layout for the sites?', 'B is recommended: one line per site, and "Site settings…" lands on one page.', ['A', 'B', 'C', 'D', 'Keep now']],
+  [90, 'Drop System and Recent from each site (trim 1)?', 'System moves to the list row or picker; Recent is a fixed count, not a setting.', ['Yes', 'No']],
+  [91, 'Let the sidebar’s Search find sites by name (trim 2)?', 'This is option 1 without a second field.', ['Yes', 'No']],
+  [92, 'Also add A’s Filter sites field above the list?', 'Only worth it with B or D, and only past about ten sites.', ['Yes', 'Past 10 sites', 'No']],
+  [93, 'Send the chosen layout to the coder once decided?', 'A patch: a layout change to an existing pane, nothing added or removed.', ['Yes', 'Not yet']],
+];
+const ans = {};
+try { Object.assign(ans, JSON.parse(localStorage.getItem('settings-sites') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('settings-sites', JSON.stringify(ans)); } catch (e) {} };
+function drawQ() {
+  document.getElementById('qs').innerHTML = QS.map(([n, t, w, o]) => `<div class="q"><span class="n">${n}</span><span>${t}<span class="why">${w}</span></span><span class="opts">${o.map(x => `<button data-n="${n}" data-v="${x}" aria-pressed="${ans[n] === x}">${x}</button>`).join('')}</span></div>`).join('');
+}
+document.getElementById('qs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; ans[n] = ans[n] === b.dataset.v ? undefined : b.dataset.v; if (!ans[n]) delete ans[n]; save(); drawQ(); });
+drawQ();
+document.getElementById('copy').onclick = async () => {
+  const text = '␣⌘ Copy · in warped-space-command\nSettings Sites answers\n' + QS.map(([n]) => `${n}. ${ans[n] || '—'}`).join('\n');
+  try { await navigator.clipboard.writeText(text); const c = document.getElementById('copied'); c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 1500); } catch (e) {}
+};
+</script>

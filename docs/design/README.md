@@ -50,6 +50,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/pricing.html`: the site's /pricing/ page: Personal and Team prices beside the beta signup form, paused for now (2026-10-28).
 - `mocks/project-picker.html`: round 2: the title as a project picker on every tab, with tabs Today, Projects, Tasks, Posts, Clipboard (2026-10-27).
 - `mocks/settings-general.html`: General slimmed from 13 settings to 9 by moves only, and Quiet Mode renamed Quiet (2026-10-28).
+- `mocks/settings-sites.html`: four ways to shorten Settings › Sites (a filter, a list of sites with a page each, a picker, folded rows), plus two trims (2026-11-07).
 - `mocks/settings-integrations.html`: Settings › Integrations: the Obsidian plugin moved from Advanced, and Request an Integration… (2026-10-28).
 - `mocks/settings-wording.html`: Settings' wording pass: 30 strings, now beside proposed, each with Yes or No (2026-10-28).
 - `mocks/launch-wait.html`: the panel at launch, before the index's first read: today's "Add a folder" beside a named wait (A) and last launch's lists while catching up (B), with Play launch (2026-11-06).
