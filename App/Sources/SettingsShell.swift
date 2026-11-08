@@ -66,11 +66,14 @@ struct SettingsEntry: Hashable {
     let name: String
     var group = ""
     var also = ""
+    /// A site's own entry (question 91): choosing it opens its page in Sites.
+    var site: RootPath?
 
-    init(_ name: String, group: String = "", also: String = "") {
+    init(_ name: String, group: String = "", also: String = "", site: RootPath? = nil) {
         self.name = name
         self.group = group
         self.also = also
+        self.site = site
     }
 
     func matches(_ query: String, in tab: SettingsTab) -> Bool {
@@ -103,7 +106,8 @@ extension SettingsTab {
 final class SettingsNav {
     var pane: SettingsTab
     var query = ""
-    /// Site settings…: Hugo Sites scrolls to this site's group.
+    /// The site whose own page Settings › Sites shows, or nil for its
+    /// list (docs/design/settings.md › Settings › Sites as a list of sites).
     var site: RootPath?
 
     init(pane: SettingsTab = .general) {
@@ -133,15 +137,34 @@ private struct SettingsStyle: ViewModifier {
 /// A pane: its name heading its form.
 struct SettingsPane: View {
     let title: String
+    /// A page inside the pane (a site's, in Sites): its title, read in the
+    /// body so it follows, with "‹ <pane>" above it to go back.
+    var page: () -> String? = { nil }
+    var back: () -> Void = {}
     let content: AnyView
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title)
-                .font(SettingsType.paneTitle)
+            if let page = page() {
+                Button { back() } label: {
+                    Text("‹ \(title)").foregroundStyle(Palette.sage)
+                }
+                .buttonStyle(.plain)
+                .help("Back to \(title)")
                 .padding(.horizontal, SettingsType.scaled(20))
-                .padding(.top, SettingsType.scaled(14))
-                .accessibilityAddTraits(.isHeader)
+                .padding(.top, SettingsType.scaled(10))
+                Text(page)
+                    .font(SettingsType.paneTitle)
+                    .padding(.horizontal, SettingsType.scaled(20))
+                    .padding(.top, SettingsType.scaled(2))
+                    .accessibilityAddTraits(.isHeader)
+            } else {
+                Text(title)
+                    .font(SettingsType.paneTitle)
+                    .padding(.horizontal, SettingsType.scaled(20))
+                    .padding(.top, SettingsType.scaled(14))
+                    .accessibilityAddTraits(.isHeader)
+            }
             content
         }
         .frame(minWidth: SettingsType.formWidth, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -259,11 +282,13 @@ struct PaneIcon: View {
 /// "Pane › Group". A click opens the pane and clears the search.
 struct SettingsSearchResults: View {
     let nav: SettingsNav
+    /// Entries made as search runs: one per site, from the list Sites draws.
+    var extra: (SettingsTab) -> [SettingsEntry] = { _ in [] }
 
     var body: some View {
         let query = nav.query.trimmingCharacters(in: .whitespaces)
         let hits = SettingsTab.shown.flatMap { tab in
-            tab.entries.filter { $0.matches(query, in: tab) }.map { (tab: tab, entry: $0) }
+            (tab.entries + extra(tab)).filter { $0.matches(query, in: tab) }.map { (tab: tab, entry: $0) }
         }
         Form {
             if hits.isEmpty {
@@ -278,7 +303,7 @@ struct SettingsSearchResults: View {
             } else {
                 Section {
                     ForEach(hits, id: \.entry) { hit in
-                        Button { nav.open(hit.tab) } label: {
+                        Button { nav.open(hit.tab, site: hit.entry.site) } label: {
                             HStack(spacing: SettingsType.scaled(10)) {
                                 PaneIcon(tab: hit.tab, size: 22)
                                 VStack(alignment: .leading, spacing: 2) {
@@ -323,7 +348,8 @@ final class SettingsContainer: NSViewController {
     private let tabs = NSTabViewController()
     private static let searchID = "search"
 
-    init(nav: SettingsNav, pane: (SettingsTab) -> AnyView) {
+    init(nav: SettingsNav, page: @escaping (SettingsTab) -> String? = { _ in nil },
+         extra: @escaping (SettingsTab) -> [SettingsEntry] = { _ in [] }, pane: (SettingsTab) -> AnyView) {
         self.nav = nav
         sidebar = NSHostingView(rootView: SettingsSidebar(nav: nav))
         // The window has no title bar to keep clear of: the stripe is its top.
@@ -333,9 +359,10 @@ final class SettingsContainer: NSViewController {
         tabs.tabStyle = .unspecified
         tabs.transitionOptions = []
         for tab in SettingsTab.shown {
-            add(SettingsPane(title: tab.title, content: pane(tab)), id: tab.rawValue)
+            add(SettingsPane(title: tab.title, page: { page(tab) }, back: { [nav] in nav.site = nil }, content: pane(tab)),
+                id: tab.rawValue)
         }
-        add(SettingsPane(title: "Search", content: AnyView(SettingsSearchResults(nav: nav))), id: Self.searchID)
+        add(SettingsPane(title: "Search", content: AnyView(SettingsSearchResults(nav: nav, extra: extra))), id: Self.searchID)
     }
 
     @available(*, unavailable)

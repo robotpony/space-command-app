@@ -75,10 +75,25 @@ final class SettingsWindow {
 
     var isVisible: Bool { window?.isVisible == true }
 
-    /// Site settings…: Hugo Sites, at the site's group.
+    /// Site settings…: Sites, on that site's own page.
     func show(site: RootPath) {
         show(.hugoSites)
         nav.open(.hugoSites, site: site)
+    }
+
+    /// Search's entry for each site, "Sites › <name>", opening its page
+    /// (question 91). Made from the list the pane draws, so it follows it.
+    private func siteEntries(_ tab: SettingsTab) -> [SettingsEntry] {
+        guard tab == .hugoSites else { return [] }
+        return sites().map { site in
+            SettingsEntry(site.name, site: site.ref)
+        }
+    }
+
+    /// The title of the page open inside a pane: the open site's name, in Sites.
+    private func page(_ tab: SettingsTab) -> String? {
+        guard tab == .hugoSites, let ref = nav.site else { return nil }
+        return sites().first { $0.ref == ref }?.name
     }
 
     func show(_ tab: SettingsTab? = nil) {
@@ -113,7 +128,8 @@ final class SettingsWindow {
             let args = CommandLine.arguments
             if let flag = args.firstIndex(of: "--settings-search"), flag + 1 < args.count { nav.query = args[flag + 1] }
             #endif
-            let container = SettingsContainer(nav: nav) { [unowned self] in view(for: $0) }
+            let container = SettingsContainer(nav: nav, page: { [unowned self] in page($0) },
+                                              extra: { [unowned self] in siteEntries($0) }) { [unowned self] in view(for: $0) }
             let window = SettingsPanelWindow(contentViewController: container)
             window.undo = { [library] in Task { _ = await library.undoLast() } }
             // Dressed as About is: the stripe in place of the title bar, and
@@ -184,6 +200,12 @@ final class SettingsWindow {
     /// doesn't take the screen or the keyboard.
     func snapshot(_ tab: SettingsTab, to path: String, done: @escaping () -> Void = {}) {
         makeWindow(tab)
+        // --settings-site <name>: that site's page in Sites, ignoring case.
+        let args = CommandLine.arguments
+        if tab == .hugoSites, let flag = args.firstIndex(of: "--settings-site"), flag + 1 < args.count {
+            let name = args[flag + 1]
+            nav.site = sites().first { $0.name.caseInsensitiveCompare(name) == .orderedSame }?.ref
+        }
         window?.contentView?.layoutSubtreeIfNeeded()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [window] in
             defer { done() }
@@ -1511,23 +1533,21 @@ private struct HugoSitesSettings: View {
     @Bindable private var prefs = Preferences.shared
 
     var body: some View {
-        ScrollViewReader { reader in
-            form
-                .onAppear { scroll(reader) }
-                .onChange(of: nav.site) { scroll(reader) }
+        let all = sites()
+        if let ref = nav.site, let site = all.first(where: { $0.ref == ref }) {
+            // A site's own page, "‹ Sites" above its name (the pane's).
+            Form {
+                SiteSection(site: site, library: library)
+            }
+            .formStyle(.grouped)
+            .fillsPane()
+            .id(ref)
+        } else {
+            list(all)
         }
     }
 
-    /// Site settings… scrolls to its site's group, once.
-    private func scroll(_ reader: ScrollViewProxy) {
-        guard let site = nav.site else { return }
-        DispatchQueue.main.async {
-            withAnimation { reader.scrollTo(site, anchor: .top) }
-            nav.site = nil
-        }
-    }
-
-    private var form: some View {
+    private func list(_ all: [HugoSite]) -> some View {
         Form {
             Section {
                 Toggle(isOn: $prefs.postsForSites) {
@@ -1546,11 +1566,20 @@ private struct HugoSitesSettings: View {
                 NotSitesSection()
             }
             PreviewSection()
-            // One group per site, set once: New posts, Recent, Draft note
-            // (docs/design/settings.md, Per-site settings in Hugo Sites).
-            ForEach(sites(), id: \.ref) { site in
-                SiteSection(site: site, library: library)
-                    .id(site.ref)
+            // One row per site, opening its own page (question 89).
+            if !all.isEmpty {
+                Section {
+                    ForEach(all, id: \.ref) { site in
+                        SiteRow(site: site) { nav.site = site.ref }
+                    }
+                } header: { Group {
+                    Text("Sites")
+                }.font(SettingsType.header)
+                } footer: { Group {
+                    Text("Each site's own settings: new posts, images, Preview.")
+                        .foregroundStyle(.secondary)
+                }.font(SettingsType.note)
+                }
             }
         }
         .formStyle(.grouped)
@@ -1558,9 +1587,47 @@ private struct HugoSitesSettings: View {
     }
 }
 
+/// A site in Sites' list: its name, its kind and what it sets for itself,
+/// and a ›. The whole row opens its page.
+private struct SiteRow: View {
+    let site: HugoSite
+    let open: () -> Void
+    @Bindable private var prefs = Preferences.shared
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: SettingsType.scaled(8)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(site.name)
+                    Text(summary).font(SettingsType.note).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(SettingsType.note.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help("Open \(site.name)'s settings")
+    }
+
+    /// "Hugo · own Preview · own Images"; just the kind when it sets nothing.
+    private var summary: String {
+        let kind = site.system == .markdown ? "Markdown blog" : site.system.title
+        var own: [String] = []
+        if prefs.newPostLayouts[site.ref] != nil { own.append("own New posts") }
+        if prefs.imageFolders[site.ref] != nil { own.append("own Images") }
+        if site.system.builds, prefs.draftNoteFields[site.ref] != nil { own.append("own Draft note") }
+        if site.system.builds, prefs.previewCommands[site.ref] != nil { own.append("own Preview") }
+        return ([kind] + own).joined(separator: " · ")
+    }
+}
+
 /// One site's settings: how its new posts are laid out, how many recent
 /// posts All sites shows, and the front-matter field a draft's note is
-/// read from. Kept app-side, per site, as before.
+/// read from. Kept app-side, per site, as before. Its page's title names
+/// the site, so the group has no header.
 private struct SiteSection: View {
     let site: HugoSite
     @Bindable private var prefs = Preferences.shared
@@ -1629,9 +1696,6 @@ private struct SiteSection: View {
                     }
                 }
             }
-        } header: { Group {
-            Text(site.name)
-        }.font(SettingsType.header)
         }
     }
 }

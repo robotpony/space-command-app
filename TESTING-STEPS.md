@@ -841,6 +841,19 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T227. Settings › Sites lists sites, each with its own page
+
+Since 0.163.2. `/debug`, your own folders, with at least two sites.
+
+1. Open Settings › Sites: the shared settings come first, then a Sites group with one row per site, its kind under its name and a › at the end.
+2. A site with its own Preview command or image folder says so under its name, e.g. "Hugo · own Preview · own Images"; one with nothing of its own shows just its kind.
+3. Click a row: the pane shows "‹ Sites", the site's name as its title, and every row it had before, System and Recent included.
+4. Set its Images field, then click ‹ Sites: the list is back, and the row now ends "own Images". Clear the field again.
+5. Open a site, then click Sites in the sidebar: the list is back.
+6. In Posts, open a site's details and click Site settings…: Settings opens straight on that site's page.
+7. Type part of a site's name in Settings search: it's listed by its name, with Sites under it; click it and its page opens.
+8. Search for "draft note": its match opens the Sites list.
+
 ### T225. Preview on each real starter blog
 
 Since 0.163.0. Install the tools you want to try (`gem install jekyll bundler`, and Node for the rest), run `/test-starters` once (it downloads each starter), then `/reset-tests` and `/debug`. Each starter is in `~/projects/test` as `jekyll-real`, `hexo-real`, `eleventy-real` or `astro-real`; one whose tool wasn't installed is missing.

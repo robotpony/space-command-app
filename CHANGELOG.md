@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.163.2 — 2026-11-07
+
+### Changed
+
+- Settings › Sites is shorter: after the settings every site shares, each site is one row, with its kind and what it sets for itself under its name ("Hugo · own Preview"). Click a row for that site's own page, and ‹ Sites to go back.
+- Site settings… on a site's details in Posts opens that site's page.
+- Settings search finds sites by name, and opens the site's page.
+
 ## 0.163.1 — 2026-11-07
 
 ### Fixed

@@ -89,6 +89,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T227. Settings › Sites lists sites, each with its own page
 - [ ] T225. Preview on each real starter blog
 - [ ] T224. Every kind of site inside a project is a project
 - [ ] T221. A click on a post opens its detail
