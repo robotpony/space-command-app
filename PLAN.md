@@ -7,7 +7,7 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Next (updated 2026-11-05):** Phase 25 is built and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests and the long playtest on real roots. Beside it, Phase 20's search at scale (under way). Then one pass of motion (Phase 17's last item) and accessibility (Phase 20). Licensing waits for a release candidate (Phase 19).
+- **Next (updated 2026-11-07):** Phases 24 and 25 have nothing decided left to build, and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. Keychain access and `sc-licence keygen` are set for 2026-11-08 (question 95), which unblocks the beta (Phase 19). Then one pass of motion (Phase 17's last item) and accessibility (Phase 20).
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
@@ -59,12 +59,10 @@ Delayed until there's a release candidate (the user, 2026-11-03): whether and ho
 
 What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only scaffolding, and speed and accessibility checked.
 
-- [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), and search under a second a keystroke (question 60).
-- [x] Settings rationalised before 1.0: five cuts, one fold, one move and one new default, in 0.155.0–0.155.1 (22794095, c163dd41; T191; questions 138–146; `docs/design/settings.md` › The review)
+- [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), search under a second a keystroke (question 60), and Settings rationalised in 0.155.0–0.155.1 (T191; `docs/design/settings.md` › The review).
 - [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review)
 - [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
-  - [x] Search at scale (questions 13, 74, 147): the list build cut to its matches and moved off the main thread, in 0.155.2–0.155.3 (9d6d0dc8, d5b763e4; `docs/design/tasks.md` › Search at scale, timed; rerun with `tools/search-bench.sh`)
-  - [x] Search's view cost: the highlight drawn with the text and a 40 ms hold while typing, accepted for 1.0 at 19–65 ms a keystroke on 4,000 items, in 0.155.4–0.155.5 (43d4b0ef, cc3a8edd; T192; questions 148–149; `docs/design/tasks.md` › Search at scale, timed)
+  - [x] Done (squashed): search at scale, off the main thread and accepted for 1.0 at 19–65 ms a keystroke on 4,000 items, in 0.155.2–0.155.5 (T192; `docs/design/tasks.md` › Search at scale, timed; rerun with `tools/search-bench.sh`)
   - [ ] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release.
   - [ ] UI timing: signposts around the list build, search filtering and the completion hold, and a scripted run under `xctrace` on the demo world, with budgets set from the first runs.
 - [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
@@ -96,8 +94,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
 - [ ] Teaser for four tabs, once the layout settles in testing: redraw its shots, then its tab hit areas, `projects` and `project` alt text, and script's Projects views (0.150.0; `docs/design/panel.md` › Projects is a filter)
-- [ ] Convert space-command.ca to Hugo: teaser, help, changelog, privacy and the staged pages, with `/preview` and `/deploy` on top (the user, 2026-11-03; content session; `docs/design/site.md` › Hugo conversion)
-- [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), and hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (8d11af67)
+- [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (8d11af67), and space-command.ca built with Hugo (d10568d6), first deployed as deploy-2026-11-05 (`docs/design/site.md` › Hugo conversion). The teaser, privacy, pricing, 404 and find-my-key pages are still whole HTML files, not on the theme.
 - [ ] hugo-warped-product: its own repo after the first Hugo deploy (`docs/design/site.md` › Hugo conversion)
 - [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29). The appcast's move is Phase 19's, for the beta.
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
@@ -123,16 +120,11 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 
 What was Future, made a phase of its own (the user, 2026-10-29) so each item can be discussed and mocked where needed, starting now, beside the playtest. Each is built once it's decided, and none blocks Phases 18–23. Accessibility isn't here: it's Phase 20, before 1.0.
 
-- [x] Done (squashed; 0.80.0–0.145.0; in full with `git show 897c2ffd:PLAN.md`, steps in `git show f8637cb4:PLAN.md`): triage lists, simpler focus blocks, Focus the `#p0`s, Pick anything, Preview with a site's own config, Squash Phase, the one edit card, Today's filters, test rounds, Today's budget, the focus queue's peek, focusing a group, tag levels, and Space Command for VS Code (from 2026-10-28, in its own session).
+- [x] Done (squashed; 0.80.0–0.161.0; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`, steps in `git show f8637cb4:PLAN.md`): triage lists, simpler focus blocks, Focus the `#p0`s, Pick anything, Preview with a site's own config, Squash Phase, the one edit card, Today's filters, test rounds, Today's budget, the focus queue's peek, focusing a group, tag levels, Space Command for VS Code (from 2026-10-28, in its own session), blogs other than Hugo (plain Markdown, Jekyll, Hexo, Eleventy and Astro, 0.156.1–0.161.0; `docs/design/posts.md`), and images and files on the Clipboard tab with Save to Post (0.157.0; `docs/design/clipboard.md`).
 
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
 - [ ] Claude knows the user's own edits made in Space Command (`docs/design/claude.md` › The user's edits): built in 0.146.0, waiting on T175
-
-**Posts and Clipboard**
-
-- [x] Blogging systems other than Hugo: a plain Markdown folder first (decided, questions 150–157, with the coder), then Jekyll, Hexo, Eleventy and Astro, each with fixtures and hand tests (question 93; `docs/design/posts.md` › A plain Markdown blog; the rest specced and decided in › Other blogging systems, sent to the coder 2026-11-07; Jekyll and Hexo 0.158.0, Eleventy 0.160.0, Astro 0.161.0)
-- [x] Images and files on the Clipboard tab, with Save to Post (0.157.0): decided (questions 105–115; `docs/design/clipboard.md` › Images, files and Save to Post, `mocks/clipboard-images.html`); sent to the coder 2026-11-07
 
 **The tray** (out of scope since 2026-10-16; its design stays in `docs/design/panel.md`)
 
@@ -144,13 +136,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 The small, decided items from Phase 24, built beside the local testing (the user, 2026-10-30).
 
-- [x] Done (squashed; 0.147.0–0.154.4; in full with `git show 420ad0e2:PLAN.md`): Projects as a filter, with four tabs (questions 131–134); a project's page showing what's next (0.149.0); renaming a project without its folder (0.151.0–0.153.0); Space Command for Claude Code, plugin 0.3.0 from its zip on the site (T190 passed 2026-11-05); answers sent straight to a session (0.152.0); the `CLAUDE.md` snippet for reveal links (`docs/help/tips.md`); and links that underline on hover (0.153.5, T189).
-- [x] Copy for Claude on Clipboard's file and image tiles (`docs/design/clipboard.md` › Copy for Claude) (0.159.0)
-- [x] No second click on a tab, on every tab (`docs/design/panel.md` › No second click on a tab)
-- [x] A click on a post opens its detail; the expanded row goes (`docs/design/posts.md` › A click on a post opens its detail)
-- [x] The focus folds into the header, Leaf with a star, when you're inside it (`docs/design/focus.md` › The focus folds into the header)
-- [x] The header's focus fades in and out on entering, then the star fades back on (`docs/design/focus.md` › The header's focus flashes)
-- [x] The Sites settings cover every kind of site, without "Hugo" in their labels (`docs/design/posts.md` › The Sites settings cover every kind of site)
+- [x] Done (squashed; 0.147.0–0.163.3; in full with `git show 420ad0e2:PLAN.md` and `git show 6e2f8b93:PLAN.md`): Projects as a filter, with four tabs (questions 131–134); a project's page showing what's next (0.149.0); renaming a project without its folder (0.151.0–0.153.0); Space Command for Claude Code, plugin 0.3.0 from its zip on the site (T190 passed 2026-11-05); answers sent straight to a session (0.152.0); the `CLAUDE.md` snippet for reveal links (`docs/help/tips.md`); links that underline on hover (0.153.5, T189); Copy for Claude on file and image tiles (0.159.0); no second click on a tab; a click on a post opening its detail (0.162.0); the focus folding into the header, and its flash on entering; and the Sites settings covering every kind of site, as a list of sites each with its own page (0.163.2–0.163.3, T227, T228; `docs/design/posts.md`).
 
 ## Future
 
