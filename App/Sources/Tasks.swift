@@ -1748,6 +1748,37 @@ final class TasksController {
         }
     }
 
+    // MARK: Inside the focus
+
+    /// Whether the view in front is inside the focus, so its card folds
+    /// into the header (docs/design/focus.md › The focus folds into the
+    /// header; what counts is question 22, open): the focus's detail; a
+    /// post's detail when the post is the focus, holds it, or is in a
+    /// focused project; a focused project picked on Today or Tasks. The
+    /// #p0s are never one place, so nothing is inside them.
+    func insideFocus(state: PanelState, posts: PostsController) -> Bool {
+        if state.focusDetail != nil { return true }
+        if state.tab == .posts, state.scope(of: .posts) == posts.detailScope, let (post, site) = posts.detailPost {
+            let project = site.nestedIn ?? site.ref
+            if isFocusFile(post.file) || isFocusProject(project) { return true }
+            let scopes: [TaskList.Scope] = [.today, .project(project)]
+            return scopes.contains { scope in
+                guard let focus = list(scope)?.focus, focus.fileFocus?.p0s != true else { return false }
+                if focus.fileFocus?.isProject == true { return focus.project == project || focus.file == project }
+                return focus.file == post.file
+            }
+        }
+        if state.tab == .today || state.tab == .tasks, let pick = state.pick {
+            if isFocusProject(pick) { return true }
+            let scopes: [TaskList.Scope] = [.today, .project(pick)]
+            return scopes.contains { scope in
+                guard let focus = list(scope)?.focus, focus.fileFocus?.isProject == true else { return false }
+                return focus.project == pick || focus.file == pick
+            }
+        }
+        return false
+    }
+
     // MARK: A project as the focus
 
     func isFocusProject(_ project: RootPath) -> Bool { kept.projects.contains(project) }
@@ -2706,6 +2737,7 @@ struct TasksView: View {
     let tasks: TasksController
     /// For Today's line showing the latest copy.
     var clipboard: ClipboardController?
+    @Environment(\.focusFolded) private var focusFolded
     @Environment(\.posts) private var posts
     /// How many lines the list holds past the first `TaskLines.first`, for
     /// the view it was grown in: another scope, search or Show starts over.
@@ -2926,7 +2958,7 @@ struct TasksView: View {
                 // focus, as Tasks does for it.
                 if let pick = state.todayProject {
                     TodaysFocus(state: state, tasks: tasks, project: pick)
-                } else if FocusLead.shows(list, tasks: tasks) {
+                } else if !focusFolded, FocusLead.shows(list, tasks: tasks) {
                     PinnedCard { FocusLead(list: list, tasks: tasks).unmarked() }
                         .snapshotPart("focus#card")
                 }
@@ -3373,9 +3405,12 @@ struct TodaysFocus: View {
     let tasks: TasksController
     var project: RootPath?
 
+    @Environment(\.focusFolded) private var folded
+
     var body: some View {
         let scope: TaskList.Scope = project.map { .project($0) } ?? .today
-        if let live = tasks.list(scope), case let list = tasks.displayed(live), FocusLead.shows(list, tasks: tasks) {
+        // Inside the focus, it's in the header instead (focus.md › The focus folds into the header).
+        if !folded, let live = tasks.list(scope), case let list = tasks.displayed(live), FocusLead.shows(list, tasks: tasks) {
             PinnedCard {
             FocusLead(list: list, tasks: tasks) {
                 if state.tab != .posts {

@@ -25,8 +25,6 @@ final class PostsController {
     }
     /// One refusal at a time, on its post's row; cleared by the next action.
     private(set) var refusal: (file: RootPath, text: RefusalText)?
-    /// The post expanded in place, by a single click.
-    var expanded: RootPath?
     /// The site whose new-post row is open, by +.
     var composing: RootPath?
     /// Add as Task from Preview's error: the site, and the line to start from.
@@ -178,8 +176,8 @@ final class PostsController {
     /// The detail's scope name: the post's title.
     var detailScope: String? { detailPost?.post.title }
 
-    /// The expanded row's title: the post's detail opens as the scope, and
-    /// ‹ comes back to where you were.
+    /// A click on a post's row: its detail opens as the scope, and ‹ comes
+    /// back to where you were (posts.md › A click on a post opens its detail).
     func enter(_ post: Post, state: PanelState) {
         detail = (post.file, state.scope(of: .posts))
         state.setScope(post.title)
@@ -320,7 +318,6 @@ final class PostsController {
 
     func leave() {
         refusal = nil
-        expanded = nil
         composing = nil
     }
 
@@ -328,19 +325,6 @@ final class PostsController {
     func toggleComposing(_ site: HugoSite) {
         refusal = nil
         composing = composing == site.ref ? nil : site.ref
-    }
-
-    /// A single click shows the post in place, or puts it away.
-    func toggle(_ post: Post) {
-        refusal = nil
-        expanded = expanded == post.file ? nil : post.file
-    }
-
-    /// The post's opening paragraph, read when it's expanded.
-    func intro(of post: Post) -> String? {
-        guard let url = url(of: post.file), let data = try? Data(contentsOf: url),
-              let text = String(data: data, encoding: .utf8) else { return nil }
-        return HugoContent.intro(of: text)
     }
 
     /// The post's live page: the site's `baseURL` plus its page path, only
@@ -737,7 +721,6 @@ final class PostsController {
                 if let text = RefusalText(refused, rootName: rootName, rootURL: rootURL) { refusal = (from, text) }
                 return
             }
-            if expanded == from { expanded = target }
             // An app-kept focus goes with the file, or ends with Publish and End Focus.
             if endingFocus { tasks.endKeptFocus(from) } else { tasks.moveKeptFocus(from: from, to: target) }
         }
@@ -785,7 +768,6 @@ final class PostsController {
     func askToPublish(_ post: Post) {
         refusal = nil
         guard post.isDraft, openTasks(in: post) > 0 || isFocus(post.file) else { return publish(post) }
-        if detailScope != post.title { expanded = post.file }
         publishAsking = post.file
     }
 
@@ -886,11 +868,9 @@ extension EnvironmentValues {
 struct PostsView: View {
     #if DEBUG
     @MainActor private static var openedNewPost = false
-    @MainActor private static var expandedAtLaunch = false
     @MainActor private static var detailAtLaunch = false
-    /// `--expand-post <title>`: the post with that title, on any site.
-    private static let expandTitle = argument("--expand-post")
-    /// `--post-detail <title>`: that post's detail, as `--expand-post` finds it.
+    /// `--post-detail <title>`: that post's detail, the post found by its
+    /// title on any site, ignoring case (`--expand-post` went in 0.162.0).
     private static let detailTitle = argument("--post-detail")
 
     private static func argument(_ flag: String) -> String? {
@@ -990,15 +970,6 @@ struct PostsView: View {
                           let site = posts.site(named: state.scope(of: .posts)) ?? posts.shownSites.first else { return }
                     Self.openedNewPost = true
                     posts.composing = site.ref
-                }
-                // --expand-post opens the post with that title, for --snapshot.
-                .task {
-                    guard let title = Self.expandTitle, !Self.expandedAtLaunch,
-                          let post = posts.sites.lazy.flatMap(\.posts)
-                              .first(where: { $0.title.localizedCaseInsensitiveCompare(title) == .orderedSame })
-                    else { return }
-                    Self.expandedAtLaunch = true
-                    posts.expanded = post.file
                 }
                 // --post-detail opens that post's detail, for --snapshot.
                 .task {
@@ -1537,13 +1508,11 @@ private struct SiteDetails: View {
 
 /// A post: a Sage ring for a draft (its lower half filled when it's
 /// live), a filled Oak dot once published, then its title over
-/// `section (3 days ago)`, or a draft's `working_on:` note. A click shows
-/// the post in place: its intro, the full note, the full date and its path,
-/// then Focus, Edit, Preview, then Publish on a draft, or View on
-/// site on a published post whose page is built.
-/// A double-click opens it in its editor. Unpublish is in the right-click menu.
-private struct IntroKey: Equatable {
-    var expanded: Bool
+/// `section (3 days ago)`, or a draft's `working_on:` note. A click opens
+/// its detail, where Focus, Edit, Preview and Publish or View on site are
+/// (0.162.0: the row no longer expands in place); a double-click opens it
+/// in its editor. The rest is in the right-click menu.
+private struct BuiltKey: Equatable {
     var modified: Date?
     /// The site's `public/` changed: a live draft may have come or gone.
     var built: Int
@@ -1559,42 +1528,23 @@ private struct PostRow: View {
     @Environment(\.friendlyDate) private var dates
     @Environment(\.search) private var search
     @State private var hovering = false
-    @State private var intro: String?
-    @State private var live: URL?
     /// A draft whose page is built in `public/`.
     @State private var liveDraft = false
-    private var expanded: Bool { posts.expanded == post.file }
 
     var body: some View {
         let open = posts.openTasks(in: post)
         let focus = posts.isFocus(post.file)
         VStack(alignment: .leading, spacing: 4) {
-            VStack(alignment: .leading, spacing: 6) {
-                header(open: open, focus: focus)
-                    // Picking a focus: a draft, as its right-click's Focus.
-                    .picksFocus(post.isDraft && !focus ? { posts.toggleFocus(post.file) } : nil)
-                // The detail spans the row, so its tasks' boxes sit where a
-                // task row's would; the post's own box groups them.
-                if expanded {
-                    details(open: open, focus: focus)
-                        .transition(Motion.reveal)
+            header(open: open, focus: focus)
+                // Picking a focus: a draft, as its right-click's Focus.
+                .picksFocus(post.isDraft && !focus ? { posts.toggleFocus(post.file) } : nil)
+                .padding(.vertical, 5)
+                .padding(.horizontal, 4)
+                .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
+                .onHover { hovering = $0 }
+                .task(id: BuiltKey(modified: post.modified, built: posts.builtChanges(of: site))) {
+                    liveDraft = post.isDraft && posts.isBuilt(post, in: site)
                 }
-            }
-            .padding(.vertical, 5)
-            .padding(.horizontal, 4)
-            .background(hovering && !expanded ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
-            .onHover { hovering = $0 }
-            // Again on each save, as its tasks follow the index: the intro
-            // is read from the file, not kept in it (BUGS.md, 0.102.1).
-            .task(id: IntroKey(expanded: expanded, modified: post.modified, built: posts.builtChanges(of: site))) {
-                liveDraft = post.isDraft && posts.isBuilt(post, in: site)
-                if expanded {
-                    intro = posts.intro(of: post)
-                    live = posts.liveURL(of: post, in: site)
-                } else if posts.publishAsking == post.file {
-                    posts.publishAsking = nil
-                }
-            }
             if let refusal = posts.refusal, refusal.file == post.file {
                 PostRefusal(text: refusal.text, posts: posts)
             }
@@ -1602,25 +1552,20 @@ private struct PostRow: View {
     }
 
     /// The mark, the title with its counts, and the note or date. A click
-    /// expands the post.
+    /// opens the post's detail.
     private func header(open: Int, focus: Bool) -> some View {
         HStack(alignment: .top, spacing: 8) {
             PostMark(draft: post.isDraft, live: liveDraft)
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    if expanded {
-                        // Expanded, the title is the way into the post's detail (question 36).
-                        DetailLink(title: post.title, search: search) { posts.enter(post, state: state) }
-                    } else {
-                        Text(post.title, marking: search)
-                            .textRenderer(ChipRenderer())
-                            .font(Typeface.body(.medium))
-                            .foregroundStyle(Palette.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    // A folded draft's open tasks, and the focus, at a glance.
-                    if !expanded, post.isDraft, open > 0 {
+                    Text(post.title, marking: search)
+                        .textRenderer(ChipRenderer())
+                        .font(Typeface.body(.medium))
+                        .foregroundStyle(Palette.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // A draft's open tasks, and the focus, at a glance.
+                    if post.isDraft, open > 0 {
                         Count(text: "☐ \(open)", colour: Palette.dim, fill: Palette.overlay)
                             .accessibilityLabel("\(open) open \(open == 1 ? "task" : "tasks")")
                     }
@@ -1634,9 +1579,9 @@ private struct PostRow: View {
                         .textRenderer(ChipRenderer())
                         .font(Typeface.prose())
                         .foregroundStyle(Palette.dim)
-                        .lineLimit(expanded ? nil : 2)
+                        .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                } else if !expanded, let meta {
+                } else if let meta {
                     Text(meta, marking: search)
                         .textRenderer(ChipRenderer())
                         .font(Typeface.meta())
@@ -1648,19 +1593,23 @@ private struct PostRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(.rect)
-        // The first click of a double-click shows the post for a moment
-        // and the second puts it away, as it opens (docs/design/tasks.md).
-        .onTapGesture { withAnimation(Motion.open) { posts.toggle(post) } }
+        // One click opens the detail at once; a double-click's second
+        // opens the editor too, leaving the detail behind it.
+        .onTapGesture { posts.enter(post, state: state) }
         .simultaneousGesture(TapGesture(count: 2).onEnded { posts.open(post.file) })
         .contextMenu {
-            Button(post.isDraft ? "Publish" : "Unpublish") { withAnimation(Motion.open) { posts.askToPublish(post) } }
+            Button(post.isDraft ? "Publish" : "Unpublish") {
+                // An ask before Publish (open tasks, or the focus) is in the detail's foot.
+                if post.isDraft, open > 0 || focus { posts.enter(post, state: state) }
+                withAnimation(Motion.open) { posts.askToPublish(post) }
+            }
             if post.isDraft {
                 Button(focus ? "Remove Focus" : "Focus") { posts.toggleFocus(post.file) }
             }
             Divider()
             Button("Edit") { posts.open(post.file) }
             if site.system.builds { Button("Preview") { posts.preview(post, in: site) } }
-            // When the page is built, as the row's View on site.
+            // When the page is built, as the detail's View on site.
             if let live = posts.liveURL(of: post, in: site) {
                 Button("View on site") { NSWorkspace.shared.open(live) }
             }
@@ -1675,67 +1624,7 @@ private struct PostRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(liveDraft ? "Live draft" : post.isDraft ? "Draft" : "Published"): \(post.title)")
         .accessibilityAddTraits(.isButton)
-    }
-
-    /// The expanded post, the same 6 pt between every part: its intro, the
-    /// section and full date, its tasks with their +, its path, then the
-    /// choices (docs/design/posts.md, Tasks in a post).
-    private func details(open: Int, focus: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let intro {
-                Text(intro)
-                    .font(Typeface.prose())
-                    .italic()
-                    .foregroundStyle(Palette.dim)
-                    .lineLimit(6)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            let date = post.date.map { dates.absolute($0) }
-            // A live draft's starts with "live" in Oak, its mark's colour.
-            if let line = [post.section, date].compactMap(\.self).joined(separator: " · ").nilIfBlank {
-                (liveDraft ? Text("live").foregroundStyle(Palette.oak) + Text(" · \(line)") : Text(line))
-                    .font(Typeface.meta())
-                    .foregroundStyle(Palette.faint)
-                    .monospacedDigit()
-            } else if liveDraft {
-                Text("live")
-                    .font(Typeface.meta())
-                    .foregroundStyle(Palette.oak)
-            }
-            let tasks = posts.tasks(in: post)
-            if post.isDraft || !tasks.isEmpty {
-                HStack(spacing: 8) {
-                    Text("Tasks · \(open) open")
-                        .font(Typeface.meta(.medium))
-                        .foregroundStyle(Palette.dim)
-                    Spacer(minLength: 0)
-                    AddTaskButton(group: post.title, open: posts.addingTask == post.file) {
-                        posts.addingTask = posts.addingTask == post.file ? nil : post.file
-                    }
-                }
-                if posts.addingTask == post.file {
-                    PostTaskRow(post: post, posts: posts)
-                }
-                ForEach(tasks, id: \.rowID) { task in
-                    PostTaskLine(task: task, posts: posts)
-                }
-            }
-            // No path here: the post's detail shows it, a click away.
-            if posts.publishAsking == post.file {
-                PublishWarning(post: post, posts: posts, open: open, focus: focus)
-            } else {
-                // As the detail's foot: Publish leads a draft's choices, View
-                // on site a published post's, with Preview before it, since
-                // the row has no tape deck (docs/design/posts.md).
-                ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
-                                                           help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
-                    + [Choice(title: "Edit", help: "Open the post in its editor") { posts.open(post.file) }]
-                    + (site.system.builds ? [Choice(title: "Preview", help: "Preview the post in your browser") { posts.preview(post, in: site) }] : [])
-                    + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on site") { NSWorkspace.shared.open(url) }] } ?? []),
-                          hasPrimary: post.isDraft || live != nil)
-            }
-        }
-        .padding(.leading, 0)
+        .accessibilityHint("Opens the post")
     }
 
     /// `section (date)`, for a post without a note.

@@ -232,6 +232,14 @@ Since 0.69.1. This writes to the file.
 
 ## First run and the panel
 
+### T220. A click on the open tab does nothing
+
+Since 0.162.0. `/debug`, your own folders.
+
+1. On each tab (Today, Tasks, Posts, Clipboard), click its icon while it's open: nothing changes, neither the filter bar's choice nor the project, and its tooltip is just the tab's name.
+2. Hide the filter bar (Esc with nothing else open), then click the open tab: the bar stays hidden. ⌘F brings it back with search open.
+3. Clicking another tab still switches to it.
+
 ### T191. The cut settings are gone, and what they did stays
 
 Since 0.155.0. Run `/debug` and test on your own copy.
@@ -557,7 +565,7 @@ Since 0.127.0; four tabs since 0.150.0. Run `/debug`.
 6. Open the picker again: its Today lists the projects All today lists (T199), and they aren't repeated in their folder.
 7. Turn on Quiet Mode: each folder's quiet projects fold into "Quiet (N)" at its foot. Click it to show them.
 8. Press ⌥⌘1: All is picked. On Today, Tasks and Posts, each group's line reads its name, its status (a phase or how long since it was active) and its bars. Narrow the panel: the status gives way first, then the name. Say if that reads badly.
-9. On Tasks, click the Tasks tab again: the filter bar steps to Tasks, then Ideas, then Plan, Tests and Bugs where they're there, then back to All. On Posts it steps through Drafts, Live, Published and All. On Today it steps through its choices, Projects last with All picked.
+9. Since 0.162.0, clicking the tab that's open does nothing, on every tab (T220). The filter bar's choices and the picker change what it shows.
 10. Right-click the title with a project picked: the project's menu (Open, Project Info) opens.
 11. Settings › Advanced › Reset: the panel opens on Today with All picked.
 
@@ -616,6 +624,16 @@ Since 0.69.0.
 5. Turn it off from the menu bar mark's right-click menu.
 
 ## Focus
+
+### T222. The focus folds into the header inside it
+
+Since 0.162.0. `/debug`, with a project as the focus (its group's Focus Project) and a draft post as a focus too, or with your own focuses. What counts as inside is question 22, still open.
+
+1. Pick the focused project on Tasks or Today: the pinned focus card goes, and the title turns the focus's green, with a green star after it.
+2. Pick another project: the card is back and the title is its usual colour.
+3. Open the focus's detail (click the focus card's title): the title is green with the star.
+4. On Posts, open a post's detail when the post is the focus, holds the focus's line, or is on a focused project's site: the card goes and the title is green with the star. A post outside the focus keeps the card.
+5. Focus the `#p0s`: nothing counts as inside them, so the card always shows.
 
 ### T167. The `#p0s` focus ends when lowered or snoozed, and leaves out tests
 
@@ -764,7 +782,7 @@ Since 0.103.0. Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README
 
 Since 0.102.0. Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Tasks in a post, then check:
 
-1. In the expanded post, the tasks' boxes line up with the post's ring, and the gaps above and below the list are even.
+1. Click the post: its detail opens (since 0.162.0, the row no longer expands). Its tasks' boxes line up, and the gaps above and below the list are even.
 2. On w42, the manifesto draft lists its seven bracketed tasks, each by its bracket's words, and its folded row shows "☐ 7".
 3. A `(#p1)` written in prose now reads as a priority. If a file of yours changes meaning because of this, note it here.
 4. How does a whole file as the focus feel, finishing on its own when its last task is ticked? (The user: "This still feels weird, but we'll playtest.")
@@ -804,6 +822,16 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 5. Check that the offer is the item queued behind it.
 
 ## Posts and Preview
+
+### T221. A click on a post opens its detail
+
+Since 0.162.0. `/debug`, a site with drafts and published posts.
+
+1. Click a post's row once: its detail opens at once, and ‹ comes back to the list where it was. The row never expands in place.
+2. The detail's foot has Focus, Edit, Preview and Publish for a draft, or Edit, Preview and View on site for a published post, as the expanded row did.
+3. Double-click a post: it opens in its editor (the detail also opens behind it).
+4. Right-click a row: Publish or Unpublish, Focus, Edit, Preview, View on site when built, Open With, Show in Finder and Copy. On a draft with open tasks, or the focus, Publish opens the detail and asks there.
+5. With a post's detail open, F makes it the focus, or not.
 
 ### T215. Astro sites on Posts
 
@@ -1049,7 +1077,7 @@ Since 0.133.0. Run `/reset-tests`, then `/debug`, and follow the `writing-vault/
 
 1. Open the title's picker. Where a folder's group is led by a project (w42, say), there's no heading above it, and the projects inside it are indented, reading their path inside it ("cdn", "themes/fugu"). A folder that isn't a project (not-a-chef's) keeps its heading.
 2. Type part of an indented project's name: the result shows its full name.
-3. On Posts, step through the filter bar by clicking the Posts tab again: All, Docs, Drafts, Live, Published, then All.
+3. On Posts, click the filter bar's choices in turn: All, Docs, Drafts, Live, Published. (Clicking the Posts tab again did this before 0.162.0; now it does nothing.)
 4. Pick a repo with no README and no docs/, and no site inside: "No posts in <name>."
 
 ### T141. A post's buttons and labels

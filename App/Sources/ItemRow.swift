@@ -802,6 +802,10 @@ extension EnvironmentValues {
     /// The row's last write was refused: its box's border turns Terracotta,
     /// beside the reason, with no shake (docs/design/motion.md, decided 98).
     @Entry var refused = false
+    /// The view in front is inside the focus, so the pinned focus card
+    /// folds into the header (docs/design/focus.md › The focus folds into
+    /// the header).
+    @Entry var focusFolded = false
     /// The date a row on Today's Top, New or Stale shows beside it.
     @Entry var rowStamp: TaskList.Stamp? = nil
 }

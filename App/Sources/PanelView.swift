@@ -447,48 +447,6 @@ final class PanelState {
         TodayShow.allCases.filter { $0 != .projects }
     }
 
-    /// A tab's filter bar choices in order, for the click on the tab
-    /// you're on (question 51): Tasks' kinds, then the file choices it
-    /// has files for; Today's, Posts' and Clipboard's choices.
-    private var choices: [(title: String, on: Bool, pick: () -> Void)] {
-        switch tab {
-        case .tasks:
-            let kinds: [(String, Set<Filter>)] = [("All", Set(Filter.allCases)), ("Tasks", [.tasks]), ("Ideas", [.ideas])]
-            return kinds.map { title, set in (title, fileChoice == nil && filters == set, { [self] in show(set) }) }
-                + ShowFile.allCases.filter(hasFile).map { file in (file.title, fileChoice == file, { [self] in show(file) }) }
-        case .posts:
-            return PostsShow.allCases.map { choice in (choice.title, postsShow == choice, { [self] in show(choice) }) }
-        case .clipboard:
-            return ClipShow.allCases.map { choice in (choice.title, clipShow == choice, { [self] in show(choice) }) }
-        case .today:
-            return todayChoices.map { choice in (choice.title, todayShow == choice, { [self] in show(choice) }) }
-        }
-    }
-
-    /// The choice a click on the tab you're on goes to next; nil where
-    /// there's none.
-    var nextChoice: String? {
-        if onBoard { return Tab.today.allTitle }
-        let choices = choices
-        guard choices.count > 1 else { return nil }
-        let at = choices.firstIndex(where: \.on) ?? -1
-        return choices[(at + 1) % choices.count].title
-    }
-
-    /// A click on the tab you're on: its next filter bar choice, back to
-    /// All after the last. Stepping on from the first choice shows a hidden
-    /// bar, so you see where you are; hidden again further round, it stays
-    /// hidden until the cycle passes the first choice again (panel.md). On
-    /// the board, the click goes to All today (question 138).
-    func stepChoice() {
-        if onBoard { pick(nil); return }
-        let choices = choices
-        guard choices.count > 1 else { return }
-        let at = choices.firstIndex(where: \.on) ?? -1
-        if at == 0 { barShown = true }
-        choices[(at + 1) % choices.count].pick()
-    }
-
     /// The pick in force: the one picked, or one saved before the picker.
     var pick: RootPath? {
         picked ?? legacyPick.flatMap { placeOf($0.kind, $0.name) ?? placeOf(.tasks, $0.name) }
@@ -724,8 +682,9 @@ struct PanelView: View {
         #if DEBUG
         let _ = TaggedText.bodies["PanelView", default: 0] += 1
         #endif
+        let folded = tasks.insideFocus(state: state, posts: posts)
         VStack(alignment: .leading, spacing: 12) {
-            PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode)
+            PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode, folded: folded)
                 .zIndex(1)
             // Search and the tab's filters, on every tab (docs/design/panel.md,
             // The filter bar), unless hidden.
@@ -780,6 +739,7 @@ struct PanelView: View {
                 .transition(.opacity)
                 .environment(\.posts, posts)
                 .environment(\.panelState, state)
+                .environment(\.focusFolded, folded)
                 // Dimmed, and nothing to tick or write, while catching up.
                 .opacity(library.catchingUp ? 0.62 : 1)
                 .disabled(library.catchingUp)
@@ -833,6 +793,8 @@ private struct PanelHeader: View {
     let state: PanelState
     /// An unopened "␣⌘ Questions" copy waits on the Clipboard tab.
     var clipboardDot = false
+    /// Inside the focus: the title takes the folded card's place.
+    var folded = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -848,7 +810,7 @@ private struct PanelHeader: View {
                     .padding(.trailing, -4)
             }
             // The title takes the room it needs before the empty space does.
-            ScopeTitle(state: state)
+            ScopeTitle(state: state, folded: folded)
                 .layoutPriority(1)
             Color.clear
                 .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 28)
@@ -868,6 +830,10 @@ private struct PanelHeader: View {
 /// (docs/design/panel.md, A project picker, and Projects as a tab).
 private struct ScopeTitle: View {
     @Bindable var state: PanelState
+    /// Inside the focus, the name fades to the focus's Leaf, with a Leaf
+    /// star after it, in place of the card (focus.md › The focus folds
+    /// into the header).
+    var folded = false
     @State private var hovering = false
 
     var body: some View {
@@ -879,7 +845,7 @@ private struct ScopeTitle: View {
             HStack(spacing: 0) {
                 Text(name)
                     .font(Typeface.title())
-                    .foregroundStyle(Palette.text)
+                    .foregroundStyle(folded ? Palette.leaf : Palette.text)
                     .lineLimit(1)
                 if let suffix {
                     Text("\u{00A0}·\u{00A0}\(suffix)")
@@ -889,10 +855,19 @@ private struct ScopeTitle: View {
                         .fixedSize()
                 }
             }
+            if folded {
+                Image(systemName: "star.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Palette.leaf)
+                    .padding(.leading, 2)
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+            }
             Chevron()
                 .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
                 .frame(width: 12, height: 12)
         }
+        .animation(.easeOut(duration: 0.3), value: folded)
         .padding(.horizontal, 4)
         .frame(minHeight: 24)
         .background(hovering || state.pickerOpen ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
@@ -908,7 +883,7 @@ private struct ScopeTitle: View {
             ProjectPicker(state: state)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Project: \(state.title)")
+        .accessibilityLabel(folded ? "Project: \(state.title), inside the focus" : "Project: \(state.title)")
         .accessibilityHint("Picks the project")
         .accessibilityAddTraits(.isButton)
     }
@@ -1264,10 +1239,9 @@ private struct TabButton: View {
     var body: some View {
         let selected = state.tab == tab
         Button {
-            // Clicking the open tab steps through its filter bar's
-            // choices (question 51); coming from another tab only switches.
-            if selected { state.stepChoice() }
-            else { state.tab = tab }
+            // A click on the open tab does nothing: the filter bar and the
+            // picker change what it shows (panel.md › No second click on a tab).
+            if !selected { state.tab = tab }
         } label: {
             Image(systemName: tab.symbol)
                 .font(.system(size: 14, weight: .medium))
@@ -1289,7 +1263,7 @@ private struct TabButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(dot ? "\(tab.title): questions to answer"
-              : selected ? state.nextChoice.map { "Next: \($0)" } ?? tab.title : tab.title)
+              : tab.title)
         .accessibilityLabel(dot ? "\(tab.title), questions to answer" : tab.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.162.0 — 2026-11-07
+
+### Added
+
+- When you're inside the focus, its card folds into the header: the title turns the focus's green, with a green star after it. Inside means the focus's own detail, a post's detail when the post is the focus or on a focused site, or a focused project picked on Today or Tasks. Leave for anything else and the card comes back.
+
+### Changed
+
+- A click on a post opens its detail straight away, and ‹ comes back. The row no longer expands first. Focus, Edit, Preview and Publish or View on site are in the detail's foot and the row's right-click menu, and a double-click still opens the post in its editor.
+
+### Removed
+
+- Clicking the tab that's already open no longer steps through its choices, or brings back a hidden filter bar. Use the filter bar and the title's picker, and ⌘F for search.
+
 ## 0.161.2 — 2026-11-07
 
 ### Fixed

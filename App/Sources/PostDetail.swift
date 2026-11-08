@@ -298,24 +298,3 @@ struct LinkButton: View {
         .help(help)
     }
 }
-
-/// The expanded post's title, with a → after it: opens the post's detail.
-struct DetailLink: View {
-    let title: String
-    let search: SearchQuery
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        (Text(title, marking: search).foregroundStyle(Palette.text) + Text(" →").foregroundStyle(hovering ? Palette.text : Palette.dim))
-            .textRenderer(ChipRenderer())
-            .font(Typeface.body(.medium))
-            .underline(hovering, color: Palette.faint)
-            .fixedSize(horizontal: false, vertical: true)
-            .contentShape(.rect)
-            .onHover { hovering = $0 }
-            .onTapGesture(perform: action)
-            .help("Open the post's detail")
-            .accessibilityAddTraits(.isLink)
-    }
-}

@@ -132,13 +132,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelTickAll() || tasks.cancelPicking() || tasks.endPeek()
             || tasks.clearSelection() || tasks.closeCard() || state.closeFocusDetail() || state.hideBar() }
         panel.listKeyHandler = { [state, tasks, posts] event in
-            // F on Posts: the expanded post, or the one in detail, becomes
-            // the focus, or stops being it.
+            // F on Posts: the post in detail becomes the focus, or stops being it.
             if state.tab == .posts {
                 let detail = state.scope(of: .posts) == posts.detailScope ? posts.detailPost?.post.file : nil
                 guard event.charactersIgnoringModifiers?.lowercased() == "f",
                       event.modifierFlags.intersection([.command, .option, .control]).isEmpty,
-                      let file = posts.expanded ?? detail else { return false }
+                      let file = detail else { return false }
                 posts.toggleFocus(file)
                 return true
             }

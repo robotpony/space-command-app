@@ -26,6 +26,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### First run and the panel
 
+- [ ] T220. A click on the open tab does nothing
 - [x] T197. The panel waits at launch rather than asking for folders
 - [x] T191. The cut settings are gone, and what they did stays
 - [x] T185. Dragging the panel by its empty space
@@ -64,6 +65,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Focus
 
+- [ ] T222. The focus folds into the header inside it
 - [x] T205. Copy on the focus card, whatever the focus
 - [ ] T167. The `#p0s` focus ends when lowered or snoozed, and leaves out tests
 - [ ] T159. Focus the `#p0s`, from Today's card and the menu bar mark
@@ -85,6 +87,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T221. A click on a post opens its detail
 - [ ] T218. Posts while catching up at launch
 - [ ] T217. Preview on Astro
 - [ ] T216. Publish, Unpublish and New post on Astro

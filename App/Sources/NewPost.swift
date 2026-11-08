@@ -49,8 +49,8 @@ extension PostsController {
     }
 
     /// Create Draft. Returns what went wrong, for the row, or nil once the
-    /// draft is written: then it shows at the top of Drafts, expanded, and
-    /// opens in its editor.
+    /// draft is written: then it shows at the top of Drafts and opens in
+    /// its editor.
     func createPost(_ title: String, section: String, bundle: Bool, in site: HugoSite) async -> HugoError? {
         let inside = HugoNewPost.path(section: section, slug: HugoNewPost.slug(title), bundle: bundle)
         let relative = site.contentDir + "/" + inside
@@ -73,7 +73,6 @@ extension PostsController {
             return HugoError(line: RefusalText(refused, rootName: { _ in nil })?.message ?? "Couldn't create \(relative).")
         }
         composing = nil
-        expanded = file
         opener.open(file)
         return nil
     }
@@ -124,7 +123,6 @@ extension PostsController {
             return HugoError(line: RefusalText(refused, rootName: { _ in nil })?.message ?? "Couldn't create \(file.path).")
         }
         composing = nil
-        expanded = file
         opener.open(file)
         return nil
     }
