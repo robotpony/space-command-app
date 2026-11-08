@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.163.1 — 2026-11-07
+
+### Fixed
+
+- While the panel isn't the active window, its close and zoom buttons were near-black on the header in dark mode, and all but vanished. They're now grey dots that read on the header in both modes, and hovering shows them in colour, as before.
+
 ## 0.163.0 — 2026-11-07
 
 ### Changed

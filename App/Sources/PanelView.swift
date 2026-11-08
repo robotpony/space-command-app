@@ -968,6 +968,18 @@ struct WindowButtons: NSViewRepresentable {
         let zoom = NSWindow.standardWindowButton(.zoomButton, for: [.titled, .closable, .resizable, .utilityWindow])!
         var hide: () -> Void = {}
         var floatOrDock: (Bool) -> Void = { _ in }
+        /// The pointer is over the lights: the system's buttons show, coloured.
+        private var hovering = false
+        /// While the panel isn't key, our own grey dots, in a tone that reads
+        /// on the header in both modes: the system's inactive grey is meant
+        /// for its own title bar and all but vanishes on ours (T226). The
+        /// system buttons stay on top, see-through, for clicks and hover.
+        private var drawsInactive: Bool {
+            #if DEBUG
+            if WindowButtons.drawnActive { return false }
+            #endif
+            return window?.isKeyWindow != true && !hovering
+        }
 
         override init(frame: NSRect) {
             super.init(frame: frame)
@@ -996,26 +1008,76 @@ struct WindowButtons: NSViewRepresentable {
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-        #if DEBUG
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            trackingAreas.forEach(removeTrackingArea)
+            addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                           owner: self))
+        }
+
+        override func mouseEntered(with event: NSEvent) { hovering = true; refresh() }
+        override func mouseExited(with event: NSEvent) { hovering = false; refresh() }
+
+        override func viewDidChangeEffectiveAppearance() {
+            super.viewDidChangeEffectiveAppearance()
+            needsDisplay = true
+        }
+
+        private func refresh() {
+            let alpha: CGFloat = drawsInactive ? 0 : 1
+            close.alphaValue = alpha
+            zoom.alphaValue = alpha
+            close.needsDisplay = true
+            zoom.needsDisplay = true
+            needsDisplay = true
+        }
+
         override func draw(_ dirtyRect: NSRect) {
-            guard WindowButtons.drawnActive else { return }
-            close.isHidden = true
-            zoom.isHidden = true
-            func colour(_ rgb: Int) -> NSColor {
-                NSColor(srgbRed: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255, blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
-            }
-            for (button, fill, edge) in [(close, 0xFF5F57, 0xE0443E), (zoom, 0x28C840, 0x1AAB29)] {
-                let side = min(button.frame.width, button.frame.height) - 1
-                let dot = NSRect(x: button.frame.midX - side / 2, y: button.frame.midY - side / 2, width: side, height: side)
-                let path = NSBezierPath(ovalIn: dot.insetBy(dx: 0.25, dy: 0.25))
-                colour(fill).setFill()
+            if drawsInactive { drawInactive(); return }
+            drawActive()
+        }
+
+        private func drawInactive() {
+            let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            // Between the header (base) and the dim text, as a window's grey dots sit.
+            let fill = dark ? Self.colour(0x564d43) : Self.colour(0xdcd2c5)
+            let edge = dark ? Self.colour(0x695f54) : Self.colour(0xc6b9a9)
+            for button in [close, zoom] {
+                let path = Self.dot(in: button.frame)
+                fill.setFill()
                 path.fill()
-                colour(edge).setStroke()
+                edge.setStroke()
                 path.lineWidth = 0.5
                 path.stroke()
             }
         }
-        #endif
+
+        static func colour(_ rgb: Int) -> NSColor {
+            NSColor(srgbRed: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255, blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
+        }
+
+        static func dot(in frame: NSRect) -> NSBezierPath {
+            let side = min(frame.width, frame.height) - 1
+            let dot = NSRect(x: frame.midX - side / 2, y: frame.midY - side / 2, width: side, height: side)
+            return NSBezierPath(ovalIn: dot.insetBy(dx: 0.25, dy: 0.25))
+        }
+
+        /// `--snapshot`: the lights in red and green, as they look in use.
+        private func drawActive() {
+            #if DEBUG
+            guard WindowButtons.drawnActive else { return }
+            close.isHidden = true
+            zoom.isHidden = true
+            for (button, fill, edge) in [(close, 0xFF5F57, 0xE0443E), (zoom, 0x28C840, 0x1AAB29)] {
+                let path = Self.dot(in: button.frame)
+                Self.colour(fill).setFill()
+                path.fill()
+                Self.colour(edge).setStroke()
+                path.lineWidth = 0.5
+                path.stroke()
+            }
+            #endif
+        }
 
         @objc private func closeClicked() { hide() }
         /// ⌥ as the click itself had it, not the keyboard's state now.
@@ -1031,12 +1093,10 @@ struct WindowButtons: NSViewRepresentable {
             for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
                 NotificationCenter.default.addObserver(self, selector: #selector(keyChanged), name: name, object: window)
             }
+            refresh()
         }
 
-        @objc private func keyChanged() {
-            close.needsDisplay = true
-            zoom.needsDisplay = true
-        }
+        @objc private func keyChanged() { refresh() }
     }
 
     func makeNSView(context: Context) -> Lights { Lights() }

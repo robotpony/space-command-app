@@ -928,7 +928,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
             state.squareCorners = .rounded
         }
         #if DEBUG
-        WindowButtons.drawnActive = true
+        // `--inactive-lights`: the grey dots an inactive panel draws (T226).
+        WindowButtons.drawnActive = !CommandLine.arguments.contains("--inactive-lights")
         #endif
         #if DEBUG
         // `--preview-task`: Add as Task open on the first site with an error.
