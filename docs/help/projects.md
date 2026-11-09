@@ -105,9 +105,9 @@ To forget an earlier name, open the project's [Project Info](#project-info) and 
 
 ## A project's card
 
-With a project picked, its card leads every tab, under the focus. It's one line: a ›, the health dot, how active the project is, and its activity bars. Point at the bars for their span, such as "Activity, last 8 days". Its open flags and any news show in the line in Amber, such as "Active yesterday · 1 flag · 2 new".
+With a project picked, its card leads every tab, under the focus. It's one line: a ›, the health dot, how active the project is, and its activity bars. Point at the bars for their span, such as "Activity, last 8 days". Its open flags and any news show in the line in Amber, such as "Active yesterday · 1 flag · 2 new". On a site's project, or a project with one site inside it, the line ends with the site's Preview ▶ (see [Preview](posts.md#on-the-other-tabs)).
 
-Click the line to open the card. It holds what's new, the health flags, **Preview** on a site (see [Preview](posts.md#preview)), and Project info, and a long card scrolls inside itself past about half the panel. It stays open as you switch tabs and pick other projects, until you click the line again.
+Click the line to open the card. It holds what's new, the health flags, and Project info, and a long card scrolls inside itself past about half the panel. It stays open as you switch tabs and pick other projects, until you click the line again.
 
 The card goes while search shows results, and over a post's or focus's detail.
 

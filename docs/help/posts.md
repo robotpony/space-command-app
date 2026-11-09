@@ -441,7 +441,7 @@ On Jekyll, Hexo, Eleventy, and Astro, the card is the same, without the section 
 
 Preview runs the site's own server, so you can read a post as it will look, drafts included, before you publish it. On a Hugo site, it's `hugo server`, which renders in memory, so nothing is written to the site's `public/` folder. Jekyll, Hexo, Eleventy, and Astro run their own servers (see [On other sites](#on-other-sites)).
 
-![The crumb-notes.blog site with its preview server running. At the header's right are a Sage dot and :1313, ■ to stop it, and + for a new post.](shot:preview "A site's preview server, running on port 1313.")
+![The crumb-notes.blog site with its preview server running. At the header's right are a Sage dot and :1313, ■ to stop it, and + for a new post. The project's card above it carries the same dot, :1313, and ■ on its line.](shot:preview "A site's preview server, running on port 1313.")
 
 The deck at the right of each site's header, left of **+**, runs it:
 
@@ -466,10 +466,12 @@ Servers stop when you quit Space Command, when you choose **Hide Posts** on the 
 The same deck shows on the other tabs for a site that's a project, and one server drives them all, so starting or stopping it shows everywhere at once:
 
 - In the focus's detail, as a **Preview** row, when the focus is in the site's project (see [The focus on its own](focus.md#the-focus-on-its-own)). Its port opens the site's home.
-- On the site's group on Today and Tasks, left of its **+**, only while the server is starting or running, so you can stop it from there.
-- In the site's [project card](projects.md#a-projects-card), once it's open, as a **Preview** row, with the command in Faint and the deck at the right. A failed start shows its one line under the row, with **Details**, as on Posts.
+- On the site's group on Today and All tasks, left of its **+**, whether the server is running or not, so a site's tasks can start its preview. The ▶ shows dimmed while it's stopped.
+- In the site's [project card](projects.md#a-projects-card), on its folded line, at the right of the activity bars. A failed start shows its one line under that line, with **Details**, as on Posts; with nothing to report, there's nothing under it.
 
-![The crumb-notes.blog project's card, opened on Tasks, with its preview server running. Its line reads "Active 3 days ago", and under that a Preview row shows hugo server -D…--renderToMemory, with a dot, :1313, and ■ at the right, then a folded Project info line.](shot:preview-tasks "Preview in a project's card.")
+Any site that can preview carries its ▶, even with no posts yet or with its posts hidden on Posts, since a site's tasks may be about its theme before there's any writing. A project with one site inside it, such as a repo's `docs/` site or a theme's `exampleSite`, carries that site's ▶ on its group and card. A project with several sites inside it carries none; each site's ▶ is on Posts. With **Treat sites inside a project as projects** on, a site inside a project is a project of its own, with its own group and ▶ (see [Microsites as projects](#microsites-as-projects)). A Markdown blog never has one.
+
+![The crumb-notes.blog project's card, opened on Tasks, with its preview server running. Its folded line reads "Active 3 days ago", with the activity bars, then a dot, :1313, and ■ at the right. Opened, it shows a folded Project info line.](shot:preview-tasks "Preview on a project's card.")
 
 ### The command
 
