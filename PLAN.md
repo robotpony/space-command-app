@@ -97,7 +97,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (8d11af67), and space-command.ca built with Hugo (d10568d6), first deployed as deploy-2026-11-05 (`docs/design/site.md` › Hugo conversion). The teaser, privacy, pricing, 404 and find-my-key pages are still whole HTML files, not on the theme.
 - [ ] hugo-warped-product: its own repo after the first Hugo deploy (`docs/design/site.md` › Hugo conversion)
 - [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29). The appcast's move is Phase 19's, for the beta.
-- [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
+- [x] The series on warpedvisions.org, live at /projects/space-command/ with its feed, where the teaser's Follow along and feed links point (ec326a0c, checked 2026-11-09)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
 - [ ] README rewritten for users (`CHANGELOG.md` is kept current with every build since 2026-10-24)
 
