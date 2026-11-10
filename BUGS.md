@@ -8,6 +8,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **A project's focus detail lists its tasks flat, without the plan's phases** (0.163.4, the user, 2026-11-10). T230.
+- [ ] **A prose line wrapped under a list reads as a group's heading** ("the anchor as it was. A number or a mid-heading tag stays." on fugu's Tasks, 0.163.4, the user, 2026-11-10). T231.
 
 ## Fixed
 
