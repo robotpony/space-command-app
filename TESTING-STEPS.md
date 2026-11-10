@@ -419,6 +419,13 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T231. A test fixture's comments don't head a group
+
+Since 0.163.5 (no app change: fugu's `.spacecommand.toml` now ignores `tests/sites/`). `/debug`.
+
+1. Pick fugu on Tasks. No group is headed "the anchor as it was. A number or a mid-heading tag stays."
+2. No task reads "the-food-log/2026-september/index.html: Stock `#todo` first", and no "Stock first" from the test sites' content either.
+
 ### T192. How search feels while you type
 
 Since 0.155.5. Run `/debug` and test on your own copy, then once on the 100,000-item world: quit your copy, run `tools/search-bench.sh 100k --no-build` once so it exists, and launch the bench build on it (`.build/xcode-bench/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command --store "$PWD/.build/search-bench/s100k.sqlite" --config-dir "$PWD/.build/search-bench/cfg100k" --grant "$PWD/.build/search-bench/w100k"`, from the repo).
@@ -633,6 +640,16 @@ Since 0.69.0.
 5. Turn it off from the menu bar mark's right-click menu.
 
 ## Focus
+
+### T230. A project's focus detail draws its tasks as Tasks does
+
+Since 0.163.5. `/debug`, with fugu as the focus (its group's Focus Project), or `starter-timer` in `tools/debug.sh test --folder .build/demo-world`.
+
+1. Pick fugu and note its Tasks view: `PLAN.md` by phase, "5. Default design" open with its bar, 6–10 folded with theirs, then the other files' sections.
+2. Click the focus card. The detail shows the card, the "N open in M files" line, then the same groups as step 1: the same phases open and folded, the same bars, the same sections.
+3. Open a folded phase in the detail: it opens as on Tasks. Tick a task there: it ticks and holds its place a moment, as on Tasks.
+4. Focus a section (its heading's Focus Section) and open its detail: its heading and tasks, as before, in one card.
+5. Focus a single task and open its detail: its section around it, its own line outlined, as before.
 
 ### T223. The header's focus flashes going inside
 

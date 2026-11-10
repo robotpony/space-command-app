@@ -2784,35 +2784,6 @@ struct TasksView: View {
         }
     }
 
-    /// Quiet Mode's line in All tasks: the quiet projects' groups, folded
-    /// away until it's opened.
-    private func quietFold(_ list: TaskList) -> some View {
-        QuietFold(count: list.quietGroups, open: list.firstQuietGroup != nil) {
-            withAnimation(Motion.open) { tasks.quietOpen.toggle() }
-        }
-        .padding(.horizontal, 12)
-    }
-
-    /// Today's closing line: the projects its budget left no room for,
-    /// named under it while it's folded.
-    private func budgetFold(_ list: TaskList) -> some View {
-        let open = list.firstFoldedGroup != nil
-        let count = list.foldedGroups.count
-        return VStack(alignment: .leading, spacing: 0) {
-            MoreLine(title: "\(list.foldedRows) more in \(count) \(count == 1 ? "project" : "projects")", open: open,
-                     help: open ? "Fold these projects away" : "Show these projects") {
-                withAnimation(Motion.open) { tasks.foldOpen.toggle() }
-            }
-            if !open {
-                Text(list.foldedGroups.joined(separator: ", "))
-                    .font(Typeface.meta())
-                    .foregroundStyle(Palette.faint)
-                    .lineLimit(2)
-            }
-        }
-        .padding(.horizontal, 12)
-    }
-
     /// A project that's gone falls back to Today.
     private var scope: TaskList.Scope {
         tasks.scope(named: state.tasksScope) ?? .today
@@ -3083,6 +3054,36 @@ struct TasksView: View {
         }
     }
 
+    /// Every group's lines, drawn by `TaskGroupLines`, which a project's
+    /// focus detail shares (T230).
+    private func groupLines(_ list: TaskList, scope: TaskList.Scope, selection: TasksController.Row?) -> some View {
+        TaskGroupLines(state: state, tasks: tasks, list: list, scope: scope, selection: selection,
+                       limit: lineLimit, grow: { grow(to: $0) })
+    }
+
+    static func colour(_ tone: HealthSignal.Tone) -> Color {
+        switch tone {
+        case .healthy: Palette.moss
+        case .attention: Palette.amber
+        case .suggestion: Palette.sage
+        }
+    }
+}
+
+/// Every group's lines in one lazy stack, as the Tasks tab draws them;
+/// a project's focus detail draws its project's list with it too, so the
+/// plan's phases, bars and folds look the same there (T230).
+struct TaskGroupLines: View {
+    let state: PanelState
+    let tasks: TasksController
+    let list: TaskList
+    let scope: TaskList.Scope
+    let selection: TasksController.Row?
+    /// How many lines are laid out, and the ask for more near the end.
+    var limit: Int = .max
+    var grow: (Int) -> Void = { _ in }
+    @Environment(\.posts) private var posts
+
     /// Every group's lines in one lazy stack: each draws its slice of the
     /// group's card, so a group looks as `GroupCard` draws it, but only the
     /// lines on screen are built. Rows are found by `TaskLines.ID.row`, so
@@ -3091,32 +3092,30 @@ struct TasksView: View {
     /// by `TaskLines.step` as its end scrolls near, so a keystroke matching
     /// a thousand rows sizes a few hundred (question 98). Every match is
     /// still reached, by scrolling or the arrow keys.
-    private func groupLines(_ list: TaskList, scope: TaskList.Scope, selection: TasksController.Row?) -> some View {
+    var body: some View {
         let lines = TaskLines(list).lines
-        let limit = lineLimit
-        return LazyVStack(alignment: .leading, spacing: 0) {
+        LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(lines.prefix(limit)) { line in
                 // One view per line, whatever its kind, so the stack can count
                 // its lines without building each one.
                 VStack(spacing: 0) {
-                    self.line(line, list: list, scope: scope, selection: selection)
+                    self.line(line)
                 }
                 .padding(.top, line.leadsGroup && !line.isFirst ? 12 : 0)
             }
             if lines.count > limit {
                 Color.clear.frame(height: 1)
-                    .onAppear { grow(to: limit + TaskLines.step) }
+                    .onAppear { grow(limit + TaskLines.step) }
             }
         }
     }
 
-    @ViewBuilder private func line(_ line: TaskLines.Line, list: TaskList, scope: TaskList.Scope,
-                                   selection: TasksController.Row?) -> some View {
+    @ViewBuilder private func line(_ line: TaskLines.Line) -> some View {
         switch line.kind {
         case .quiet:
-            quietFold(list)
+            quietFold
         case .budget:
-            budgetFold(list)
+            budgetFold
         case .header(let group):
             header(group, scope: scope)
                 .cardSlice(top: true, bottom: line.endsGroup)
@@ -3166,7 +3165,7 @@ struct TasksView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 HStack(spacing: 8) {
-                    GroupName(name: group.title, health: group.health.map(Self.colour),
+                    GroupName(name: group.title, health: group.health.map(TasksView.colour),
                               onOpen: projectScope.map { name in { tasks.showScope(name) } })
                 }
                 .layoutPriority(1)
@@ -3324,13 +3323,36 @@ struct TasksView: View {
                        source: section.showsSources ? item.item.path : nil)
     }
 
-    static func colour(_ tone: HealthSignal.Tone) -> Color {
-        switch tone {
-        case .healthy: Palette.moss
-        case .attention: Palette.amber
-        case .suggestion: Palette.sage
+
+    /// Quiet Mode's line in All tasks: the quiet projects' groups, folded
+    /// away until it's opened.
+    private var quietFold: some View {
+        QuietFold(count: list.quietGroups, open: list.firstQuietGroup != nil) {
+            withAnimation(Motion.open) { tasks.quietOpen.toggle() }
         }
+        .padding(.horizontal, 12)
     }
+
+    /// Today's closing line: the projects its budget left no room for,
+    /// named under it while it's folded.
+    private var budgetFold: some View {
+        let open = list.firstFoldedGroup != nil
+        let count = list.foldedGroups.count
+        return VStack(alignment: .leading, spacing: 0) {
+            MoreLine(title: "\(list.foldedRows) more in \(count) \(count == 1 ? "project" : "projects")", open: open,
+                     help: open ? "Fold these projects away" : "Show these projects") {
+                withAnimation(Motion.open) { tasks.foldOpen.toggle() }
+            }
+            if !open {
+                Text(list.foldedGroups.joined(separator: ", "))
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+                    .lineLimit(2)
+            }
+        }
+        .padding(.horizontal, 12)
+    }
+
 }
 
 /// A tag whose name matches several projects links to none until the user

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.163.5 — 2026-11-10
+
+### Fixed
+
+- A project's focus detail lists its tasks as the project's Tasks view does. The plan shows by phase, with the current phase open and the others folded with their bars, and other files' sections follow. It used to list every open task in one flat run under each file's name.
+
 ## 0.163.4 — 2026-11-08
 
 ### Changed

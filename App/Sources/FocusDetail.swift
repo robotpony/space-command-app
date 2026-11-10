@@ -361,8 +361,19 @@ struct FocusDetail: View {
     // MARK: Children
 
     /// A section's or a file's tasks; a task's section around it, its own
-    /// line outlined; a project's open tasks by file.
+    /// line outlined; a project's tasks as its Tasks view draws them, the
+    /// plan by phase with its bars and folds (T230, question 104).
     @ViewBuilder private func children(_ item: IndexedItem) -> some View {
+        if item.fileFocus?.isProject == true, let project = item.project,
+           let live = tasks.list(.project(project)) {
+            let list = tasks.shown(live, view: "focus-detail|\(project.path)")
+            TaskGroupLines(state: state, tasks: tasks, list: list, scope: .project(project), selection: nil)
+        } else {
+            sectionChildren(item)
+        }
+    }
+
+    @ViewBuilder private func sectionChildren(_ item: IndexedItem) -> some View {
         let rows = childRows(item)
         if !rows.isEmpty {
             GroupCard {
@@ -430,17 +441,6 @@ struct FocusDetail: View {
                 }
             }
             return sections
-        }
-        if facts.isProject {
-            // Its open tasks, by file.
-            let open = all.filter { !$0.item.isDone }
-            var files: [RootPath] = []
-            for task in open where !files.contains(task.file) { files.append(task.file) }
-            let base = item.project.map(\.path) ?? ""
-            return files.map { file in
-                let path = !base.isEmpty && file.path.hasPrefix(base + "/") ? String(file.path.dropFirst(base.count + 1)) : file.path
-                return ChildSection(title: path, file: file, line: nil, tasks: open.filter { $0.file == file })
-            }
         }
         let name = (item.file.path as NSString).lastPathComponent
         let shown = all.filter { !$0.item.isDone || tasks.isFinishedHere($0) }

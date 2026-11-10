@@ -45,6 +45,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
+- [ ] T231. A test fixture's comments don't head a group #p0
 - [x] T192. How search feels while you type
 - [ ] T186. Rename a project
 - [ ] T184. A project's card leads every tab
@@ -66,6 +67,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Focus
 
+- [ ] T230. A project's focus detail draws its tasks as Tasks does #p0
 - [ ] T223. The header's focus flashes going inside
 - [ ] T222. The focus folds into the header inside it
 - [x] T205. Copy on the focus card, whatever the focus
