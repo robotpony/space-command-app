@@ -8,11 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **A project's focus detail lists its tasks flat, without the plan's phases** (0.163.4, the user, 2026-11-10). T230.
-- [ ] **A prose line wrapped under a list reads as a group's heading** ("the anchor as it was. A number or a mid-heading tag stays." on fugu's Tasks, 0.163.4, the user, 2026-11-10). T231.
 
 ## Fixed
 
+- 2026-11-10 (0.163.5, 205eb2d7): a project's focus detail listed its tasks flat; it now draws them as its Tasks view does, the plan by phase with its bars and folds. T230.
+- 2026-11-10 (no app change): a fugu test fixture's `# ` comment lines headed a group on Tasks; fugu now ignores `tests/sites/` (the user's call: the fixture, not the heading rules). T231.
 - 2026-11-07 (0.163.1, 53c4ba57): the stoplights were near-black on the header while the panel wasn't key; they now draw as grey dots that read in dark and light, and colour on hover. T226.
 - 2026-11-07 (0.161.2, 6ad22d55): while catching up at launch, no tab says there's nothing here, and a project's empty note sits below its card. T218.
 - 2026-11-07 (0.157.1, 987a5f4a): the focus detail's card has the focus card's whole menu, so Copy, Go to Project and Open are on both. T205.
