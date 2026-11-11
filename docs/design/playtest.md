@@ -20,7 +20,7 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 - [ ] `#focus` chips on rows: shown again since focus went per group (2026-10-17). Does the chip help find a group's other focus items, or is it noise beside the card?
 - [ ] Today's focus ranking: yesterday's focus, priority, and group activity. Check the order picks what you'd pick.
 - [ ] The once-a-day focus prompt: helpful or nagging, per group and in Today.
-- [ ] Projects tab scope menu: All projects, then each granted folder as a filter on the board. Too verbose, or does it match how you lay out your folders?
+- [x] (Superseded in 0.150.0: Projects is no longer a tab, and the title's picker chooses the project on every tab, T130, T131.) Projects tab scope menu: All projects, then each granted folder as a filter on the board. Too verbose, or does it match how you lay out your folders?
 
 ## Ready now
 
@@ -30,7 +30,7 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
 - [ ] The line picker (0.43.0): make two identical task lines with identical neighbours in a scratch file in git, then complete one from the panel. Do the "Line 12 · Methods" choices tell the lines apart? Then `git status` and revert.
 
-- [ ] Markdown styles (0.42.0): step the chip through its four styles on a rich copy and on copied Markdown. Are the names clear, and is the order right for how often you'd use each? Does the remembered style surprise you on a later copy?
+- [x] (Superseded in 0.79.0 and 0.155.0: the style is picked in the chip's menu rather than stepped, and Settings' style checkboxes went.) Markdown styles (0.42.0): step the chip through its four styles on a rich copy and on copied Markdown. Are the names clear, and is the order right for how often you'd use each? Does the remembered style surprise you on a later copy?
 
 - [ ] Save as Reference (0.41.0): save a copy in a project with no `REFERENCE.md` (it asks first), then another; save one from All copies (it asks which project); click a Saved item to copy it; ⌘Z a save. Then `git status` the project.
 
@@ -40,7 +40,7 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
 - [ ] Tab hover (0.38.1): is the icon brightening enough to tell where you are, with no background?
 
-- [ ] Keep panel in front (0.38.0): turn it on, then work in other apps for a while. Does a floating panel help, or get in the way of full-screen and dialogs?
+- [x] (Superseded in 0.93.0 and 0.111.0: a docked panel always stays in front, and the setting is Never, When docked or Always; T94 passed.) Keep panel in front (0.38.0): turn it on, then work in other apps for a while. Does a floating panel help, or get in the way of full-screen and dialogs?
 
 - [ ] Panel hotkey (0.37.0): set one in Settings › General › Panel (the Shortcuts tab went in 0.87.0) and press it from another app, with the panel in front, covered, and hidden.
 

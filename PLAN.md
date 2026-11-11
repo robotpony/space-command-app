@@ -7,7 +7,30 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Next (updated 2026-11-09):** Phases 24 and 25 have nothing decided left to build (▶ on every site went in 0.163.4), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), T229 among them, and the long playtest on real roots. Today, 2026-11-09: Keychain access and `sc-licence keygen` with the licence agent (question 95, unblocking the beta, Phase 19), then the hand tests from Posts and Preview, after installing Jekyll and `/reset-tests` (question 98). Then one pass of motion (Phase 17's last item) and accessibility (Phase 20).
+- **Next (updated 2026-11-10):** Phases 24 and 25 have nothing decided left to build, and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. Keychain access and `sc-licence keygen` (question 95), planned for 2026-11-09, haven't happened yet: `LicenceKeys.published` is still empty.
+
+## Path to release
+
+Where things stand on 2026-11-10, at 0.163.5: every feature planned for 1.0 is built. What's left is checking, deciding and shipping, and nothing on the list below needs new design.
+
+The long pole is the hand tests. `TESTING.md` has 107 open tests outside its Later group (40 passed, most of them in the week to 2026-11-07, 21 on that day alone). At that pace the checklist takes two to three more weeks of steady ticking; at a test a day it takes months. Triage shortens it: many open tests predate 0.150.0 (Projects as a filter) and 0.155.0 (the Settings cut), and some check behaviour that has since been redrawn, so retiring or merging those comes before running them.
+
+The order, each step finishing before the next:
+
+1. Triage the open hand tests: retire what's superseded, merge near-duplicates, keep one per behaviour (the coder, with the user's say on each retirement).
+2. Run the rest, area by area, Posts and Preview first; fix what fails (Phase 18).
+3. Decide the licensing shape for the first public build (decision needed, below). It sets whether steps 6 and 8 happen at all.
+4. Generate the signing key (`sc-licence keygen`, Phase 19). `tools/release.sh` refuses without it, whichever licensing shape is picked, so this is on the path even for a free build.
+5. One pass of motion and accessibility together, then the performance checks and the usage log's removal (Phases 17 and 20).
+6. The keyed beta, if licensing stays: a few testers for 30 days (Phase 19).
+7. The review: code, security, inferences, name check, release readiness (Phase 21).
+8. Selling, if licensing stays (Phase 22), then the launch site, download link and README for users (Phase 23).
+
+Decisions only the user can make, each blocking the step named:
+
+- Licensing for the first public build (step 3): a keyed beta then paid 1.0 as planned, a free beta without keys (the release script would need a path that doesn't require them), or something else. Undecided since 2026-11-03.
+- Keychain access for `sc-licence` (step 4; `docs/design/licensing/plan.md` step 6).
+- Whether the beta waits for every hand test, or starts once the Posts, Preview, Focus and Today areas pass and the rest run beside it (step 6).
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
@@ -40,7 +63,7 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 - [ ] Local testing: the hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
 - [ ] Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [x] Done (squashed): the Writer under real editors saving at once (f5b83d2; T113 passed 2026-10-29), the help pass to 0.150.0 (0a4a6f80, deploy-2026-11-05), and VS Code updates on demand with `tools/vscode-update.sh` (T155 passed 2026-11-05; df9f21e2)
-- [ ] `BUGS.md` › Open is empty at the phase's end: every bug the playtest found is fixed and its test passed (empty on 2026-11-05, T155 included)
+- [ ] `BUGS.md` › Open is empty at the phase's end: every bug the playtest found is fixed and its test passed (empty on 2026-11-10, after T230 and T231; T230 and T231 still to pass)
 
 ## Phase 19 · Beta
 
