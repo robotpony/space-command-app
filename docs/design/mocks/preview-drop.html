@@ -132,7 +132,7 @@
       <li><b>At rest:</b> ▶, in Dim.</li>
       <li><b>Click ▶:</b> it turns Sage, and a ▶-shaped pulse repeats quickly. Nothing else in the header moves.</li>
       <li><b>Once the server is up:</b> the site opens in your browser (or the post's page, when you started from a post), and the pulse slows.</li>
-      <li><b>Click ▶ again:</b> the drop opens. Its first line, with the same pulse as a dot, is a plain link, "Preview server", that opens the site; it doesn't say "running", since the pulse shows it (the user, 2026-11-12). A click on ▶ while it runs opens the drop, never the site (question 108). ▸ folds out the details: the address as plain text you can select, with no Copy, since the link opens it (the user, 2026-11-12); the page it opens when that's a post (114); the command; and "Own command" when the site has its own (115). The buttons read Config · Show Log · Stop: Config opens the site's page in Settings › Sites, in place of the Settings… that sat in the details.</li>
+      <li><b>Click ▶ again:</b> the drop opens. Its first line, with the same pulse as a dot, is a plain link, "Preview server", that opens the site; it doesn't say "running", since the pulse shows it (the user, 2026-11-12). A click on ▶ while it runs opens the drop, never the site (question 108). ▸ folds out the details: the address as plain text you can select, with no Copy, since the link opens it (the user, 2026-11-12); the page it opens when that's a post (114); the command; and "Own command" when the site has its own (115). The buttons read Settings… · Show Log · Stop (question 118: Settings…, as Site settings… and Preview Settings… read elsewhere): Settings… opens the site's page in Settings › Sites, in place of the Settings… that sat in the details.</li>
       <li><b>Opening in the browser is a setting</b> (113), in Settings › Sites with the shared settings, on by default: Open the site in your browser when Preview starts. The drop has no checkbox.</li>
       <li><b>Show Log</b> and <b>Stop</b> sit at the right, as text, with Stop last.</li>
     </ol>
@@ -168,7 +168,7 @@ function dropHTML() {
   if (s.st === 'starting') return `<div class="drop" data-indrop>
     <div class="st">${chev()}<i class="live fast"></i><span class="says">Starting preview server…</span></div>
     ${s.fold ? `<div class="det"><code class="cmd">${CMD}</code></div>` : ''}
-    ${choices([['Config', 'data-note="Config opens this site’s page in Settings › Sites, where its Preview command is set."'], ['Show Log', LOG], ['Stop', 'data-stop']])}</div>`;
+    ${choices([['Settings…', 'data-note="Settings… opens this site’s page in Settings › Sites, where its Preview command is set."'], ['Show Log', LOG], ['Stop', 'data-stop']])}</div>`;
   if (s.st === 'failed') return `<div class="drop" data-indrop>
     <div class="st">${chev()}<i class="live bad"></i><span class="says bad">Theme “fugu” isn’t checked out</span></div>
     ${s.fold ? `<div class="det"><span class="meta">2 errors · hugo exited with status 1 · 11:38</span>
@@ -182,7 +182,7 @@ ERROR error building site: render: failed to render pages: render of "/" failed:
     <div class="st">${chev()}<i class="live"></i><a data-open title="Open ${URL}${s.post ? POST : ''}">Preview server</a></div>
     ${s.broke ? `<div class="det" style="font-size:12px;color:var(--amber)"><span>The last change didn’t build: <code style="color:var(--amber)">layouts/index.html</code>, line 45. It’s still serving the build before it. <button class="mini-btn" ${LOG}>Show Log</button></span></div>` : ''}
     ${s.fold ? `<div class="det"><code>${URL}</code>${s.post ? `<span>Opens <code>${POST}</code></span>` : ''}<code class="cmd">${CMD}</code><span class="meta">Own command · started at 13:05</span></div>` : ''}
-    ${choices(s.broke ? [['Config', 'data-note="Config opens this site’s page in Settings › Sites, where its Preview command is set."'], ['Stop', 'data-stop']] : [['Config', 'data-note="Config opens this site’s page in Settings › Sites, where its Preview command is set."'], ['Show Log', LOG], ['Stop', 'data-stop']])}</div>`;
+    ${choices(s.broke ? [['Settings…', 'data-note="Settings… opens this site’s page in Settings › Sites, where its Preview command is set."'], ['Stop', 'data-stop']] : [['Settings…', 'data-note="Settings… opens this site’s page in Settings › Sites, where its Preview command is set."'], ['Show Log', LOG], ['Stop', 'data-stop']])}</div>`;
 }
 
 function panelNow() {
