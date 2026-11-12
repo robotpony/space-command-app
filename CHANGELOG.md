@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.164.0 — 2026-11-12
+
+### Added
+
+- Once a preview is up, the site opens in your browser by itself. Started from a post's detail, the post's page opens. You can turn this off in Settings › Sites: Open the site in your browser when Preview starts.
+- If a change you make breaks the site's build while the preview is running, an Amber dot shows on ▶. The preview keeps showing the last build that worked. The dot clears once a later change builds.
+
+### Changed
+
+- A site's preview is one ▶, wherever it shows: Posts' site headers, the site groups on Today and All tasks, a project's card and the focus card. ▶ turns Sage and pulses while the server starts and runs, and turns Terracotta if it couldn't start. The header no longer grows a port and ■ while it runs.
+- Click ▶ while it runs for its details: a link to the preview server, ▸ for its address and command, and Settings…, Show Log and Stop.
+- If a preview can't start, ▶'s details name the cause, with Copy, Add as Task, Show Log and Try Again, and ▸ opens the full error. They open by themselves the first time. The error line under the site's header, and its Details popover, are gone.
+
 ## 0.163.5 — 2026-11-10
 
 ### Fixed

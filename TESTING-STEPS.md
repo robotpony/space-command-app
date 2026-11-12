@@ -858,6 +858,28 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T232. Preview is one ▶, with a drop for its details
+
+Since 0.164.0. Needs `hugo`. Run `/reset-tests`, then `/debug`, and pick test on Posts.
+
+1. `preview-site`'s header has a Dim ▶ at its right. Click it: ▶ turns Sage with a quick ▶-shaped pulse, and nothing else in the header moves or appears.
+2. Once it's up, the pulse slows and the site opens in your browser at its `/blog/` address.
+3. Click ▶ again: a drop opens under it, with a pulsing dot, then "Preview server" as a link, then Settings…, Show Log and Stop at the right.
+4. Click ▸: the drop shows the server's address as plain text you can select, the command it ran (with `--port`), and "Started at" with the time.
+5. Click "Preview server": the site opens again and the drop closes.
+6. In `preview-site/layouts/home.html`, delete the closing `}}` of `{{ .Site.Title }}` and save. Within a second or two, an Amber dot shows on ▶.
+7. Click ▶: under the drop's first line, in Amber, "The last change didn't build: layouts/home.html, line 1. It's still serving the build before it.", with Show Log. The buttons read Settings… and Stop.
+8. Put the `}}` back and save: the Amber dot goes by itself, and the drop's Amber line goes too.
+9. Click Settings…: Settings opens on `preview-site`'s page in Sites.
+10. Click Stop in the drop: the drop closes and ▶ is Dim again.
+11. Open the post "A post with a slug", then click its ▶: once it's up, the browser opens `/blog/posts/renamed/`. Its drop's ▸ shows "Opens posts/renamed/" (the post's page path). Stop it.
+12. Click `preview-broken`'s ▶: it turns Terracotta, with no pulse, and its drop opens by itself with the cause in Terracotta, and Copy, Add as Task, Show Log and Try Again. Nothing shows under the header.
+13. Click ▸: the error's details show (how it ended, each error and its place, Full error, Posts Help).
+14. Click Add as Task: the drop closes and the new-task card opens under the header, with the cause as its text. Cancel.
+15. Click Try Again: it fails again, and this time the drop doesn't open by itself. ▶ stays Terracotta; click it to see the cause.
+16. Settings › Sites: turn off "Open the site in your browser when Preview starts". Start `preview-site` again: it comes up and nothing opens. Stop it, and turn the setting back on.
+17. On Tasks › All tasks, `preview-site`'s group has the same ▶: start it, click ▶ for the drop, and Stop it there. A failed one's drop there has no Add as Task.
+
 ### T227. Settings › Sites lists sites, each with its own page
 
 Since 0.163.2 (the heading and the missing Preview row since 0.163.3). `/debug`, your own folders, with at least two sites.

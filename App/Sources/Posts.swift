@@ -432,15 +432,10 @@ final class PostsController {
     }
 
     #if DEBUG
-    /// The first site in view whose Preview has an error, for `--preview-details`.
-    func firstErrorReport() -> (HugoSite, HugoReport)? {
-        for site in shownSites {
-            switch previewState(of: site) {
-            case .missing(let report)?, .failed(let report)?: return (site, report)
-            default: continue
-            }
-        }
-        return nil
+    /// The first site in view with a Preview starting, running or failed,
+    /// for `--preview-details`.
+    func firstPreviewSite() -> HugoSite? {
+        shownSites.first { previewState(of: $0) != nil }
     }
     #endif
 
@@ -456,11 +451,38 @@ final class PostsController {
         preview.state(of: library.folder(of: site.buildRef))
     }
 
-    /// ▶: starts the site's server without opening anything. Where the
-    /// deck can ask (`asks`), a site with a preview config of its own asks
-    /// once whether to use it first.
-    func startPreview(_ site: HugoSite, asks: Bool = false) {
-        starting(site, asks: asks) { [self] in serve(site) }
+    /// ▶: starts the site's server, then, once it's up, opens the site in
+    /// the browser, or the page at `pagePath` (a post's), unless Settings ›
+    /// Sites says not to (113). Where the deck can ask (`asks`), a site with
+    /// a preview config of its own asks once whether to use it first.
+    func startPreview(_ site: HugoSite, asks: Bool = false, pagePath: String = "") {
+        let open: ((URL) -> Void)? = Preferences.shared.openPreviewInBrowser ? { server in
+            NSWorkspace.shared.open(HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: pagePath))
+        } : nil
+        starting(site, asks: asks) { [self] in serve(site, then: open) }
+    }
+
+    /// The site's Preview server's run (its command and start), and its last failed rebuild.
+    func previewRun(of site: HugoSite) -> HugoPreview.Run? {
+        preview.run(of: library.folder(of: site.buildRef))
+    }
+
+    func previewRebuildError(of site: HugoSite) -> [String]? {
+        preview.rebuildError(of: library.folder(of: site.buildRef))
+    }
+
+    /// Whether the site's drop opens by itself now, on its first failed start
+    /// (116); true once, for the first deck that asks.
+    func takeDropOpening(_ site: HugoSite) -> Bool {
+        preview.opensDrop.remove(library.folder(of: site.buildRef)) != nil
+    }
+
+    func dropOpens(_ site: HugoSite) -> Bool {
+        preview.opensDrop.contains(library.folder(of: site.buildRef))
+    }
+
+    func previewFolder(of site: HugoSite) -> String {
+        library.folder(of: site.buildRef)
     }
 
     /// The command the site's Preview runs: its own, else everyone's.
@@ -872,6 +894,8 @@ extension EnvironmentValues {
     /// The panel's tab and scopes, for a post's focus card, which opens the
     /// post's detail on Posts.
     @Entry var panelState: PanelState?
+    /// Drawn by an `ImageRenderer` (`--preview-details`), which can't draw an AppKit view.
+    @Entry var drawnOffscreen = false
 }
 
 /// The Posts tab: today's focus, then each site you've turned on (All
@@ -1829,66 +1853,117 @@ struct PostRefusal: View {
     }
 }
 
-/// Preview, like a tape deck, at the right of a site's header: ▶ when
-/// stopped; while `hugo` starts, a quickly pulsing dot; once it's up, the
-/// port in Sage beside a slowly pulsing dot, a still one under Reduce
-/// Motion. The port opens the site's local address, and ■ stops it.
+/// Preview at the right of a site's header: one ▶, whatever the server is
+/// doing, so the header never changes width (docs/design/posts.md, Preview's
+/// running server as one control, and a drop, 117). Stopped, ▶ in Dim
+/// starts it. Starting or running, it's Sage with a ▶-shaped pulse, quick
+/// then slow, and an Amber dot while a later edit's build is broken (112);
+/// failed, Terracotta. A click then opens the drop (108).
 struct PreviewDeck: View {
     let site: HugoSite
     let posts: PostsController
     /// Its ▶ may ask about the site's preview config first: where the ask
     /// has room under it (a site's card, a post's detail).
     var asks = false
-    /// The page its port opens, under the server's address: the site's
-    /// home unless a post's (the focus card, when the focus is a post).
+    /// The page the server opens, under its address: the site's home unless
+    /// a post's (a post's detail, or the focus card when the focus is a post).
     var pagePath = ""
+    /// The failed drop offers Add as Task: where its card has room to open
+    /// (not a Tasks group's header, which has no `PreviewNote`).
+    var addsTasks = true
+    @State private var open = false
+    /// Add as Task was picked: the card opens once the drop has gone, so
+    /// the field can take the keyboard.
+    @State private var adding: String?
+    @Environment(\.panelState) private var panel
 
     var body: some View {
         let state = posts.previewState(of: site)
-        HStack(spacing: 6) {
-            switch state {
-            case .starting?:
-                HStack(spacing: 5) {
-                    LiveDot(period: 0.8)
-                    Text("starting")
-                }
-                .accessibilityElement(children: .combine)
-            case .running(let server)?:
-                HStack(spacing: 5) {
-                    LiveDot(period: 2)
-                    PortButton(server: server, site: site, pagePath: pagePath)
-                }
-            default:
-                EmptyView()
-            }
-            let on = state == .starting || state.map { if case .running = $0 { true } else { false } } == true
-            DeckButton(stop: on) {
-                if on { posts.stopPreview(site) } else { posts.startPreview(site, asks: asks) }
+        PlayButton(look: PlayButton.Look(state), broken: posts.previewRebuildError(of: site) != nil, open: open) {
+            if state == nil { posts.startPreview(site, asks: asks, pagePath: pagePath) } else { open.toggle() }
+        }
+        .popover(isPresented: $open, arrowEdge: .bottom) {
+            PreviewDrop(site: site, posts: posts, pagePath: pagePath, close: { open = false }, addTask: addsTasks ? { line in
+                adding = line
+                open = false
+            } : nil, tryAgain: {
+                open = false
+                posts.stopPreview(site)
+                posts.startPreview(site, pagePath: pagePath)
+            }, settings: {
+                open = false
+                panel?.showSiteSettings(site.ref)
+            })
+            .onDisappear {
+                guard let line = adding else { return }
+                adding = nil
+                withAnimation(Motion.open) { posts.errorTask = (site.ref, line) }
             }
         }
-        .font(Typeface.code(byMeta: true))
-        .foregroundStyle(Palette.sage)
+        // The first failed start opens the drop by itself (116).
+        .onChange(of: posts.dropOpens(site), initial: true) { _, opens in
+            if opens, posts.takeDropOpening(site) { open = true }
+        }
         .padding(.vertical, -6)
     }
 }
 
-/// ▶ or ■, in Dim, Sage under the pointer to start and Text to stop.
-private struct DeckButton: View {
-    let stop: Bool
+/// ▶, in Dim at rest, Sage under the pointer; Sage and pulsing while the
+/// server starts or runs; Terracotta once it has failed.
+private struct PlayButton: View {
+    enum Look: Equatable {
+        case stopped, starting, running, failed
+
+        init(_ state: HugoPreview.State?) {
+            self = switch state {
+            case nil: .stopped
+            case .starting?: .starting
+            case .running?: .running
+            case .failed?, .missing?: .failed
+            }
+        }
+    }
+
+    let look: Look
+    let broken: Bool
+    /// Its drop is open: it keeps the hover background.
+    let open: Bool
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
-        let label = stop ? "Stop Preview" : "Start Preview"
-        Image(systemName: stop ? "stop.fill" : "play.fill")
+        let label = switch look {
+        case .stopped: "Start Preview"
+        case .starting: "Preview is starting"
+        case .running: broken ? "Preview server running. The last change didn't build" : "Preview server running"
+        case .failed: "Preview couldn't start"
+        }
+        let colour = switch look {
+        case .stopped: hovering ? Palette.sage : Palette.dim
+        case .starting, .running: Palette.sage
+        case .failed: Palette.terracotta
+        }
+        Image(systemName: "play.fill")
             .font(.system(size: 12))
-            .foregroundStyle(hovering ? (stop ? Palette.text : Palette.sage) : Palette.dim)
+            .foregroundStyle(colour)
+            .background {
+                if look == .starting || look == .running {
+                    PulseLayer(period: look == .starting ? 0.8 : 2, still: Motion.reduced, shape: .play)
+                        .frame(width: 24, height: 24)
+                        .allowsHitTesting(false)
+                }
+            }
             .frame(width: 24, height: 24)
-            .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
+            .overlay(alignment: .topTrailing) {
+                if broken && look == .running {
+                    Circle().fill(Palette.amber).frame(width: 6, height: 6).padding(3)
+                }
+            }
+            .background(hovering || open ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
             .contentShape(.rect)
             .onHover { hovering = $0 }
             .onTapGesture(perform: action)
-            .help(label)
+            .help(look == .stopped ? label : label + ". Click for details")
             .accessibilityElement()
             .accessibilityLabel(label)
             .accessibilityAddTraits(.isButton)
@@ -1896,30 +1971,234 @@ private struct DeckButton: View {
     }
 }
 
-/// `:1313`, underlined under the pointer: opens the site's local address.
-/// Its right-click menu has Show Log.
-private struct PortButton: View {
-    let server: URL
+/// What a click on the running ▶ opens, drawn like an app card: the
+/// server's line (a pulsing dot and a link to it, or the cause it failed),
+/// ▸ for its details, then text buttons trailing.
+struct PreviewDrop: View {
     let site: HugoSite
+    let posts: PostsController
     var pagePath = ""
+    let close: () -> Void
+    let addTask: ((String) -> Void)?
+    let tryAgain: () -> Void
+    let settings: () -> Void
+    /// Starts with its details open: `--unfold`, for `--snapshot`.
+    var startsFolded = false
+    @State private var folded: Bool?
+    @State private var copied = false
+
+    /// The button that opens the site's page in Settings › Sites (question 118).
+    static let settingsTitle = "Settings…"
+
+    var body: some View {
+        let state = posts.previewState(of: site)
+        let unfolded = folded ?? startsFolded
+        VStack(alignment: .leading, spacing: 7) {
+            switch state {
+            case .running(let server)?:
+                running(server, unfolded: unfolded)
+            case .failed(let report)?, .missing(let report)?:
+                failed(report, unfolded: unfolded)
+            default:
+                starting(unfolded: unfolded)
+            }
+        }
+        .font(Typeface.prose())
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 12)
+        .padding(.top, 11)
+        .padding(.bottom, 10)
+        .frame(width: 320, alignment: .leading)
+    }
+
+    // MARK: Its states
+
+    @ViewBuilder private func running(_ server: URL, unfolded: Bool) -> some View {
+        let address = HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: pagePath)
+        let broken = posts.previewRebuildError(of: site)
+        line(unfolded: unfolded) {
+            LiveDot(period: 2)
+            ServerLink(address: address) {
+                NSWorkspace.shared.open(address)
+                close()
+            }
+        }
+        if let broken {
+            BrokenBuild(errors: broken, folder: posts.previewFolder(of: site), showLog: showLog)
+        }
+        if unfolded {
+            details {
+                Text(HugoServer.pageURL(server: server, baseURL: site.baseURL).absoluteString)
+                    .font(Typeface.code(byMeta: true))
+                    .foregroundStyle(Palette.text)
+                    .textSelection(.enabled)
+                if !pagePath.isEmpty {
+                    Text("Opens \(Text(pagePath).font(Typeface.code(byMeta: true)).foregroundStyle(Palette.text))")
+                }
+                command
+            }
+        }
+        ChoiceRow(choices: broken == nil ? [settingsChoice, logChoice, stopChoice] : [settingsChoice, stopChoice])
+    }
+
+    @ViewBuilder private func starting(unfolded: Bool) -> some View {
+        line(unfolded: unfolded) {
+            LiveDot(period: 0.8)
+            Text("Starting preview server…").foregroundStyle(Palette.text)
+        }
+        if unfolded {
+            details { command }
+        }
+        ChoiceRow(choices: [settingsChoice, logChoice, stopChoice])
+    }
+
+    @ViewBuilder private func failed(_ report: HugoReport, unfolded: Bool) -> some View {
+        line(unfolded: unfolded) {
+            Circle().fill(Palette.terracotta).frame(width: 7, height: 7).padding(.horizontal, 3)
+            Text(PreviewNote.styled(report.line))
+                .foregroundStyle(Palette.terracotta)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if unfolded {
+            HugoErrorDetails(report: report, close: close, addTask: { addTask?(report.plainLine) }, showLog: showLog,
+                             showSettings: settings, openPage: { page in
+                                 let path = site.ref.path.isEmpty ? page.path : site.ref.path + "/" + page.path
+                                 posts.open(RootPath(root: site.ref.root, path: path), line: page.line)
+                             }, startsFull: startsFolded, inDrop: true)
+                .padding(.leading, Self.indent)
+        }
+        ChoiceRow(choices: [
+            Choice(title: copied ? "Copied" : "Copy", action: { copy(report) },
+                   help: "Copy a report with the site, command, Hugo version and errors"),
+            addTask.map { add in
+                Choice(title: "Add as Task", action: { add(report.plainLine) },
+                       help: "Open a new task with this line. Nothing is written until you add it.")
+            },
+            logChoice,
+            Choice(title: "Try Again", action: tryAgain, help: "Start the preview again"),
+        ].compactMap(\.self))
+    }
+
+    // MARK: Its parts
+
+    /// The details' indent: past ▸ and the dot, under the line's words.
+    static let indent: CGFloat = 37
+
+    /// ▸, then the line.
+    private func line(unfolded: Bool, @ViewBuilder _ content: () -> some View) -> some View {
+        HStack(alignment: .center, spacing: 6) {
+            Button {
+                withAnimation(Motion.open) { folded = !unfolded }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Palette.dim)
+                    .rotationEffect(.degrees(unfolded ? 90 : 0))
+                    .frame(width: 12, height: 24)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .help(unfolded ? "Hide details" : "Show details")
+            .accessibilityLabel(unfolded ? "Hide details" : "Show details")
+            content()
+        }
+    }
+
+    private func details(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 4) { content() }
+            .font(Typeface.meta())
+            .foregroundStyle(Palette.dim)
+            .padding(.leading, Self.indent)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The command as run, then "Own command" when the site has its own,
+    /// and when it started.
+    @ViewBuilder private var command: some View {
+        if let run = posts.previewRun(of: site) {
+            Text(run.command)
+                .font(Typeface.code(byMeta: true))
+                .foregroundStyle(Palette.faint)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+            let started = "started at " + run.started.formatted(date: .omitted, time: .shortened)
+            Text(Preferences.shared.previewCommands[site.ref] != nil ? "Own command · " + started : "S" + started.dropFirst())
+                .foregroundStyle(Palette.faint)
+                .monospacedDigit()
+        }
+    }
+
+    private var settingsChoice: Choice {
+        Choice(title: Self.settingsTitle, action: settings, help: "Open this site's page in Settings › Sites, where its Preview command is set")
+    }
+
+    private var logChoice: Choice {
+        Choice(title: "Show Log", action: showLog, help: "Open the site's log in Console")
+    }
+
+    private var stopChoice: Choice {
+        Choice(title: "Stop", action: {
+            close()
+            posts.stopPreview(site)
+        }, help: "Stop the preview server")
+    }
+
+    private func showLog() {
+        HugoPreview.showLog(of: site.name)
+    }
+
+    private func copy(_ report: HugoReport) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(report.copyText(clock: report.date.formatted(date: .omitted, time: .shortened)), forType: .string)
+        copied = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.4))
+            copied = false
+        }
+    }
+}
+
+/// "Preview server", a plain link in Sage, underlined: opens the site.
+private struct ServerLink: View {
+    let address: URL
+    let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
-        let address = HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: pagePath)
-        Text(":\(server.port.map(String.init) ?? "")")
-            .monospacedDigit()
-            .underline(hovering, color: Palette.sage)
-            .contentShape(.rect)
-            .onHover { hovering = $0 }
-            .onTapGesture { NSWorkspace.shared.open(address) }
-            .help("Open \(address.absoluteString)")
-            // `hugo` reports rebuild errors while it runs, in its log.
-            .contextMenu {
-                Button("Open \(address.absoluteString)") { NSWorkspace.shared.open(address) }
-                Button("Show Log") { HugoPreview.showLog(of: site.name) }
-            }
-            .accessibilityLabel("Preview at \(address.absoluteString)")
-            .accessibilityAddTraits(.isButton)
+        Button(action: action) {
+            Text("Preview server")
+                .foregroundStyle(Palette.sage)
+                .underline(color: Palette.sage.opacity(hovering ? 1 : 0.45))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("Open \(address.absoluteString)")
+        .accessibilityLabel("Open the preview at \(address.absoluteString)")
+    }
+}
+
+/// Under the running server's line when a later edit didn't build (112), in
+/// Amber: where, and that it's still serving the build before it, then Show
+/// Log. It goes by itself once a later change builds.
+private struct BrokenBuild: View {
+    let errors: [String]
+    let folder: String
+    let showLog: () -> Void
+
+    var body: some View {
+        let problem = HugoServer.problems(in: errors.joined(separator: "\n"), folder: folder).last
+        let place = problem?.place.map { "\($0). " } ?? ""
+        VStack(alignment: .leading, spacing: 3) {
+            Text(PreviewNote.styled("The last change didn't build: " + (place.isEmpty ? (problem?.text ?? "") + ". " : place)
+                                    + "It's still serving the build before it."))
+                .foregroundStyle(Palette.amber)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            LinkButton(title: "Show Log", help: "Open the site's log in Console", action: showLog)
+        }
+        .font(Typeface.meta())
+        .padding(.leading, PreviewDrop.indent)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -1930,36 +2209,57 @@ private struct PortButton: View {
 /// display's rate and held the app near 20% CPU per deck on screen.
 private struct LiveDot: View {
     let period: Double
+    @Environment(\.drawnOffscreen) private var offscreen
 
     var body: some View {
         Circle()
             .fill(Palette.sage)
             .frame(width: 6, height: 6)
             .background {
-                PulseLayer(period: period, still: Motion.reduced)
-                    .frame(width: 18, height: 18)
-                    .allowsHitTesting(false)
+                // An ImageRenderer can't draw a layer: the still ring instead.
+                if offscreen {
+                    Circle().fill(Palette.sage.opacity(0.2)).frame(width: 12, height: 12)
+                } else {
+                    PulseLayer(period: period, still: Motion.reduced)
+                        .frame(width: 18, height: 18)
+                        .allowsHitTesting(false)
+                }
             }
             .accessibilityHidden(true)
     }
 }
 
 private struct PulseLayer: NSViewRepresentable {
+    enum Shape {
+        /// A ring out of the dot.
+        case ring
+        /// A ▶'s outline out of ▶, in the deck's 24 pt box.
+        case play
+    }
+
     let period: Double
     let still: Bool
+    var shape = Shape.ring
 
-    func makeNSView(context: Context) -> PulseView { PulseView() }
+    func makeNSView(context: Context) -> PulseView { PulseView(shape: shape) }
 
     func updateNSView(_ view: PulseView, context: Context) {
         view.configure(period: period, still: still)
     }
 
     final class PulseView: NSView {
-        private let ring = CALayer()
+        private let ring = CAShapeLayer()
+        private let shape: Shape
         private var shown: (Double, Bool)?
+        /// The ring's or the ▶'s size at rest, and how far it grows.
+        private var size: CGFloat { shape == .ring ? 18 : 12 }
+        private var from: CGFloat { shape == .ring ? 6.0 / 18 : 1 }
+        private var to: CGFloat { shape == .ring ? 1 : 2.1 }
+        private var rest: CGFloat { shape == .ring ? 12.0 / 18 : 1.5 }
 
-        override init(frame: NSRect) {
-            super.init(frame: frame)
+        init(shape: Shape) {
+            self.shape = shape
+            super.init(frame: .zero)
             wantsLayer = true
             layer?.addSublayer(ring)
         }
@@ -1968,10 +2268,24 @@ private struct PulseLayer: NSViewRepresentable {
 
         override func layout() {
             super.layout()
-            let centre = CGPoint(x: bounds.midX, y: bounds.midY)
-            ring.bounds = CGRect(x: 0, y: 0, width: 18, height: 18)
-            ring.cornerRadius = 9
-            ring.position = centre
+            ring.bounds = CGRect(x: 0, y: 0, width: size, height: size)
+            ring.position = CGPoint(x: bounds.midX, y: bounds.midY)
+            switch shape {
+            case .ring:
+                ring.path = CGPath(ellipseIn: ring.bounds, transform: nil)
+            case .play:
+                // SF Symbols' play.fill at 12 pt, near enough: its point a
+                // little right of centre, scaled about its middle.
+                let path = CGMutablePath()
+                path.move(to: CGPoint(x: 2.5, y: 1))
+                path.addLine(to: CGPoint(x: 2.5, y: 11))
+                path.addLine(to: CGPoint(x: 10.5, y: 6))
+                path.closeSubpath()
+                ring.path = path
+                ring.lineWidth = 1.2
+                ring.lineJoin = .round
+            }
+            colour()
         }
 
         override func viewDidChangeEffectiveAppearance() {
@@ -1985,19 +2299,22 @@ private struct PulseLayer: NSViewRepresentable {
             shown = (period, still)
             ring.removeAllAnimations()
             if still {
-                ring.transform = CATransform3DMakeScale(12.0 / 18, 12.0 / 18, 1)
-                ring.opacity = 0.2
+                ring.transform = CATransform3DMakeScale(rest, rest, 1)
+                ring.opacity = shape == .ring ? 0.2 : 0.3
                 return
             }
-            // The ring grows from the dot over the first 70% of each beat,
-            // fading as it goes, then rests.
+            // It grows from the dot or ▶ over the first 70% of each beat
+            // (all of it for ▶), fading as it goes, then rests.
             let grow = CABasicAnimation(keyPath: "transform.scale")
-            grow.fromValue = 6.0 / 18
-            grow.toValue = 1
+            grow.fromValue = from
+            grow.toValue = to
             let fade = CABasicAnimation(keyPath: "opacity")
-            fade.fromValue = 0.55
+            fade.fromValue = shape == .ring ? 0.55 : 0.75
             fade.toValue = 0
-            for part in [grow, fade] { part.duration = period * 0.7 }
+            for part in [grow, fade] {
+                part.duration = period * (shape == .ring ? 0.7 : 1)
+                part.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            }
             let beat = CAAnimationGroup()
             beat.animations = [grow, fade]
             beat.duration = period
@@ -2009,15 +2326,23 @@ private struct PulseLayer: NSViewRepresentable {
 
         private func colour() {
             effectiveAppearance.performAsCurrentDrawingAppearance {
-                ring.backgroundColor = NSColor(Palette.sage).cgColor
+                let sage = NSColor(Palette.sage).cgColor
+                switch shape {
+                case .ring:
+                    ring.fillColor = sage
+                    ring.strokeColor = nil
+                case .play:
+                    ring.fillColor = nil
+                    ring.strokeColor = sage
+                }
             }
         }
     }
 }
 
-/// Under a site's header when Preview couldn't run: the cause on one line in
-/// Dim, ending in Details (`HugoErrorLine`). The next ▶ clears it. A failed
-/// `hugo new` on the new-post row opens the same way.
+/// Under a site's header: the ask about its preview config, and Add as
+/// Task's card from Preview's drop. A failed start's cause lives in the drop
+/// now, not here (docs/design/posts.md, Preview's running server as one control).
 struct PreviewNote: View {
     let site: HugoSite
     let posts: PostsController
@@ -2029,12 +2354,6 @@ struct PreviewNote: View {
         Group {
             if let asking = posts.previewAsking, asking.site == site.ref {
                 PreviewConfigAsk(site: site, config: asking.config, posts: posts)
-            }
-            switch posts.previewState(of: site) {
-            case .missing(let report)?, .failed(let report)?:
-                HugoErrorLine(report: report, site: site, posts: posts, state: state)
-            default:
-                EmptyView()
             }
             if let task = posts.errorTask, task.site == site.ref {
                 HugoErrorTaskCard(site: site, line: task.line, posts: posts)
@@ -2049,13 +2368,9 @@ struct PreviewNote: View {
         .padding(.bottom, inset ? 8 : 0)
     }
 
-    /// Whether it has anything to show: an ask, an error or its task card.
+    /// Whether it has anything to show: an ask or a task card.
     static func shows(_ site: HugoSite, posts: PostsController) -> Bool {
-        if posts.previewAsking?.site == site.ref || posts.errorTask?.site == site.ref { return true }
-        switch posts.previewState(of: site) {
-        case .missing?, .failed?: return true
-        default: return false
-        }
+        posts.previewAsking?.site == site.ref || posts.errorTask?.site == site.ref
     }
 
     static let installHelp = URL(string: "https://space-command.ca/help/posts/#installing-hugo")!

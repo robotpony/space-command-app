@@ -29,6 +29,23 @@ final class HugoPreview {
 
     /// Each site's server, by folder; a stopped one has no entry.
     private(set) var states: [String: State] = [:]
+
+    /// What a server runs, for the drop's details: the command as run, and when.
+    struct Run: Equatable {
+        var command: String
+        var started: Date
+    }
+
+    /// Each starting or running server's run, by folder.
+    private(set) var runs: [String: Run] = [:]
+    /// A running server's last rebuild that failed, as its `ERROR` lines, by
+    /// folder: it's still serving the build before it (112). It goes once a
+    /// later change builds.
+    private(set) var rebuildErrors: [String: [String]] = [:]
+    /// Sites whose drop opens by itself, on their first failed start (116):
+    /// the deck that takes it removes it.
+    var opensDrop: Set<String> = []
+    @ObservationIgnored private var failedBefore: Set<String> = []
     @ObservationIgnored private var servers: [String: Process] = [:]
     /// What to open once a starting server is up: Preview on a post.
     @ObservationIgnored private var pending: [String: (URL) -> Void] = [:]
@@ -48,7 +65,7 @@ final class HugoPreview {
 
     /// Why a server was stopped, for its log.
     enum Stop: String {
-        case button = "Stopped by ■"
+        case button = "Stopped by Stop"
         case hidden = "Stopped by Hide Posts"
         case quit = "Stopped by quitting"
         case gone = "Stopped: its folder went, or is no longer a site"
@@ -79,12 +96,19 @@ final class HugoPreview {
         guard let at = args.firstIndex(of: "--preview-state"), at + 1 < args.count else { return nil }
         return switch args[at + 1] {
         case "starting": .starting
-        case "running": .running(URL(string: "http://localhost:1313")!)
+        case "running", "broken": .running(URL(string: "http://localhost:1313")!)
         case "missing": .missing(.notFound(HugoLookup(shell: "/bin/zsh", output: "/usr/bin:/bin\n"), site: "site", folder: "/tmp/site", date: .now, log: "/tmp/Preview site.log"))
         case "failed": .failed(sample())
         case "theme": .failed(sample(hints: [.emptyThemes([("fugu", "themes/fugu", true)])].compactMap(\.self)))
         default: nil
         }
+    }()
+
+    /// `--preview-state broken`: running, with a later edit's error.
+    private static let broken: Bool = {
+        let args = CommandLine.arguments
+        guard let at = args.firstIndex(of: "--preview-state"), at + 1 < args.count else { return false }
+        return args[at + 1] == "broken"
     }()
     #endif
 
@@ -93,6 +117,21 @@ final class HugoPreview {
         if let fixed = Self.fixed { return fixed }
         #endif
         return states[folder]
+    }
+
+    func run(of folder: String) -> Run? {
+        #if DEBUG
+        if Self.fixed != nil { return Run(command: "hugo server -D -F --renderToMemory --port 1313", started: .now.addingTimeInterval(-25 * 60)) }
+        #endif
+        return runs[folder]
+    }
+
+    /// The running server's last failed rebuild, as its `ERROR` lines.
+    func rebuildError(of folder: String) -> [String]? {
+        #if DEBUG
+        if Self.broken { return [#"ERROR Rebuild failed: process: "/tmp/site/layouts/index.html:45:18": parse of template failed unexpected "<" in operand"#] }
+        #endif
+        return rebuildErrors[folder]
     }
 
     /// ▶, or Preview on a post: starts the site's server if it isn't
@@ -124,6 +163,7 @@ final class HugoPreview {
                 states[folder] = .missing(.notFound(lastLookup ?? HugoLookup(shell: Self.loginShell(), tool: tool), site: site, folder: folder,
                                                     date: .now, log: Self.log(of: site).path(percentEncoded: false)))
                 pending[folder] = nil
+                failed(folder)
                 return
             }
             run(folder, site: site, command: command, basePath: basePath, path: path, log: log)
@@ -171,11 +211,13 @@ final class HugoPreview {
         return lookup.found?.path
     }
 
-    /// ■: stops the site's server, or puts away its error.
+    /// Stop, in the drop: stops the site's server, or puts away its error.
     func stop(_ folder: String, _ why: Stop = .button) {
         logs.removeValue(forKey: folder)?.note(why.rawValue + (states[folder] == .starting ? ", while still starting." : "."))
         pending[folder] = nil
         states[folder] = nil
+        runs[folder] = nil
+        rebuildErrors[folder] = nil
         ports[folder] = nil
         servers.removeValue(forKey: folder)?.terminate()
     }
@@ -231,6 +273,7 @@ final class HugoPreview {
         environment["PATH"] = path
         process.environment = environment
         log.note("Running: \(command)")
+        runs[folder] = Run(command: command, started: .now)
         let output = ServerOutput(log: log)
         let out = Pipe(), err = Pipe()
         process.standardOutput = out
@@ -239,8 +282,14 @@ final class HugoPreview {
         for (pipe, isError) in [(out, false), (err, true)] {
             pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
                 let data = handle.availableData
-                guard !data.isEmpty, let address = output.append(data, isError: isError) else { return }
-                Task { @MainActor in self?.up(folder, process, at: address) }
+                guard !data.isEmpty else { return }
+                let read = output.append(data, isError: isError)
+                if let address = read.address {
+                    Task { @MainActor in self?.up(folder, process, at: address) }
+                }
+                if read.roundEnded {
+                    Task { @MainActor in self?.rebuilt(folder, process, output: output) }
+                }
             }
         }
         process.terminationHandler = { [weak self] ended in
@@ -264,6 +313,8 @@ final class HugoPreview {
             log.note("Couldn't run it: \(error.localizedDescription)")
             logs[folder] = nil
             ports[folder] = nil
+            runs[folder] = nil
+            failed(folder)
             states[folder] = .failed(.unrun(.preview, site: site, folder: folder, command: command, error: error.localizedDescription,
                                             date: .now, log: Self.log(of: site).path(percentEncoded: false), version: version))
             pending[folder] = nil
@@ -284,8 +335,29 @@ final class HugoPreview {
             case _ where command.contains("astro"): "where it's running (\"Local\")"
             default: "\"Hexo is running at\""
             }
-            log.note("Still starting after \(Self.startWarning) s: \(tool) is running, but hasn't said \(line). ■ stops it.")
+            log.note("Still starting after \(Self.startWarning) s: \(tool) is running, but hasn't said \(line). Stop, in the drop under ▶, stops it.")
         }
+    }
+
+    /// A rebuild ended: a moment later, once a late `ERROR` line has been
+    /// read too, whether it built.
+    private func rebuilt(_ folder: String, _ process: Process, output: ServerOutput) {
+        Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard servers[folder] === process, let errors = output.settle() else { return }
+            if let lines = errors {
+                logs[folder]?.note("A rebuild failed: still serving the build before it.")
+                rebuildErrors[folder] = lines
+            } else {
+                logs[folder]?.note("Rebuilt: the earlier error is gone.")
+                rebuildErrors[folder] = nil
+            }
+        }
+    }
+
+    /// A start that failed: the drop opens by itself the first time (116).
+    private func failed(_ folder: String) {
+        if failedBefore.insert(folder).inserted { opensDrop.insert(folder) }
     }
 
     private func up(_ folder: String, _ process: Process, at address: URL) {
@@ -296,11 +368,14 @@ final class HugoPreview {
     }
 
     private func ended(_ folder: String, site: String, command: String, _ process: Process, status: Int32, signalled: Bool, output: ServerOutput) {
-        // Stopped by ■, Hide Posts or quit: its log has said so already.
+        // Stopped by Stop, Hide Posts or quit: its log has said so already.
         guard servers[folder] === process else { return }
+        let wasUp = if case .running? = states[folder] { true } else { false }
         servers[folder] = nil
         pending[folder] = nil
         ports[folder] = nil
+        runs[folder] = nil
+        rebuildErrors[folder] = nil
         let log = logs.removeValue(forKey: folder)
         if status == 0 || signalled {
             log?.note("Stopped on its own, not by Space Command.")
@@ -314,6 +389,8 @@ final class HugoPreview {
                                            log: Self.log(of: site).path(percentEncoded: false), version: version,
                                            hints: [HugoThemes.hint(site: URL(filePath: folder))].compactMap(\.self))
             states[folder] = .failed(report)
+            // Only a start that failed, not a server that ran and then ended.
+            if !wasUp { failed(folder) }
             // Reading every page takes a moment, so it follows.
             guard !HugoServer.removed(in: report.full).isEmpty else { return }
             Task {
@@ -543,15 +620,24 @@ private final class ServerOutput: @unchecked Sendable {
     private var output = ""
     private var errors = ""
     private var found = false
+    /// Once it's up, each stream's unfinished line, and its rebuilds.
+    private var partial: [Bool: String] = [:]
+    private var rebuilds = HugoRebuilds()
     private static let kept = 8_000
 
     init(log: PreviewLog) {
         self.log = log
     }
 
-    /// Adds what was read, and returns the server's address the first time
-    /// it's seen.
-    func append(_ data: Data, isError: Bool) -> URL? {
+    /// What a read found: the server's address, the first time it's seen,
+    /// and whether a rebuild ended, so `settle()` should follow.
+    struct Read {
+        var address: URL?
+        var roundEnded = false
+    }
+
+    /// Adds what was read.
+    func append(_ data: Data, isError: Bool) -> Read {
         let chunk = String(decoding: data, as: UTF8.self)
         lock.lock()
         defer { lock.unlock() }
@@ -562,15 +648,39 @@ private final class ServerOutput: @unchecked Sendable {
             if written > HugoLog.runLimit { log.note("Its output stops here in the log: over 1 MB this run.") }
         }
         if isError { errors = String((errors + chunk).suffix(Self.kept)) } else { output = String((output + chunk).suffix(Self.kept)) }
-        guard !found else { return nil }
+        guard !found else { return Read(roundEnded: rebuild(chunk, isError: isError)) }
         // Whole lines only, so a port cut off mid-read isn't taken.
         let text = isError ? errors : output
         guard let end = text.lastIndex(where: \.isNewline),
               let address = text[..<end].split(whereSeparator: \.isNewline).lazy.compactMap({ Self.serverAddress(in: String($0)) }).first else {
-            return nil
+            return Read()
         }
         found = true
-        return address
+        return Read(address: address)
+    }
+
+    /// Reads a running server's whole lines for its rebuilds.
+    private func rebuild(_ chunk: String, isError: Bool) -> Bool {
+        var text = (partial[isError] ?? "") + chunk
+        guard let end = text.lastIndex(where: \.isNewline) else {
+            partial[isError] = String(text.suffix(Self.kept))
+            return false
+        }
+        let lines = text[..<end].split(whereSeparator: \.isNewline)
+        text = String(text[text.index(after: end)...])
+        partial[isError] = text
+        var ended = false
+        for line in lines where rebuilds.read(String(line)) { ended = true }
+        return ended
+    }
+
+    /// The rebuild that ended: nil when nothing changed, else its errors, or
+    /// nil inside when it built.
+    func settle() -> [String]?? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard rebuilds.settle() else { return nil }
+        return .some(rebuilds.broken)
     }
 
     var text: (output: String, errors: String) {

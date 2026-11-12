@@ -3,9 +3,10 @@ import SpaceCommandCore
 import SpaceCommandIndex
 import SwiftUI
 
-/// The card's one line when Hugo couldn't run: the cause, then Details,
-/// which opens the popover (docs/design/posts.md, Room for the error;
-/// mocks/preview-errors.html, C). It's one line however long the error.
+/// The new-post row's one line when `hugo new` couldn't run: the cause, then
+/// Details, which opens the popover (docs/design/posts.md, Room for the
+/// error). It's one line however long the error. Preview's own errors are in
+/// its drop (`PreviewDrop`).
 struct HugoErrorLine: View {
     let report: HugoReport
     let site: HugoSite
@@ -52,8 +53,11 @@ struct HugoErrorLine: View {
     }
 }
 
-/// What Details opens: the heading with Copy, how it ended, the hint, every
-/// error with its place, the original text, then what to do next.
+/// A failed start's details: the heading with Copy, how it ended, the hint,
+/// every error with its place, the original text, then what to do next. In
+/// Preview's drop (`inDrop`), only what ▸ folds out: how it ended, the hint,
+/// the errors, the original text and the way out, the drop having the line
+/// and the buttons.
 struct HugoErrorDetails: View {
     let report: HugoReport
     let close: () -> Void
@@ -63,6 +67,7 @@ struct HugoErrorDetails: View {
     let openPage: (HugoReport.Page) -> Void
     /// Starts with Full error open: `--unfold`, for `--snapshot`.
     var startsFull = false
+    var inDrop = false
     @State private var full: Bool?
 
     private var clock: String {
@@ -70,6 +75,41 @@ struct HugoErrorDetails: View {
     }
 
     var body: some View {
+        if inDrop {
+            VStack(alignment: .leading, spacing: 7) {
+                Text(report.meta(clock: clock))
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+                    .monospacedDigit()
+                ForEach(Array(report.hints.enumerated()), id: \.offset) { _, hint in hintBox(hint) }
+                problems
+                fullError
+                way
+            }
+            .font(Typeface.prose())
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            popover
+        }
+    }
+
+    @ViewBuilder private var problems: some View {
+        ForEach(Array(report.problems.enumerated()), id: \.offset) { _, problem in
+            VStack(alignment: .leading, spacing: 1) {
+                if let place = problem.place {
+                    Text(place)
+                        .font(Typeface.meta(.medium))
+                        .foregroundStyle(Palette.dim)
+                }
+                Text(PreviewNote.styled(problem.text))
+                    .foregroundStyle(Palette.text)
+                    .textSelection(.enabled)
+            }
+        }
+    }
+
+    private var popover: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(report.title)
@@ -83,18 +123,7 @@ struct HugoErrorDetails: View {
                 .foregroundStyle(Palette.faint)
                 .monospacedDigit()
             ForEach(Array(report.hints.enumerated()), id: \.offset) { _, hint in hintBox(hint) }
-            ForEach(Array(report.problems.enumerated()), id: \.offset) { _, problem in
-                VStack(alignment: .leading, spacing: 1) {
-                    if let place = problem.place {
-                        Text(place)
-                            .font(Typeface.meta(.medium))
-                            .foregroundStyle(Palette.dim)
-                    }
-                    Text(PreviewNote.styled(problem.text))
-                        .foregroundStyle(Palette.text)
-                        .textSelection(.enabled)
-                }
-            }
+            problems
             fullError
             HStack(spacing: 12) {
                 LinkButton(title: "Add as Task", help: "Open a new task with this line. Nothing is written until you add it.", action: addTask)
@@ -348,21 +377,23 @@ extension PostsController {
 }
 
 #if DEBUG
-/// `--snapshot <png> --preview-details`: the popover on the first shown
-/// site with an error, drawn on its own, its chrome approximated.
+/// `--snapshot <png> --preview-details`: Preview's drop on the first shown
+/// site with a server starting, running or failed, drawn on its own, its
+/// chrome approximated; `--unfold` opens its details (and Full error).
 @MainActor
-func previewDetailsImage(report: HugoReport) -> NSBitmapImageRep? {
+func previewDropImage(site: HugoSite, posts: PostsController) -> NSBitmapImageRep? {
     var image: NSBitmapImageRep?
     let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
-        let details = HugoErrorDetails(report: report, close: {}, addTask: {}, showLog: {}, showSettings: {}, openPage: { _ in },
-                                       startsFull: CommandLine.arguments.contains("--unfold"))
+        let drop = PreviewDrop(site: site, posts: posts, close: {}, addTask: { _ in }, tryAgain: {}, settings: {},
+                               startsFolded: CommandLine.arguments.contains("--unfold"))
+            .environment(\.drawnOffscreen, true)
             .background(Palette.raised)
             .clipShape(.rect(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.primary.opacity(0.15), lineWidth: 0.5))
             .padding(1)
             .environment(\.colorScheme, dark ? .dark : .light)
-        let renderer = ImageRenderer(content: details)
+        let renderer = ImageRenderer(content: drop)
         renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
         image = renderer.cgImage.map { NSBitmapImageRep(cgImage: $0) }
     }

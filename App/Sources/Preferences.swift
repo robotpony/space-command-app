@@ -91,6 +91,13 @@ final class Preferences {
         didSet { defaults.set(postsForSites, forKey: Key.postsForSites) }
     }
 
+    /// Settings › Sites: once Preview's server is up, the site opens in the
+    /// browser, or the post's page when started from a post. On by default
+    /// (docs/design/posts.md, Preview's running server as one control, 113).
+    var openPreviewInBrowser: Bool {
+        didSet { defaults.set(openPreviewInBrowser, forKey: Key.openPreviewInBrowser) }
+    }
+
     /// Settings › General: folders that look like projects are suggested on
     /// the All projects board. The welcome sets it before the first scan.
     var suggestProjects: Bool {
@@ -426,6 +433,7 @@ final class Preferences {
         static let wellKnownOff = "wellKnownOff"
         static let micrositesAreProjects = "micrositesAreProjects"
         static let postsForSites = "postsForSites"
+        static let openPreviewInBrowser = "openPreviewInBrowser"
         static let suggestProjects = "suggestProjects"
         static let notSites = "notSites"
         static let previewCommand = "previewCommand"
@@ -485,6 +493,7 @@ final class Preferences {
         wellKnownOff = Set((defaults.stringArray(forKey: Key.wellKnownOff) ?? []).compactMap(WellKnownFile.init(rawValue:)))
         micrositesAreProjects = defaults.object(forKey: Key.micrositesAreProjects) as? Bool ?? true
         postsForSites = defaults.object(forKey: Key.postsForSites) as? Bool ?? true
+        openPreviewInBrowser = defaults.object(forKey: Key.openPreviewInBrowser) as? Bool ?? true
         suggestProjects = defaults.object(forKey: Key.suggestProjects) as? Bool ?? true
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
         sharedHugoPreview = defaults.string(forKey: Key.previewCommand)

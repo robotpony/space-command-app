@@ -933,8 +933,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         #endif
         #if DEBUG
         // `--preview-task`: Add as Task open on the first site with an error.
-        if CommandLine.arguments.contains("--preview-task"), let (site, report) = posts.firstErrorReport() {
-            posts.errorTask = (site.ref, report.plainLine)
+        if CommandLine.arguments.contains("--preview-task"), let site = posts.firstPreviewSite() {
+            switch posts.previewState(of: site) {
+            case .failed(let report)?, .missing(let report)?: posts.errorTask = (site.ref, report.plainLine)
+            default: break
+            }
         }
         #endif
         panel.contentView?.layoutSubtreeIfNeeded()
@@ -948,11 +951,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
             defer { done() }
             #if DEBUG
             if CommandLine.arguments.contains("--preview-details") {
-                if let report = posts.firstErrorReport()?.1 {
-                    try? previewDetailsImage(report: report)?.representation(using: .png, properties: [:])?
+                if let site = posts.firstPreviewSite() {
+                    try? previewDropImage(site: site, posts: posts)?.representation(using: .png, properties: [:])?
                         .write(to: URL(fileURLWithPath: path))
                 } else {
-                    FileHandle.standardError.write(Data("--preview-details: no site with an error\n".utf8))
+                    FileHandle.standardError.write(Data("--preview-details: no shown site with a preview running, starting or failed\n".utf8))
                 }
                 return
             }

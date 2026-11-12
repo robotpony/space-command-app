@@ -1515,6 +1515,7 @@ private struct HugoSitesSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Show posts for sites", also: "blog posts hugo jekyll hexo eleventy astro"),
+        SettingsEntry("Open the site in your browser when Preview starts", also: "preview hugo server browser open page"),
         SettingsEntry("Treat sites inside a project as projects", also: "microsite docs hugo jekyll hexo eleventy astro blog"),
         SettingsEntry("Never treat these as sites", also: "not sites fixtures hugo"),
         SettingsEntry("New posts", group: "Site settings", also: "folders single files bundles section layout"),
@@ -1552,6 +1553,10 @@ private struct HugoSitesSettings: View {
                 Toggle(isOn: $prefs.postsForSites) {
                     Text("Show posts for sites")
                     Text("Off, a site's posts wait until you show them from the Posts tab.").font(SettingsType.note)
+                }
+                Toggle(isOn: $prefs.openPreviewInBrowser) {
+                    Text("Open the site in your browser when Preview starts")
+                    Text("Started from a post, its page opens.").font(SettingsType.note)
                 }
             }
             Section {
