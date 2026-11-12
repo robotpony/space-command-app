@@ -356,6 +356,7 @@ struct ClipboardSettings: View {
 
     var body: some View {
         Form {
+            PaneCard(tab: .clipboard)
             Section(settings: "Copies") {
                 Toggle(isOn: $prefs.keepCopiesClosed) {
                     Text("Keep copies while the panel is closed")
@@ -386,14 +387,8 @@ struct ClipboardSettings: View {
                     chipRow(transform)
                     if open.contains(transform) { options(transform) }
                 }
-            } header: { Group {
-                Text("Chips")
-            }.font(SettingsType.header)
-            } footer: { Group {
-                Text("Off hides the chip only; its shortcut and Services entry still work.")
-                    .font(SettingsType.caption)
-                    .foregroundStyle(.secondary)
-            }.font(SettingsType.note)
+            } header: {
+                GroupHeading(title: "Chips", explain: "Off hides the chip only; its shortcut and Services entry still work.")
             }
             Section(settings: "References") {
                 LabeledContent {

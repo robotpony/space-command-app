@@ -19,6 +19,7 @@ struct LicenceSettings: View {
 
     var body: some View {
         Form {
+            PaneCard(tab: .licence)
             if let offered = store.offered {
                 confirmation(offered)
             } else if let licence = store.licence, !BuildInfo.isBeta || licence.edition == .beta {
@@ -26,7 +27,7 @@ struct LicenceSettings: View {
                 if BuildInfo.isBeta || licence.edition == .beta { beta(licence) } else { licensed(licence) }
             } else {
                 if BuildInfo.isBeta {
-                    Section {
+                    Section(settings: "Beta") {
                         LabeledContent {
                             EmptyView()
                         } label: {
@@ -62,7 +63,7 @@ struct LicenceSettings: View {
     /// The app's state without a key: a title, a Dim note, and a button at
     /// the trailing edge, as the mock's Demo row (`mocks/licence.html`).
     private func state(_ title: String, note: String, action: String, opening url: URL) -> some View {
-        Section {
+        Section(settings: "Licence") {
             LabeledContent {
                 Button(action) { NSWorkspace.shared.open(url) }
                     .help("Open \(url.host() ?? url.absoluteString)")
@@ -75,7 +76,7 @@ struct LicenceSettings: View {
 
     /// "Add the licence for Ada Lovelace?", from a link.
     private func confirmation(_ offered: Licence) -> some View {
-        Section {
+        Section(settings: "Licence") {
             LabeledContent {
                 HStack {
                     Button("Cancel") {
@@ -96,7 +97,7 @@ struct LicenceSettings: View {
 
     private func licensed(_ licence: Licence) -> some View {
         Group {
-            Section {
+            Section(settings: "Licence") {
                 LabeledContent {
                     EmptyView()
                 } label: {
@@ -107,7 +108,7 @@ struct LicenceSettings: View {
                     Button("Copy Key") { copy(licence) }
                 }
             }
-            Section {
+            Section(settings: "Remove") {
                 LabeledContent {
                     Button("Remove Licence…") { confirmingRemove = true }
                 } label: {
@@ -119,7 +120,7 @@ struct LicenceSettings: View {
     }
 
     private func beta(_ licence: Licence) -> some View {
-        Section {
+        Section(settings: "Beta") {
             LabeledContent {
                 EmptyView()
             } label: {

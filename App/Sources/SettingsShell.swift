@@ -42,10 +42,11 @@ enum SettingsType {
     static var sidebarWidth: CGFloat { scaled(216) }
 }
 
-extension Section where Parent == Text, Content: View, Footer == EmptyView {
-    /// A Settings section with a titled header, in Settings' type.
-    init(settings title: String, @ViewBuilder content: () -> Content) {
-        self.init(content: content, header: { Text(title).font(SettingsType.header) })
+extension Section where Parent == GroupHeading, Content: View, Footer == EmptyView {
+    /// A Settings section with a heading, and a line of explanation under
+    /// it when it needs one, in Settings' type.
+    init(settings title: String, explain: String? = nil, @ViewBuilder content: () -> Content) {
+        self.init(content: content, header: { GroupHeading(title: title, explain: explain) })
     }
 }
 
@@ -68,12 +69,15 @@ struct SettingsEntry: Hashable {
     var also = ""
     /// A site's own entry (question 91): choosing it opens its page in Sites.
     var site: RootPath?
+    /// The fold choosing it opens, by key (`SettingsNav.unfold`).
+    var unfolds: String?
 
-    init(_ name: String, group: String = "", also: String = "", site: RootPath? = nil) {
+    init(_ name: String, group: String = "", also: String = "", site: RootPath? = nil, unfolds: String? = nil) {
         self.name = name
         self.group = group
         self.also = also
         self.site = site
+        self.unfolds = unfolds
     }
 
     func matches(_ query: String, in tab: SettingsTab) -> Bool {
@@ -101,25 +105,62 @@ extension SettingsTab {
     }
 }
 
-/// Which pane is open, and what's typed in search.
+/// Which pane is open, and what's typed in search, with the places seen
+/// before it as history for ‹ › and ⌘[ ⌘] (docs/design/settings.md ›
+/// Settings in System Settings' style, decided, 119).
 @MainActor @Observable
 final class SettingsNav {
-    var pane: SettingsTab
+    /// A pane, or a page inside one (a site's, in Sites).
+    struct Place: Equatable {
+        var pane: SettingsTab
+        var site: RootPath?
+    }
+
+    private(set) var history: [Place]
+    private(set) var at = 0
     var query = ""
-    /// The site whose own page Settings › Sites shows, or nil for its
-    /// list (docs/design/settings.md › Settings › Sites as a list of sites).
-    var site: RootPath?
+    /// A fold that search's match asks to open, by its key (Sites' Never
+    /// treat as sites); the fold opens itself and clears it.
+    var unfold: String?
 
     init(pane: SettingsTab = .general) {
-        self.pane = pane
+        history = [Place(pane: pane)]
     }
+
+    var pane: SettingsTab { history[at].pane }
+    /// The site whose own page Settings › Sites shows, or nil for its
+    /// list (docs/design/settings.md › Settings › Sites as a list of sites).
+    var site: RootPath? { history[at].site }
 
     var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
-    func open(_ tab: SettingsTab, site: RootPath? = nil) {
-        pane = tab
+    /// Goes there, after the place in view, dropping what was forward of
+    /// it, as a browser does. `replacing` swaps the place in view instead,
+    /// for the window's first open.
+    func open(_ tab: SettingsTab, site: RootPath? = nil, replacing: Bool = false) {
         query = ""
-        self.site = site
+        let place = Place(pane: tab, site: site)
+        if replacing {
+            history = [place]
+            at = 0
+        } else if place != history[at] {
+            history.removeSubrange((at + 1)...)
+            history.append(place)
+            at = history.count - 1
+        }
+    }
+
+    /// While searching, back puts the pane you were on back.
+    var canGoBack: Bool { searching || at > 0 }
+    var canGoForward: Bool { !searching && at < history.count - 1 }
+
+    func back() {
+        if searching { query = ""; return }
+        if at > 0 { at -= 1 }
+    }
+
+    func forward() {
+        if canGoForward { at += 1 }
     }
 }
 
@@ -134,43 +175,180 @@ private struct SettingsStyle: ViewModifier {
     }
 }
 
-/// A pane: its name heading its form.
+/// A pane: ‹ › and its name heading its form, as in System Settings. A
+/// page inside the pane (a site's, in Sites) puts its own title there.
 struct SettingsPane: View {
     let title: String
-    /// A page inside the pane (a site's, in Sites): its title, read in the
-    /// body so it follows, with "‹ <pane>" above it to go back.
+    let nav: SettingsNav
+    /// The page's title, read in the body so it follows.
     var page: () -> String? = { nil }
-    var back: () -> Void = {}
     let content: AnyView
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let page = page() {
-                Button { back() } label: {
-                    Text("‹ \(title)").foregroundStyle(Palette.sage)
-                }
-                .buttonStyle(.plain)
-                .help("Back to \(title)")
-                .padding(.horizontal, SettingsType.scaled(20))
-                .padding(.top, SettingsType.scaled(10))
-                Text(page)
+            HStack(spacing: SettingsType.scaled(10)) {
+                BackForward(nav: nav)
+                Text(page() ?? title)
                     .font(SettingsType.paneTitle)
-                    .padding(.horizontal, SettingsType.scaled(20))
-                    .padding(.top, SettingsType.scaled(2))
-                    .accessibilityAddTraits(.isHeader)
-            } else {
-                Text(title)
-                    .font(SettingsType.paneTitle)
-                    .padding(.horizontal, SettingsType.scaled(20))
-                    .padding(.top, SettingsType.scaled(14))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
                     .accessibilityAddTraits(.isHeader)
             }
+            .padding(.horizontal, SettingsType.scaled(20))
+            .padding(.top, SettingsType.scaled(12))
             content
         }
         .frame(minWidth: SettingsType.formWidth, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // Its own, so a snapshot (which leaves out the window's) matches.
         .background(Color(nsColor: .windowBackgroundColor))
         .modifier(SettingsStyle())
+    }
+}
+
+/// ‹ › in a capsule before the pane's title: back to the last pane or page
+/// you saw, and forward again; grey with nowhere to go.
+private struct BackForward: View {
+    let nav: SettingsNav
+
+    var body: some View {
+        let side = SettingsType.scaled(26)
+        HStack(spacing: 0) {
+            arrow("chevron.left", help: "Back (⌘[)", enabled: nav.canGoBack, action: nav.back)
+            Rectangle().fill(Color(nsColor: .separatorColor)).frame(width: 1, height: side * 0.6)
+            arrow("chevron.right", help: "Forward (⌘])", enabled: nav.canGoForward, action: nav.forward)
+        }
+        // Just under a capsule's radius: a Capsule's stroke drew spurs at
+        // its ends in Settings' snapshots.
+        .background {
+            let shape = RoundedRectangle(cornerRadius: side / 2 - 1)
+            shape.fill(Color(nsColor: .controlBackgroundColor))
+            shape.strokeBorder(Color(nsColor: .separatorColor))
+        }
+        .fixedSize()
+    }
+
+    private func arrow(_ symbol: String, help: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: SettingsType.scaled(12), weight: .semibold))
+                .frame(width: SettingsType.scaled(30), height: SettingsType.scaled(26))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(enabled ? Color.primary : Color.secondary.opacity(0.45))
+        .disabled(!enabled)
+        .help(help)
+        .accessibilityLabel(symbol == "chevron.left" ? "Back" : "Forward")
+    }
+}
+
+extension SettingsTab {
+    /// The header card's sentence or two (mocks/settings-system-style.html,
+    /// section 4, as drafted, question 123).
+    var blurb: String {
+        switch self {
+        case .general: "How the panel shows, where it sits, and which projects Today brings forward."
+        case .appearance: "Light or dark, the menu bar icon and its dot, and how dates read."
+        case .folders: "The folders Space Command watches, the projects it finds in them, and what each one ignores."
+        case .openIn: "The editor a click opens, for every file or for one project."
+        case .integrations: "Space Command inside Obsidian, VS Code and Claude Code. Each is a download that runs in that app."
+        case .tasks: "Which files hold tasks, where new ones go, and when finished ones leave Today."
+        case .hugoSites: "Hugo, Jekyll, Hexo, Eleventy and Astro sites, and folders of Markdown posts. Their posts show on the Posts tab, and ▶ previews them."
+        case .clipboard: "What the Clipboard tab keeps, and the clean-ups it offers for each copy."
+        case .advanced: "What's ignored in every folder, what you've hidden, and starting over."
+        case .licence: "Your licence, and how Space Command keeps itself up to date."
+        }
+    }
+
+    /// The help page Learn more… opens. Integrations has three, so it
+    /// opens the help's index, which lists them.
+    var help: URL {
+        let topic = switch self {
+        case .folders: "projects/"
+        case .integrations: ""
+        case .tasks: "tasks/"
+        case .hugoSites: "posts/"
+        case .clipboard: "clipboard/"
+        case .general, .appearance, .openIn, .advanced, .licence: "setup/"
+        }
+        return URL(string: "https://space-command.ca/help/\(topic)")!
+    }
+}
+
+/// The card heading a pane's form: its sidebar icon on its tile, its name,
+/// what it's for, and Learn more…, which opens its help page (question 120).
+/// A Section, so it scrolls with the form.
+struct PaneCard: View {
+    let tab: SettingsTab
+    /// A page's own card (a site's): its name and a line of its own, no link.
+    var title: String?
+    var detail: String?
+
+    var body: some View {
+        Section {
+            HStack(alignment: .top, spacing: SettingsType.scaled(12)) {
+                PaneIcon(tab: tab, size: 32)
+                VStack(alignment: .leading, spacing: SettingsType.scaled(2)) {
+                    Text(title ?? tab.title).font(SettingsType.header)
+                    if detail != nil {
+                        // A site's kind and folder, on one line.
+                        Text(text)
+                            .font(SettingsType.note)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    } else {
+                        Text(text)
+                            .font(SettingsType.note)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, SettingsType.scaled(2))
+        }
+    }
+
+    private var text: AttributedString {
+        if let detail { return AttributedString(detail) }
+        var text = AttributedString(tab.blurb + " ")
+        var link = AttributedString("Learn more…")
+        link.link = tab.help
+        link.foregroundColor = Palette.sage
+        text.append(link)
+        return text
+    }
+}
+
+/// A group's heading, with a line of explanation under it when the group
+/// needs one (question 121): the notes that sat under groups moved up here.
+struct GroupHeading: View {
+    let title: String
+    var explain: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SettingsType.scaled(3)) {
+            Text(title).font(SettingsType.header)
+            if let explain {
+                GroupExplanation(explain)
+            }
+        }
+    }
+}
+
+/// The line under a group's heading, for a header laid out by hand.
+struct GroupExplanation: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(SettingsType.note)
+            .fontWeight(.regular)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .textCase(nil)
     }
 }
 
@@ -303,7 +481,10 @@ struct SettingsSearchResults: View {
             } else {
                 Section {
                     ForEach(hits, id: \.entry) { hit in
-                        Button { nav.open(hit.tab, site: hit.entry.site) } label: {
+                        Button {
+                            nav.open(hit.tab, site: hit.entry.site)
+                            nav.unfold = hit.entry.unfolds
+                        } label: {
                             HStack(spacing: SettingsType.scaled(10)) {
                                 PaneIcon(tab: hit.tab, size: 22)
                                 VStack(alignment: .leading, spacing: 2) {
@@ -359,10 +540,9 @@ final class SettingsContainer: NSViewController {
         tabs.tabStyle = .unspecified
         tabs.transitionOptions = []
         for tab in SettingsTab.shown {
-            add(SettingsPane(title: tab.title, page: { page(tab) }, back: { [nav] in nav.site = nil }, content: pane(tab)),
-                id: tab.rawValue)
+            add(SettingsPane(title: tab.title, nav: nav, page: { page(tab) }, content: pane(tab)), id: tab.rawValue)
         }
-        add(SettingsPane(title: "Search", content: AnyView(SettingsSearchResults(nav: nav, extra: extra))), id: Self.searchID)
+        add(SettingsPane(title: "Search", nav: nav, content: AnyView(SettingsSearchResults(nav: nav, extra: extra))), id: Self.searchID)
     }
 
     @available(*, unavailable)

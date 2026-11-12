@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.165.0 — 2026-11-12
+
+### Added
+
+- Settings has ‹ and › before each pane's title, as System Settings does. They go back to the pane or page you saw last, and forward again, across the sidebar too. ⌘[ and ⌘] do the same.
+- Each Settings pane starts with a card that says what it's for, with Learn more…, which opens its help page.
+
+### Changed
+
+- Every group in Settings has a heading, and a line under it that explains the group where it needs one. The notes that sat under groups moved up to be that line.
+- Settings › Sites is grouped as Posts, Preview, Sites inside projects and Site settings. A site's own page has New posts and Preview groups, and the "‹ Sites" link above its name is gone: ‹ takes you back.
+- Never treat these as sites is folded under Treat sites inside a project as projects, as "Never treat as sites" with its count. Click it to see and change the list. Searching for it opens it.
+
 ## 0.164.0 — 2026-11-12
 
 ### Added

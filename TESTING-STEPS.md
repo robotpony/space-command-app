@@ -232,6 +232,24 @@ Since 0.69.1. This writes to the file.
 
 ## First run and the panel
 
+### T233. Settings in System Settings' style: ‹ ›, header cards and group headings
+
+Since 0.165.0. `/debug`, your own folders, with at least two sites, and Settings › Sites › Treat sites inside a project as projects on.
+
+1. Open Settings: General's title has ‹ › in a capsule before it, both grey.
+2. Every pane starts with a card: its sidebar icon on its tile, its name, a sentence on what it's for, and Learn more… in Sage.
+3. Click Learn more… on Tasks: space-command.ca's Tasks help opens in your browser. On Integrations it opens the help's index.
+4. Every group on every pane has a heading. The lines that sat under groups are now under their headings, e.g. Tasks › Well-known files' "Read by name in any folder, ignoring case."
+5. Click Appearance, then Sites: ‹ is dark. Click ‹: Appearance. Click ‹: General, and ‹ is grey. Click ›: Appearance. Press ⌘] then ⌘[: Sites, then Appearance.
+6. Open Sites: Posts, Preview (with "▶ runs the site's own server…" under its heading), Sites inside projects, then Site settings, in that order.
+7. Under Treat sites inside a project as projects, "Never treat as sites" is folded, with its count at the right ("5 folders").
+8. Click it: it opens, with its explanation, the list, and + and −. Add a name, remove it, and fold it again.
+9. Click a site: its name is the title, after ‹ ›, and there's no "‹ Sites" link. Its card names its kind and folder, then New posts (New posts, Images, Draft note) and Preview (Command), then Posts (Recent).
+10. Click ‹: the list of sites is back. Click ›: the site's page again.
+11. Search for "never": click its match, and Sites opens with Never treat as sites unfolded.
+12. While searching, ‹ is dark: click it, and the pane you were on is back.
+13. Turn Treat sites inside a project as projects off: Never treat as sites goes with it. Turn it back on.
+
 ### T226. The stoplights show in dark mode
 
 Since 0.163.1. `/debug`, your own folders.
