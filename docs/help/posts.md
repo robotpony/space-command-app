@@ -444,7 +444,7 @@ Preview runs the site's own server, so you can read a post as it will look, draf
 
 ![crumb-notes.blog on Posts with its preview server running. Under the focus card, the project's line, "Active 3 days ago", ends in a Sage ▶ beside its activity bars, and the site's header has the same Sage ▶ beside +. Nothing else in the header changes.](shot:preview "A running preview: ▶ turns Sage.")
 
-![A running preview's drop, folded out. Beside a Sage dot, the link Preview server. Under it, http://localhost:1313/, the command hugo server -D -F --renderToMemory --port 1313, and Started at 1:25 PM. At the right, Settings…, Show Log, and Stop.](shot:preview-drop "A running preview's drop, folded out.")
+![A running preview's drop, folded out. Beside a Sage dot, the link Preview server. Under it, the site's address on port 1313, the command hugo server -D -F --renderToMemory --port 1313, and Started at 1:25 PM. At the right, Settings…, Show Log, and Stop.](shot:preview-drop "A running preview's drop, folded out.")
 
 **▶**, at the right of each site's header, left of **+**, runs it:
 
