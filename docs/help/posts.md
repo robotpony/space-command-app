@@ -35,6 +35,8 @@ Each entry names a folder at any depth inside the project.
 
 To add a folder, open **Never treat as sites** and click **+** under the list. To take one off, select it and click **−**.
 
+![Settings › Sites with Never treat as sites opened under Treat sites inside a project as projects, reading 6 folders. Under it: "A folder by one of these names is never a site, like a theme's exampleSite or a tool's test fixtures. Its files are still read; to skip them, add it to a folder's ignores in Folders." Then the list: exampleSite, tests/, test/, testdata/, fixtures/, and themes/*/, with + and − under it.](shot:settings-sites-never "Never treat as sites, opened.")
+
 To add entries for one folder only, list them in its `.spacecommand.toml`:
 
 ```toml
