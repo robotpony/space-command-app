@@ -64,7 +64,7 @@ else
   SHOTS=(
     "welcome-folders 380x440 --welcome folders"
     "welcome-scanning 380x440 --welcome count --scanning"
-    "settings-folders 380x440 --settings folders --settings-size 776x700"
+    "settings-folders 380x440 --settings folders --settings-size 776x900"
     "rename         380x420 --tab tasks --scope sourdough-book --rename-project sourdough-book --rename-text the-bread-book --floating"
     "tour           380x680 --add-tour --tab tasks --scope Space_Command_Tour --floating"
     "tour-done      380x410 --add-tour --tour-done --tab tasks --floating"
@@ -89,6 +89,7 @@ else
     "notes          380x440 --tab posts --scope kitchen-notes --floating"
     "blog           380x640 --tab posts --scope kitchen-notes --treat-blog $WORLD/kitchen-notes/news --scrolled --floating"
     "settings-sites 380x440 --settings hugo-sites --show-posts --settings-size 776x920"
+    "settings-sites-never 380x440 --settings hugo-sites --show-posts --unfold --settings-size 776x880"
     "settings-site  380x440 --settings hugo-sites --settings-site crumb-notes.blog --show-posts --settings-size 776x600"
     "settings-integrations 380x440 --settings integrations"
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running --floating"
