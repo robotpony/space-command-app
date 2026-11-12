@@ -127,16 +127,21 @@ To add a folder:
 
 You can also drop folders from the Finder onto the Folders list. A dropped folder has no name field; rename it afterwards (see [Renaming a project](projects.md#renaming-a-project)).
 
-Each folder shows "Scanning…" while the app reads it. Its row then shows what it found: projects, an Obsidian vault, or files not downloaded from iCloud.
+Each folder shows "Scanning…" while the app reads it. Its row then shows what it found: projects, an Obsidian vault, or files not downloaded from iCloud. A Sage `.spacecommand.toml` on the row means the folder has that file (see [Leaving folders out](#leaving-folders-out)); right-click the row and choose **Open .spacecommand.toml** to see it.
 
-![Settings › Folders. The sidebar lists the panes, with Search at its top. The pane opens with ‹ › before its title, then a card: "The folders Space Command watches, the projects it finds in them, and what each one ignores. Learn more…". Watched folders, with its line, shows ~/projects selected, then 9 projects in ~/projects, each marked repo, vault, or site, with a pencil to rename it and an eye with a slash to leave it out, then what's ignored in ~/projects. Advanced and Licence and Updates sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
+![Settings › Folders. The sidebar lists the panes, with Search at its top. The pane opens with ‹ › before its title, then a card: "The folders Space Command watches, the projects it finds in them, and what each one ignores. Learn more…". Watched folders, with "Click one for its projects and ignores." under it, lists ~/projects, reading 9 projects, with a › at its end, and + under the list. Advanced and Licence and Updates sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
+
+Click a folder's row to open its page, titled with its path. A card names the folder and how many projects it holds, then come its **Projects** and what's **Ignored**, each with its count. **‹** goes back to the list.
+
+![The ~/projects page in Settings › Folders, with ‹ › before its title. Its card reads ~/projects, 9 projects. Projects 9, with "Leave Out adds a folder to what's ignored below. ⌘Z brings it back." above it, lists each project, marked repo, vault, or site, with a pencil to rename it and an eye with a slash to leave it out. Ignored 0 reads "Nothing ignored here yet.", with + and − under it. At the foot, "Stop watching this folder" with Stop Watching….](shot:settings-folder "A watched folder's own page.")
 
 To stop watching a folder:
 
-1. In **Settings › Folders**, select the folder.
-2. Click **−**.
+1. In **Settings › Folders**, click the folder's row to open its page.
+2. Click **Stop Watching…**, at the page's foot.
+3. Click **Stop Watching** to confirm.
 
-Nothing in the folder changes.
+Or right-click the folder's row and choose **Stop Watching…**. Nothing in the folder changes.
 
 ### What counts as a project
 
@@ -158,9 +163,9 @@ Press <kbd>⌘Z</kbd> to take back a promotion you just made. Later, a project's
 
 Dot folders, `node_modules`, `.build`, and `DerivedData` are skipped everywhere, and so is anything your `.gitignore` names.
 
-**Settings › Folders** lists the projects in the selected folder, each with an eye with a slash, for **Leave Out**. To leave one out:
+A folder's page in **Settings › Folders** lists its projects, each with an eye with a slash, for **Leave Out**. To leave one out:
 
-1. In **Settings › Folders**, select the folder.
+1. In **Settings › Folders**, click the folder's row to open its page.
 2. Find the project in its list.
 3. Click its eye with a slash. Point at it to see its name.
 
@@ -172,8 +177,8 @@ A subfolder holding two or more projects, such as an `archive/`, is one row with
 
 To skip more in one folder:
 
-1. In **Settings › Folders**, select the folder.
-2. Under "Ignored in", click **+**.
+1. In **Settings › Folders**, click the folder's row to open its page.
+2. Under **Ignored**, click **+**.
 3. Choose **Choose Folder…** to pick folders inside it, then click **Ignore**. Or choose **Add Pattern**, type a pattern such as `*.bak` or `build/`, and press <kbd>Return</kbd>.
 
 To change an ignore, double-click it, edit it, and press <kbd>Return</kbd>. It stays where it is in the list. Press <kbd>Esc</kbd> to cancel, or <kbd>⌘Z</kbd> afterwards to take it back.
@@ -184,8 +189,8 @@ The list is kept in a `.spacecommand.toml` file in that folder, so it travels wi
 
 To skip a Git submodule:
 
-1. In **Settings › Folders**, select the folder.
-2. Find the submodule, marked "A submodule, from .gitmodules".
+1. In **Settings › Folders**, click the folder's row to open its page.
+2. Under **Ignored**, find the submodule, marked "A submodule, from .gitmodules".
 3. Click **Ignore**.
 
 ### Symlinked folders
@@ -199,12 +204,14 @@ A link that isn't followed is offered in Sage under its folder in "Watched folde
 1. In **Settings › Folders**, click **Follow** beside the link.
 2. Approve its target in the dialog that opens.
 
-The target is listed in Watched folders after the folder holding the link, with a link glyph and "Followed from …". The folder's `.spacecommand.toml` notes the link, as `follow = ["shared/"]`.
+The target is listed in Watched folders after the folder holding the link, with a link glyph, and its page's card reads "followed from …". The folder's `.spacecommand.toml` notes the link, as `follow = ["shared/"]`.
 
 To stop following it:
 
-1. In **Settings › Folders**, select the followed folder.
-2. Click **−**.
+1. In **Settings › Folders**, click the followed folder's row to open its page.
+2. Click **Stop Following…**, at the page's foot, and confirm.
+
+Or right-click its row and choose **Stop Following…**.
 
 ## 3. Choose your editors
 
@@ -377,9 +384,10 @@ Each pane, in the sidebar's order:
 
 | Setting | Does |
 | --- | --- |
-| **Watched folders** | The folders Space Command reads. **+** adds one, or drop one from the Finder (see [Adding folders later](#adding-folders-later)) |
-| **Projects** | The projects found in the selected folder, to rename, leave out, or review (see [Renaming a project](projects.md#renaming-a-project) and [What counts as a project](#what-counts-as-a-project)) |
-| **Ignored in** | What's skipped in the selected folder (see [Leaving folders out](#leaving-folders-out)) |
+| **Watched folders** | The folders Space Command reads, one row each, with its project count. **+** adds one, or drop one from the Finder (see [Adding folders later](#adding-folders-later)). Click a row to open the folder's page |
+| **Projects**, on a folder's page | The projects found in the folder, to rename, leave out, or review (see [Renaming a project](projects.md#renaming-a-project) and [What counts as a project](#what-counts-as-a-project)) |
+| **Ignored**, on a folder's page | What's skipped in the folder (see [Leaving folders out](#leaving-folders-out)) |
+| **Stop Watching…**, on a folder's page | Stops reading the folder, after asking. Nothing in it changes. A followed folder has **Stop Following…** |
 | **Follow a symlinked folder** | Reads a linked folder's target as part of the folder (see [Symlinked folders](#symlinked-folders)) |
 
 ### Open In
