@@ -52,7 +52,6 @@ Three defaults, set before anything is scanned. Each can be changed later in Set
 | --- | --- | --- |
 | **Show posts for sites** | On | Lists each site's drafts and posts on the Posts tab |
 | **Suggest folders that look like projects** | On | Suggests folders with a `PLAN.md` or numbered chapters. Each becomes a project only if you say yes |
-| **Open the site in your browser when Preview starts** | Opens the site once its preview server is up, or the post's page when started from a post (on by default; see [Preview](posts.md#preview)) |
 | **Treat sites inside a project as projects** | On | Makes a site inside a repo, like its `docs/` site or blog, a project of its own |
 
 Click **Scan Folders** to read your folders.
@@ -130,7 +129,7 @@ You can also drop folders from the Finder onto the Folders list. A dropped folde
 
 Each folder shows "Scanning…" while the app reads it. Its row then shows what it found: projects, an Obsidian vault, or files not downloaded from iCloud.
 
-![Settings › Folders. The sidebar lists the panes, with Search at its top. The form shows Watched folders with ~/projects selected, then the projects in it, each marked repo, vault, or site, with a pencil to rename it and an eye with a slash to leave it out, then what's ignored in ~/projects. Advanced and Licence sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
+![Settings › Folders. The sidebar lists the panes, with Search at its top. The pane opens with ‹ › before its title, then a card: "The folders Space Command watches, the projects it finds in them, and what each one ignores. Learn more…". Watched folders, with its line, shows ~/projects selected, then 9 projects in ~/projects, each marked repo, vault, or site, with a pencil to rename it and an eye with a slash to leave it out, then what's ignored in ~/projects. Advanced and Licence and Updates sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
 
 To stop watching a folder:
 
@@ -342,13 +341,19 @@ The buttons are coloured while the panel is in front, and grey while it isn't.
 
 ## Settings
 
-Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the ␣⌘ mark's menu. The sidebar lists its panes, and <kbd>⌘F</kbd> finds a setting by its name or a word for it. Each pane, in the sidebar's order:
+Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the ␣⌘ mark's menu. The sidebar lists its panes, and <kbd>⌘F</kbd> finds a setting by its name or a word for it.
+
+Each pane starts with a card that says what it's for. Its **Learn more…** opens the pane's help page. Under the card, each group of settings has a heading, with a line that explains the group where it needs one.
+
+**‹** and **›**, before the pane's title, go back to the pane or page you saw last, and forward again, as in System Settings. They follow you across the sidebar and search too, and <kbd>⌘[</kbd> and <kbd>⌘]</kbd> do the same. With nowhere to go, they're grey.
+
+Each pane, in the sidebar's order:
 
 ### General
 
 | Setting | Does |
 | --- | --- |
-| **Launch at login** | Opens Space Command when you log in |
+| **Startup › Launch at login** | Opens Space Command when you log in |
 | **Panel › Show or hide the panel** | Sets the panel's keyboard shortcut (see [Set a keyboard shortcut for the panel](#4-set-a-keyboard-shortcut-for-the-panel)) |
 | **Panel › Dock to screen edges** | Docks the panel when you drop it near a screen edge (on by default; see [Window buttons](#window-buttons)) |
 | **Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** |
@@ -362,7 +367,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 
 | Setting | Does |
 | --- | --- |
-| **Appearance** | Picks System, Light, or Dark |
+| **Theme › Appearance** | Picks System, Light, or Dark |
 | **Menu bar and Dock › Menu bar icon** | Picks the ␣⌘ mark's look, or hides it (see [Menu bar or Dock](#menu-bar-or-dock)) |
 | **Menu bar and Dock › Show a dot in the menu bar for `#p0` tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Menu bar and Dock › Show in Dock and app switcher** | Keeps Space Command in the Dock and <kbd>⌘Tab</kbd> (see [Menu bar or Dock](#menu-bar-or-dock)) |
@@ -381,8 +386,8 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 
 | Setting | Does |
 | --- | --- |
-| **Code editor** and **Markdown editor** | The editors files open in (see [Choose your editors](#3-choose-your-editors)) |
-| **Vault Markdown opens in Obsidian** | Opens Markdown in an Obsidian vault in Obsidian, whatever the Markdown editor |
+| **Editors › Code editor** and **Markdown editor** | The editors files open in (see [Choose your editors](#3-choose-your-editors)) |
+| **Editors › Vault Markdown opens in Obsidian** | Opens Markdown in an Obsidian vault in Obsidian, whatever the Markdown editor |
 | **Projects with their own editor** | Gives a project an editor of its own |
 
 ### Integrations
@@ -394,7 +399,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | **Space Command for Claude Code** | Shows whether the Claude Code plugin is installed, and whether an update is available, with **Download…** and a button that copies the Terminal commands (see [Space Command for Claude Code](claude-code.md)) |
 | **Request an Integration…** | Opens a new mail to support@space-command.ca, titled "Integration request", with your version filled in. Nothing is sent until you send it. |
 
-![Settings › Integrations. Space Command for Obsidian reads "Not installed", with Get Plugin…. Space Command for VS Code reads "In VS Code", with Get Extension…. Space Command for Claude Code reads "Not installed", with Copy Install Steps and Download…. Request an Integration… sits under them.](shot:settings-integrations "Settings › Integrations.")
+![Settings › Integrations. Its card reads "Space Command inside Obsidian, VS Code and Claude Code. Each is a download that runs in that app. Learn more…". Under Plugins and extensions, Space Command for Obsidian reads "Not installed", with Get Plugin…. Space Command for VS Code reads "In VS Code · an update is available", with Get Extension…. Space Command for Claude Code reads "Not installed", with Copy Install Steps and Download…. Request an Integration… sits under them.](shot:settings-integrations "Settings › Integrations.")
 
 ### Tasks
 
@@ -408,10 +413,11 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 
 | Setting | Does |
 | --- | --- |
-| **Show posts for sites** | Lists each site's posts on the Posts tab, whatever its system. Off, a site's posts wait until you show it there (on by default; see [Which sites show](posts.md#which-sites-show)) |
-| **Treat sites inside a project as projects** | Makes a site of any kind inside a project a project of its own in the picker (on by default; see [Microsites as projects](posts.md#microsites-as-projects)) |
-| **Never treat these as sites** | Folders that look like sites but aren't, such as test fixtures |
-| **Site settings** | One row per site, with its system and what it sets for itself, such as "Hugo · own Preview". Click a row to open the site's page, with **‹ Sites** to go back. The page names its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**), shows where its new posts go, and sets where Save to Post puts its images. For every system but a blog, it also sets the draft note's field and the site's own Preview command (see [The command](posts.md#the-command)). A blog's page has **Stop Treating as Blog**. Search Settings for a site's name to open its page (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
+| **Posts › Show posts for sites** | Lists each site's posts on the Posts tab, whatever its system. Off, a site's posts wait until you show it there (on by default; see [Which sites show](posts.md#which-sites-show)) |
+| **Preview › Open the site in your browser when Preview starts** | Opens the site once its preview server is up, or the post's page when started from a post (on by default; see [Preview](posts.md#preview)) |
+| **Sites inside projects › Treat sites inside a project as projects** | Makes a site of any kind inside a project a project of its own in the picker (on by default; see [Microsites as projects](posts.md#microsites-as-projects)) |
+| **Sites inside projects › Never treat as sites** | Folders that look like sites but aren't, such as test fixtures. It's folded under the switch above, with its count, and shows only while that switch is on. Click it to see and change the list |
+| **Site settings** | One row per site, with its system and what it sets for itself, such as "Hugo · own Preview". Click a row to open the site's page, and **‹** to go back. The page's card names its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**) and its folder. Under **New posts**, it shows where its new posts go and sets where Save to Post puts its images. For every system but a blog, it also sets the draft note's field and, under **Preview**, the site's own command (see [The command](posts.md#the-command)). A blog's page has **Stop Treating as Blog**. Search Settings for a site's name to open its page (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
 
 ### Clipboard
 
@@ -431,10 +437,10 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | Setting | Does |
 | --- | --- |
 | **Ignored in every folder** | What's skipped in all your folders, such as `node_modules` (see [Leaving folders out](#leaving-folders-out)) |
-| **Honour .gitignore** | Skips what each repo's `.gitignore` leaves out |
+| **Git › Honour .gitignore** | Skips what each repo's `.gitignore` leaves out |
 | **Hidden** | Brings back suggestions and flags you put away (see [Bringing things back](projects.md#bringing-things-back)) |
-| **Read every folder again** | Reads every folder from scratch, with **Read Again**. Your settings and history stay. |
-| **Reset the panel** | Starts the panel over, as on first launch, keeping your folders, your settings, and the focus you set on files and projects |
+| **Start over › Read every folder again** | Reads every folder from scratch, with **Read Again**. Your settings and history stay. |
+| **Start over › Reset the panel** | Starts the panel over, as on first launch, keeping your folders, your settings, and the focus you set on files and projects |
 
 ### Licence and Updates
 

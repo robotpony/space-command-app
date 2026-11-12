@@ -25,7 +25,7 @@ Its dashed card offers **Show Posts** again.
 
 To make a site inside a project, like a repo's `docs/` site or blog, a project of its own, use **Settings › Sites › Treat sites inside a project as projects**. It covers every kind of site: Hugo, Jekyll, Hexo, Eleventy, Astro, and a folder you made a [blog](#markdown-blogs). The new project is named for its place, such as "app/blog". It's on by default; turn it off to keep such sites inside their project.
 
-Sites that are only test fixtures stay inside their project, with their dashed cards. The "Never treat these as sites" list under the switch names their folders. Their files are still read, so their tasks still show; to skip a folder's files, add it to that folder's ignores in **Settings › Folders**. It shows only while the switch is on. By default it holds:
+Sites that are only test fixtures stay inside their project, with their dashed cards. **Never treat as sites**, folded under the switch with its count, names their folders. Click it to open the list. Their files are still read, so their tasks still show; to skip a folder's files, add it to that folder's ignores in **Settings › Folders**. It shows only while the switch is on, and searching Settings for it opens it. By default it holds:
 
 - `exampleSite`, a theme's example site
 - `tests/`, `test/`, `testdata/`, and `fixtures/`
@@ -33,7 +33,7 @@ Sites that are only test fixtures stay inside their project, with their dashed c
 
 Each entry names a folder at any depth inside the project.
 
-To add a folder, click **+** under "Never treat these as sites". To take one off, select it and click **−**.
+To add a folder, open **Never treat as sites** and click **+** under the list. To take one off, select it and click **−**.
 
 To add entries for one folder only, list them in its `.spacecommand.toml`:
 
@@ -365,32 +365,31 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | **Content** | The content folder |
 | **Live** | The live site's address, from `baseURL` or the system's own setting (see [Finding the site](#finding-the-site)). Click it to open it. Not on a Markdown blog. |
 
-**Site settings…**, at the end, opens the site's own page in **Settings › Sites**, with **‹ Sites** above its name to go back to the list. Click the line again to fold the details away.
+**Site settings…**, at the end, opens the site's own page in **Settings › Sites**, where **‹**, before its name, goes back to the list. Click the line again to fold the details away.
 
 ![The crumb-notes.blog site with its details open, under its focus card. Under the site's header, the line "crumb-notes.example · 1 draft · 2026" has folded out Folder, with Show in Finder, Config (hugo.toml), Content (content/), and Live (https://crumb-notes.example/), then Site settings…. Drafts follow.](shot:site-details "A site's details, folded out.")
 
 ### Site settings
 
-**Settings › Sites** starts with the settings every site shares, then lists your sites under **Site settings**, one row each. A row shows the site's name and, under it, its system and what it sets for itself, such as "Hugo · own Preview". A site that sets nothing shows its system alone.
+**Settings › Sites** starts with the settings every site shares, in three groups: **Posts**, **Preview**, and **Sites inside projects**. Then it lists your sites under **Site settings**, one row each. A row shows the site's name and, under it, its system and what it sets for itself, such as "Hugo · own Preview". A site that sets nothing shows its system alone.
 
-Click a row to open the site's own page. **‹ Sites**, above the site's name, goes back to the list, as does clicking **Sites** in the sidebar. To go straight to a site, search Settings for its name (<kbd>⌘F</kbd>) and choose it.
+Click a row to open the site's own page. **‹**, before the site's name, goes back to the list, as does clicking **Sites** in the sidebar. To go straight to a site, search Settings for its name (<kbd>⌘F</kbd>) and choose it.
 
-A site's page has:
+A site's page starts with a card naming its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**) and its folder, such as "Hugo · ~/projects/crumb-notes.blog". Then it has:
 
 | Setting | Does |
 | --- | --- |
-| **System** | What the site is: **Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog** |
-| **New posts** | On a Hugo site, how [new posts](#new-post) are laid out: **Match each section** (the default), **Folders**, or **Single files**. Under it, a summary names only the sections that differ, such as "Single files, except recipes/ (folders)". On Jekyll, Hexo, and Astro, the folder new drafts go in, such as `_drafts/` |
-| **Images** | Where [Save to Post](clipboard.md#saving-an-image-to-a-post) puts the site's images. Blank follows what its posts show, or the system's default, and the note under it says which. `.` is beside the post. |
-| **Recent** | How many of the site's published posts show with **All** picked: three. You can't change it yet. |
-| **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)). Not on a Markdown blog |
-| **Preview** | The site's own command for ▶. Blank runs the system's own server, and the field shows that command (see [The command](#the-command)). Not on a Markdown blog |
+| **New posts › New posts** | On a Hugo site, how [new posts](#new-post) are laid out: **Match each section** (the default), **Folders**, or **Single files**. Under it, a summary names only the sections that differ, such as "Single files, except recipes/ (folders)". On Jekyll, Hexo, and Astro, the folder new drafts go in, such as `_drafts/` |
+| **New posts › Images** | Where [Save to Post](clipboard.md#saving-an-image-to-a-post) puts the site's images. Blank follows what its posts show, or the system's default, and the note under it says which. `.` is beside the post. |
+| **New posts › Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)). Not on a Markdown blog |
+| **Preview › Command** | The site's own command for ▶. Blank runs the system's own server, and the field shows that command (see [The command](#the-command)). Not on a Markdown blog |
+| **Posts › Recent** | How many of the site's published posts show with **All** picked: three. You can't change it yet. |
 
-On Eleventy and on a blog, **New posts** reads "Beside the newest post". A blog's page ends with **Stop Treating as Blog**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
+On Eleventy and on a blog, **New posts** reads "Beside the newest post". A blog's page ends with **Stop Treating as Blog**, under **Posts**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
 
-![Settings › Sites. Under Show posts for sites, Treat sites inside a project as projects, and the folders never treated as sites (exampleSite, tests/, test/, testdata/, fixtures/), Site settings lists five sites, each with its system under its name and a › at its end: crumb-notes.blog (Hugo), sourdough-book/companion (Astro), sourdough-book/site (Jekyll), starter-timer/blog (Hexo), and starter-timer/docs (Eleventy).](shot:settings-sites "Settings › Sites, with a row for each site.")
+![Settings › Sites. Its card reads "Hugo, Jekyll, Hexo, Eleventy and Astro sites, and folders of Markdown posts. Their posts show on the Posts tab, and ▶ previews them. Learn more…". Then Posts holds Show posts for sites; Preview holds Open the site in your browser when Preview starts; Sites inside projects holds Treat sites inside a project as projects, with Never treat as sites folded under it, reading 6 folders. Site settings lists five sites, each with its system under its name and a › at its end: crumb-notes.blog (Hugo), sourdough-book/companion (Astro), sourdough-book/site (Jekyll), starter-timer/blog (Hexo), and starter-timer/docs (Eleventy).](shot:settings-sites "Settings › Sites, with a row for each site.")
 
-![crumb-notes.blog's page in Settings › Sites, with ‹ Sites above its name. System reads Hugo, New posts is set to Match each section with "Single files everywhere" under it, Images is blank with "Blank is the default: /images/<slug>/." under it, Recent reads 3 posts, Draft note reads working_on, and Preview is blank, showing hugo server -D -F --renderToMemory, with "Blank runs Hugo's own server." under it.](shot:settings-site "A site's own page.")
+![crumb-notes.blog's page in Settings › Sites, with ‹ › before its name. Its card reads Hugo · ~/projects/crumb-notes.blog. Under New posts, New posts is set to Match each section with "Single files everywhere" under it, Images is blank, showing /images/<slug>, with "Blank is the default: /images/<slug>/." under it, and Draft note reads working_on. Under Preview, with "Blank runs Hugo's own server." above it, Command is blank, showing hugo server -D -F --renderToMemory. Under Posts, Recent reads 3 posts.](shot:settings-site "A site's own page.")
 
 ## New post
 
