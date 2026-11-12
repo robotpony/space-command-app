@@ -92,7 +92,7 @@ What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only s
 
 ## Phase 21 · Review
 
-- [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; today's work had its own review)
+- [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; planned 2026-11-11 in `docs/design/review.md`)
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
 - [x] Done (squashed): the doc pass on what the app reads (question 6): the privacy page and the teaser's "Nothing leaves your Mac" line cover "Keep copies while the panel is closed" (b1d242e, deploy-2026-10-21-3)
