@@ -132,7 +132,7 @@
       <li><b>At rest:</b> ▶, in Dim.</li>
       <li><b>Click ▶:</b> it turns Sage, and a ▶-shaped pulse repeats quickly. Nothing else in the header moves.</li>
       <li><b>Once the server is up:</b> the site opens in your browser (or the post's page, when you started from a post), and the pulse slows.</li>
-      <li><b>Click ▶ again:</b> the drop opens. Its first line, with the same pulse as a dot, is a plain link to the server, with no port. ▸ folds out the details: the address as plain text you can select, with no Copy, since the link opens it (the user, 2026-11-12); the page it opens when that's a post (114); the command; and "Own command" when the site has its own (115). The buttons read Config · Show Log · Stop: Config opens the site's page in Settings › Sites, in place of the Settings… that sat in the details.</li>
+      <li><b>Click ▶ again:</b> the drop opens. Its first line, with the same pulse as a dot, is a plain link, "Preview server", that opens the site; it doesn't say "running", since the pulse shows it (the user, 2026-11-12). A click on ▶ while it runs opens the drop, never the site (question 108). ▸ folds out the details: the address as plain text you can select, with no Copy, since the link opens it (the user, 2026-11-12); the page it opens when that's a post (114); the command; and "Own command" when the site has its own (115). The buttons read Config · Show Log · Stop: Config opens the site's page in Settings › Sites, in place of the Settings… that sat in the details.</li>
       <li><b>Opening in the browser is a setting</b> (113), in Settings › Sites with the shared settings, on by default: Open the site in your browser when Preview starts. The drop has no checkbox.</li>
       <li><b>Show Log</b> and <b>Stop</b> sit at the right, as text, with Stop last.</li>
     </ol>
@@ -156,7 +156,7 @@ const clear = () => { timers.forEach(clearTimeout); timers = []; };
 const later = (ms, f) => timers.push(setTimeout(() => { f(); paint(); }, ms));
 
 const PLAY = st => `<svg viewBox="0 0 12 12"><path class="echo" d="M3 1.8v8.4L10 6z"/><path class="tri" d="M3 1.8v8.4L10 6z"/></svg>`;
-const LABEL = { stopped:'Start Preview', starting:'Preview is starting', running:'Preview server running', failed:'Preview couldn’t start' };
+const LABEL = { stopped:'Start Preview', starting:'Preview is starting', running:'Preview server', failed:'Preview couldn’t start' };
 const spark = () => `<span class="spark">${[2,5,7,6,9,8,12,14].map((h,i) => `<i class="${i?'':'lo'}" style="height:${h}px"></i>`).join('')}</span>`;
 const topBar = () => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">Today <small>▾</small></span></div>`;
 const list = () => `<div class="list-sec"><div class="mini"><i></i><span>Rework the cart summary<small>TODO.md</small></span></div><div class="mini"><i></i><span>Post about the new menu<small>PLAN.md › Phase 3</small></span></div><div class="mini"><i></i><span>Check the menu page on a phone<small>TODO.md</small></span></div></div>`;
@@ -179,7 +179,7 @@ function dropHTML() {
 ERROR error building site: render: failed to render pages: render of "/" failed: "layouts/index.html:45:18": … partial "method/is.html" not found</pre></div>` : ''}
     ${choices([[s.copied === 'all' ? 'Copied' : 'Copy', 'data-copy="all"'], ['Add as Task', 'data-note="Add as Task opens the edit card with the cause as its text, in the site’s project. Nothing is written until you add it."'], ['Show Log', LOG], ['Try Again', 'data-start']])}</div>`;
   return `<div class="drop" data-indrop>
-    <div class="st">${chev()}<i class="live"></i><a data-open title="Open ${URL}${s.post ? POST : ''}">Preview server running</a></div>
+    <div class="st">${chev()}<i class="live"></i><a data-open title="Open ${URL}${s.post ? POST : ''}">Preview server</a></div>
     ${s.broke ? `<div class="det" style="font-size:12px;color:var(--amber)"><span>The last change didn’t build: <code style="color:var(--amber)">layouts/index.html</code>, line 45. It’s still serving the build before it. <button class="mini-btn" ${LOG}>Show Log</button></span></div>` : ''}
     ${s.fold ? `<div class="det"><code>${URL}</code>${s.post ? `<span>Opens <code>${POST}</code></span>` : ''}<code class="cmd">${CMD}</code><span class="meta">Own command · started at 13:05</span></div>` : ''}
     ${choices(s.broke ? [['Config', 'data-note="Config opens this site’s page in Settings › Sites, where its Preview command is set."'], ['Stop', 'data-stop']] : [['Config', 'data-note="Config opens this site’s page in Settings › Sites, where its Preview command is set."'], ['Show Log', LOG], ['Stop', 'data-stop']])}</div>`;
