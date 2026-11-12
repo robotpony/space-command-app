@@ -1,0 +1,300 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings, System Style</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-11-12). The user, from System Settings' Notifications and Accessibility panes: "1. < > section
+  buttons, versus what we're using. 2. explanations per section. Current sites view could use the system
+  styling. Second to that, the 'never treat as sites' may be an advanced setting? or expandable? Let's discuss
+  and mock before implementing." Draws Settings › Sites as built in 0.164.0, then the same pane in System
+  Settings' style: ‹ › in the title row, a header card with the pane's blurb and Learn more…, and a heading with
+  an explanation above each group. Then three places for Never treat these as sites, and a draft blurb for
+  every pane. The proposed pane is live: click a site, the Never row, ‹ and ›. Questions are numbered from 119.
+  Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1240px; }
+:root { --w-bg:#f6f6f6; --w-group:#ececec; --w-sep:#dcdcdc; --w-text:#1d1d1f; --w-dim:#6e6e73; --w-accent:#2f6f8f; --w-link:#2f6f8f; --w-ctl:#d9d9de; --w-field:#fff; --w-cap:#fff; --old:#b4472c; --new:#1f7a52; --tile:#d8e6ec; --tile-ink:#2f6f8f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --w-bg:#1f1f1f; --w-group:#2c2c2c; --w-sep:#3c3c3c; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-accent:#4f97b8; --w-link:#79b6d2; --w-ctl:#48484a; --w-field:#1a1a1a; --w-cap:#333; --old:#ff8a6b; --new:#5fd39a; --tile:#23404c; --tile-ink:#8cc4dc; } }
+:root[data-theme="dark"] { --w-bg:#1f1f1f; --w-group:#2c2c2c; --w-sep:#3c3c3c; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-accent:#4f97b8; --w-link:#79b6d2; --w-ctl:#48484a; --w-field:#1a1a1a; --w-cap:#333; --old:#ff8a6b; --new:#5fd39a; --tile:#23404c; --tile-ink:#8cc4dc; }
+
+.bar-top { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:12px 0; margin:10px 0 18px; background:var(--page); border-bottom:1px solid var(--rule); font-size:12.5px; color:var(--ink-dim); }
+.btn { font:inherit; font-size:12px; font-weight:600; border:1px solid var(--rule); background:var(--card); color:var(--ink); border-radius:8px; padding:5px 12px; cursor:pointer; }
+.btn.main { background:var(--ink); color:var(--card); border-color:var(--ink); }
+.copied { color:var(--new); font-weight:600; opacity:0; transition:opacity .3s; }
+.copied.on { opacity:1; }
+
+section.part { margin:0 0 40px; }
+section.part > h2 { margin:0 0 6px; }
+section.part > p { margin:0 0 14px; color:var(--ink-dim); font-size:13px; max-width:80ch; }
+.two { display:grid; grid-template-columns:minmax(0, 460px) 1fr; gap:28px; align-items:start; }
+.three { display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:20px 24px; align-items:start; }
+.notes { font-size:13px; color:var(--ink); display:grid; gap:10px; max-width:62ch; }
+.notes p { margin:0; }
+.notes .pro::before { content:"+ "; color:var(--new); font-weight:700; }
+.notes .con::before { content:"− "; color:var(--old); font-weight:700; }
+.notes .pro, .notes .con { color:var(--ink-dim); }
+.k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin:0 0 6px 2px; color:var(--ink-dim); }
+.k.rec { color:var(--new); }
+.cap-note { font-size:12px; color:var(--ink-dim); margin:8px 2px 0; }
+
+/* A Settings pane, drawn at the pane's own size, with the title row above it. */
+.pane { background:var(--w-bg); border-radius:12px; padding:0 14px 14px; display:grid; gap:12px; align-content:start; font:13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color:var(--w-text); height:620px; overflow:auto; box-sizing:border-box; border:1px solid var(--w-sep); }
+.pane.short { height:auto; }
+.tr { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; padding:12px 0 8px; background:var(--w-bg); }
+.tr .t { font-weight:700; font-size:15px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.capsule { display:inline-flex; align-items:center; background:var(--w-cap); border-radius:999px; box-shadow:0 0 0 1px var(--w-sep), 0 1px 3px rgba(0,0,0,.08); flex:none; }
+.capsule button { font:inherit; font-size:15px; line-height:1; border:0; background:none; color:var(--w-text); width:30px; height:26px; cursor:pointer; padding:0; }
+.capsule button + button { border-left:1px solid var(--w-sep); }
+.capsule button:disabled { color:var(--w-dim); opacity:.45; cursor:default; }
+.back-link { color:var(--w-accent); cursor:pointer; font-size:13px; padding:12px 2px 0; }
+.old-t { font-weight:700; font-size:15px; padding:12px 2px 0; }
+
+.hero { display:flex; gap:12px; align-items:flex-start; background:var(--w-group); border-radius:10px; padding:12px 14px; }
+.tile { width:30px; height:30px; border-radius:8px; background:var(--tile); color:var(--tile-ink); display:grid; place-items:center; flex:none; }
+.tile svg { width:18px; height:18px; }
+.hero b { display:block; font-size:13.5px; font-weight:600; }
+.hero span { color:var(--w-dim); font-size:12px; }
+.hero a { color:var(--w-link); text-decoration:none; white-space:nowrap; }
+
+.sec h3 { font-size:13px; font-weight:700; margin:6px 4px 2px; }
+.sec .ex { font-size:11.5px; color:var(--w-dim); margin:0 4px 7px; }
+.grp { background:var(--w-group); border-radius:10px; }
+.row { display:flex; gap:10px; align-items:center; padding:8px 12px; position:relative; }
+.row + .row { border-top:1px solid var(--w-sep); }
+.lab { flex:1; min-width:0; }
+.sub { font-size:11px; color:var(--w-dim); margin-top:2px; }
+.val { color:var(--w-dim); flex:none; }
+.mono { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:11.5px; }
+.tg { display:inline-block; width:28px; height:16px; border-radius:8px; background:var(--w-ctl); position:relative; flex:none; }
+.tg::after { content:""; position:absolute; left:2px; top:2px; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 1px rgba(0,0,0,.3); }
+.tg.on { background:var(--w-accent); }
+.tg.on::after { left:auto; right:2px; }
+.pick { display:inline-flex; gap:6px; align-items:center; font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 6px 2px 8px; flex:none; }
+.pick::after { content:"⌃"; transform:rotate(180deg); font-size:9px; opacity:.6; }
+.fld { font-size:11.5px; background:var(--w-field); border:1px solid var(--w-sep); border-radius:5px; padding:2px 7px; flex:none; min-width:110px; text-align:right; }
+.fld.ph { color:var(--w-dim); }
+.chev { color:var(--w-dim); flex:none; font-size:14px; }
+.row.link { cursor:pointer; }
+.row.link:hover { background:color-mix(in srgb, var(--w-accent) 8%, transparent); }
+.grp .row.link:first-child { border-radius:10px 10px 0 0; }
+.grp .row.link:last-child { border-radius:0 0 10px 10px; }
+.grp .row.link:only-child { border-radius:10px; }
+.pm { display:flex; gap:2px; padding:6px 4px 0; }
+.pm span { width:24px; height:20px; display:grid; place-items:center; border-radius:5px; background:var(--w-group); color:var(--w-dim); font-size:13px; }
+.foot { padding:4px 4px 0; font-size:11px; color:var(--w-dim); }
+.disc { color:var(--w-dim); width:10px; flex:none; transition:transform .15s; font-size:9px; }
+.fold.open .disc { transform:rotate(90deg); }
+.fold .body { display:none; }
+.fold.open .body { display:block; }
+.moved { outline:2px dashed color-mix(in srgb, var(--new) 55%, transparent); outline-offset:3px; border-radius:10px; }
+
+/* The blurbs table. */
+.blurbs { display:grid; gap:8px; max-width:900px; }
+.blurbs .hero { background:var(--card); border:1px solid var(--rule); }
+.blurbs .hero b { color:var(--ink); }
+.blurbs .hero span { color:var(--ink-dim); }
+
+/* The questions. */
+.qs { display:grid; gap:8px; margin-top:16px; max-width:900px; }
+.q { display:grid; grid-template-columns:30px 1fr auto; gap:10px; align-items:center; padding:9px 12px; background:var(--card); border:1px solid var(--rule); border-radius:10px; font-size:13.5px; color:var(--ink); }
+.q .n { font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.q .why { display:block; font-size:12px; color:var(--ink-dim); margin-top:2px; }
+.q .opts { display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end; }
+.q .opts button { font:inherit; font-size:12px; border:1px solid var(--rule); background:none; color:var(--ink-dim); border-radius:6px; padding:3px 9px; cursor:pointer; }
+.q .opts button[aria-pressed="true"] { background:var(--ink); color:var(--card); border-color:var(--ink); }
+@media (max-width:860px) { .two { grid-template-columns:1fr; } .q { grid-template-columns:30px 1fr; } .q .opts { grid-column:2; justify-content:flex-start; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Settings, System Style</h1>
+    <p class="lede">Round 1. System Settings heads each pane with ‹ › and a card that says what the pane is for, then gives each group a heading with a sentence of explanation above it. Ours has a Sage "‹ Sites" link on a site's page and notes under some groups. Below: Sites as built, Sites in System Settings' style (live), three places for Never treat these as sites, and a draft blurb for every pane.</p>
+  </header>
+
+  <div class="bar-top">
+    <span>Recommended: <b style="color:var(--ink)">‹ › on every pane, a header card and section explanations everywhere, and Never as a row that opens its own page</b></span>
+    <span style="margin-left:auto" class="copied" id="copied">Copied</span>
+    <button class="btn main" id="copy">Copy Answers</button>
+  </div>
+
+  <section class="part">
+    <h2>Side by side</h2>
+    <p>Left, Settings › Sites as built in 0.164.0. Right, the same settings in System Settings' style. On the right, click a site or the Never row, then use ‹ and ›.</p>
+    <div class="two" style="grid-template-columns:repeat(auto-fill, minmax(380px, 1fr))">
+      <div><div class="k">Now (0.164.0)</div><div class="pane" id="now"></div></div>
+      <div><div class="k rec">Proposed</div><div class="pane" id="pro"></div></div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>1 · Back and forward</h2>
+    <p>System Settings puts ‹ › before every pane's title, and they work like a browser's: back to where you were, across the sidebar too. Ours has "‹ Sites" in Sage above a site's name, and nothing anywhere else.</p>
+    <div class="three">
+      <div><div class="k rec">A · ‹ › on every pane, as history</div><div class="pane short"><div class="tr"><span class="capsule"><button>‹</button><button disabled>›</button></span><span class="t">w42</span></div></div>
+        <p class="cap-note">Back goes to the last pane or page you saw, Sites or General alike; › goes forward again. Both are grey with nowhere to go. ⌘[ and ⌘] work too, as in System Settings.</p></div>
+      <div><div class="k">B · ‹ › only on a page inside a pane</div><div class="pane short"><div class="tr"><span class="capsule"><button>‹</button><button disabled>›</button></span><span class="t">w42</span></div></div>
+        <p class="cap-note">Shown on a site's page and the Never page; a pane chosen from the sidebar has none, so its title sits where ‹ › would be. Simpler, but the title moves.</p></div>
+      <div><div class="k">C · Keep "‹ Sites"</div><div class="pane short"><div class="back-link">‹ Sites</div><div class="old-t" style="padding-top:2px">w42</div></div>
+        <p class="cap-note">As built. It says where back goes, but it's a link rather than a control, and it's the only one of its kind.</p></div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>2 · Explanations</h2>
+    <p>Two pieces, as on the right above. A header card: the pane's sidebar icon and name, a sentence or two on what it's for, and Learn more…, which opens that pane's help topic on space-command.ca. Then a heading over each group, with a line under it when the group needs one. The notes that sit under a group today ("A site inside a project…", "Their files are still read…") move up to be that line. A row's own note stays under its label.</p>
+    <div class="notes">
+      <p class="pro">Each pane says what it's for before you've read a setting.</p>
+      <p class="pro">The explanation comes before the choice rather than after it.</p>
+      <p class="con">About 70 pt more at the top of each pane. On short panes it's free; on Folders and Tasks it pushes the list down.</p>
+      <p>Learn more… points to the help page that covers the pane. Advanced and Licence and Updates have no topic of their own yet, so theirs would point to the setup page.</p>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>3 · Never treat these as sites</h2>
+    <p>Five patterns you set once and rarely look at again, taking up a third of the pane. Three places it could go, each drawn with the rest of the pane folded away. The dashed outline marks where it lands.</p>
+    <div class="three">
+      <div><div class="k rec">A · A row that opens its own page</div><div class="pane short" id="na"></div>
+        <p class="cap-note">One row under Treat sites inside a project as projects, with its count and a ›. Its page has the list, + and −, and the explanation. Same pattern as a site's page, so it costs nothing new once ‹ › is in.</p></div>
+      <div><div class="k">B · Move it to Advanced</div><div class="pane short" id="nb"></div>
+        <p class="cap-note">Beside Ignored in every folder, which it's often confused with. Out of Sites entirely, but it belongs to sites, and it's found there only by search.</p></div>
+      <div><div class="k">C · Fold it in place</div><div class="pane short" id="nc"></div>
+        <p class="cap-note">A disclosure row, folded by default. Short and in place, but a fold in a form is the one control here that System Settings doesn't use for this.</p></div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>4 · A blurb for every pane</h2>
+    <p>Drafts for the header card. Each says what the pane is for in a sentence or two, with the help topic its Learn more… opens.</p>
+    <div class="blurbs" id="blurbs"></div>
+  </section>
+
+  <section class="part">
+    <h2>Questions</h2>
+    <p>Pick an answer for each; Copy Answers gives a numbered list.</p>
+    <div class="qs" id="qs"></div>
+  </section>
+</div>
+
+<script>
+const ICON = {
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>',
+  half:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 14l5-5M11 9h4v4"/></svg>',
+  plug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h6v8H4zM10 10h4M14 7h6v10h-6z"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="8" r="2"/><circle cx="6" cy="16" r="2"/><path d="M11 8h8M11 16h8"/></svg>',
+  clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5h6v3H9z"/></svg>',
+  slider:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.8" fill="currentColor"/><circle cx="15" cy="12" r="1.8" fill="currentColor"/><circle cx="8" cy="17" r="1.8" fill="currentColor"/></svg>',
+  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="7.5" r="4"/><path d="M12 11.5V21M12 17h3M12 20h2"/></svg>',
+};
+const SITES = [
+  { name:'b❤2c', sys:'Hugo', set:'' },
+  { name:'brucealderson.ca', sys:'Hugo', set:'' },
+  { name:'scorekeep/site', sys:'Hugo', set:'' },
+  { name:'w42', sys:'Hugo', set:'own Preview', prev:'hugo server -D -F --config hugo.toml,tools/hugo.preview.toml' },
+];
+const NEVER = ['exampleSite', 'tests/', 'test/', 'testdata/', 'fixtures/'];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const tg = on => `<span class="tg ${on ? 'on' : ''}"></span>`;
+const row = (lab, sub, ctl) => `<div class="row"><div class="lab">${lab}${sub ? `<div class="sub">${sub}</div>` : ''}</div>${ctl}</div>`;
+const hero = (icon, name, text, topic) => `<div class="hero"><span class="tile">${ICON[icon]}</span><div><b>${name}</b><span>${text} <a href="#" onclick="return false">Learn more…</a></span></div></div>`;
+const sec = (h, ex, body, extra = '') => `<div class="sec ${extra}">${h ? `<h3>${h}</h3>` : ''}${ex ? `<div class="ex">${ex}</div>` : ''}${body}</div>`;
+const siteRow = (s, i) => `<div class="row link" data-site="${i}"><div class="lab">${esc(s.name)}<div class="sub">${[s.sys, s.set].filter(Boolean).join(' · ')}</div></div><span class="chev">›</span></div>`;
+const neverRow = () => `<div class="row link" data-never><div class="lab">Never treat as sites</div><span class="val">${NEVER.length} folders</span><span class="chev">›</span></div>`;
+const neverList = () => `<div class="grp">${NEVER.map(n => `<div class="row mono">${n}</div>`).join('')}</div><div class="pm"><span>+</span><span>−</span></div>`;
+const NEVER_EX = 'A folder by one of these names is never a site, like a theme’s exampleSite or a tool’s test fixtures. Its files are still read; to skip them, add it to a folder’s ignores in Folders.';
+const SITES_BLURB = 'Hugo, Jekyll, Hexo, Eleventy and Astro sites, and folders of Markdown posts. Their posts show on the Posts tab, and ▶ previews them.';
+
+// Now, as built.
+document.getElementById('now').innerHTML = `<div class="old-t">Sites</div>
+  <div class="grp">${row('Show posts for sites', 'Off, a site’s posts wait until you show them from the Posts tab.', tg(true))}${row('Open the site in your browser when Preview starts', 'Started from a post, its page opens.', tg(true))}</div>
+  <div><div class="grp">${row('Treat sites inside a project as projects', '', tg(true))}</div>
+    <div class="foot">A site inside a project, like a docs/ site or a blog, is a project of its own in the picker, rather than a suggestion. Any kind counts: Hugo, Jekyll, Hexo, Eleventy, Astro, or a Markdown blog.</div></div>
+  <div class="sec"><h3>Never treat these as sites</h3>${neverList()}<div class="foot">Their files are still read. To skip them, add them to a folder’s ignores in Folders.</div></div>
+  <div class="sec"><h3>Site settings</h3><div class="grp">${SITES.map((s, i) => `<div class="row"><div class="lab">${esc(s.name)}<div class="sub">${[s.sys, s.set].filter(Boolean).join(' · ')}</div></div><span class="chev">›</span></div>`).join('')}</div><div class="foot">Each site’s own settings: new posts, images, Preview.</div></div>`;
+
+// Proposed, live, with history.
+const pro = document.getElementById('pro');
+const hist = [{ v:'sites' }]; let at = 0;
+function go(v) { hist.splice(at + 1); hist.push(v); at = hist.length - 1; draw(); }
+function draw() {
+  const v = hist[at];
+  const cap = `<span class="capsule"><button data-nav="-1" ${at ? '' : 'disabled'} title="Back">‹</button><button data-nav="1" ${at < hist.length - 1 ? '' : 'disabled'} title="Forward">›</button></span>`;
+  if (v.v === 'sites') {
+    pro.innerHTML = `<div class="tr">${cap}<span class="t">Sites</span></div>
+      ${hero('globe', 'Sites', SITES_BLURB, 'posts')}
+      ${sec('Posts', '', `<div class="grp">${row('Show posts for sites', 'Off, a site’s posts wait until you show them from the Posts tab.', tg(true))}</div>`)}
+      ${sec('Preview', '▶ runs the site’s own server, so you see a post as it will look.', `<div class="grp">${row('Open the site in your browser when Preview starts', 'Started from a post, its page opens.', tg(true))}</div>`)}
+      ${sec('Sites inside projects', 'A site inside a project, like a docs/ site or a blog, can be a project of its own in the picker rather than a suggestion. Any kind counts.', `<div class="grp">${row('Treat sites inside a project as projects', '', tg(true))}${neverRow()}</div>`)}
+      ${sec('Site settings', 'Each site’s new posts, images, draft note and Preview command.', `<div class="grp">${SITES.map(siteRow).join('')}</div>`)}`;
+  } else if (v.v === 'never') {
+    pro.innerHTML = `<div class="tr">${cap}<span class="t">Never treat as sites</span></div>
+      ${sec('', NEVER_EX, neverList())}`;
+  } else {
+    const s = SITES[v.i];
+    pro.innerHTML = `<div class="tr">${cap}<span class="t">${esc(s.name)}</span></div>
+      <div class="hero"><span class="tile">${ICON.globe}</span><div><b>${esc(s.name)}</b><span>${s.sys} · ~/projects/sites/${esc(s.name)}</span></div></div>
+      ${sec('New posts', 'Where a new post goes, and how it’s made.', `<div class="grp">${row('New posts', 'Match each section', '<span class="pick">Match each section</span>')}${row('Images', 'Blank is /images/&lt;slug&gt;/', '<span class="fld ph mono">/images/&lt;slug&gt;</span>')}${row('Draft note', '', '<span class="fld ph mono">working_on</span>')}</div>`)}
+      ${sec('Preview', 'The command ▶ runs, in the site’s folder. Blank runs the site’s own server.', `<div class="grp">${row('Command', '', `<span class="fld mono ${s.prev ? '' : 'ph'}">${esc(s.prev ? 'hugo server -D -F --config …' : 'hugo server …')}</span>`)}</div>`)}`;
+  }
+}
+pro.addEventListener('click', e => {
+  const n = e.target.closest('[data-nav]'); if (n && !n.disabled) { at += +n.dataset.nav; draw(); return; }
+  const s = e.target.closest('[data-site]'); if (s) { go({ v:'site', i:+s.dataset.site }); return; }
+  if (e.target.closest('[data-never]')) go({ v:'never' });
+});
+draw();
+
+// Never: three places.
+const sitesTop = `${hero('globe', 'Sites', SITES_BLURB, 'posts')}`;
+document.getElementById('na').innerHTML = `<div class="tr"><span class="capsule"><button disabled>‹</button><button disabled>›</button></span><span class="t">Sites</span></div>${sitesTop}
+  ${sec('Sites inside projects', 'A site inside a project can be a project of its own in the picker.', `<div class="grp">${row('Treat sites inside a project as projects', '', tg(true))}<div class="moved" style="outline-offset:-2px">${neverRow()}</div></div>`)}`;
+document.getElementById('nb').innerHTML = `<div class="tr"><span class="capsule"><button disabled>‹</button><button disabled>›</button></span><span class="t">Advanced</span></div>
+  ${sec('Ignored in every folder', 'Never read, in any granted folder.', `<div class="grp"><div class="row mono">.*</div><div class="row mono">node_modules</div><div class="row mono">.build</div></div>`)}
+  <div class="moved">${sec('Never treat as sites', NEVER_EX, `<div class="grp">${NEVER.slice(0, 3).map(n => `<div class="row mono">${n}</div>`).join('')}<div class="row" style="color:var(--w-dim)">and 2 more</div></div>`)}</div>`;
+document.getElementById('nc').innerHTML = `<div class="tr"><span class="capsule"><button disabled>‹</button><button disabled>›</button></span><span class="t">Sites</span></div>${sitesTop}
+  ${sec('Sites inside projects', 'A site inside a project can be a project of its own in the picker.', `<div class="grp">${row('Treat sites inside a project as projects', '', tg(true))}<div class="fold moved" id="fold" style="outline-offset:-2px"><div class="row link"><span class="disc">▶</span><div class="lab">Never treat as sites</div><span class="val">${NEVER.length} folders</span></div><div class="body" style="padding:0 12px 10px 34px">${NEVER.map(n => `<div class="mono" style="padding:3px 0">${n}</div>`).join('')}</div></div></div>`)}`;
+document.getElementById('fold').addEventListener('click', e => { if (e.target.closest('.row')) e.currentTarget.classList.toggle('open'); });
+
+// Blurbs.
+const BLURBS = [
+  ['gear', 'General', 'How the panel shows, where it sits, and which projects Today brings forward.', 'setup'],
+  ['half', 'Appearance', 'Light or dark, the menu bar icon and its dot, and how dates read.', 'setup'],
+  ['folder', 'Folders', 'The folders Space Command watches, the projects it finds in them, and what each one ignores.', 'projects'],
+  ['open', 'Open In', 'The editor a click opens, for every file or for one project.', 'setup'],
+  ['plug', 'Integrations', 'Space Command inside Obsidian, VS Code and Claude Code. Each is a download that runs in that app.', 'obsidian, vscode, claude-code'],
+  ['list', 'Tasks', 'Which files hold tasks, where new ones go, and when finished ones leave Today.', 'tasks'],
+  ['globe', 'Sites', SITES_BLURB, 'posts'],
+  ['clip', 'Clipboard', 'What the Clipboard tab keeps, and the clean-ups it offers for each copy.', 'clipboard'],
+  ['slider', 'Advanced', 'What’s ignored in every folder, what you’ve hidden, and starting over.', 'setup'],
+  ['key', 'Licence and Updates', 'Your licence, and how Space Command keeps itself up to date.', 'setup'],
+];
+document.getElementById('blurbs').innerHTML = BLURBS.map(([i, n, t, h]) => `<div class="hero"><span class="tile">${ICON[i]}</span><div><b>${n}</b><span>${t} <a href="#" onclick="return false">Learn more…</a> <span style="font-size:11px">→ ${h}</span></span></div></div>`).join('');
+
+// Questions.
+const QS = [
+  [119, 'Back and forward: which?', 'A is System Settings’ way: ‹ › on every pane, as history, with ⌘[ and ⌘].', ['A', 'B', 'C']],
+  [120, 'A header card with a blurb and Learn more… on every pane?', 'Section 4 has the drafts. “Some” means only the panes that need explaining.', ['Every pane', 'Some', 'No']],
+  [121, 'A heading with an explanation above each group, the notes under groups moving up?', 'A row’s own note stays under its label.', ['Yes', 'No']],
+  [122, 'Where does Never treat as sites go?', 'A is a row with its count that opens its own page.', ['A', 'B', 'C', 'Keep']],
+  [123, 'Are the blurbs in section 4 right as drafted?', 'Or say which to change.', ['Yes', 'Changes']],
+  [124, 'Send it to the coder once decided?', 'A minor: ‹ › and the header cards are new to every pane.', ['Yes', 'Not yet']],
+];
+const ans = {};
+try { Object.assign(ans, JSON.parse(localStorage.getItem('settings-system-style') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('settings-system-style', JSON.stringify(ans)); } catch (e) {} };
+function drawQ() {
+  document.getElementById('qs').innerHTML = QS.map(([n, t, w, o]) => `<div class="q"><span class="n">${n}</span><span>${t}<span class="why">${w}</span></span><span class="opts">${o.map(x => `<button data-n="${n}" data-v="${x}" aria-pressed="${ans[n] === x}">${x}</button>`).join('')}</span></div>`).join('');
+}
+document.getElementById('qs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; ans[n] = ans[n] === b.dataset.v ? undefined : b.dataset.v; if (!ans[n]) delete ans[n]; save(); drawQ(); });
+drawQ();
+document.getElementById('copy').onclick = async () => {
+  const text = '␣⌘ Copy · in warped-space-command\nSettings, System Style answers\n' + QS.map(([n]) => `${n}. ${ans[n] || '—'}`).join('\n');
+  try { await navigator.clipboard.writeText(text); const c = document.getElementById('copied'); c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 1500); } catch (e) {}
+};
+</script>
