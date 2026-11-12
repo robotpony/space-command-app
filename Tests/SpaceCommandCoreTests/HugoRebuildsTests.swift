@@ -69,5 +69,9 @@ import Testing
         let fixture = HugoServer.problems(in: #"ERROR Rebuild failed: process: "layouts/index.html:45:18": parse of template failed unexpected "<" in operand"#,
                                           folder: "/Users/someone/site")
         #expect(fixture.last?.place == "layouts/index.html, line 45")
+        // `--preview-state failed`'s, the same.
+        let failed = HugoServer.problems(in: #"ERROR error building site: render: [en v1.0.0 guest] failed to render pages: render of "/" failed: "layouts/index.html:45:18": execute of template failed: template: index.html:45:18: executing "main" at <partial "method/is.html" .>: error calling partial: partial "method/is.html" not found"#,
+                                         folder: "/tmp/site")
+        #expect(failed.last?.place == "layouts/index.html, line 45")
     }
 }

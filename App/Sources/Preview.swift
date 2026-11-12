@@ -79,7 +79,7 @@ final class HugoPreview {
     private static let sampleError = """
     hugo v0.163.0+extended+withdeploy darwin/arm64 BuildDate=2026-06-08T14:13:03Z VendorInfo=Homebrew
     ERROR deprecated: kind in front matter was deprecated in Hugo v0.144.0 and subsequently removed.
-    ERROR error building site: render: [en v1.0.0 guest] failed to render pages: render of "/" failed: "/tmp/site/layouts/index.html:45:18": execute of template failed: template: index.html:45:18: executing "main" at <partial "method/is.html" .>: error calling partial: partial "method/is.html" not found
+    ERROR error building site: render: [en v1.0.0 guest] failed to render pages: render of "/" failed: "layouts/index.html:45:18": execute of template failed: template: index.html:45:18: executing "main" at <partial "method/is.html" .>: error calling partial: partial "method/is.html" not found
     """
 
     private static func sample(hints: [HugoReport.Hint] = []) -> HugoReport {
