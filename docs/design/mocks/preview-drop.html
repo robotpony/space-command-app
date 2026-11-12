@@ -1,0 +1,251 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview drop</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The user, 2026-11-12, from a screenshot of b❤2c's group running Preview on :1317:
+  starting Preview grows the header to show the port. Instead only the icon changes,
+  the details go in a drop, and the site opens in the browser by itself once it's up.
+  Round 2 (same day): the drop looks like an app card (left-aligned, ▸ folds the URL and
+  command, text buttons trailing as ChoiceRow draws them); the status line is a plain link
+  with a pulsing dot; the panel keeps ▶, with a ▶-shaped pulse. Questions 112–117.
+  The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; margin:20px 0 24px; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.ctl-lbl { font-size:11px; color:var(--ink-dim); margin-right:6px; }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:16px; flex-basis:100%; }
+.board { flex-wrap:wrap; }
+.board figure { max-width:400px; flex:1 1 360px; }
+.board figcaption { min-height:38px; }
+.board figcaption b { color:var(--ink); }
+.sc { position:relative; min-height:420px; }
+
+/* A group's header on Today, as in the screenshot. */
+.grp-top { display:flex; align-items:center; gap:6px; padding:9px 8px 6px 12px; }
+.grp-top .dot { width:7px; height:7px; border-radius:50%; background:var(--moss); flex:none; }
+.grp-top .name { font-weight:600; }
+.grp-top .age { font-size:11px; color:var(--faint); margin-left:4px; }
+.grp-top .spark { margin-left:auto; display:flex; align-items:flex-end; gap:2px; height:14px; margin-right:4px; }
+.grp-top .spark i { width:3px; background:var(--moss); border-radius:1px; }
+.grp-top .spark i.lo { background:var(--faint); }
+.grp-top .plus { width:24px; height:24px; display:grid; place-items:center; color:var(--dim); font-size:17px; line-height:1; padding:0; }
+
+/* ▶ stays ▶. While it runs, a ▶-shaped echo grows out of it and fades. */
+.pp { width:24px; height:24px; border-radius:6px; display:grid; place-items:center; padding:0; color:var(--dim); position:relative; }
+.pp:hover, .pp[aria-expanded="true"] { background:var(--overlay); }
+.pp svg { grid-area:1/1; width:12px; height:12px; overflow:visible; }
+.pp .tri { fill:currentColor; }
+.pp .echo { fill:none; stroke:var(--sage); stroke-width:1.2; transform-origin:45% 50%; transform-box:fill-box; opacity:0; }
+.pp[data-st="running"], .pp[data-st="starting"] { color:var(--sage); }
+.pp[data-st="running"] .echo { animation:echo 2s ease-out infinite; }
+.pp[data-st="starting"] .echo { animation:echo .8s ease-out infinite; }
+.pp[data-st="failed"] { color:var(--terracotta); }
+@keyframes echo { 0% { transform:scale(1); opacity:.75; } 100% { transform:scale(2.1); opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .pp .echo { animation:none !important; opacity:.3; transform:scale(1.5); } }
+
+/* Today's deck, for the left panel. */
+.now-port { display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px; color:var(--sage); }
+.now-port i { width:7px; height:7px; border-radius:50%; background:var(--sage); box-shadow:0 0 0 3px color-mix(in srgb, var(--sage) 25%, transparent); }
+.stopbox { width:24px; height:24px; display:grid; place-items:center; color:var(--dim); }
+.stopbox b { width:10px; height:10px; border-radius:2px; background:currentColor; }
+
+/* The drop: a raised card, left-aligned, as the app draws one. */
+.drop { position:absolute; z-index:4; left:22px; right:12px; top:86px; padding:11px 12px 10px; border-radius:11px; background:var(--raised); border:1px solid var(--raised-edge); box-shadow:var(--raised-shadow), 0 14px 34px rgba(0,0,0,.22); font-size:13px; display:grid; gap:7px; justify-items:stretch; text-align:left; grid-template-columns:minmax(0,1fr); }
+.drop > * { justify-self:stretch; width:auto; }
+.drop::before { content:""; position:absolute; top:-6px; right:44px; width:10px; height:10px; background:var(--raised); border:1px solid var(--raised-edge); border-right:0; border-bottom:0; transform:rotate(45deg); }
+.st { display:flex; align-items:center; gap:6px; min-width:0; }
+.st .chev { width:12px; flex:none; color:var(--dim); font-size:11px; padding:0; transition:transform .12s; text-align:center; }
+.st .chev[aria-expanded="true"] { transform:rotate(90deg); }
+.st .live { width:7px; height:7px; border-radius:50%; background:var(--sage); flex:none; position:relative; margin:0 3px; }
+.st .live::after { content:""; position:absolute; inset:-5px; border-radius:50%; border:1.5px solid var(--sage); animation:ring 2s ease-out infinite; }
+.st .live.fast::after { animation-duration:.8s; }
+.st .live.bad { background:var(--terracotta); }
+.st .live.bad::after { display:none; }
+@keyframes ring { 0% { transform:scale(.4); opacity:.8; } 100% { transform:scale(1.3); opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .st .live::after { animation:none; opacity:.25; } }
+.st a { color:var(--sage); text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb, var(--sage) 45%, transparent); cursor:pointer; }
+.st a:hover { text-decoration-color:var(--sage); }
+.st .port { font-family:var(--mono); font-size:12px; color:var(--dim); }
+.st .says { color:var(--text); }
+.st .says.bad { color:var(--terracotta); }
+.det { display:grid; gap:4px; padding-left:37px; font-size:11px; color:var(--dim); }
+.det .drow { display:flex; align-items:baseline; gap:8px; }
+.det code { font-family:var(--mono); font-size:11px; color:var(--text); overflow-wrap:anywhere; user-select:text; }
+.det .cmd { color:var(--faint); }
+.det .mini-btn { font-size:11px; color:var(--sage); padding:0; flex:none; }
+.det .meta { color:var(--faint); font-variant-numeric:tabular-nums; }
+.det .err { display:grid; gap:1px; }
+.det .err b { font-weight:500; }
+.det .err span { color:var(--text); font-size:12px; }
+.det .hint { display:grid; gap:4px; padding:7px 8px; border-radius:8px; background:var(--overlay); color:var(--text); font-size:12px; }
+.det pre { margin:0; padding:7px 8px; border-radius:8px; background:var(--overlay); font-family:var(--mono); font-size:10.5px; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; max-height:110px; overflow:auto; color:var(--dim); }
+.chk { display:flex; align-items:center; gap:8px; padding-left:18px; font-size:12px; color:var(--dim); cursor:pointer; user-select:none; }
+.chk i { width:13px; height:13px; box-sizing:border-box; border-radius:4px; border:1.5px solid var(--faint); display:grid; place-items:center; font-style:normal; font-size:9px; line-height:1; color:var(--base); }
+.chk[aria-checked="true"] i { background:var(--sage); border-color:var(--sage); }
+/* Text buttons, trailing, the primary last in Sage (ChoiceRow). */
+.choices { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:4px 14px; margin-top:2px; }
+.choices button { padding:0; min-height:20px; font-size:12px; font-weight:500; color:var(--dim); }
+.choices button:last-child { color:var(--sage); }
+.choices button:hover { color:var(--text); }
+.choices button:last-child:hover { color:var(--sage); text-decoration:underline; text-underline-offset:3px; }
+
+.toast { position:absolute; left:12px; right:12px; bottom:10px; z-index:3; padding:7px 10px; border-radius:9px; background:var(--overlay); color:var(--dim); font-size:11.5px; }
+
+.list-sec { padding:2px 12px 8px; }
+.mini { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:5px 4px; font-size:13px; }
+.mini i { width:13px; height:13px; margin-top:2px; border-radius:4px; border:1.5px solid var(--faint); box-sizing:border-box; }
+.mini small { display:block; font-size:11px; color:var(--faint); }
+
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); margin-top:36px; }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Preview drop</h1>
+    <p class="lede">Round 3 (decided, the user, 2026-11-12, questions 112–117): no port on the first line, the browser setting moves to Settings, an error while running clears itself, a failed start opens the drop the first time. Round 2. The drop is drawn like an app card: left-aligned, with ▸ to fold out the address and command, and text buttons on the right. Its first line says the server is running and links to it. In the panel, ▶ stays ▶, and while the server runs a ▶-shaped pulse grows out of it.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <span><span class="ctl-lbl">Jump to</span><span class="seg" id="jump"><button aria-pressed="false" data-v="starting">Starting</button><button aria-pressed="true" data-v="running">Running</button><button aria-pressed="false" data-v="failed">Couldn’t start</button><button aria-pressed="false" data-v="post">From a post</button><button aria-pressed="false" data-v="broke">Error while running</button></span></span>
+    <button class="act" id="fix">Fix the error</button>
+    <button class="act" id="fail">Make the next start fail</button>
+    <label class="ctl-lbl" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="auto" checked>Setting: open the site when Preview starts</label>
+    <button class="act" id="reset">Reset to ▶</button>
+    <span class="log" id="log" aria-live="polite"></span>
+  </div>
+  <div class="board" id="board"></div>
+
+  <section class="notes">
+    <h2>How it goes</h2>
+    <ol>
+      <li><b>At rest:</b> ▶, in Dim.</li>
+      <li><b>Click ▶:</b> it turns Sage, and a ▶-shaped pulse repeats quickly. Nothing else in the header moves.</li>
+      <li><b>Once the server is up:</b> the site opens in your browser (or the post's page, when you started from a post), and the pulse slows.</li>
+      <li><b>Click ▶ again:</b> the drop opens. Its first line, with the same pulse as a dot, is a plain link to the server, with no port. ▸ folds out the details: the address with Copy, the page it opens when that's a post (114), the command, and "Own command" with Settings… when the site has its own (115).</li>
+      <li><b>Opening in the browser is a setting</b> (113), in Settings › Sites with the shared settings, on by default: Open the site in your browser when Preview starts. The drop has no checkbox.</li>
+      <li><b>Show Log</b> and <b>Stop</b> sit at the right, as text, with Stop last.</li>
+    </ol>
+    <h2 style="margin-top:20px">Errors</h2>
+    <ul>
+      <li><b>Couldn’t start:</b> ▶ turns Terracotta, with no pulse. The drop’s first line names the cause, as the card’s line does today. ▸ folds out what the error popover shows: the hint, each error with its place, and Full error. Copy, Add as Task, Show Log, and Try Again sit at the right. The popover from <code>preview-errors.html</code> folds into this card, so the header loses its error line.</li>
+      <li><b>Error while running:</b> <code>hugo</code> keeps serving the last good build when a later edit breaks it, and today that’s only in the log. Here ▶ stays Sage and keeps pulsing, with an Amber dot at its corner. The drop's first line still links to the server, and under it the error is named, with Show Log (112). Once a later change builds, the line and the dot go by themselves: nothing to dismiss.</li>
+      <li><b>A failed start opens the drop by itself the first time</b> (116), since you just pressed ▶ and are waiting. After that, the Terracotta ▶ is enough.</li>
+      <li><b>One control everywhere ▶ shows</b> (117): Posts' site headers, the site groups on Today and All tasks, the project card's folded line, and the focus card.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const URL = 'http://127.0.0.1:1313/';
+const POST = 'posts/menu-for-winter/';
+const CMD = 'hugo server -D -F --renderToMemory --port 1313';
+const S0 = () => ({ st:'stopped', drop:false, fold:false, auto:true, copied:'', toast:'', log:'', broke:false, post:false, failNext:false, failedOnce:false });
+let s = S0(), look = 'light', timers = [];
+const clear = () => { timers.forEach(clearTimeout); timers = []; };
+const later = (ms, f) => timers.push(setTimeout(() => { f(); paint(); }, ms));
+
+const PLAY = st => `<svg viewBox="0 0 12 12"><path class="echo" d="M3 1.8v8.4L10 6z"/><path class="tri" d="M3 1.8v8.4L10 6z"/></svg>`;
+const LABEL = { stopped:'Start Preview', starting:'Preview is starting', running:'Preview server running', failed:'Preview couldn’t start' };
+const spark = () => `<span class="spark">${[2,5,7,6,9,8,12,14].map((h,i) => `<i class="${i?'':'lo'}" style="height:${h}px"></i>`).join('')}</span>`;
+const topBar = () => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">Today <small>▾</small></span></div>`;
+const list = () => `<div class="list-sec"><div class="mini"><i></i><span>Rework the cart summary<small>TODO.md</small></span></div><div class="mini"><i></i><span>Post about the new menu<small>PLAN.md › Phase 3</small></span></div><div class="mini"><i></i><span>Check the menu page on a phone<small>TODO.md</small></span></div></div>`;
+const chev = () => `<button class="chev" data-fold aria-expanded="${s.fold}" title="${s.fold ? 'Hide details' : 'Show details'}">▸</button>`;
+const choices = btns => `<div class="choices">${btns.map(([t, a]) => `<button ${a}>${t}</button>`).join('')}</div>`;
+const LOG = 'data-note="Show Log opens the site’s log in Console."';
+
+function dropHTML() {
+  if (s.st === 'starting') return `<div class="drop" data-indrop>
+    <div class="st">${chev()}<i class="live fast"></i><span class="says">Starting preview server…</span></div>
+    ${s.fold ? `<div class="det"><code class="cmd">${CMD}</code></div>` : ''}
+    ${choices([['Show Log', LOG], ['Stop', 'data-stop']])}</div>`;
+  if (s.st === 'failed') return `<div class="drop" data-indrop>
+    <div class="st">${chev()}<i class="live bad"></i><span class="says bad">Theme “fugu” isn’t checked out</span></div>
+    ${s.fold ? `<div class="det"><span class="meta">2 errors · hugo exited with status 1 · 11:38</span>
+      <div class="hint"><span><code>themes/fugu</code> is empty. It’s a git submodule, and this fetches it:</span><span class="drow"><code>git submodule update --init</code><button class="mini-btn" data-copy="cmd">${s.copied === 'cmd' ? 'Copied' : 'Copy'}</button></span></div>
+      <div class="err"><b>layouts/index.html, line 45</b><span>Partial <code>method/is.html</code> not found</span></div>
+      <div class="err"><b>Front matter</b><span><code>kind</code> was removed in Hugo 0.144</span></div>
+      <pre>ERROR deprecated: kind in front matter was deprecated in Hugo v0.144.0 and subsequently removed.
+ERROR error building site: render: failed to render pages: render of "/" failed: "layouts/index.html:45:18": … partial "method/is.html" not found</pre></div>` : ''}
+    ${choices([[s.copied === 'all' ? 'Copied' : 'Copy', 'data-copy="all"'], ['Add as Task', 'data-note="Add as Task opens the edit card with the cause as its text, in the site’s project. Nothing is written until you add it."'], ['Show Log', LOG], ['Try Again', 'data-start']])}</div>`;
+  return `<div class="drop" data-indrop>
+    <div class="st">${chev()}<i class="live"></i><a data-open title="Open ${URL}${s.post ? POST : ''}">Preview server running</a></div>
+    ${s.broke ? `<div class="det" style="font-size:12px;color:var(--amber)"><span>The last change didn’t build: <code style="color:var(--amber)">layouts/index.html</code>, line 45. It’s still serving the build before it. <button class="mini-btn" ${LOG}>Show Log</button></span></div>` : ''}
+    ${s.fold ? `<div class="det"><span class="drow"><code>${URL}</code><button class="mini-btn" data-copy="url">${s.copied === 'url' ? 'Copied' : 'Copy'}</button></span>${s.post ? `<span>Opens <code>${POST}</code></span>` : ''}<code class="cmd">${CMD}</code><span class="drow"><span class="meta">Own command · started at 13:05</span><button class="mini-btn" data-note="Settings… opens this site’s page in Settings › Sites, where its Preview command is set.">Settings…</button></span></div>` : ''}
+    ${choices(s.broke ? [['Stop', 'data-stop']] : [['Show Log', LOG], ['Stop', 'data-stop']])}</div>`;
+}
+
+function panelNow() {
+  return `<div class="sc" data-look="${look}">${topBar()}<div class="proj"><div class="grp-top"><i class="dot"></i><span class="name">b❤2c</span><span class="age">Active today</span>${spark()}
+    <span class="now-port"><i></i>:1313</span><span class="stopbox"><b></b></span><button class="plus">+</button></div>${list()}</div></div>`;
+}
+function panelNew() {
+  const badge = s.broke && s.st === 'running' ? '<i style="position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--amber)"></i>' : '';
+  return `<div class="sc" data-look="${look}" data-panel>${topBar()}<div class="proj"><div class="grp-top"><i class="dot"></i><span class="name">b❤2c</span><span class="age">Active today</span>${spark()}
+    <button class="pp" data-st="${s.st}" data-pp aria-expanded="${s.drop}" title="${LABEL[s.st]}">${PLAY()}${badge}</button><button class="plus" data-note="+ adds a task, as today.">+</button></div>${list()}</div>
+    ${s.drop ? dropHTML() : ''}${s.toast ? `<div class="toast">${s.toast}</div>` : ''}</div>`;
+}
+function paint() {
+  const fig = (cap, html) => `<figure><figcaption>${cap}</figcaption>${html}</figure>`;
+  document.getElementById('board').innerHTML =
+    fig('<b>Today (0.163.4).</b> Running adds a dot, :1313 and ■, and the sparkline moves left.', panelNow()) +
+    fig('<b>Proposed.</b> Click ▶ to start it, then click ▶ again for the drop.', panelNew());
+  document.getElementById('log').textContent = s.log;
+}
+function start() {
+  clear(); s.st = 'starting'; s.broke = false; s.toast = ''; s.fold = false; s.log = 'Starting: ▶ turns Sage and pulses quickly. The header doesn’t move.';
+  if (s.failNext) { s.failNext = false; later(1600, () => {
+    s.st = 'failed';
+    if (!s.failedOnce) { s.failedOnce = true; s.drop = true; s.log = 'It failed, and the drop opened by itself, since you were waiting. Only the first time: after that, the Terracotta ▶ is enough.'; }
+    else s.log = 'It failed again. ▶ turns Terracotta; click it for why.';
+  }); return; }
+  later(1600, () => {
+    s.st = 'running';
+    if (s.auto) { s.toast = `Opened ${URL}${s.post ? POST : ''} in your browser.`; s.log = 'It’s up, and the site opened in your browser. (The mock only says so.) Click ▶ for the drop.'; later(2600, () => { s.toast = ''; }); }
+    else s.log = 'It’s up. The setting is off, so nothing opened. Click ▶ for the drop.';
+  });
+}
+function jump(v) {
+  clear(); s.toast = ''; s.fold = v === 'post'; s.drop = true; s.broke = v === 'broke'; s.post = v === 'post';
+  s.st = v === 'broke' || v === 'post' ? 'running' : v; s.log = v === 'post' ? 'Started from a post: the details name the page the link opens.' : v === 'broke' ? 'Edit the file and it rebuilds: once it builds, the Amber line and dot go (Fix the error, above).' : '';
+}
+
+document.getElementById('board').addEventListener('click', e => {
+  const q = sel => e.target.closest(sel);
+  if (q('[data-fold]')) { s.fold = !s.fold; s.log = ''; return paint(); }
+  if (q('[data-copy]')) { const k = q('[data-copy]').dataset.copy; s.copied = k; s.log = k === 'all' ? 'Copy takes the report: site, command, Hugo version, every error. (Nothing is copied in this mock.)' : 'Copied. (Nothing is copied in this mock.)'; later(1400, () => { s.copied = ''; }); return paint(); }
+  if (q('[data-open]')) { s.log = `Opens ${URL} in your browser, and the drop closes.`; s.drop = false; return paint(); }
+  if (q('[data-stop]')) { clear(); s.st = 'stopped'; s.broke = false; s.drop = false; s.toast = ''; s.log = 'Stopped: back to ▶ in Dim.'; return paint(); }
+  if (q('[data-start]')) { s.drop = false; start(); return paint(); }
+  if (q('[data-note]')) { s.log = q('[data-note]').dataset.note; return paint(); }
+  if (q('[data-pp]')) { if (s.st === 'stopped') { start(); return paint(); } s.drop = !s.drop; s.log = ''; return paint(); }
+  if (s.drop && q('[data-panel]') && !q('[data-indrop]')) { s.drop = false; s.log = 'A click outside closes the drop.'; return paint(); }
+});
+function seg(id, set) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    set(b.dataset.v); paint();
+  });
+}
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+seg('jump', jump);
+document.getElementById('reset').onclick = () => { clear(); s = S0(); document.querySelectorAll('#jump button').forEach(x => x.setAttribute('aria-pressed', 'false')); paint(); };
+document.getElementById('fix').onclick = () => { if (!s.broke) { s.log = 'There’s no error while running to fix. Jump to Error while running first.'; return paint(); } s.broke = false; s.log = 'It built: the Amber line and the dot on ▶ are gone. Nothing to dismiss.'; paint(); };
+document.getElementById('fail').onclick = () => { s.failNext = true; clear(); s.st = 'stopped'; s.drop = false; s.broke = false; s.log = 'Click ▶: this start will fail.'; paint(); };
+document.getElementById('auto').onchange = e => { s.auto = e.target.checked; s.log = s.auto ? 'On (the default): each start opens the site once it’s up.' : 'Off: a start opens nothing, and the drop’s link opens it.'; paint(); };
+document.documentElement.dataset.theme = look;
+jump('running');
+paint();
+</script>

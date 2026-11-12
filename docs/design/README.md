@@ -46,7 +46,8 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/focus-queue.html`: peek and skip on the focus card: A, ‹ › on the card (decided), or B, the queue opened under it (2026-10-26).
 - `mocks/live-drafts.html`: a third post mark for a draft whose page is built in the site's `public/` (2026-10-26).
 - `mocks/p0-dot.html`: three ways for the panel to explain the menu bar's `#p0` dot, plus its Settings switch; A, the p0 card, decided (2026-10-19).
-- `mocks/preview-errors.html`: Preview's failed start: one line on the card, and a popover with every error, Copy and Add as Task; decided (2026-11-03).
+- `mocks/preview-drop.html`: Preview's running server as one control (2026-11-12, questions 106–117): ▶ stays ▶ and pulses Sage, the site opens by itself, and a click opens a drop with the link, its details, Show Log and Stop; a failed start in the same drop, superseding `preview-errors.html`; decided.
+- `mocks/preview-errors.html`: Preview's failed start: one line on the card, and a popover with every error, Copy and Add as Task; decided (2026-11-03), superseded by `preview-drop.html` (2026-11-12).
 - `mocks/pricing.html`: the site's /pricing/ page: Personal and Team prices beside the beta signup form, paused for now (2026-10-28).
 - `mocks/project-picker.html`: round 2: the title as a project picker on every tab, with tabs Today, Projects, Tasks, Posts, Clipboard (2026-10-27).
 - `mocks/settings-general.html`: General slimmed from 13 settings to 9 by moves only, and Quiet Mode renamed Quiet (2026-10-28).

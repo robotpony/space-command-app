@@ -160,6 +160,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 The small, decided items from Phase 24, built beside the local testing (the user, 2026-10-30).
 
 - [x] Done (squashed; 0.147.0–0.163.4; in full with `git show 420ad0e2:PLAN.md`, `git show 6e2f8b93:PLAN.md` and `git show ec326a0c:PLAN.md`): Projects as a filter, with four tabs (questions 131–134); a project's page showing what's next (0.149.0); renaming a project without its folder (0.151.0–0.153.0); Space Command for Claude Code, plugin 0.3.0 from its zip on the site (T190 passed 2026-11-05); answers sent straight to a session (0.152.0); the `CLAUDE.md` snippet for reveal links (`docs/help/tips.md`); links that underline on hover (0.153.5, T189); Copy for Claude on file and image tiles (0.159.0); no second click on a tab; a click on a post opening its detail (0.162.0); the focus folding into the header, and its flash on entering; and the Sites settings covering every kind of site, as a list of sites each with its own page (0.163.2–0.163.3, T227, T228; `docs/design/posts.md`); and ▶ on every site's group and project card, stopped or running (0.163.4, T229; `docs/design/posts.md` › ▶ on every blog project's group).
+- [ ] Preview's running server as one control: ▶ pulses Sage, the site opens by itself, and a drop holds the link, details, Show Log and Stop, or the error (`docs/design/posts.md` › Preview's running server as one control)
 
 ## Future
 
