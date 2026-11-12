@@ -52,6 +52,7 @@ Three defaults, set before anything is scanned. Each can be changed later in Set
 | --- | --- | --- |
 | **Show posts for sites** | On | Lists each site's drafts and posts on the Posts tab |
 | **Suggest folders that look like projects** | On | Suggests folders with a `PLAN.md` or numbered chapters. Each becomes a project only if you say yes |
+| **Open the site in your browser when Preview starts** | Opens the site once its preview server is up, or the post's page when started from a post (on by default; see [Preview](posts.md#preview)) |
 | **Treat sites inside a project as projects** | On | Makes a site inside a repo, like its `docs/` site or blog, a project of its own |
 
 Click **Scan Folders** to read your folders.
