@@ -129,7 +129,7 @@ final class HugoPreview {
     /// The running server's last failed rebuild, as its `ERROR` lines.
     func rebuildError(of folder: String) -> [String]? {
         #if DEBUG
-        if Self.broken { return [#"ERROR Rebuild failed: process: "/tmp/site/layouts/index.html:45:18": parse of template failed unexpected "<" in operand"#] }
+        if Self.broken { return [#"ERROR Rebuild failed: process: "layouts/index.html:45:18": parse of template failed unexpected "<" in operand"#] }
         #endif
         return rebuildErrors[folder]
     }

@@ -65,5 +65,9 @@ import Testing
         let problems = HugoServer.problems(in: #"ERROR Rebuild failed: process: "/tmp/site/layouts/home.html:1:1": parse of template failed unexpected "<" in operand"#,
                                            folder: "/tmp/site")
         #expect(problems.last?.place == "layouts/home.html, line 1")
+        // `--preview-state broken`'s line, already relative to the site.
+        let fixture = HugoServer.problems(in: #"ERROR Rebuild failed: process: "layouts/index.html:45:18": parse of template failed unexpected "<" in operand"#,
+                                          folder: "/Users/someone/site")
+        #expect(fixture.last?.place == "layouts/index.html, line 45")
     }
 }
