@@ -92,6 +92,9 @@ final class SettingsWindow {
 
     /// The title of the page open inside a pane: the open site's name, in Sites.
     private func page(_ tab: SettingsTab) -> String? {
+        if tab == .folders, let id = nav.folder {
+            return library.roots.first { $0.id == id }.map { WelcomeView.abbreviated($0.info.url) }
+        }
         guard tab == .hugoSites, let ref = nav.site else { return nil }
         return sites().first { $0.ref == ref }?.name
     }
@@ -176,7 +179,7 @@ final class SettingsWindow {
         let content: AnyView = switch tab {
         case .general: AnyView(GeneralSettings())
         case .appearance: AnyView(AppearanceSettings())
-        case .folders: AnyView(FoldersSettings(library: library))
+        case .folders: AnyView(FoldersSettings(library: library, nav: nav))
         case .openIn: AnyView(OpenInSettings(library: library))
         case .integrations: AnyView(IntegrationsSettings(library: library))
         case .tasks: AnyView(TasksSettings(library: library, folderInView: folderInView, openAt: openAt))
@@ -205,6 +208,14 @@ final class SettingsWindow {
         makeWindow(tab)
         // --settings-site <name>: that site's page in Sites, ignoring case.
         let args = CommandLine.arguments
+        // --settings-folder <name>: that watched folder's page in Folders,
+        // by its path's last component, ignoring case.
+        if tab == .folders, let flag = args.firstIndex(of: "--settings-folder"), flag + 1 < args.count {
+            let name = args[flag + 1]
+            if let root = library.roots.first(where: { $0.info.url.lastPathComponent.caseInsensitiveCompare(name) == .orderedSame }) {
+                nav.open(.folders, folder: root.id)
+            }
+        }
         if tab == .hugoSites, let flag = args.firstIndex(of: "--settings-site"), flag + 1 < args.count {
             let name = args[flag + 1]
             if let ref = sites().first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })?.ref {
@@ -1004,23 +1015,63 @@ private struct AddFormatSheet: View {
 
 // MARK: Folders
 
-/// Which folders are watched, the followed links among them, and the
-/// selected folder's projects and ignores (docs/design/settings.md,
-/// Settings sidebar: Folders).
+/// Which folders are watched, as a list like Sites' (docs/design/
+/// settings.md › Watched folders open their own pages, as sites do,
+/// questions 125–126): a row per folder opening its own page, with its
+/// projects and ignores, and Stop Watching… at its foot. The followed links
+/// not yet followed are offered under their folder's row.
 private struct FoldersSettings: View {
-    /// What search finds here: keep it in step with the form below.
+    /// What search finds here: keep it in step with the form below. With
+    /// one folder, Projects and Ignored open its page.
+    static let soleFolder = "soleFolder"
     static let search: [SettingsEntry] = [
-        SettingsEntry("Watched folders", also: "add remove grant"),
-        SettingsEntry("Projects", also: "leave out review archive rename name"),
-        SettingsEntry("Ignored in", also: "ignore ignores skip exclude pattern"),
-        SettingsEntry("Follow a symlinked folder", also: "symlink link follow"),
+        SettingsEntry("Watched folders", also: "add remove grant stop watching"),
+        SettingsEntry("Projects", group: "Watched folders", also: "leave out review archive rename name", unfolds: soleFolder),
+        SettingsEntry("Ignored", group: "Watched folders", also: "ignored in ignore ignores skip exclude pattern", unfolds: soleFolder),
+        SettingsEntry("Follow a symlinked folder", group: "Watched folders", also: "symlink link follow"),
+        SettingsEntry("Stop Watching", group: "Watched folders", also: "remove unwatch forget folder", unfolds: soleFolder),
     ]
     let library: Library
+    let nav: SettingsNav
     @Bindable private var prefs = Preferences.shared
-    @State private var selection: RootID?
     @State private var linkProblem: String?
+    /// The folder Stop Watching… asks about.
+    @State private var stopping: Library.Root?
 
     var body: some View {
+        Group {
+            if let id = nav.folder, let root = library.roots.first(where: { $0.id == id }) {
+                page(root)
+            } else {
+                list
+            }
+        }
+        .confirmationDialog(stopping.map(stopTitle) ?? "", isPresented: Binding(get: { stopping != nil }, set: { if !$0 { stopping = nil } }),
+                            presenting: stopping) { root in
+            Button(followedLink(root) == nil ? "Stop Watching" : "Stop Following") { stopWatching(root) }
+            Button("Cancel", role: .cancel) {}
+        } message: { root in
+            if let (holder, _) = followedLink(root) {
+                Text("Its link in \(abbreviated(holder.info.url)) is no longer followed. Nothing in either folder changes.")
+            } else {
+                Text("Space Command forgets this folder and its projects. Nothing in the folder changes.")
+            }
+        }
+        // Search's match for Projects or Ignored: with one folder, its page.
+        .onChange(of: nav.unfold, initial: true) { _, key in
+            guard key == Self.soleFolder else { return }
+            nav.unfold = nil
+            if nav.folder == nil, library.roots.count == 1 {
+                nav.swap(to: .init(pane: .folders, folder: library.roots[0].id))
+            }
+        }
+        // A folder no longer watched: back to the list.
+        .onChange(of: library.roots.map(\.id)) { _, ids in
+            if let id = nav.folder, !ids.contains(id) { nav.leavePage() }
+        }
+    }
+
+    private var list: some View {
         Form {
             PaneCard(tab: .folders)
             Section {
@@ -1033,11 +1084,15 @@ private struct FoldersSettings: View {
                         .foregroundStyle(.secondary)
                 }
                 if !library.roots.isEmpty || !library.adding.isEmpty {
-                    CappedList(maxHeight: SettingsType.scaled(260)) {
+                    CappedList(maxHeight: SettingsType.scaled(320)) {
                         ForEach(library.roots) { root in
-                            FolderRow(root: root, selected: root.id == selection)
-                                .contentShape(Rectangle())
-                                .onTapGesture { selection = root.id }
+                            FolderRow(root: root) { nav.open(.folders, folder: root.id) }
+                                .contextMenu {
+                                    if root.info.hasConfig {
+                                        Button("Open .spacecommand.toml") { NSWorkspace.shared.open(Library.configURL(of: root.info.url)) }
+                                    }
+                                    Button("Stop Watching…") { stopping = root }
+                                }
                             // A link not followed yet, offered under the folder
                             // that holds it, as a submodule is offered an ignore.
                             ForEach(root.info.links.filter(\.isOffered), id: \.path) { link in
@@ -1057,35 +1112,61 @@ private struct FoldersSettings: View {
                     }
                 }
             } header: {
-                GroupHeading(title: "Watched folders", explain: "Space Command reads these, and every folder inside them. Select one for its projects and ignores.")
+                GroupHeading(title: "Watched folders", explain: "Space Command reads these, and every folder inside them. Click one for its projects and ignores.")
             } footer: { Group {
                 VStack(alignment: .leading, spacing: 8) {
-                    PlusMinus(add: chooseFolders, remove: removeSelected, canRemove: selection != nil)
+                    Button(action: chooseFolders) { Image(systemName: "plus").frame(width: 16, height: 16) }
+                        .help("Add a folder")
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
                     if let problem = linkProblem ?? library.problem {
                         Text(problem).foregroundStyle(.red)
                     }
                 }
             }.font(SettingsType.note)
             }
-            if let root = library.roots.first(where: { $0.id == selection }) {
-                ProjectsSection(root: root, library: library)
-                    .id("projects-\(root.id)")
-                IgnoresSection(root: root, library: library)
-                    .id(root.id)
-            }
         }
         .formStyle(.grouped)
         .fillsPane()
-        // The first folder is selected to start, so its projects show
-        // straight away, as Review in Settings… from the welcome expects.
-        .onChange(of: library.roots.first?.id, initial: true) { _, first in
-            if selection == nil { selection = first }
-        }
         .dropDestination(for: URL.self) { urls, _ in
             let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
             library.add(folders)
             return !folders.isEmpty
         }
+    }
+
+    /// A folder's own page: a card with its path and what it holds, its
+    /// projects, its ignores, then Stop Watching….
+    private func page(_ root: Library.Root) -> some View {
+        Form {
+            PaneCard(tab: .folders, title: abbreviated(root.info.url), detail: FolderRow.summary(root))
+            ProjectsSection(root: root, library: library)
+                .id("projects-\(root.id)")
+            IgnoresSection(root: root, library: library)
+                .id(root.id)
+            Section {
+                LabeledContent {
+                    Button(followedLink(root) == nil ? "Stop Watching…" : "Stop Following…") { stopping = root }
+                } label: {
+                    Text(followedLink(root) == nil ? "Stop watching this folder" : "Stop following this link")
+                    Text("Its projects leave Space Command. Nothing in the folder changes.").font(SettingsType.note)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .fillsPane()
+        .id(root.id)
+    }
+
+    private func stopTitle(_ root: Library.Root) -> String {
+        "\(followedLink(root) == nil ? "Stop watching" : "Stop following") \(abbreviated(root.info.url))?"
+    }
+
+    /// The folder holding the link this one is watched through, if it was followed.
+    private func followedLink(_ root: Library.Root) -> (Library.Root, FolderLink)? {
+        library.roots.lazy.compactMap { holder in
+            holder.info.links.first { $0.state == .followed(root.id) }.map { (holder, $0) }
+        }.first
     }
 
     private func chooseFolders() {
@@ -1109,19 +1190,16 @@ private struct FoldersSettings: View {
         if panel.runModal() == .OK { library.add(panel.urls, name: name.stringValue) }
     }
 
-    /// − on a followed folder unfollows its link, so the folder holding it
-    /// stops noting it; on any other, stops watching it.
-    private func removeSelected() {
-        guard let selection else { return }
-        let source = library.roots.lazy.compactMap { root in
-            root.info.links.first { $0.state == .followed(selection) }.map { (root, $0) }
-        }.first
-        if let (root, link) = source {
-            Task { linkProblem = await library.unfollow(link, in: root) }
+    /// A followed folder unfollows its link, so the folder holding it stops
+    /// noting it; any other stops being watched. Then back to the list.
+    private func stopWatching(_ root: Library.Root) {
+        if let (holder, link) = followedLink(root) {
+            Task { linkProblem = await library.unfollow(link, in: holder) }
         } else {
-            library.remove(selection)
+            library.remove(root.id)
         }
-        self.selection = nil
+        stopping = nil
+        if nav.folder == root.id { nav.leavePage() }
     }
 
     private func follow(_ link: FolderLink, in root: Library.Root) {
@@ -1269,7 +1347,8 @@ private struct ProjectsSection: View {
         } header: {
             VStack(alignment: .leading, spacing: SettingsType.scaled(3)) {
                 HStack {
-                    FolderHeader(title: "\(count(projects.count, "project")) in", url: root.info.url)
+                    Text("Projects")
+                    Text("\(projects.count)").fontWeight(.regular).foregroundStyle(.secondary)
                     Spacer()
                     if edit != nil { Updating() }
                 }
@@ -1980,7 +2059,8 @@ private struct IgnoresSection: View {
         } header: {
             VStack(alignment: .leading, spacing: SettingsType.scaled(3)) {
                 HStack {
-                    FolderHeader(title: "Ignored in", url: root.info.url)
+                    Text("Ignored")
+                    Text("\(ignores.count)").fontWeight(.regular).foregroundStyle(.secondary)
                     Spacer()
                     if pending != nil { Updating() }
                 }
@@ -2089,41 +2169,62 @@ private struct IgnoresSection: View {
     }
 }
 
+/// A watched folder in Folders' list: its path, what was found, the
+/// `.spacecommand.toml` mark in Sage when it has one, and a ›. The whole
+/// row opens its page.
 private struct FolderRow: View {
     let root: Library.Root
-    let selected: Bool
+    let open: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: SettingsType.scaled(8)) {
-            // A folder watched because a link was followed has the link's glyph.
-            FolderGlyph(link: root.info.followedFrom != nil)
-                .foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(abbreviated(root.info.url))
-                    .font(SettingsType.mono)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                if let from = root.info.followedFrom {
-                    Text("Followed from \(abbreviated(from))/")
-                        .font(SettingsType.caption)
-                        .foregroundStyle(Palette.dim)
+        Button(action: open) {
+            HStack(alignment: .firstTextBaseline, spacing: SettingsType.scaled(8)) {
+                // A folder watched because a link was followed has the link's glyph.
+                FolderGlyph(link: root.info.followedFrom != nil)
+                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(abbreviated(root.info.url))
+                        .font(SettingsType.mono)
                         .lineLimit(1)
                         .truncationMode(.middle)
+                    if let from = root.info.followedFrom {
+                        Text("Followed from \(abbreviated(from))/")
+                            .font(SettingsType.caption)
+                            .foregroundStyle(Palette.dim)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    details
+                        .font(SettingsType.caption)
                 }
-                details
-                    .font(SettingsType.caption)
-            }
-            Spacer()
-            if root.info.hasConfig {
-                Button(".spacecommand.toml") {
-                    NSWorkspace.shared.open(Library.configURL(of: root.info.url))
+                Spacer(minLength: 0)
+                if root.info.hasConfig {
+                    Text(".spacecommand.toml")
+                        .font(SettingsType.captionMono)
+                        .foregroundStyle(Palette.sage)
+                        .help("This folder has a settings file")
                 }
-                .buttonStyle(.link)
-                .font(SettingsType.captionMono)
-                .help("Open this folder's settings file")
+                Image(systemName: "chevron.right")
+                    .font(SettingsType.note.weight(.semibold))
+                    .foregroundStyle(.secondary)
             }
+            .padding(.vertical, SettingsType.scaled(4))
+            .padding(.horizontal, SettingsType.scaled(8))
+            .contentShape(.rect)
         }
-        .selectableRow(selected)
+        .buttonStyle(.plain)
+        .help("Open \(abbreviated(root.info.url))'s projects and ignores")
+    }
+
+    /// "4 projects · .spacecommand.toml", or "Isn't available", for its page's card.
+    static func summary(_ root: Library.Root) -> String {
+        let info = root.info
+        if info.unavailable != nil { return "Isn't available" }
+        let parts = [root.isVault ? "Obsidian vault" : nil,
+                     root.projects > 0 || !root.isVault ? count(root.projects, "project") : nil,
+                     info.hasConfig ? ".spacecommand.toml" : nil,
+                     info.followedFrom.map { "followed from \(abbreviated($0))/" }]
+        return parts.compactMap(\.self).joined(separator: " · ")
     }
 
     /// What was found, in grey; anything that needs a look, in Amber.
@@ -2572,31 +2673,6 @@ struct CappedList<Content: View>: View {
         #endif
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, new in height = new }
         .frame(height: min(max(height, 1), maxHeight))
-    }
-}
-
-/// A section header naming the selected folder: its words, then the folder
-/// as a folder, glyph and path in the list's style, so a short name like
-/// `me` doesn't read as a word (docs/design/settings.md).
-private struct FolderHeader: View {
-    let title: String
-    let url: URL
-
-    var body: some View {
-        HStack(spacing: 5) {
-            Text(title)
-            Group {
-                Image(systemName: "folder")
-                    .font(SettingsType.body)
-                    .accessibilityHidden(true)
-                Text(abbreviated(url))
-                    .font(SettingsType.mono)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            .fontWeight(.regular)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -64,7 +64,8 @@ else
   SHOTS=(
     "welcome-folders 380x440 --welcome folders"
     "welcome-scanning 380x440 --welcome count --scanning"
-    "settings-folders 380x440 --settings folders --settings-size 776x900"
+    "settings-folders 380x440 --settings folders --settings-size 776x600"
+    "settings-folder 380x440 --settings folders --settings-folder projects --settings-size 776x900"
     "rename         380x420 --tab tasks --scope sourdough-book --rename-project sourdough-book --rename-text the-bread-book --floating"
     "tour           380x680 --add-tour --tab tasks --scope Space_Command_Tour --floating"
     "tour-done      380x410 --add-tour --tour-done --tab tasks --floating"

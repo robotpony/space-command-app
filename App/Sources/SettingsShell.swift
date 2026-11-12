@@ -110,10 +110,11 @@ extension SettingsTab {
 /// Settings in System Settings' style, decided, 119).
 @MainActor @Observable
 final class SettingsNav {
-    /// A pane, or a page inside one (a site's, in Sites).
+    /// A pane, or a page inside one (a site's in Sites, a folder's in Folders).
     struct Place: Equatable {
         var pane: SettingsTab
         var site: RootPath?
+        var folder: RootID?
     }
 
     private(set) var history: [Place]
@@ -131,15 +132,19 @@ final class SettingsNav {
     /// The site whose own page Settings › Sites shows, or nil for its
     /// list (docs/design/settings.md › Settings › Sites as a list of sites).
     var site: RootPath? { history[at].site }
+    /// The watched folder whose own page Settings › Folders shows, or nil
+    /// for its list (docs/design/settings.md › Watched folders open their
+    /// own pages, as sites do).
+    var folder: RootID? { history[at].folder }
 
     var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
     /// Goes there, after the place in view, dropping what was forward of
     /// it, as a browser does. `replacing` swaps the place in view instead,
     /// for the window's first open.
-    func open(_ tab: SettingsTab, site: RootPath? = nil, replacing: Bool = false) {
+    func open(_ tab: SettingsTab, site: RootPath? = nil, folder: RootID? = nil, replacing: Bool = false) {
         query = ""
-        let place = Place(pane: tab, site: site)
+        let place = Place(pane: tab, site: site, folder: folder)
         if replacing {
             history = [place]
             at = 0
@@ -161,6 +166,19 @@ final class SettingsNav {
 
     func forward() {
         if canGoForward { at += 1 }
+    }
+
+    /// Puts another place where the one in view is, without adding to the
+    /// history: a search match's pane turning into the one folder's page.
+    func swap(to place: Place) {
+        history[at] = place
+    }
+
+    /// Off a page that's gone (a folder no longer watched) to its pane's
+    /// list: back, when that's where you came from, or in its place.
+    func leavePage() {
+        let list = Place(pane: pane)
+        if at > 0, history[at - 1] == list { at -= 1 } else { swap(to: list) }
     }
 }
 

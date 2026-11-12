@@ -232,6 +232,22 @@ Since 0.69.1. This writes to the file.
 
 ## First run and the panel
 
+### T234. Watched folders open their own pages
+
+Since 0.165.1. `/debug`, your own folders, with at least two watched folders (or `/debug-test` with two `--folder`s).
+
+1. Settings › Folders: Watched folders lists one row per folder, with its path, its project count, ".spacecommand.toml" in Sage when it has one, and a › at the end. No row is selected, and there's + under the list but no −.
+2. Click a folder: its path is the title, after ‹ ›. The card shows the path and "N projects", with .spacecommand.toml when it has one.
+3. Then Projects (with its count, and the Leave Out line under the heading), Ignored (with its count and line), and Stop Watching… at the foot. Neither heading names the folder.
+4. Leave Out a project, then press ⌘Z: it comes back, as before.
+5. Click ‹: the list. Click ›: the folder's page again.
+6. Right-click a folder's row: Open .spacecommand.toml (when it has one) and Stop Watching….
+7. Click Stop Watching… on a folder's page: it asks "Stop watching ~/…?" first. Cancel leaves it as it was.
+8. Click Stop Watching… again and confirm: the list is back, without that folder. Add it back with +.
+9. A folder watched through a followed link says Stop Following… instead; confirming unfollows the link, and the folder holding it offers Follow again under its row.
+10. A symlink not yet followed is still offered, with Follow, under its folder's row in the list.
+11. Search for "ignored": with one watched folder, its match opens that folder's page; with several, it opens the list.
+
 ### T233. Settings in System Settings' style: ‹ ›, header cards and group headings
 
 Since 0.165.0. `/debug`, your own folders, with at least two sites, and Settings › Sites › Treat sites inside a project as projects on.

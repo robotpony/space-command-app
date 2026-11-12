@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.165.1 — 2026-11-12
+
+### Changed
+
+- Settings › Folders lists your watched folders as Settings › Sites lists sites. Click a folder to open its own page: its projects, then what it ignores, then Stop Watching…. ‹ takes you back to the list.
+- Stopping watching a folder now asks first. It's at the foot of the folder's page, and on its row's right-click menu, rather than − under the list.
+
 ## 0.165.0 — 2026-11-12
 
 ### Added
