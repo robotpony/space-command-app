@@ -373,13 +373,16 @@ struct ClipboardSettings: View {
                 }
                 Toggle(isOn: $prefs.keepImages) {
                     Text("Keep images")
-                    Text("Screenshots, images and files copied in Finder get tiles too, kept on this Mac only. An image over 20 MB isn't kept.").font(SettingsType.note)
+                    Text("Screenshots and Finder files too, up to 20 MB, on this Mac only.").font(SettingsType.note)
                 }
                 Picker(selection: $prefs.squashCopies) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
-                    Text("Squash clipboard copies")
-                    Text("Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay. Today's Draft in progress line goes on the same delay, counted from your last edit.").font(SettingsType.note)
+                    HStack(spacing: 4) {
+                        Text("Squash clipboard copies")
+                        InfoButton("Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay. Today's Draft in progress line goes on the same delay, counted from your last edit.")
+                    }
+                    Text("Your newest, open, and unanswered copies stay.").font(SettingsType.note)
                 }
             }
             Section {
@@ -403,7 +406,7 @@ struct ClipboardSettings: View {
                         .frame(width: 180)
                 } label: {
                     Text("Save copies to")
-                    Text("In each project's top folder, never read for tasks. You're asked before it's made.").font(SettingsType.note)
+                    Text("In each project's top folder. You're asked before it's made.").font(SettingsType.note)
                 }
                 allCopiesFolder
             }
@@ -426,7 +429,7 @@ struct ClipboardSettings: View {
                     .truncationMode(.head)
             } label: {
                 Text("All copies save to")
-                Text("Saving from All copies, agent maps among them, goes to your folder's top.").font(SettingsType.note)
+                Text("For copies that aren't in a project.").font(SettingsType.note)
             }
         } else if roots.count > 1 {
             Picker(selection: Binding(get: { prefs.referencesFolder.flatMap { id in roots.contains { $0.id == id } ? id : nil } },
@@ -437,7 +440,7 @@ struct ClipboardSettings: View {
                 }
             } label: {
                 Text("All copies save to")
-                Text("Saving from All copies, agent maps among them, goes to a folder's top. Ask picks one at the first save.").font(SettingsType.note)
+                Text("For copies that aren't in a project.").font(SettingsType.note)
             }
         }
     }
@@ -485,7 +488,7 @@ struct ClipboardSettings: View {
         case .unindent:
             Toggle(isOn: $prefs.unindentByDefault) {
                 Text("On by default")
-                Text("A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it's on only for a copy started mid-line.").font(SettingsType.note)
+                Text("For copies with an indent or stray spaces.").font(SettingsType.note)
             }
             .padding(.leading, 32)
             Picker(selection: $prefs.unindentMode) {
@@ -494,8 +497,11 @@ struct ClipboardSettings: View {
                     Text(mode.title)
                 }
             } label: {
-                Text("Starts at")
-                Text("Flush takes every line to the margin. Unindent takes out the indent all lines share, and Unindent ↳ the one the lines after the first share. Click the chip to step through them.").font(SettingsType.note)
+                HStack(spacing: 4) {
+                    Text("Starts at")
+                    InfoButton("Flush takes every line to the margin. Unindent takes out the indent all lines share, and Unindent ↳ the one the lines after the first share. Click the chip to step through them.")
+                }
+                Text("Click the chip to step through the others.").font(SettingsType.note)
             }
             .padding(.leading, 32)
         case .cleanLink:
@@ -504,7 +510,7 @@ struct ClipboardSettings: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Takes out")
-                        Text("Separated by commas. A name ending in * matches any that start with it.")
+                        Text("Names between commas; a * at the end matches the rest.")
                             .font(SettingsType.note)
                             .foregroundStyle(.secondary)
                     }

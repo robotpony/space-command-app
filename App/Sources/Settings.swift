@@ -353,21 +353,19 @@ private struct GeneralSettings: View {
                     ShortcutRecorder(action: .panel)
                 } label: {
                     Text("Show or hide the panel")
-                    Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.dockToEdges) {
                     Text("Dock to screen edges")
-                    Text("Dropped near the left or right edge, the panel docks there at full height. Off, it stays where you let it go.").font(SettingsType.note)
+                    Text("Drop the panel near an edge to dock it at full height.").font(SettingsType.note)
                 }
                 Picker(selection: $prefs.keepInFront) {
                     ForEach(KeepInFront.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("Keep panel in front")
-                    Text("Over other apps' windows. With When docked, other windows can cover a panel you've let go.").font(SettingsType.note)
+                    Text("Over other apps' windows.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.reopenWhereLeft) {
                     Text("Reopen where you left it")
-                    Text("When Space Command starts, the panel comes back shown or hidden, docked or floating, and where it was.").font(SettingsType.note)
                 }
             }
             Section(settings: "Projects", explain: "What Today's Projects board shows, and when a project goes quiet.") {
@@ -379,22 +377,25 @@ private struct GeneralSettings: View {
                             .toggleStyle(SettingsSwitch())
                     }
                 } label: {
-                    Text("Quiet")
-                    Text("Folds projects with no activity past Stale after into Quiet on Today's Projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a #p0 stays out.").font(SettingsType.note)
+                    HStack(spacing: 4) {
+                        Text("Quiet")
+                        InfoButton("Folds projects with no activity past Stale after into Quiet on Today's Projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a #p0 stays out.")
+                    }
+                    Text("Folds inactive projects, and hides the extras.").font(SettingsType.note)
                 }
                 // Today's two lines under the focus card, which Quiet hides
                 // (question 145; on Tasks › Today before).
                 Toggle(isOn: $prefs.draftInToday) {
                     Text("Draft in progress")
-                    Text("On Today, the draft you changed last, within Stale after. A click opens it.").font(SettingsType.note)
+                    Text("Your last-changed draft, on Today.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.latestCopyInToday) {
                     Text("Latest copy")
-                    Text("On Today, your newest copy. A click opens it on Clipboard.").font(SettingsType.note)
+                    Text("Your newest copy, on Today.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.suggestProjects) {
                     Text("Suggest folders that look like projects")
-                    Text("A PLAN.md or numbered chapters, offered on Today's Projects. Nothing is added without your say.").font(SettingsType.note)
+                    Text("Offered on Today. Nothing is added without your say.").font(SettingsType.note)
                 }
                 Picker("Stale after", selection: $prefs.staleDays) {
                     ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }
@@ -429,7 +430,6 @@ struct UpdatesSection: View {
                     Button("Check Now") { updates.checkNow() }
                 } label: {
                     Text(Self.version)
-                    Text("Updates come from space-command.ca, signed.").font(SettingsType.note)
                 }
             }
         }
@@ -463,23 +463,13 @@ private struct IntegrationsSettings: View {
             Section {
                 // Read-only, the opener's own check; it never installs or
                 // writes to a vault.
-                LabeledContent {
-                    Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
-                        .help("Open the Space Command for Obsidian page")
-                } label: {
-                    Text("Space Command for Obsidian")
-                    Text(pluginNote).font(SettingsType.note)
-                }
-                LabeledContent {
-                    Button("Get Extension…") { NSWorkspace.shared.open(VSCodeExtension.page) }
-                        .help("Open the Space Command for VS Code page")
-                } label: {
-                    Text("Space Command for VS Code")
-                    if let note = VSCodeExtension.note() { Text(note).font(SettingsType.note) }
-                }
+                IntegrationRow(title: "Space Command for Obsidian", status: pluginStatus,
+                               get: "Get Plugin…", pageName: "the Space Command for Obsidian page", page: ObsidianLink.pluginPage)
+                IntegrationRow(title: "Space Command for VS Code", status: VSCodeExtension.status(),
+                               get: "Get Extension…", pageName: "the Space Command for VS Code page", page: VSCodeExtension.page)
                 ClaudeCodeRow()
             } header: {
-                GroupHeading(title: "Plugins and extensions", explain: "Space Command in the other apps you use: Obsidian, VS Code and Claude Code.")
+                GroupHeading(title: "Plugins and extensions", explain: "Space Command in the other apps you use: Obsidian, VS Code, and Claude Code.")
             } footer: {
                 HStack {
                     Spacer()
@@ -503,17 +493,66 @@ private struct IntegrationsSettings: View {
         return parts.url ?? URL(string: "mailto:support@space-command.ca")!
     }
 
-    /// "On in 2 vaults", with "· 1 needs an update" for one too old to open
-    /// notes at their line, or "Not installed".
-    private var pluginNote: String {
+    /// On, with "3 vaults" in the tooltip; Update available when one is too
+    /// old to open notes at their line; or Not installed.
+    private var pluginStatus: IntegrationStatus {
         let vaults = (library.snapshot?.vaults ?? []).compactMap { vault in
             library.url(of: vault.root).map { vault.path.isEmpty ? $0 : $0.appending(path: vault.path) }
         }
         let plugins = vaults.map(Opener.plugin(in:)).filter { $0 != .missing }
-        guard !plugins.isEmpty else { return "Not installed" }
-        let on = "On in \(count(plugins.count, "vault"))"
+        guard !plugins.isEmpty else { return .notInstalled }
+        let on = count(plugins.count, "vault")
         let old = plugins.count { $0 == .outdated }
-        return old == 0 ? on : "\(on) · \(old) \(old == 1 ? "needs" : "need") an update"
+        return old == 0 ? IntegrationStatus(kind: .on, detail: on)
+            : IntegrationStatus(kind: .warn, detail: "\(on); \(old) \(old == 1 ? "needs" : "need") the update")
+    }
+}
+
+/// An integration's state, as a dot and a word (questions 171–172), the
+/// details in its tooltip.
+struct IntegrationStatus {
+    var kind: StatusDot.Kind
+    var detail: String?
+    static let notInstalled = IntegrationStatus(kind: .off)
+
+    var word: String {
+        switch kind {
+        case .on: "On"
+        case .warn: "Update available"
+        case .off: "Not installed"
+        }
+    }
+}
+
+/// An integration's row: its name, its status, and a button that follows
+/// it: Get… when it's not installed, Update… when it's out of date, and a
+/// link to its page when it's current. With no status (the sandboxed
+/// build can't look), just Get….
+private struct IntegrationRow: View {
+    let title: String
+    let status: IntegrationStatus?
+    let get: String
+    let pageName: String
+    let page: URL
+
+    var body: some View {
+        LabeledContent {
+            switch status?.kind {
+            case .on:
+                Button("Open Page") { NSWorkspace.shared.open(page) }
+                    .buttonStyle(.link)
+                    .help("Open \(pageName)")
+            case .warn:
+                Button("Update…") { NSWorkspace.shared.open(page) }
+                    .help("Open \(pageName) for the update")
+            case .off, nil:
+                Button(get) { NSWorkspace.shared.open(page) }
+                    .help("Open \(pageName)")
+            }
+        } label: {
+            Text(title)
+            if let status { StatusDot(status.kind, status.word, detail: status.detail).font(SettingsType.note) }
+        }
     }
 }
 
@@ -528,23 +567,25 @@ private struct ClaudeCodeRow: View {
         let updating = state.installed && !state.upToDate
         LabeledContent {
             HStack {
-                Button(copied ? "Copied" : updating ? "Copy Update Steps" : "Copy Install Steps") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(updating ? ClaudeCodePlugin.updateSteps : ClaudeCodePlugin.installSteps, forType: .string)
-                    copied = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copied = false }
+                if state.status?.kind == .on {
+                    Button("Open Page") { NSWorkspace.shared.open(ClaudeCodePlugin.page) }
+                        .buttonStyle(.link)
+                        .help("Open the Space Command for Claude Code page")
+                } else {
+                    Button(copied ? "Copied" : updating ? "Copy Update Steps" : "Copy Install Steps") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(updating ? ClaudeCodePlugin.updateSteps : ClaudeCodePlugin.installSteps, forType: .string)
+                        copied = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copied = false }
+                    }
+                    .help("Copy the Terminal commands, starting with unzipping the download into your home folder")
+                    Button(updating ? "Update…" : "Download…") { NSWorkspace.shared.open(ClaudeCodePlugin.download) }
+                        .help("Download Space Command for Claude Code \(ClaudeCodePlugin.offered)")
                 }
-                .help("Copy the Terminal commands")
-                Button("Download…") { NSWorkspace.shared.open(ClaudeCodePlugin.download) }
-                    .help("Download Space Command for Claude Code \(ClaudeCodePlugin.offered)")
             }
         } label: {
             Text("Space Command for Claude Code")
-            if let note = state.note { Text(note).font(SettingsType.note) }
-            Text(updating
-                 ? "Replace the folder with the new one you unzip, then paste the commands in Terminal."
-                 : "Unzip it and move the folder to your home folder, where it has to stay. Then paste the commands in Terminal.")
-                .font(SettingsType.note)
+            if let status = state.status { StatusDot(status.kind, status.word, detail: status.detail).font(SettingsType.note) }
         }
     }
 }
@@ -558,20 +599,26 @@ enum ClaudeCodePlugin {
     static var download: URL {
         URL(string: "https://space-command.ca/help/downloads/space-command-claude-code-\(offered).zip")!
     }
-    static let installSteps = """
+    static let page = URL(string: "https://space-command.ca/help/claude-code/")!
+    /// The unzip comes first, into the home folder, where the folder has to
+    /// stay (question 171). Plain commands only, so they paste into zsh and
+    /// fish alike.
+    static var installSteps: String { """
+        unzip -q ~/Downloads/space-command-claude-code-\(offered).zip -d ~
         claude plugin marketplace add ~/space-command-claude-code
         claude plugin install space-command@space-command
-        """
-    static let updateSteps = """
+        """ }
+    static var updateSteps: String { """
+        unzip -o -q ~/Downloads/space-command-claude-code-\(offered).zip -d ~
         claude plugin marketplace update space-command
         claude plugin update space-command@space-command
-        """
+        """ }
 
     struct State {
         var installed = false
         var upToDate = false
         /// Nil in the sandboxed build, which can't read Claude Code's list.
-        var note: String?
+        var status: IntegrationStatus?
     }
 
     static func state() -> State {
@@ -581,12 +628,14 @@ enum ClaudeCodePlugin {
               let list = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let plugins = list["plugins"] as? [String: Any],
               let installs = plugins["space-command@space-command"] as? [[String: Any]] else {
-            return State(note: "Not installed")
+            return State(status: .notInstalled)
         }
         let versions = installs.compactMap { $0["version"] as? String }.map(VSCodeExtension.version)
-        guard let newest = versions.max(by: { $0.lexicographicallyPrecedes($1) }) else { return State(note: "Not installed") }
+        guard let newest = versions.max(by: { $0.lexicographicallyPrecedes($1) }) else { return State(status: .notInstalled) }
         let old = newest.lexicographicallyPrecedes(VSCodeExtension.version(offered))
-        return State(installed: true, upToDate: !old, note: old ? "Installed · an update is available" : "Installed")
+        let installed = "Version " + newest.map(String.init).joined(separator: ".")
+        return State(installed: true, upToDate: !old,
+                     status: IntegrationStatus(kind: old ? .warn : .on, detail: old ? "\(installed); \(offered) is available" : installed))
     }
 }
 
@@ -601,10 +650,10 @@ enum VSCodeExtension {
     static let editors = [("VS Code", ".vscode/extensions"), ("Cursor", ".cursor/extensions"),
                           ("VSCodium", ".vscode-oss/extensions")]
 
-    /// "In VS Code and Cursor", with "· an update is available" when one is
-    /// older than the version offered, or "Not installed". Nil in the
-    /// sandboxed build, which can't read those folders.
-    static func note() -> String? {
+    /// On, with "VS Code and Cursor" in the tooltip; Update available, with
+    /// which need it; or Not installed. Nil in the sandboxed build, which
+    /// can't read those folders.
+    static func status() -> IntegrationStatus? {
         guard ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] == nil else { return nil }
         let home = getpwuid(getuid()).flatMap { $0.pointee.pw_dir.map { String(cString: $0) } } ?? NSHomeDirectory()
         var found: [(editor: String, version: [Int])] = []
@@ -613,12 +662,13 @@ enum VSCodeExtension {
             let versions = names.filter { $0.hasPrefix(folderPrefix) }.map { version(String($0.dropFirst(folderPrefix.count))) }
             if let newest = versions.max(by: { $0.lexicographicallyPrecedes($1) }) { found.append((editor, newest)) }
         }
-        guard !found.isEmpty else { return "Not installed" }
-        let names = found.map(\.editor)
-        let list = names.count < 3 ? names.joined(separator: " and ")
-            : names.dropLast().joined(separator: ", ") + ", and " + names.last!
-        let old = found.contains { $0.version.lexicographicallyPrecedes(offered) }
-        return "In \(list)" + (old ? " · an update is available" : "")
+        guard !found.isEmpty else { return .notInstalled }
+        func list(_ names: [String]) -> String {
+            names.count < 3 ? names.joined(separator: " and ") : names.dropLast().joined(separator: ", ") + ", and " + names.last!
+        }
+        let old = found.filter { $0.version.lexicographicallyPrecedes(offered) }.map(\.editor)
+        guard !old.isEmpty else { return IntegrationStatus(kind: .on, detail: list(found.map(\.editor))) }
+        return IntegrationStatus(kind: .warn, detail: list(found.map(\.editor)) + "; " + list(old) + (old.count == 1 ? " needs" : " need") + " the update")
     }
 
     /// "0.2.0" or "0.2.0-darwin-arm64" as [0, 2, 0].
@@ -686,11 +736,11 @@ private struct AppearanceSettings: View {
                 }
                 Toggle(isOn: $prefs.menuBarDot) {
                     Text("Show a dot in the menu bar for #p0 tasks")
-                    Text("A Terracotta dot beside ␣⌘ while any #p0 task or bug is open, and a badge on the Dock icon.").font(SettingsType.note)
+                    Text("Also badges the Dock icon.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.showInDock) {
                     Text("Show in Dock and app switcher")
-                    Text("⌘-Tab and the Dock bring the panel forward, with Space Command's menus in the menu bar. Off, it lives in the menu bar only.").font(SettingsType.note)
+                    Text("Off, Space Command lives in the menu bar only.").font(SettingsType.note)
                 }
             }
             Section(settings: "Dates", explain: "How dates read in lists and cards.") {
@@ -739,7 +789,7 @@ private struct TasksSettings: View {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("Squash done tasks")
-                    Text("Finished tasks leave Today and Tasks, counted from when each was finished. Search still finds them.").font(SettingsType.note)
+                    Text("Search still finds them.").font(SettingsType.note)
                 }
             }
             Section(settings: "New tasks", explain: "Where a task you add from the panel is written.") {
@@ -751,7 +801,7 @@ private struct TasksSettings: View {
                         .frame(width: 180)
                 } label: {
                     Text("Add new tasks to")
-                    Text("A file in each project's top folder, for the + on a group. If a project doesn't have one, you're asked before it's made.").font(SettingsType.note)
+                    Text("In each project's top folder. You're asked before one is made.").font(SettingsType.note)
                 }
             }
             TaskFilesSections(library: library, folderInView: folderInView, openAt: openAt)
@@ -770,7 +820,7 @@ private struct TaskFilesSections: View {
     let openAt: (URL, Int) -> Void
     @Bindable private var prefs = Preferences.shared
     @State private var folder: RootID?
-    /// Each granted folder's file paths, for the counts.
+    /// Each granted folder's file paths, for the + sheet's matches.
     @State private var paths: [RootID: [String]] = [:]
     @State private var entries: [RootConfig.TaskEntry] = []
     @State private var hasConfig = false
@@ -846,14 +896,12 @@ private struct TaskFilesSections: View {
         }
     }
 
-    /// "Plan: phases and their items · 3 files · also …", or how it reads off.
+    /// "Plan: phases and their items · also …", or how it reads off. No
+    /// file counts (question 174).
     private func wellKnownNote(_ file: WellKnownFile) -> String {
-        let count = paths.values.joined().count { file.matches($0) }
-        guard !prefs.wellKnownOff.contains(file) else {
-            return "Read like any other note: only tagged lines count · \(Self.files(count))"
-        }
+        guard !prefs.wellKnownOff.contains(file) else { return "Read as a plain note." }
         let also = file.names.count > 1 ? " · also " + file.names.dropFirst().joined(separator: ", ") : ""
-        return "\(file.shape) · \(Self.files(count))\(also)"
+        return "\(file.shape)\(also)"
     }
 
     @ViewBuilder private func formatRow(_ entry: RootConfig.TaskEntry, selected: Bool) -> some View {
@@ -884,15 +932,14 @@ private struct TaskFilesSections: View {
         .selectableRow(selected)
     }
 
-    /// "Checkbox list · Tasks · 14 files", or "Custom pattern".
+    /// "Checkbox list · Tasks", or "Custom pattern".
     private func note(_ entry: RootConfig.TaskEntry) -> String {
         guard let format = entry.format else { return "" }
-        let count = (root.flatMap { paths[$0.id] } ?? []).count { format.glob.matches($0) }
         switch format.reader {
         case .pattern: return "Custom pattern"
         case .shape(let shape):
             let title = Self.shapes.first { $0.shape == shape }?.title ?? shape.rawValue
-            return "\(title) · \(Self.kinds.first { $0.kind == format.kind }?.title ?? "Tasks") · \(Self.files(count))"
+            return "\(title) · \(Self.kinds.first { $0.kind == format.kind }?.title ?? "Tasks")"
         }
     }
 
@@ -901,7 +948,6 @@ private struct TaskFilesSections: View {
     static let kinds: [(kind: ItemKind, title: String)] =
         [(.todo, "Tasks"), (.idea, "Ideas"), (.principle, "Principles"), (.bug, "Bugs")]
 
-    static func files(_ count: Int) -> String { "\(count) \(count == 1 ? "file" : "files")" }
 
     private func load() async {
         var found: [RootID: [String]] = [:]
@@ -1002,14 +1048,13 @@ private struct AddFormatSheet: View {
         .frame(width: 440)
     }
 
-    /// "Matches 3 files: a.txt, b.txt, c.txt, and 2 more".
+    /// "Matches a.txt, b.txt, c.txt, …": the names, no count (question 174).
     private var matchNote: String {
         let pattern = glob.trimmingCharacters(in: .whitespaces)
         guard !pattern.isEmpty else { return "A pattern like notes/*.txt or todo.txt. One with no / matches that name in any folder." }
         let found = paths.filter(Glob(pattern).matches)
         guard !found.isEmpty else { return "Matches no files yet" }
-        let more = found.count > 3 ? ", and \(found.count - 3) more" : ""
-        return "Matches \(TaskFilesSections.files(found.count)): " + found.prefix(3).joined(separator: ", ") + more
+        return "Matches " + found.prefix(3).joined(separator: ", ") + (found.count > 3 ? ", …" : "")
     }
 }
 
@@ -1151,7 +1196,7 @@ private struct FoldersSettings: View {
                     Button(followedLink(root) == nil ? "Stop Watching…" : "Stop Following…") { stopping = root }
                 } label: {
                     Text(followedLink(root) == nil ? "Stop watching this folder" : "Stop following this link")
-                    Text("Its projects leave Space Command. Nothing in the folder changes.").font(SettingsType.note)
+                    Text("Nothing in the folder changes.").font(SettingsType.note)
                 }
             }
         }
@@ -1656,7 +1701,7 @@ private struct HugoSitesSettings: View {
             Section(settings: "Posts", explain: "Which sites list their posts on the Posts tab.") {
                 Toggle(isOn: $prefs.postsForSites) {
                     Text("Show posts for sites")
-                    Text("Off, a site's posts wait until you show them from the Posts tab.").font(SettingsType.note)
+                    Text("Off, show each site from the Posts tab.").font(SettingsType.note)
                 }
             }
             Section(settings: "Preview", explain: "Seeing a post as it will look, served by the site's own tools.") {
@@ -1666,7 +1711,7 @@ private struct HugoSitesSettings: View {
                 }
             }
             Section(settings: "Sites inside projects",
-                    explain: "A site inside a project, like a docs/ site or a blog, can be a project of its own in the picker rather than a suggestion. Any kind counts: Hugo, Jekyll, Hexo, Eleventy, Astro, or a Markdown blog.") {
+                    explain: "A docs/ site or blog inside a project, as a project of its own.") {
                 Toggle("Treat sites inside a project as projects", isOn: $prefs.micrositesAreProjects)
                 if prefs.micrositesAreProjects {
                     NotSitesFold(nav: nav)
@@ -1674,7 +1719,7 @@ private struct HugoSitesSettings: View {
             }
             // One row per site, opening its own page (question 89).
             if !all.isEmpty {
-                Section(settings: "Site settings", explain: "Each site's new posts, images, draft note and Preview command.") {
+                Section(settings: "Site settings", explain: "Each site's new posts, images, draft note, and Preview command.") {
                     ForEach(all, id: \.ref) { site in
                         SiteRow(site: site) { nav.open(.hugoSites, site: site.ref) }
                     }
@@ -1711,16 +1756,8 @@ private struct SiteRow: View {
         .help("Open \(site.name)'s settings")
     }
 
-    /// "Hugo · own Preview · own Images"; just the kind when it sets nothing.
-    private var summary: String {
-        let kind = site.system == .markdown ? "Markdown blog" : site.system.title
-        var own: [String] = []
-        if prefs.newPostLayouts[site.ref] != nil { own.append("own New posts") }
-        if prefs.imageFolders[site.ref] != nil { own.append("own Images") }
-        if site.system.builds, prefs.draftNoteFields[site.ref] != nil { own.append("own Draft note") }
-        if site.system.builds, prefs.previewCommands[site.ref] != nil { own.append("own Preview") }
-        return ([kind] + own).joined(separator: " · ")
-    }
+    /// The site's kind, "Hugo"; what it sets shows on its page (item 50).
+    private var summary: String { site.system == .markdown ? "Markdown blog" : site.system.title }
 }
 
 /// One site's page: a card naming it, its kind and folder, then New posts
@@ -1778,10 +1815,9 @@ private struct SiteSection: View {
             }
         }
         if site.system.builds {
-            // Jekyll's and Hexo's default is their own (question 6).
-            Section(settings: "Preview",
-                    explain: "The command ▶ runs, in the site's folder. "
-                        + (site.system == .hugo ? "Blank runs Hugo's own server." : "Blank runs \(site.system.title)'s own server, found through your login shell.")) {
+            // Jekyll's and Hexo's default is their own (question 6), shown
+            // as the field's placeholder, so the line needn't say it (14).
+            Section(settings: "Preview", explain: "The command ▶ runs in the site's folder.") {
                 LabeledContent("Command") {
                     SitePreviewField(site: site, library: library)
                 }
@@ -1867,8 +1903,7 @@ private struct SiteImagesField: View {
         let (rule, learned) = learned(site, library: library)
         // Hexo's post asset folders: a folder named for each post, beside it.
         let shown = rule.isEmpty ? (site.postAssets ? "each post's own folder" : "beside each post") : rule + "/"
-        return (learned ? "Blank follows its posts: \(shown)." : "Blank is the default: \(shown).")
-            + " Save to Post puts an image there; . is beside the post."
+        return "Where Save to Post puts images. " + (learned ? "Blank follows its posts: \(shown)." : "Blank: \(shown).")
     }
 
     var body: some View {
@@ -1963,7 +1998,7 @@ private struct NotSitesFold: View {
         }
         if open {
             VStack(alignment: .leading, spacing: SettingsType.scaled(8)) {
-                Text("A folder by one of these names is never a site, like a theme's exampleSite or a tool's test fixtures. Its files are still read; to skip them, add it to a folder's ignored paths in Folders.")
+                Text("Folders by these names are never sites, like a theme's exampleSite.")
                     .font(SettingsType.note)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2201,8 +2236,11 @@ private struct FolderRow: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                    FolderStatus(root: root, kind: false)
-                        .font(SettingsType.caption)
+                    // Status only when something needs a look (items 48–49).
+                    if let problems = FolderStatus.problems(root) {
+                        StatusDot(.warn, "Needs a look", detail: problems)
+                            .font(SettingsType.caption)
+                    }
                 }
                 Spacer(minLength: 0)
                 if root.info.hasConfig {
@@ -2221,6 +2259,20 @@ private struct FolderRow: View {
         }
         .buttonStyle(.plain)
         .help("Open \(name)'s projects and ignored paths")
+    }
+}
+
+extension FolderStatus {
+    /// What needs a look on a folder, one per line, for its row's tooltip;
+    /// nil when nothing does.
+    static func problems(_ root: Library.Root) -> String? {
+        let info = root.info
+        let found = [info.unavailable.map { "Isn't available: \($0)" },
+                     info.evictedFiles > 0 ? "\(count(info.evictedFiles, "file")) not downloaded" : nil,
+                     info.configProblems.isEmpty ? nil
+                        : "\(count(info.configProblems.count, "problem")) in .spacecommand.toml: " + info.configProblems.joined(separator: "; ")]
+            .compactMap(\.self)
+        return found.isEmpty ? nil : found.joined(separator: "\n")
     }
 }
 
@@ -2406,7 +2458,7 @@ private struct OpenInSettings: View {
                 }
             } header: {
                 GroupHeading(title: "Editors",
-                             explain: "Xcode projects, .vscode folders, and a folder’s .spacecommand.toml choose their own editor first.")
+                             explain: "The editor a click opens. A project that names its own uses it first.")
             }
             Section {
                 let names = projectNames
@@ -2435,7 +2487,7 @@ private struct OpenInSettings: View {
                 }
             } header: {
                 GroupHeading(title: "Projects with their own editor",
-                             explain: "A project’s own editor, for every file in it, ahead of everything above.")
+                             explain: "Projects that open in an editor of their own.")
             } footer: { Group {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 2) {
@@ -2679,13 +2731,13 @@ private struct AdvancedSettings: View {
                     }
                 } label: {
                     Text("Read every folder again")
-                    Text("Starts from scratch. Your settings and history stay.").font(SettingsType.note)
+                    Text("Your settings and history stay.").font(SettingsType.note)
                 }
                 LabeledContent {
                     Button("Reset…") { confirmingReset = true }
                 } label: {
                     Text("Reset the panel")
-                    Text("Starts the panel over, as on first launch. Folders and settings are kept.").font(SettingsType.note)
+                    Text("As on first launch. Folders and settings stay.").font(SettingsType.note)
                 }
             }
         }

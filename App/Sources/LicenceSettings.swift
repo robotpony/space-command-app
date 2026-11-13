@@ -32,7 +32,7 @@ struct LicenceSettings: View {
                             EmptyView()
                         } label: {
                             Text("This beta needs a beta key")
-                            Text("Until it has one, you can look around, but nothing in your files is changed.").font(SettingsType.note)
+                            Text("Until then, nothing in your files changes.").font(SettingsType.note)
                         }
                     }
                 } else if BuildInfo.isAlpha {
@@ -113,7 +113,6 @@ struct LicenceSettings: View {
                     Button("Remove Licence…") { confirmingRemove = true }
                 } label: {
                     Text("Remove licence")
-                    Text("Takes the key off this Mac.").font(SettingsType.note)
                 }
             }
         }

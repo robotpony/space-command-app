@@ -182,6 +182,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 - [ ] T188. The focus file
 - [x] T190. Install the Claude Code plugin from its zip
+- [ ] T239. Integrations show a dot and a word #p0
 - [ ] T175. Claude sessions see your edits from the panel
 - [ ] T21. Opening in Obsidian without the plugin
 - [ ] T15. The Obsidian links

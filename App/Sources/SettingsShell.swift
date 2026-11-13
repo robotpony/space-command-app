@@ -265,16 +265,16 @@ extension SettingsTab {
     /// section 4, as drafted, question 123).
     var blurb: String {
         switch self {
-        case .general: "How the panel shows, where it sits, and which projects Today brings forward."
-        case .appearance: "Light or dark, the menu bar icon and its dot, and how dates read."
-        case .folders: "The folders Space Command watches, the projects it finds in them, and what each one ignores."
-        case .openIn: "The editor a click opens, for every file or for one project."
-        case .integrations: "Space Command inside Obsidian, VS Code and Claude Code. Each is a download that runs in that app."
-        case .tasks: "Which files hold tasks, where new ones go, and when finished ones leave Today."
-        case .hugoSites: "Hugo, Jekyll, Hexo, Eleventy and Astro sites, and folders of Markdown posts. Their posts show on the Posts tab, and ▶ previews them."
-        case .clipboard: "What the Clipboard tab keeps, and the clean-ups it offers for each copy."
-        case .advanced: "What's ignored in every folder, what you've hidden, and starting over."
-        case .licence: "Your licence, and how Space Command keeps itself up to date."
+        case .general: "Choose how the panel opens, where it sits, and what Today shows."
+        case .appearance: "Set the theme, the menu bar icon, and how dates read."
+        case .folders: "Choose the folders Space Command reads, and what it skips in each."
+        case .openIn: "Choose the editor a click opens, for all your files or one project."
+        case .integrations: "Use Space Command inside Obsidian, VS Code, and Claude Code."
+        case .tasks: "Choose which files hold tasks, and where new ones go."
+        case .hugoSites: "Show your sites' posts on the Posts tab, and preview them as they'll look."
+        case .clipboard: "Choose what the Clipboard tab keeps, and the clean-ups it offers."
+        case .advanced: "Skip folders everywhere, bring back what you've hidden, or start over."
+        case .licence: "Manage your licence and updates."
         }
     }
 
@@ -640,4 +640,63 @@ final class SettingsContainer: NSViewController {
 /// title bar was.
 private final class StripeView: NSHostingView<AboutStripe> {
     override var mouseDownCanMoveWindow: Bool { true }
+}
+
+/// ⓘ after a row's label: a popover with what its short note leaves out,
+/// as System Settings does (docs/design/settings.md › Settings said in
+/// fewer words).
+struct InfoButton: View {
+    let text: String
+    @State private var showing = false
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Button { showing.toggle() } label: {
+            Image(systemName: "info.circle")
+                .font(.system(size: SettingsType.scaled(12)))
+                .foregroundStyle(.secondary)
+                .frame(width: SettingsType.scaled(20), height: SettingsType.scaled(20))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help("More about this")
+        .accessibilityLabel("More about this")
+        .popover(isPresented: $showing, arrowEdge: .bottom) {
+            Text(text)
+                .font(SettingsType.note)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: SettingsType.scaled(300), alignment: .leading)
+                .padding(SettingsType.scaled(12))
+        }
+    }
+}
+
+/// Status as a dot and a word (docs/design/settings.md › Settings said in
+/// fewer words): Sage ● on, Amber ● needs a look, hollow grey ○ off, with
+/// the details in its tooltip.
+struct StatusDot: View {
+    enum Kind { case on, warn, off }
+    let kind: Kind
+    let word: String
+    var detail: String?
+
+    init(_ kind: Kind, _ word: String, detail: String? = nil) {
+        self.kind = kind
+        self.word = word
+        self.detail = detail
+    }
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: kind == .off ? "circle" : "circle.fill")
+                .font(.system(size: SettingsType.scaled(7)))
+                .foregroundStyle(kind == .on ? Palette.sage : kind == .warn ? Palette.amber : Palette.dim)
+                .accessibilityHidden(true)
+            Text(word).foregroundStyle(kind == .warn ? Palette.amber : .secondary)
+        }
+        .help(detail ?? word)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(detail ?? "")
+    }
 }

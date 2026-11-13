@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.166.5 — 2026-11-13
+
+### Changed
+
+- Settings says things in fewer words. Each pane's card says what you can do there, and row notes say only what their labels can't. Quiet, Squash clipboard copies, and Unindent's Starts at keep their full notes behind an ⓘ.
+- Settings › Integrations shows each integration as a dot and a word: On, Update available, or Not installed. Hover the dot for which vaults or editors. Its button follows: Get… or Download… when it's not installed, Update… when there's a newer one, and a link to its page when it's current.
+- Copy Install Steps for Space Command for Claude Code now starts by unzipping the download into your home folder, so there's nothing to do by hand first.
+- A watched folder in Settings › Folders shows "Needs a look" only when something does, with what's wrong when you hover it. A site in Settings › Sites shows just its kind.
+- Tasks › Well-known files and Your formats no longer count files. Your formats still names the files a format matches.
+
 ## 0.166.3 — 2026-11-13
 
 ### Changed

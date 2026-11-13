@@ -1753,6 +1753,17 @@ Since 0.71.0. Uses `~/projects/test/clipboard/links.txt`.
 
 ## Integrations
 
+### T239. Integrations show a dot and a word
+
+Since 0.166.5. `/debug`, your own folders. Best with Space Command for Obsidian in a vault, the VS Code extension installed, and the Claude Code plugin installed.
+
+1. Settings › Integrations: each row's second line is a dot and a word: Sage "On", Amber "Update available", or a hollow grey "Not installed".
+2. Hover each dot: Obsidian's names how many vaults, VS Code's names the editors (and which need the update), Claude Code's names its version.
+3. A current integration has Open Page as a link, and it opens its help page. One out of date has Update…, and one not installed has Get Plugin…, Get Extension…, or Download….
+4. Claude Code, not installed: Copy Install Steps copies three lines, the first unzipping the download from Downloads into your home folder. There's no install note under the row.
+5. General › Quiet, Clipboard › Squash clipboard copies, and Clipboard › Unindent › Starts at each have an ⓘ after the label. Click it: a popover holds the full note.
+6. Settings › Folders: a folder with a problem shows an Amber "Needs a look", with what's wrong in its tooltip. A folder with nothing wrong shows only its name and path.
+
 ### T190. Install the Claude Code plugin from its zip
 
 Since 0.154.0. Run `/debug` and test on your own copy. Needs the zip on the site. This replaces your repo install, so afterwards you may want to add this repo's marketplace back.
