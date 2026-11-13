@@ -86,9 +86,9 @@ To rename a project:
 
 Press <kbd>⌘Z</kbd> to take it back. To go back to the folder's name, choose **Rename…** again and click **Use Folder Name**. The panel's own names, such as All and Today, can't be used. If another project has the name, the card warns you in Amber, and that tag will ask which project it means.
 
-In **Settings › Folders**, open the folder that holds the project, and click the pencil beside it. Its row becomes the field.
+In **Settings › Folders**, open the folder that holds the project, and click the pencil beside it. Its row becomes the field. For a watched folder that's itself a project, click **Rename…** on the folder's card instead.
 
-The name shows everywhere in the panel, and **Settings › Folders** shows it beside the folder as "shows as space-command". You can also name a project as you add its folder (see [Adding folders later](setup.md#adding-folders-later)).
+The name shows everywhere in the panel. Under a folder's **Projects** in **Settings › Folders**, a renamed project's row reads "shows as space-command" beside its folder. You can also name a project as you add its folder (see [Adding folders later](setup.md#adding-folders-later)).
 
 ### Earlier names
 
