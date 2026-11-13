@@ -525,8 +525,8 @@ struct IntegrationStatus {
 }
 
 /// An integration's row: its name, its status, and a button that follows
-/// it: Get… when it's not installed, Update… when it's out of date, and a
-/// link to its page when it's current. With no status (the sandboxed
+/// it: Get… when it's not installed, Update… when it's out of date, and
+/// Learn More…, a link to its page, when it's current (question 176). With no status (the sandboxed
 /// build can't look), just Get….
 private struct IntegrationRow: View {
     let title: String
@@ -539,7 +539,7 @@ private struct IntegrationRow: View {
         LabeledContent {
             switch status?.kind {
             case .on:
-                Button("Open Page") { NSWorkspace.shared.open(page) }
+                Button("Learn More…") { NSWorkspace.shared.open(page) }
                     .buttonStyle(.link)
                     .help("Open \(pageName)")
             case .warn:
@@ -568,7 +568,7 @@ private struct ClaudeCodeRow: View {
         LabeledContent {
             HStack {
                 if state.status?.kind == .on {
-                    Button("Open Page") { NSWorkspace.shared.open(ClaudeCodePlugin.page) }
+                    Button("Learn More…") { NSWorkspace.shared.open(ClaudeCodePlugin.page) }
                         .buttonStyle(.link)
                         .help("Open the Space Command for Claude Code page")
                 } else {
@@ -578,7 +578,7 @@ private struct ClaudeCodeRow: View {
                         copied = true
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copied = false }
                     }
-                    .help("Copy the Terminal commands, starting with unzipping the download into your home folder")
+                    .help("Copy the Terminal commands, starting with putting the download in your home folder")
                     Button(updating ? "Update…" : "Download…") { NSWorkspace.shared.open(ClaudeCodePlugin.download) }
                         .help("Download Space Command for Claude Code \(ClaudeCodePlugin.offered)")
                 }
@@ -600,19 +600,30 @@ enum ClaudeCodePlugin {
         URL(string: "https://space-command.ca/help/downloads/space-command-claude-code-\(offered).zip")!
     }
     static let page = URL(string: "https://space-command.ca/help/claude-code/")!
-    /// The unzip comes first, into the home folder, where the folder has to
-    /// stay (question 171). Plain commands only, so they paste into zsh and
-    /// fish alike.
+    /// The folder goes to the home folder first, where it has to stay
+    /// (question 171): unzipped from the zip in Downloads, or moved there
+    /// when Safari has unzipped it already, with one plain line when
+    /// neither is there (question 177). Its logic runs in `sh -c`, so it
+    /// pastes into fish and zsh alike.
     static var installSteps: String { """
-        unzip -q ~/Downloads/space-command-claude-code-\(offered).zip -d ~
+        \(fetch(update: false))
         claude plugin marketplace add ~/space-command-claude-code
         claude plugin install space-command@space-command
         """ }
     static var updateSteps: String { """
-        unzip -o -q ~/Downloads/space-command-claude-code-\(offered).zip -d ~
+        \(fetch(update: true))
         claude plugin marketplace update space-command
         claude plugin update space-command@space-command
         """ }
+
+    /// The first step. An update replaces the folder that's there.
+    static func fetch(update: Bool) -> String {
+        let zip = "space-command-claude-code-\(offered).zip"
+        let unzip = update ? "unzip -o -q \(zip) -d ~" : "unzip -q \(zip) -d ~"
+        let move = update ? "rm -rf ~/space-command-claude-code && mv space-command-claude-code ~/" : "mv space-command-claude-code ~/"
+        return "sh -c 'cd ~/Downloads && if [ -f \(zip) ]; then \(unzip); elif [ -d space-command-claude-code ]; then \(move); "
+            + "else echo \"No Space Command for Claude Code download found in Downloads.\"; exit 1; fi'"
+    }
 
     struct State {
         var installed = false

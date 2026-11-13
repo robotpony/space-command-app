@@ -1759,8 +1759,8 @@ Since 0.166.5. `/debug`, your own folders. Best with Space Command for Obsidian 
 
 1. Settings › Integrations: each row's second line is a dot and a word: Sage "On", Amber "Update available", or a hollow grey "Not installed".
 2. Hover each dot: Obsidian's names how many vaults, VS Code's names the editors (and which need the update), Claude Code's names its version.
-3. A current integration has Open Page as a link, and it opens its help page. One out of date has Update…, and one not installed has Get Plugin…, Get Extension…, or Download….
-4. Claude Code, not installed: Copy Install Steps copies three lines, the first unzipping the download from Downloads into your home folder. There's no install note under the row.
+3. A current integration has Learn More… as a link (since 0.166.6), and it opens its help page. One out of date has Update…, and one not installed has Get Plugin…, Get Extension…, or Download….
+4. Claude Code, not installed: Copy Install Steps copies three lines. There's no install note under the row. Since 0.166.6 the first line puts the download in your home folder however it came: with the zip in Downloads (Chrome), it unzips it; with the folder Safari unzipped, it moves it; with neither, it prints "No Space Command for Claude Code download found in Downloads." Try it in your shell (fish) and in zsh.
 5. General › Quiet, Clipboard › Squash clipboard copies, and Clipboard › Unindent › Starts at each have an ⓘ after the label. Click it: a popover holds the full note.
 6. Settings › Folders: a folder with a problem shows an Amber "Needs a look", with what's wrong in its tooltip. A folder with nothing wrong shows only its name and path.
 

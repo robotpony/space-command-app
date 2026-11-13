@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.166.6 — 2026-11-13
+
+### Changed
+
+- A current integration in Settings › Integrations has Learn More… for its page.
+- Copy Install Steps for Space Command for Claude Code works however your browser downloaded it: it unzips the zip in Downloads, or moves the folder Safari already unzipped, and says so when it can't find either.
+
 ## 0.166.5 — 2026-11-13
 
 ### Changed
