@@ -358,7 +358,7 @@ final class Preferences {
     /// Settings › Folders: a watched folder's name of the user's, by its
     /// RootID. Without one, a folder goes by its last path component.
     var folderNames: [String: String] {
-        didSet { defaults.set(folderNames, forKey: Key.folderNames) }
+        didSet { defaults.set(folderNames, forKey: Key.folderNames); indexSettingsChanged() }
     }
 
     /// Mirrors the login item's state, which System Settings can change too.
@@ -421,7 +421,8 @@ final class Preferences {
         IndexSettings(globalIgnores: globalIgnores, honourGitignore: honourGitignore,
                       staleDays: staleDays, changelogProjects: changelogProjects,
                       ownership: ownership, referenceFile: referencesName, micrositesAreProjects: micrositesAreProjects,
-                      notSites: notSites, draftNoteFields: draftNoteFields, wellKnownOff: wellKnownOff)
+                      notSites: notSites, draftNoteFields: draftNoteFields, wellKnownOff: wellKnownOff,
+                      folderNames: folderNames)
     }
 
     private let defaults = UserDefaults.app

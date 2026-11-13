@@ -20,7 +20,7 @@ final class Library {
     /// user's name for it, or its last path component.
     func name(of root: Root) -> String {
         if let project = snapshot?.project(RootPath(root: root.id, path: "")) { return project.project.name }
-        return Preferences.shared.folderNames[root.id] ?? root.info.name
+        return Preferences.shared.folderNames[root.id] ?? root.info.url.lastPathComponent
     }
 
     private(set) var roots: [Root] = []

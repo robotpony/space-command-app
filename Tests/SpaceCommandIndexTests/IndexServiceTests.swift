@@ -36,6 +36,23 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    /// Settings › Folders' Rename…: the folder's loose files go by its new
+    /// name in the panel's groups, and back to its own when it's cleared.
+    @Test func aFoldersGivenNameNamesItsLooseFiles() async throws {
+        let tree = try TempTree()
+        try tree.write("notes.md", "- Loose #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        func names() async throws -> [String] { TaskList.placed(try await index.snapshot(), scope: .all).map(\.title) }
+        #expect(try await names().contains(tree.url.lastPathComponent))
+        try await index.update(settings: IndexSettings(folderNames: [root: "Inbox"]))
+        #expect(try await index.snapshot().roots.first?.name == "Inbox")
+        #expect(try await names().contains("Inbox"))
+        try await index.update(settings: IndexSettings())
+        #expect(try await index.snapshot().roots.first?.name == tree.url.lastPathComponent)
+        await index.stop()
+    }
+
     @Test func grantingARootIndexesIt() async throws {
         let tree = try makeTree()
         let index = IndexService(store: try Store(), latency: 0.05)

@@ -259,6 +259,7 @@ Since 0.166.0. `/debug`, your own folders, with `~/writing/not-a-chef` watched (
 4. Rename… on the card to another name: the panel's picker and This folder's project show the new name. Rename the project back from its pencil: the card follows.
 5. On not-a-chef, the submodule that's a project says "submodule" on its project row, and Ignored paths lists only the real entries.
 6. In a folder with a submodule that isn't a project, it's offered once, on a line under Ignored paths' + and −, with Ignore.
+7. Since 0.166.2: give a folder that holds loose tasks (outside any project) a name with Rename…. On Tasks, under All, those tasks' group takes the new name, and Use Folder Name puts the folder's own back.
 ### T233. Settings in System Settings' style: ‹ ›, header cards and group headings
 
 Since 0.165.0. `/debug`, your own folders, with at least two sites, and Settings › Sites › Treat sites inside a project as projects on.

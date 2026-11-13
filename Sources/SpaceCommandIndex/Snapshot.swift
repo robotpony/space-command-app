@@ -288,8 +288,10 @@ public struct FailedTests: Codable, Hashable, Sendable {
 public struct RootInfo: Hashable, Sendable {
     public var id: RootID
     public var url: URL
-    /// The folder's name, which names the root-level project or vault.
-    public var name: String { url.lastPathComponent }
+    /// The folder's name: the user's, from Settings › Folders, or its last
+    /// path component. It names the folder's loose files in the panel and
+    /// the picker; a root-level project or vault has its project's name.
+    public var name: String { givenName ?? url.lastPathComponent }
     /// Bad entries in the root's `.spacecommand.toml`, for Settings › Folders.
     public var configProblems: [String]
     public var hasConfig: Bool
@@ -307,6 +309,8 @@ public struct RootInfo: Hashable, Sendable {
     public var submodules: [String] = []
     /// Its symlinked folders, for Settings › Folders' Follow.
     public var links: [FolderLink] = []
+    /// The user's name for the folder, if they gave it one.
+    public var givenName: String?
     /// For a folder granted by following a link: the link, as an absolute
     /// path ("/Users/me/projects/shared").
     public var followedFrom: URL?

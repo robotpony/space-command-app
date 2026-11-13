@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.166.2 — 2026-11-13
+
+### Changed
+
+- A watched folder's name now shows everywhere, not only in Settings. Tasks and ideas in the folder but outside any project are grouped under that name in the panel.
+
 ## 0.166.1 — 2026-11-13
 
 ### Fixed

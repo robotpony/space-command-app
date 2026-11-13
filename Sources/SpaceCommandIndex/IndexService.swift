@@ -246,8 +246,9 @@ public actor IndexService {
         let microsites = new.micrositesAreProjects != settings.micrositesAreProjects
             || (new.micrositesAreProjects && new.notSites != settings.notSites)
         let notes = new.draftNoteFields != settings.draftNoteFields
+        let names = new.folderNames != settings.folderNames
         settings = new
-        if ownership || notes { changed.yield("") }
+        if ownership || notes || names { changed.yield("") }
         if microsites, !rewalk, !references {
             for id in live.keys.sorted() {
                 try refreshProjects(id, gitChanged: [])
@@ -792,7 +793,7 @@ public actor IndexService {
                             unavailable: unavailable[grant.rootID],
                             ignores: ignores,
                             submodules: context.map { Self.submodules(in: $0.url, folders: mine, ignoring: ignores) } ?? [],
-                            links: links)
+                            links: links, givenName: settings.folderNames[grant.rootID])
         }
         for index in roots.indices {
             for link in roots[index].links {

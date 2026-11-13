@@ -2316,7 +2316,7 @@ private struct FolderCard: View {
         // A project's rename has the project's checks and note.
         let check = project.map { ProjectRename.check(draft, for: $0, in: library.snapshot) }
         return VStack(alignment: .leading, spacing: SettingsType.scaled(6)) {
-            TextField("Name", text: $draft, prompt: Text(root.info.name))
+            TextField("Name", text: $draft, prompt: Text(root.info.url.lastPathComponent))
                 .textFieldStyle(.roundedBorder)
                 .labelsHidden()
                 .focused($typing)
@@ -2352,7 +2352,7 @@ private struct FolderCard: View {
             library.renameProject(project.ref, to: draft)
         } else {
             let name = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-            prefs.folderNames[root.id] = name.isEmpty || name == root.info.name ? nil : name
+            prefs.folderNames[root.id] = name.isEmpty || name == root.info.url.lastPathComponent ? nil : name
         }
         renaming = false
     }

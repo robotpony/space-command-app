@@ -35,6 +35,9 @@ public struct IndexSettings: Sendable, Equatable {
     /// Settings › Tasks › Task files: well-known files turned off, read as
     /// tagged lines like any other note.
     public var wellKnownOff: Set<WellKnownFile>
+    /// Watched folders' names of the user's, by root (Settings › Folders'
+    /// Rename…). A folder without one goes by its last path component.
+    public var folderNames: [RootID: String]
 
     public static let defaultReferenceFile = "REFERENCE.md"
     public static let defaultNotSites = ["exampleSite", "tests/", "test/", "testdata/", "fixtures/", "themes/*/"]
@@ -44,7 +47,7 @@ public struct IndexSettings: Sendable, Equatable {
                 changelogProjects: Set<RootPath> = [], ownership: [RootPath: Bool] = [:],
                 referenceFile: String = IndexSettings.defaultReferenceFile, micrositesAreProjects: Bool = false,
                 notSites: [String] = IndexSettings.defaultNotSites, draftNoteFields: [RootPath: String] = [:],
-                wellKnownOff: Set<WellKnownFile> = []) {
+                wellKnownOff: Set<WellKnownFile> = [], folderNames: [RootID: String] = [:]) {
         self.globalIgnores = globalIgnores
         self.honourGitignore = honourGitignore
         self.staleDays = staleDays
@@ -55,6 +58,7 @@ public struct IndexSettings: Sendable, Equatable {
         self.notSites = notSites
         self.draftNoteFields = draftNoteFields
         self.wellKnownOff = wellKnownOff
+        self.folderNames = folderNames
     }
 
     /// Whether `path` is a project's reference file, which holds no tasks.

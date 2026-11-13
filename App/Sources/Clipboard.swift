@@ -1297,7 +1297,7 @@ final class ClipboardController {
 
     /// A file as it reads in the picker: its path in its granted folder.
     func label(_ file: RootPath) -> String {
-        let root = library.roots.first { $0.id == file.root }?.info.name
+        let root = library.roots.first { $0.id == file.root }?.info.url.lastPathComponent
         return [root, file.path].compactMap(\.self).joined(separator: "/")
     }
 
