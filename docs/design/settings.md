@@ -124,3 +124,4 @@ The native Settings window, About, adding folders, onboarding and updates. Part 
     - The panel's test-folders suggestion reads "Ignore test folders?" with Ignore, for Ignore everywhere (question 167).
     - A non-project folder's name shows in Settings only; the panel and picker still use its path's name for its loose files (question 166).
     - The heading audit found groups with no line, and two lines that explain controls (question 168).
+  - **0.166.1 (30345811).** Advanced › Hidden's entry and the Undo name follow the card ("Ignore test folders?", "Undo Ignore Test Folders"), found by the content session's help pass; nothing in the app says Leave Out now.
