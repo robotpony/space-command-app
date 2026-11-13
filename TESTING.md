@@ -47,7 +47,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
-- [ ] T237. A filter on Tasks leaves Today alone #p0
+- [x] T237. A filter on Tasks leaves Today alone
 - [x] T236. The p0 card's rows are task rows
 - [x] T235. Every tick fills the box, then strikes, then holds
 - [ ] T231. A test fixture's comments don't head a group #p0
