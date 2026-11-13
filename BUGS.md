@@ -8,11 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **The Tasks tab's filter carries over to Today: Ideas on Tasks shows only ideas in All today, and Today's filter bar shows no filter set** (0.165.2, the user, 2026-11-12; `docs/design/panel.md` › Filters belong to their tab; T237)
 
 
 ## Fixed
 
+- 2026-11-12 (0.165.3, db3c0fd2): a filter on Tasks no longer changes Today, its p0 card, a picked project or the picker's Today list; each tab keeps its own. T237.
 - 2026-11-12 (no app change): Let Go in All tasks · Ideas works as designed; a let-go idea stays struck in its view until roll-off, as a finished task does (the user: the p0 card hiding rows at once, fixed in 0.165.2, was the difference). T235.
 - 2026-11-12 (0.165.2, 024b1204): one completion sequence for every tick (box, then strike, then hold; a row leaving its view fades), on the p0 card, the focus details and a post's tasks too; Let Go's hold in All tasks · Ideas is still open. T235.
 - 2026-11-12 (0.165.2, 024b1204): the p0 card's rows are task rows, with hover, selection, keys and the action row; the project and file show on an opened row. T236.
