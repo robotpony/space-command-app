@@ -1,6 +1,6 @@
 # Code and security review
 
-The plan for Phase 21's first item, "Code review and security review of the whole app", started 2026-11-11 at 0.163.5. It covers about 60,000 lines of our own code: the app (30k), Core (9.5k), Index (7.7k), the licence library and `sc-licence` (0.6k), the signer (0.4k PHP), the three integrations (8.5k TypeScript and Python), and `tools/` (3k shell).
+The plan for Phase 21's first item, "Code review and security review of the whole app", planned 2026-11-11 at 0.163.5, not started yet. It covers about 60,000 lines of our own code: the app (30k), Core (9.5k), Index (7.7k), the licence library and `sc-licence` (0.6k), the signer (0.4k PHP), the three integrations (8.5k TypeScript and Python), and `tools/` (3k shell).
 
 ## Summary
 

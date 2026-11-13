@@ -54,11 +54,11 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
 - [ ] Clipboard's Copy (0.35.0): paste the HTML and RTF into Mail and Notes, a Verbatim block included, and the Markdown into an editor.
 
-- [ ] Leave-out card (0.34.0, 0.35.0): fugu offers exampleSite/. Does Leave Out read clearly, and does ⌘Z undo it? Then `git status` the project for the `.spacecommand.toml` it wrote.
+- [ ] Leave-out card (0.34.0, 0.35.0): fugu offers exampleSite/. Does Leave Out read clearly, and does ⌘Z undo it? Then `git status` the project for the `.spacecommand.toml` it wrote. (Leave Out reads Ignore since 0.166.0.)
 
 - [x] (Superseded in 0.123.0 by tab places and the filter bar, T121–T125.) A second click on the Tasks tab cycles Tasks and Ideas, Tasks, Ideas (0.32.2). Is the order right, and is it easy to tell which state you're in from the title?
 
-- [ ] Double-click opens (0.32.0): on tasks and ideas, the first click shows the row's actions for a moment and the second closes them as the file opens. Is the flash fine, or should a single click wait briefly? Also check an expanded post and the site's ⓘ (Site Info) by eye; snapshots can't click.
+- [ ] Double-click opens (0.32.0): on tasks and ideas, the first click shows the row's actions for a moment and the second closes them as the file opens. Is the flash fine, or should a single click wait briefly? Snapshots can't click. (The expanded post and Site Info went in 0.162.0 and 0.125.0.)
 
 - [ ] Asking before creating TODO.md: does the question help, or should + just create it?
 
