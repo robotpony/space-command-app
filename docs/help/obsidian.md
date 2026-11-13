@@ -280,11 +280,11 @@ Neither direction writes anything. If you don't use Space Command, turn off **Sh
 
 | It reads | Which means |
 | --- | --- |
-| On in 2 vaults | The plugin is on in two of your vaults |
-| On in 2 vaults · 1 needs an update | One of them has a version too old to open notes at their line |
-| Not installed | None of your vaults has it on |
+| ● On | The plugin is on in your vaults. Point at the dot for how many, such as "2 vaults" |
+| ● Update available | One of them has a version too old to open notes at their line. The dot's tooltip says how many need it |
+| ○ Not installed | None of your vaults has it on |
 
-**Get Plugin…** opens this page. Space Command only reads your vaults to fill in this row. It never installs or updates the plugin for you.
+**Get Plugin…** opens this page, as **Update…** does when one needs the update. Once it's current, the button is **Learn More…**. Space Command only reads your vaults to fill in this row. It never installs or updates the plugin for you.
 
 ## Team note
 

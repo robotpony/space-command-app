@@ -127,15 +127,15 @@ To add a folder:
 
 You can also drop folders from the Finder onto the Folders list. A dropped folder has no name field; rename it afterwards (see [Renaming a project](projects.md#renaming-a-project)).
 
-Each folder's row shows its name, with its path under it. "Scanning…" shows while the app reads it, and the row's second line then shows anything that needs you, such as files not downloaded from iCloud or a problem in its `.spacecommand.toml`. A Sage `.spacecommand.toml` on the row means the folder has that file (see [Leaving folders out](#leaving-folders-out)); right-click the row and choose **Open .spacecommand.toml** to see it.
+Each folder's row shows its name, with its path under it, and "Scanning…" while the app reads it. When something's wrong, such as files not downloaded from iCloud or a problem in its `.spacecommand.toml`, the row shows an Amber dot and "Needs a look". Point at the dot to see what. A Sage `.spacecommand.toml` on the row means the folder has that file (see [Leaving folders out](#leaving-folders-out)); right-click the row and choose **Open .spacecommand.toml** to see it.
 
-![Settings › Folders. The sidebar lists the panes, with Search at its top. The pane opens with ‹ › before its title, then a card: "The folders Space Command watches, the projects it finds in them, and what each one ignores. Learn more…". Watched folders, with "Space Command reads these, and every folder inside them." under it, lists projects, with ~/projects under the name and a › at its end, and + under the list. Advanced and Licence and Updates sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
+![Settings › Folders. The sidebar lists the panes, with Search at its top. The pane opens with ‹ › before its title, then a card: "Choose the folders Space Command reads, and what it skips in each. Learn more…". Watched folders, with "Space Command reads these, and every folder inside them." under it, lists projects, with ~/projects under the name and a › at its end, and + under the list. Advanced and Licence and Updates sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
 
 Click a folder's row to open its page, titled **Folder**. Its card shows the folder's name in bold, with its path under it, and what it is when that applies, such as "Obsidian vault · .spacecommand.toml". Then come its **Projects** and its **Ignored paths**. **‹** goes back to the list.
 
 A folder's name is its own folder's name unless you change it. To rename it, click **Rename…** on its card, type the name, and click **Rename**. **Use Folder Name** goes back to the folder's own name. The name shows in the panel too: tasks and ideas in the folder but outside any project are grouped under it on Tasks, and the picker and each row's source use it. A watched folder that's itself a project has one name: renaming either renames both (see [Renaming a project](projects.md#renaming-a-project)).
 
-![A watched folder's page in Settings › Folders, titled Folder, with ‹ › before the title. Its card reads projects in bold, with ~/projects under it and Rename… at its right. Projects, with "The projects Space Command found in this folder." under it, lists each project, marked repo, vault, or site, with a pencil to rename it and an eye with a slash to ignore it. Ignored paths, with "Folders and files Space Command never reads, or anything inside them. Adding a path creates its .spacecommand.toml." under it, reads "Nothing ignored here yet.", with + and − under it. At the foot, "Stop watching this folder" with Stop Watching….](shot:settings-folder "A watched folder's own page.")
+![A watched folder's page in Settings › Folders, titled Folder, with ‹ › before the title. Its card reads projects in bold, with ~/projects under it and Rename… at its right. Projects, with "The projects Space Command found in this folder." under it, lists each project, marked repo, vault, or site, with a pencil to rename it and an eye with a slash to ignore it. Ignored paths, with "Folders and files Space Command never reads, or anything inside them. Adding a path creates its .spacecommand.toml." under it, reads "Nothing ignored here yet.", with + and − under it. At the foot, "Stop watching this folder", with "Nothing in the folder changes." and Stop Watching….](shot:settings-folder "A watched folder's own page.")
 
 To stop watching a folder:
 
@@ -366,7 +366,7 @@ Each pane, in the sidebar's order:
 | **Panel › Dock to screen edges** | Docks the panel when you drop it near a screen edge (on by default; see [Window buttons](#window-buttons)) |
 | **Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** |
 | **Panel › Reopen where you left it** | Brings the panel back at launch as you left it: shown or hidden, docked or floating, and where it was (off by default) |
-| **Projects › Quiet** | Folds projects with no activity past Stale after into a **Quiet (N)** line on the projects board, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out (off by default; see [Quiet](focus.md#quiet)) |
+| **Projects › Quiet** | Folds projects with no activity past Stale after into a **Quiet (N)** line on the projects board, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out (off by default; its ⓘ says the same; see [Quiet](focus.md#quiet)) |
 | **Projects › Draft in progress** and **Latest copy** | Show the draft you changed last and your latest copy under Today's focus card (both on by default; see [What Today lists](tasks.md#what-today-lists)). The draft's line leaves on the **Squash clipboard copies** delay. |
 | **Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |
 | **Projects › Stale after** | When a project, and a task on Today's Stale, reads as stale (30 days, by default) |
@@ -401,14 +401,16 @@ Each pane, in the sidebar's order:
 
 ### Integrations
 
+Each row shows a dot and a word: **On**, **Update available**, or **Not installed**. Point at the dot for the details, such as which vaults or editors. The button follows: **Get…** or **Download…** when it's not installed, **Update…** when there's a newer one, and **Learn More…**, opening its help page, when it's current.
+
 | Setting | Does |
 | --- | --- |
-| **Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update, with **Get Plugin…** (see [Check which vaults have it](obsidian.md#check-which-vaults-have-it)) |
-| **Space Command for VS Code** | Shows which editors have the extension, such as "In VS Code and Cursor", and whether an update is available, with **Get Extension…** (see [Space Command for VS Code](vscode.md)) |
-| **Space Command for Claude Code** | Shows whether the Claude Code plugin is installed, and whether an update is available, with **Download…** and a button that copies the Terminal commands (see [Space Command for Claude Code](claude-code.md)) |
+| **Space Command for Obsidian** | Whether the Obsidian plugin is on in your vaults, and whether any need an update (see [Check which vaults have it](obsidian.md#check-which-vaults-have-it)) |
+| **Space Command for VS Code** | Whether VS Code, Cursor, or VSCodium has the extension, and whether an update is available (see [Space Command for VS Code](vscode.md)) |
+| **Space Command for Claude Code** | Whether the Claude Code plugin is installed, and whether an update is available, with **Download…** and **Copy Install Steps**, which copies the Terminal commands (see [Space Command for Claude Code](claude-code.md)) |
 | **Request an Integration…** | Opens a new mail to support@space-command.ca, titled "Integration request", with your version filled in. Nothing is sent until you send it. |
 
-![Settings › Integrations. Its card reads "Space Command inside Obsidian, VS Code and Claude Code. Each is a download that runs in that app. Learn more…". Under Plugins and extensions, "Space Command in the other apps you use: Obsidian, VS Code and Claude Code.", Space Command for Obsidian reads "Not installed", with Get Plugin…. Space Command for VS Code reads "In VS Code · an update is available", with Get Extension…. Space Command for Claude Code reads "Not installed", with Copy Install Steps and Download…. Request an Integration… sits under them.](shot:settings-integrations "Settings › Integrations.")
+![Settings › Integrations. Its card reads "Use Space Command inside Obsidian, VS Code, and Claude Code. Learn more…". Under Plugins and extensions, "Space Command in the other apps you use: Obsidian, VS Code, and Claude Code.", Space Command for Obsidian shows a hollow dot and Not installed, with Get Plugin…. Space Command for VS Code shows an Amber dot and Update available, with Update…. Space Command for Claude Code shows a hollow dot and Not installed, with Copy Install Steps and Download…. Request an Integration… sits under them.](shot:settings-integrations "Settings › Integrations.")
 
 ### Tasks
 
@@ -434,9 +436,9 @@ Each pane, in the sidebar's order:
 | --- | --- |
 | **Copies › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
 | **Copies › Keep images** | Gives screenshots, images, and files copied in Finder tiles of their own, kept on this Mac only. An image over 20 MB isn't kept (on by default; see [Images and files](clipboard.md#images-and-files)) |
-| **Copies › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)), and how long Today's draft line stays after your last edit |
+| **Copies › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)), and how long Today's draft line stays after your last edit, as its ⓘ says |
 | **Chips** | The tools on a copy's tile: turns each chip on or off, with its keyboard shortcut. Off hides the chip only, as the note under the switches says (see [Choosing the chips](clipboard.md#choosing-the-chips)) |
-| **Unindent ▸ On by default** and **Starts at** | Whether a copy with an indent opens with Unindent on (on, by default), and the mode it opens in (Flush, by default; see [Unindent](clipboard.md#unindent)) |
+| **Unindent ▸ On by default** and **Starts at** | Whether a copy with an indent opens with Unindent on (on, by default), and the mode it opens in (Flush, by default). The ⓘ beside **Starts at** explains the modes (see [Unindent](clipboard.md#unindent)) |
 | **Clean Link ▸** | The tracking parameters Clean Link takes out (see [Copied links](clipboard.md#copied-links)) |
 | **References › Save copies to** | Names the file saved references go to (`REFERENCE.md`, by default) |
 | **References › All copies save to** | Picks the watched folder whose `REFERENCE.md` All copies saves to (asked on the first save, with several folders; see [Saving a reference](clipboard.md#saving-a-reference)) |

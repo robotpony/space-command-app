@@ -61,7 +61,7 @@ To stop reading one of them by name:
 1. Open **Settings › Tasks › Task files**.
 2. Under **Well-known files**, turn off its switch.
 
-Each switch shows how the file is read and how many such files your folders hold. A switch applies to every folder and is kept in the app, never written to your files. Turned off, the file is read like any other note, so only its tagged lines count.
+Each switch shows how the file is read. A switch applies to every folder and is kept in the app, never written to your files. Turned off, the file is read like any other note, so only its tagged lines count.
 
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for tasks, since they mention tags in passing.
 
@@ -73,7 +73,7 @@ To read a project's changelog for tasks:
 
 ### Your own task files
 
-A folder can name its own task files, such as `notes/*.txt` or every `ROADMAP.md`. These formats are kept in the folder's `.spacecommand.toml`, so they travel with it. **Settings › Tasks › Task files › Your formats** lists the chosen folder's formats, each with how it's read and how many files it matches. They're tried in that order, before the well-known files. A folder without a `.spacecommand.toml` gets one when you add its first format.
+A folder can name its own task files, such as `notes/*.txt` or every `ROADMAP.md`. These formats are kept in the folder's `.spacecommand.toml`, so they travel with it. **Settings › Tasks › Task files › Your formats** lists the chosen folder's formats, each with how it's read and the files it matches. They're tried in that order, before the well-known files. A folder without a `.spacecommand.toml` gets one when you add its first format.
 
 To add a format:
 

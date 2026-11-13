@@ -36,6 +36,19 @@ To install it:
 
 If you put the folder somewhere else, use its path in the first command.
 
+### Install from Space Command
+
+**Settings › Integrations** can do the moving for you:
+
+1. Click **Download…** beside Space Command for Claude Code.
+2. Click **Copy Install Steps**.
+3. Paste the steps into Terminal and press <kbd>Return</kbd>.
+4. Start a new Claude Code session.
+
+The first step finds the download in Downloads, however your browser left it. It unzips the zip into your home folder, or moves the `space-command-claude-code` folder Safari already unzipped. If it finds neither, it says "No Space Command for Claude Code download found in Downloads."
+
+If you've downloaded it before, Safari names the new folder `space-command-claude-code 2`, and the step moves the older folder instead. Delete the old folder from Downloads first.
+
 If you've added the copy-questions hook to `~/.claude/settings.json` by hand, take it out. Beside the plugin, it copies your questions a second time.
 
 ## Update the plugin
@@ -54,6 +67,8 @@ To update it:
    ```
 
 4. Start a new Claude Code session.
+
+Or, in **Settings › Integrations**, click **Update…**, then **Copy Update Steps**, and paste them into Terminal. They replace the old folder for you.
 
 ## What the plugin does
 
@@ -97,11 +112,11 @@ If it reads `Marketplace space-command failed to load: cache-miss`, the folder h
 
 | It reads | Which means |
 | --- | --- |
-| Installed | You have the version on offer, or a newer one |
-| Installed · an update is available | You have an older version |
-| Not installed | Claude Code doesn't list the plugin |
+| ● On | You have the version on offer, or a newer one. Point at the dot for your version |
+| ● Update available | You have an older version. The dot's tooltip names both |
+| ○ Not installed | Claude Code doesn't list the plugin |
 
-**Download…** downloads the zip, and **Copy Install Steps** copies the Terminal commands above. When an update is available, the button is **Copy Update Steps** instead. The row only reads Claude Code's list of plugins, and never installs anything.
+**Download…** downloads the zip, and **Copy Install Steps** copies the Terminal commands (see [Install from Space Command](#install-from-space-command)). When an update is available, they're **Update…** and **Copy Update Steps**. Once it's current, the row has **Learn More…**, which opens this page. The row only reads Claude Code's list of plugins, and never installs anything.
 
 ## Remove the plugin
 

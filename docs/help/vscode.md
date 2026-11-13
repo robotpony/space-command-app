@@ -171,9 +171,8 @@ To come back, choose VS Code as your code or Markdown editor in **Settings › O
 
 | It reads | Which means |
 | --- | --- |
-| In VS Code | VS Code has it |
-| In VS Code, Cursor, and VSCodium | All three have it |
-| In VS Code · an update is available | One of them has an older version |
-| Not installed | None of your editors has it |
+| ● On | At least one editor has it. Point at the dot for which, such as "VS Code, Cursor" |
+| ● Update available | One of them has an older version. The dot's tooltip says which |
+| ○ Not installed | None of your editors has it |
 
-It only reads, and never installs anything. **Get Extension…** opens this page.
+It only reads, and never installs anything. **Get Extension…** opens this page, as **Update…** does when there's a newer version. Once it's current, the button is **Learn More…**.
