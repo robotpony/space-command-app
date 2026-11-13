@@ -1,0 +1,319 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings Summaries</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-11-13). The user: Settings' text is wordy and not focused on summaries, set beside macOS's
+  language (questions 173 and 175). Every pane card, group line, row note and status line that could say
+  less, drawn now beside proposed, with Yes or No. The rules: a pane card says what you can do there, verb
+  first, in plain words; a group line says what the group is; a row note says only what its label can't;
+  status is a dot and a word, details behind an (i) or a tooltip. Copy Answers puts "1. yes, 2. no, …" on
+  the clipboard. Styles come from sketch.css and settings-wording.html.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1180px; }
+:root { --w-bg:#ececec; --w-group:#fff; --w-sep:#e2e2e2; --w-text:#1d1d1f; --w-dim:#6e6e73; --w-accent:#0a84ff; --w-ctl:#e5e5ea; --old:#b4472c; --new:#1f7a52; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --w-bg:#262626; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --old:#ff8a6b; --new:#5fd39a; } }
+:root[data-theme="dark"] { --w-bg:#262626; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --old:#ff8a6b; --new:#5fd39a; }
+
+.bar-top { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:12px 0; margin:10px 0 18px; background:var(--page); border-bottom:1px solid var(--rule); font-size:12.5px; color:var(--ink-dim); }
+.btn { font:inherit; font-size:12px; font-weight:600; border:1px solid var(--rule); background:var(--card); color:var(--ink); border-radius:8px; padding:5px 12px; cursor:pointer; }
+.btn.main { background:var(--ink); color:var(--card); border-color:var(--ink); }
+.tally b { color:var(--ink); }
+.copied { color:var(--new); font-weight:600; opacity:0; transition:opacity .3s; }
+.copied.on { opacity:1; }
+
+.pane { margin:0 0 30px; }
+.pane > h2 { margin:0 0 10px; }
+.items { display:grid; gap:12px; }
+.it { display:grid; grid-template-columns:34px 1fr 1fr 118px; gap:14px; align-items:start; padding:12px 14px; background:var(--card); border:1px solid var(--rule); border-radius:12px; }
+.it.yes { border-color:color-mix(in srgb, var(--new) 50%, var(--rule)); }
+.it.no { opacity:.6; }
+.it .n { font-weight:700; font-size:15px; color:var(--ink); padding-top:20px; text-align:right; font-variant-numeric:tabular-nums; }
+.it .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin:0 0 5px 2px; }
+.it .now .k { color:var(--old); }
+.it .new .k { color:var(--new); }
+.it .why { grid-column:2 / 4; font-size:12px; color:var(--ink-dim); margin-top:-4px; }
+.it .why b { color:var(--ink); font-weight:600; }
+
+/* A Settings row, as macOS's grouped form draws it. */
+.grp { background:var(--w-group); border-radius:9px; border:1px solid var(--w-sep); font:13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color:var(--w-text); }
+.grp .h { padding:8px 12px 0; font-weight:600; font-size:11.5px; color:var(--w-dim); }
+.grp .row { display:flex; gap:10px; align-items:center; padding:8px 12px; }
+.grp .lab { flex:1; min-width:0; }
+.grp .sub { font-size:11px; color:var(--w-dim); margin-top:2px; }
+.grp .ctl { flex:none; }
+.tg { display:inline-block; width:26px; height:15px; border-radius:8px; background:var(--w-accent); position:relative; }
+.tg::after { content:""; position:absolute; right:1.5px; top:1.5px; width:12px; height:12px; border-radius:50%; background:#fff; }
+.pick { display:inline-flex; gap:6px; align-items:center; font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 6px 2px 8px; }
+.pick::after { content:"⌃"; transform:rotate(180deg); font-size:9px; opacity:.6; }
+.pbtn { font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 10px; }
+.chip { font-size:11px; border-radius:6px; padding:1px 7px; background:var(--w-ctl); }
+.dlg { text-align:center; padding:14px 12px 12px; }
+.dlg b { display:block; margin-bottom:10px; }
+.dlg .bs { display:flex; gap:8px; justify-content:center; }
+.dlg .bs span { font-size:12px; padding:3px 12px; border-radius:6px; background:var(--w-ctl); }
+.dlg .bs span.def { background:#d23b2e; color:#fff; }
+.srch { padding:8px 12px; display:grid; gap:4px; }
+.srch .f { font-size:12px; color:var(--w-dim); background:var(--w-ctl); border-radius:6px; padding:3px 8px; }
+.srch .hit { font-size:12.5px; padding:2px 4px; }
+mark.d { background:color-mix(in srgb, var(--old) 18%, transparent); color:inherit; border-radius:3px; padding:0 1px; }
+mark.a { background:color-mix(in srgb, var(--new) 20%, transparent); color:inherit; border-radius:3px; padding:0 1px; }
+
+.yn { display:flex; gap:0; border:1px solid var(--rule); border-radius:8px; overflow:hidden; align-self:center; }
+.yn button { flex:1; font:inherit; font-size:12px; font-weight:600; padding:6px 0; border:0; background:none; color:var(--ink-dim); cursor:pointer; }
+.yn button + button { border-left:1px solid var(--rule); }
+.it.yes .yn [data-a="yes"] { background:var(--new); color:#fff; }
+.it.no .yn [data-a="no"] { background:var(--ink-dim); color:var(--card); }
+
+.q { grid-template-columns:34px 1fr 118px; }
+.q .txt { font-size:13.5px; color:var(--ink); padding-top:2px; }
+.q .txt p { margin:0 0 4px; }
+.q .txt .why { margin:0; }
+
+@media (max-width:820px) {
+  .it { grid-template-columns:28px 1fr; }
+  .it .new, .it .why { grid-column:2; }
+  .it .yn { grid-column:2; }
+  .q { grid-template-columns:28px 1fr; }
+}
+
+.card { display:flex; gap:10px; padding:10px 12px; align-items:flex-start; }
+.card .ic { width:28px; height:28px; border-radius:7px; background:var(--w-ctl); flex:none; }
+.card b { display:block; font-size:13px; margin-bottom:2px; }
+.card .t { font-size:11.5px; color:var(--w-dim); }
+.card .lm { color:var(--w-accent); }
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+.dot.on { background:#7a9a6e; } .dot.warn { background:#d49a3a; } .dot.off { border:1.5px solid var(--w-dim); width:6px; height:6px; }
+.info { display:inline-block; width:13px; height:13px; border-radius:50%; border:1px solid var(--w-dim); color:var(--w-dim); font-size:9px; line-height:13px; text-align:center; font-style:italic; font-family:Georgia,serif; margin-left:5px; }
+.gl { padding:8px 12px 6px; }
+.gl .h2 { font-weight:600; font-size:12.5px; }
+.gl .t { font-size:11.5px; color:var(--w-dim); margin-top:2px; }
+</style>
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Settings Summaries</h1>
+    <p class="lede">Round 1, question 175. Fewer words, more showing, as System Settings does. A pane's card says what you can do there, verb first. A group's line says what the group is. A row's note says only what its label can't, and many notes go. Status is a dot and a word, with details behind an ⓘ or a tooltip. Pick Yes or No on each; Copy Answers puts them on the clipboard to paste back. The Integrations dots (171–172) and the group lines already built are decided and aren't repeated, except for a missing serial comma. Nothing changes in the app until you've answered.</p>
+  </header>
+  <div class="bar-top">
+    <button class="btn" id="allyes">All Yes</button>
+    <button class="btn" id="clear">Clear</button>
+    <span class="tally" id="tally"></span>
+    <span style="margin-left:auto" class="copied" id="copied">Copied</span>
+    <button class="btn main" id="copy">Copy Answers</button>
+  </div>
+  <div id="panes"></div>
+</div>
+<script>
+const row = (lab, sub, ctl = '<span class="tg"></span>') => `<div class="row"><div class="lab">${lab}${sub ? `<div class="sub">${sub}</div>` : ''}</div><span class="ctl">${ctl}</span></div>`;
+const pick = (v) => `<span class="pick">${v}</span>`;
+const btn = (v) => `<span class="pbtn">${v}</span>`;
+const d = (t) => `<mark class="d">${t}</mark>`;
+const a = (t) => `<mark class="a">${t}</mark>`;
+const none = `<span style="font-style:italic">${a('no note')}</span>`;
+const i = '<span class="info">i</span>';
+const dot = (k) => `<span class="dot ${k}"></span>`;
+const card = (title, t) => `<div class="card"><span class="ic"></span><div><b>${title}</b><div class="t">${t} <span class="lm">Learn more…</span></div></div></div>`;
+const gl = (h, t) => `<div class="gl"><div class="h2">${h}</div><div class="t">${t}</div></div>`;
+const ITEMS = [
+  // Pane cards: what you can do here, verb first.
+  { n:1, pane:'Pane cards', why:'Opens on what you do; plain words for the parts.',
+    now: card('General', d('How the panel shows, where it sits, and which projects Today brings forward.')),
+    next: card('General', a('Choose how the panel opens, where it sits, and what Today shows.')) },
+  { n:2, pane:'Pane cards', why:'Verb first; “and its dot” is a detail of the menu bar icon.',
+    now: card('Appearance', d('Light or dark, the menu bar icon and its dot, and how dates read.')),
+    next: card('Appearance', a('Set the theme, the menu bar icon, and how dates read.')) },
+  { n:3, pane:'Pane cards', why:'Verb first; “skips” is what an ignore does.',
+    now: card('Folders', d('The folders Space Command watches, the projects it finds in them, and what each one ignores.')),
+    next: card('Folders', a('Choose the folders Space Command reads, and what it skips in each.')) },
+  { n:4, pane:'Pane cards', why:'Verb first.',
+    now: card('Open In', d('The editor a click opens, for every file or for one project.')),
+    next: card('Open In', a('Choose the editor a click opens, for all your files or one project.')) },
+  { n:5, pane:'Pane cards', why:'One sentence; how each installs is on its row.',
+    now: card('Integrations', d('Space Command inside Obsidian, VS Code and Claude Code. Each is a download that runs in that app.')),
+    next: card('Integrations', a('Use Space Command inside Obsidian, VS Code, and Claude Code.')) },
+  { n:6, pane:'Pane cards', why:'Verb first; squashing is Today’s group line.',
+    now: card('Tasks', d('Which files hold tasks, where new ones go, and when finished ones leave Today.')),
+    next: card('Tasks', a('Choose which files hold tasks, and where new ones go.')) },
+  { n:7, pane:'Pane cards', why:'Says what you get, not the list of tools (the help names them).',
+    now: card('Sites', d('Hugo, Jekyll, Hexo, Eleventy and Astro sites, and folders of Markdown posts. Their posts show on the Posts tab, and ▶ previews them.')),
+    next: card('Sites', a('Show your sites’ posts on the Posts tab, and preview them as they’ll look.')) },
+  { n:8, pane:'Pane cards', why:'Verb first.',
+    now: card('Clipboard', d('What the Clipboard tab keeps, and the clean-ups it offers for each copy.')),
+    next: card('Clipboard', a('Choose what the Clipboard tab keeps, and the clean-ups it offers.')) },
+  { n:9, pane:'Pane cards', why:'Verb first, three things you do.',
+    now: card('Advanced', d('What’s ignored in every folder, what you’ve hidden, and starting over.')),
+    next: card('Advanced', a('Skip folders everywhere, bring back what you’ve hidden, or start over.')) },
+  { n:10, pane:'Pane cards', why:'Verb first, fewer words.',
+    now: card('Licence and Updates', d('Your licence, and how Space Command keeps itself up to date.')),
+    next: card('Licence and Updates', a('Manage your licence and updates.')) },
+
+  // Group lines that still run long.
+  { n:11, pane:'Group lines', why:'Serial comma (house style); 0.166.3 went in without it.',
+    now: gl('Plugins and extensions', `Space Command in the other apps you use: Obsidian, VS Code${d('')} and Claude Code.`),
+    next: gl('Plugins and extensions', `Space Command in the other apps you use: Obsidian, VS Code${a(',')} and Claude Code.`) },
+  { n:12, pane:'Group lines', why:'Two sentences to one; the kinds are in the help.',
+    now: gl('Sites inside projects', d('A site inside a project, like a docs/ site or a blog, can be a project of its own in the picker rather than a suggestion. Any kind counts: Hugo, Jekyll, Hexo, Eleventy, Astro, or a Markdown blog.')),
+    next: gl('Sites inside projects', a('A docs/ site or blog inside a project, as a project of its own.')) },
+  { n:13, pane:'Group lines', why:'Serial comma.',
+    now: gl('Site settings', `Each site's new posts, images, draft note${d('')} and Preview command.`),
+    next: gl('Site settings', `Each site's new posts, images, draft note${a(',')} and Preview command.`) },
+  { n:14, pane:'Group lines', why:'The field’s grey placeholder already shows the default command.',
+    now: gl('Preview (a site’s page)', `The command ▶ runs, in the site's folder. ${d('Blank runs Hugo’s own server.')}`),
+    next: gl('Preview (a site’s page)', a('The command ▶ runs in the site’s folder.')) },
+  { n:15, pane:'Group lines', why:'Says what the group is, then the one rule.',
+    now: gl('Editors', d('Xcode projects, .vscode folders, and a folder’s .spacecommand.toml choose their own editor first.')),
+    next: gl('Editors', a('The editor a click opens. A project that names its own uses it first.')) },
+  { n:16, pane:'Group lines', why:'Says what the group is.',
+    now: gl('Projects with their own editor', d('A project’s own editor, for every file in it, ahead of everything above.')),
+    next: gl('Projects with their own editor', a('Projects that open in an editor of their own.')) },
+  { n:17, pane:'Group lines', why:'One idea; the ignore hint is in the help.',
+    now: gl('Never treat as sites', d('A folder by one of these names is never a site, like a theme’s exampleSite or a tool’s test fixtures. Its files are still read; to skip them, add it to a folder’s ignored paths in Folders.')),
+    next: gl('Never treat as sites', a('Folders by these names are never sites, like a theme’s exampleSite.')) },
+
+  // Row notes: only what the label can't say.
+  { n:18, pane:'General', why:'A trivia note; a clash would show on the field itself.',
+    now: row('Show or hide the panel', d('⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.'), btn('⌃⌥Space')),
+    next: row('Show or hide the panel', none, btn('⌃⌥Space')) },
+  { n:19, pane:'General', why:'One sentence, what you do.',
+    now: row('Dock to screen edges', d('Dropped near the left or right edge, the panel docks there at full height. Off, it stays where you let it go.')),
+    next: row('Dock to screen edges', a('Drop the panel near an edge to dock it at full height.')) },
+  { n:20, pane:'General', why:'The picker’s choices say the rest.',
+    now: row('Keep panel in front', `Over other apps' windows. ${d("With When docked, other windows can cover a panel you've let go.")}`, pick('Never')),
+    next: row('Keep panel in front', 'Over other apps’ windows.', pick('Never')) },
+  { n:21, pane:'General', why:'The label says it.',
+    now: row('Reopen where you left it', d('When Space Command starts, the panel comes back shown or hidden, docked or floating, and where it was.')),
+    next: row('Reopen where you left it', none) },
+  { n:22, pane:'General', why:'The full list moves behind ⓘ.',
+    now: row('Quiet', d('Folds projects with no activity past Stale after into Quiet on Today’s Projects, and hides the #p0 dot, Today’s draft and copy lines, and the Clipboard’s question dots. A project with a focus or a #p0 stays out.')),
+    next: row(`Quiet${i}`, a('Folds inactive projects, and hides the extras.')) },
+  { n:23, pane:'General', why:'Shorter; Stale after sits just below.',
+    now: row('Draft in progress', d('On Today, the draft you changed last, within Stale after. A click opens it.')),
+    next: row('Draft in progress', a('Your last-changed draft, on Today.')) },
+  { n:24, pane:'General', why:'Shorter.',
+    now: row('Latest copy', d('On Today, your newest copy. A click opens it on Clipboard.')),
+    next: row('Latest copy', a('Your newest copy, on Today.')) },
+  { n:25, pane:'General', why:'What counts as “looks like” is in the help.',
+    now: row('Suggest folders that look like projects', d('A PLAN.md or numbered chapters, offered on Today’s Projects. Nothing is added without your say.')),
+    next: row('Suggest folders that look like projects', a('Offered on Today. Nothing is added without your say.')) },
+  { n:26, pane:'Licence and Updates', why:'The group line says where updates come from.',
+    now: row('Check for updates automatically', d('Updates come from space-command.ca, signed.')),
+    next: row('Check for updates automatically', none) },
+  { n:27, pane:'Appearance', why:'The label says the dot; only the badge is news.',
+    now: row('Show a dot in the menu bar for #p0 tasks', d('A Terracotta dot beside ␣⌘ while any #p0 task or bug is open, and a badge on the Dock icon.')),
+    next: row('Show a dot in the menu bar for #p0 tasks', a('Also badges the Dock icon.')) },
+  { n:28, pane:'Appearance', why:'Only the Off case isn’t obvious.',
+    now: row('Show in Dock and app switcher', d('⌘-Tab and the Dock bring the panel forward, with Space Command’s menus in the menu bar. Off, it lives in the menu bar only.')),
+    next: row('Show in Dock and app switcher', a('Off, Space Command lives in the menu bar only.')) },
+  { n:29, pane:'Tasks', why:'The group line says what squashing is.',
+    now: row('Squash done tasks', `${d('Finished tasks leave Today and Tasks, counted from when each was finished.')} Search still finds them.`, pick('After a day')),
+    next: row('Squash done tasks', 'Search still finds them.', pick('After a day')) },
+  { n:30, pane:'Tasks', why:'Shorter.',
+    now: row('Add new tasks to', d('A file in each project’s top folder, for the + on a group. If a project doesn’t have one, you’re asked before it’s made.'), pick('TODO.md')),
+    next: row('Add new tasks to', a('In each project’s top folder. You’re asked before one is made.'), pick('TODO.md')) },
+  { n:31, pane:'Tasks', why:'Question 174: counts go.',
+    now: row('BUGS.md', `Bugs · ${d('5 files ·')} also ISSUES.md`),
+    next: row('BUGS.md', 'Bugs · also ISSUES.md') },
+  { n:32, pane:'Tasks', why:'Question 174: the names show the format works; the number goes.',
+    now: row('todo.txt', `Matches ${d('3 files:')} TODO.txt, notes.txt, …`, ''),
+    next: row('todo.txt', 'Matches TODO.txt, notes.txt, …', '') },
+  { n:33, pane:'Tasks', why:'A switched-off file: shorter, no count.',
+    now: row('IDEAS.md', d('Read like any other note: only tagged lines count · 4 files'), '<span class="tg" style="background:var(--w-ctl)"></span>'),
+    next: row('IDEAS.md', a('Read as a plain note.'), '<span class="tg" style="background:var(--w-ctl)"></span>') },
+  { n:34, pane:'Clipboard', why:'Shorter.',
+    now: row('Keep images', d('Screenshots, images and files copied in Finder get tiles too, kept on this Mac only. An image over 20 MB isn’t kept.')),
+    next: row('Keep images', a('Screenshots and Finder files too, up to 20 MB, on this Mac only.')) },
+  { n:35, pane:'Clipboard', why:'Keeps what stays; the rest behind ⓘ.',
+    now: row('Squash clipboard copies', d('Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay. Today’s Draft in progress line goes on the same delay, counted from your last edit.'), pick('After a day')),
+    next: row(`Squash clipboard copies${i}`, a('Your newest, open, and unanswered copies stay.'), pick('After a day')) },
+  { n:36, pane:'Clipboard', why:'“Never read for tasks” is in the help.',
+    now: row('Save copies to', `In each project's top folder${d(', never read for tasks')}. You're asked before it's made.`, pick('clips/')),
+    next: row('Save copies to', 'In each project’s top folder. You’re asked before it’s made.', pick('clips/')) },
+  { n:37, pane:'Clipboard', why:'Says which copies, not how saving works.',
+    now: row('All copies save to', d('Saving from All copies, agent maps among them, goes to a folder’s top. Ask picks one at the first save.'), pick('Ask')),
+    next: row('All copies save to', a('For copies that aren’t in a project.'), pick('Ask')) },
+  { n:38, pane:'Clipboard', why:'Shorter; the Off case is a detail.',
+    now: row('Unindent › On by default', d('A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it’s on only for a copy started mid-line.')),
+    next: row('Unindent › On by default', a('For copies with an indent or stray spaces.')) },
+  { n:39, pane:'Clipboard', why:'What each step does moves behind ⓘ.',
+    now: row('Unindent › Starts at', d('Flush takes every line to the margin. Unindent takes out the indent all lines share, and Unindent ↳ the one the lines after the first share. Click the chip to step through them.'), pick('Unindent')),
+    next: row(`Unindent › Starts at${i}`, a('Click the chip to step through the others.'), pick('Unindent')) },
+  { n:40, pane:'Clipboard', why:'Shorter.',
+    now: row('Clean Link › Takes out', d('Separated by commas. A name ending in * matches any that start with it.'), ''),
+    next: row('Clean Link › Takes out', a('Names between commas; a * at the end matches the rest.'), '') },
+  { n:41, pane:'Sites', why:'Shorter.',
+    now: row('Show posts for sites', d('Off, a site’s posts wait until you show them from the Posts tab.')),
+    next: row('Show posts for sites', a('Off, show each site from the Posts tab.')) },
+  { n:42, pane:'Sites', why:'Says what the field is, then the default.',
+    now: row('Images', d('Blank is the default: beside each post. Save to Post puts an image there; . is beside the post.'), pick('.')),
+    next: row('Images', a('Where Save to Post puts images. Blank: beside each post.'), pick('.')) },
+  { n:43, pane:'Advanced', why:'The label says it starts over.',
+    now: row('Read every folder again', `${d('Starts from scratch.')} Your settings and history stay.`, btn('Read Again')),
+    next: row('Read every folder again', 'Your settings and history stay.', btn('Read Again')) },
+  { n:44, pane:'Advanced', why:'Shorter.',
+    now: row('Reset the panel', d('Starts the panel over, as on first launch. Folders and settings are kept.'), btn('Reset…')),
+    next: row('Reset the panel', a('As on first launch. Folders and settings stay.'), btn('Reset…')) },
+  { n:45, pane:'Licence and Updates', why:'Shorter.',
+    now: row('This beta needs a beta key', d('Until it has one, you can look around, but nothing in your files is changed.'), ''),
+    next: row('This beta needs a beta key', a('Until then, nothing in your files changes.'), '') },
+  { n:46, pane:'Licence and Updates', why:'The group line says it.',
+    now: row('Remove licence', d('Takes the key off this Mac.'), btn('Remove…')),
+    next: row('Remove licence', none, btn('Remove…')) },
+  { n:47, pane:'Folders', why:'Its first half repeats the button.',
+    now: row('Stop watching this folder', `${d('Its projects leave Space Command.')} Nothing in the folder changes.`, btn('Stop Watching…')),
+    next: row('Stop watching this folder', 'Nothing in the folder changes.', btn('Stop Watching…')) },
+
+  // Status: a dot and a word.
+  { n:48, pane:'Status lines', why:'A dot and a word, as Integrations (171); the detail in the tooltip.',
+    now: row('writing<div class="sub">~/writing</div>', `<span style="color:#d49a3a">${d('Obsidian vault · 3 files not downloaded · 1 problem in .spacecommand.toml')}</span>`, '›'),
+    next: row('writing<div class="sub">~/writing</div>', `${dot('warn')}${a('Needs a look')}`, '›') },
+  { n:49, pane:'Status lines', why:'A folder with nothing wrong shows no status at all.',
+    now: row('projects<div class="sub">~/projects</div>', d('<span style="color:var(--w-dim)">.spacecommand.toml</span>'), '›'),
+    next: row('projects<div class="sub">~/projects</div>', none, '›') },
+  { n:50, pane:'Status lines', why:'The kind only; what a site sets shows on its page.',
+    now: row('w42', d('Hugo · own Preview · own Images'), '›'),
+    next: row('w42', a('Hugo'), '›') },
+];
+const QUESTIONS = [];
+
+const ans = {};
+try { Object.assign(ans, JSON.parse(localStorage.getItem('settings-summaries') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('settings-summaries', JSON.stringify(ans)); } catch (e) {} };
+const yn = '<div class="yn"><button data-a="yes">Yes</button><button data-a="no">No</button></div>';
+
+function render() {
+  const byPane = [];
+  for (const it of [...ITEMS, ...QUESTIONS].sort((x, y) => x.n - y.n)) {
+    let p = byPane.find(g => g.pane === it.pane && g.last === it.n - 1);
+    if (!p) { p = { pane:it.pane, items:[] }; byPane.push(p); }
+    p.items.push(it); p.last = it.n;
+  }
+  document.getElementById('panes').innerHTML = byPane.map(g => `<section class="pane"><h2>${g.pane}</h2><div class="items">${g.items.map(it => it.q
+    ? `<div class="it q ${ans[it.n] || ''}" data-n="${it.n}"><span class="n">${it.n}</span><div class="txt"><p>${it.q}</p><p class="why">${it.why}</p></div>${yn}</div>`
+    : `<div class="it ${ans[it.n] || ''}" data-n="${it.n}"><span class="n">${it.n}</span><div class="now"><div class="k">Now</div><div class="grp">${it.now}</div></div><div class="new"><div class="k">Proposed</div><div class="grp">${it.next}</div></div>${yn}<div class="why">${it.why}</div></div>`).join('')}</div></section>`).join('');
+  tally();
+}
+function tally() {
+  const all = [...ITEMS, ...QUESTIONS].length, done = Object.keys(ans).length;
+  const y = Object.values(ans).filter(v => v === 'yes').length;
+  document.getElementById('tally').innerHTML = `<b>${done}</b> of ${all} answered · ${y} yes · ${done - y} no`;
+}
+document.getElementById('panes').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const it = b.closest('.it'), n = it.dataset.n;
+  ans[n] = ans[n] === b.dataset.a ? undefined : b.dataset.a;
+  if (!ans[n]) delete ans[n];
+  it.classList.remove('yes', 'no'); if (ans[n]) it.classList.add(ans[n]);
+  save(); tally();
+});
+document.getElementById('allyes').onclick = () => { for (const it of [...ITEMS, ...QUESTIONS]) ans[it.n] = 'yes'; save(); render(); };
+document.getElementById('clear').onclick = () => { for (const k in ans) delete ans[k]; save(); render(); };
+document.getElementById('copy').onclick = async () => {
+  const ns = [...ITEMS, ...QUESTIONS].map(i => i.n).sort((x, y) => x - y);
+  const text = '␣⌘ Copy · in warped-space-command\nSettings summaries answers (question 175)\n' + ns.map(n => `${n}. ${ans[n] || '?'}`).join('\n');
+  try { await navigator.clipboard.writeText(text); const c = document.getElementById('copied'); c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 1500); } catch (e) {}
+};
+render();
+</script>
