@@ -18,7 +18,7 @@ The work runs in seven steps. Security goes before general code review, and the 
 
 ## 1. Baseline
 
-- Tag the reviewed commit (`review-base-2026-11-11`) so every finding cites a version.
+- Tag the reviewed commit (`review-base-<date>`, dated the day the review starts) so every finding cites a version (the user, 2026-11-13, question 187).
 - `swift test`, both Xcode schemes, and the integrations' own test runs MUST pass first. A failing suite gets fixed before the review starts.
 - Dependencies: GRDB 7.11.1 and Sparkle 2.9.6 (Swift), plus the npm trees in `integrations/vscode` and `integrations/shared`. Check each against known advisories (`npm audit`, the GitHub advisory database for the Swift packages).
 - Secrets scan of the whole git history (gitleaks or similar, run locally): keys, tokens, `tools/config.toml`, `signer` secrets.
