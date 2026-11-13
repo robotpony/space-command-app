@@ -1963,7 +1963,7 @@ private struct NotSitesFold: View {
         }
         if open {
             VStack(alignment: .leading, spacing: SettingsType.scaled(8)) {
-                Text("A folder by one of these names is never a site, like a theme's exampleSite or a tool's test fixtures. Its files are still read; to skip them, add it to a folder's ignores in Folders.")
+                Text("A folder by one of these names is never a site, like a theme's exampleSite or a tool's test fixtures. Its files are still read; to skip them, add it to a folder's ignored paths in Folders.")
                     .font(SettingsType.note)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
