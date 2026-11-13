@@ -1250,15 +1250,6 @@ Since 0.142.1.
 1. Change a draft's `title:` in its front matter and save.
 2. Posts, the post's detail and Today's draft line show the new title within a moment, without a relaunch.
 
-### T161. Preview beside a server already running
-
-Since 0.142.1.
-
-1. In w42, run `tools/preview.sh` (it serves on :1314 with `tools/hugo.preview.toml`).
-2. On Posts, press ▶ on w42: Space Command starts its own server, on a port nothing else holds (0.143.0: an outside server is never used).
-3. With nothing running, ▶ starts a server that renders as `tools/preview.sh` does (the site's preview config, or a per-site command in Settings › Sites).
-4. A leftover `hugo server` for another site on *:1313 doesn't get opened for this one.
-
 ### T143. All posts, and a note as Today's draft in progress
 
 Since 0.133.1. Run `/reset-tests`, then `/debug`.
@@ -1975,6 +1966,7 @@ Since 0.71.2, Debug only.
 Tests that are finished, with where their steps went. No boxes here, so New Round leaves them alone.
 
 - Passed (squashed 2026-11-03; steps and results with `git show 821d592b:TESTING.md`): T178 Preview's error popover, and the empty-theme hint ("passed, looks good", the user, 2026-11-03); T177 Preview's log explains why a server didn't start ("passed, shows good detail", the user, 2026-11-03).
+- Superseded (2026-11-13, question 185; steps with `git show 6baa8f3e:TESTING-STEPS.md`): T161 Preview beside a server already running, since Preview no longer reuses a server that's already running.
 - Superseded (2026-11-03; steps with `git show 821d592b:TESTING.md`): T163 Posts' All is named, since T174 (0.145.2) names only the choice that's on, All included.
 - Passed (squashed; steps and results with `git show 4751670:TESTING.md`): T17 Settings' long lists scroll; T28 The `#p0` Dock badge; T34 Window buttons; T91 Desktops, full-screen apps, and a show over one; T94 A flush docked panel, its height, and Keep panel in front; T97 The menu bar mark's click takes the keyboard; T98 Settings like About; T99 Tasks in HTML comments read without the comment's marks; T100 The panel's thin stripe, and a docked top that joins the menu bar; T101 Ticking a task in a post's HTML comment takes it out; T102 The panel's stripe at 6 pt; T105 Settings opens without a blink. Then (steps with `git show 82cb6bf1:TESTING.md`): T74 A post edited elsewhere; T88 Full-screen Spaces left to macOS (only with the setting off, now the one behaviour, 0.110.0).
 - Passed (squashed 2026-10-30; steps and results with `git show f8637cb4:TESTING.md`): T59 Settings takes clicks straight away; T60 `/debug-test`; T61 Leave Out and ignores are quick; T62 The welcome's window and its first scan; T63 Settings' sidebar, search and 14 pt; T64 Settings › Folders: groups, links and editable ignores; T65 Today on a first run, and Settings' window; T113 Ticking while a real editor has the file open; T114 Agent maps on the Clipboard tab; T139 A post's Open button reads Edit; T140 Show the filter bar by default; T144 Snapshot and test runs never take focus; T145 Squash in Today takes done tasks and old copies together; T146 Focus the failed tests; T147 Today's filter bar; T148 Settings' wording and new places; T149 Settings › Integrations; T150 Space Command for VS Code in Settings › Integrations; T151 Previews don't keep the app busy; T152 Post rows without paths, and the bar on a tab click; T153 Today's draft line squashes; T154 Preview opens its own site beside another server on :1313; T164 Select your `#focus` picks anything; T168 The welcome only opens with no folders, and closes on every step.

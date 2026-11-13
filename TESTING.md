@@ -127,7 +127,6 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [ ] T166. A site's preview config is offered once
 - [ ] T165. Preview renders to memory and links the address it opens
 - [ ] T162. A post's title change is noticed
-- [ ] T161. Preview beside a server already running
 - [ ] T143. All posts, and a note as Today's draft in progress
 - [ ] T142. Posts lists every project's writing, and the picker's groups
 - [ ] T141. A post's buttons and labels
