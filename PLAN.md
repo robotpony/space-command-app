@@ -7,13 +7,13 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Next (updated 2026-11-10):** Phases 24 and 25 have nothing decided left to build, and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. Keychain access and `sc-licence keygen` (question 95), planned for 2026-11-09, haven't happened yet: `LicenceKeys.published` is still empty.
+- **Next (updated 2026-11-13):** Phases 24 and 25 have nothing decided left to build, the Settings pass is done (0.166.0–0.166.8), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. Keychain access and `sc-licence keygen` (question 95), planned for 2026-11-09, haven't happened yet: `LicenceKeys.published` is still empty.
 
 ## Path to release
 
-Where things stand on 2026-11-10, at 0.163.5: every feature planned for 1.0 is built. What's left is checking, deciding and shipping, and nothing on the list below needs new design.
+Where things stand on 2026-11-13, at 0.166.8: every feature planned for 1.0 is built. What's left is checking, deciding and shipping, and nothing on the list below needs new design.
 
-The long pole is the hand tests. `TESTING.md` has 107 open tests outside its Later group (40 passed, most of them in the week to 2026-11-07, 21 on that day alone). At that pace the checklist takes two to three more weeks of steady ticking; at a test a day it takes months. Triage shortens it: many open tests predate 0.150.0 (Projects as a filter) and 0.155.0 (the Settings cut), and some check behaviour that has since been redrawn, so retiring or merging those comes before running them.
+The long pole is the hand tests. `TESTING.md` has 122 open tests outside its Later group, and 42 passed (most of them in the week to 2026-11-07, 21 on that day alone); the count has grown as each build adds its tests. At that pace the checklist takes two to three more weeks of steady ticking; at a test a day it takes months. Triage shortens it: many open tests predate 0.150.0 (Projects as a filter) and 0.155.0 (the Settings cut), and some check behaviour that has since been redrawn, so retiring or merging those comes before running them.
 
 The order, each step finishing before the next:
 
@@ -63,7 +63,7 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 - [ ] Local testing: the hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
 - [ ] Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [x] Done (squashed): the Writer under real editors saving at once (f5b83d2; T113 passed 2026-10-29), the help pass to 0.150.0 (0a4a6f80, deploy-2026-11-05), and VS Code updates on demand with `tools/vscode-update.sh` (T155 passed 2026-11-05; df9f21e2)
-- [ ] `BUGS.md` › Open is empty at the phase's end: every bug the playtest found is fixed and its test passed (empty on 2026-11-10, after T230 and T231; T230 and T231 still to pass)
+- [ ] `BUGS.md` › Open is empty at the phase's end: every bug the playtest found is fixed and its test passed (empty on 2026-11-13; T230 and T231, fixed 2026-11-10, still to pass)
 
 ## Phase 19 · Beta
 
@@ -159,15 +159,11 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 The small, decided items from Phase 24, built beside the local testing (the user, 2026-10-30).
 
-- [x] Done (squashed; 0.147.0–0.163.4; in full with `git show 420ad0e2:PLAN.md`, `git show 6e2f8b93:PLAN.md` and `git show ec326a0c:PLAN.md`): Projects as a filter, with four tabs (questions 131–134); a project's page showing what's next (0.149.0); renaming a project without its folder (0.151.0–0.153.0); Space Command for Claude Code, plugin 0.3.0 from its zip on the site (T190 passed 2026-11-05); answers sent straight to a session (0.152.0); the `CLAUDE.md` snippet for reveal links (`docs/help/tips.md`); links that underline on hover (0.153.5, T189); Copy for Claude on file and image tiles (0.159.0); no second click on a tab; a click on a post opening its detail (0.162.0); the focus folding into the header, and its flash on entering; and the Sites settings covering every kind of site, as a list of sites each with its own page (0.163.2–0.163.3, T227, T228; `docs/design/posts.md`); and ▶ on every site's group and project card, stopped or running (0.163.4, T229; `docs/design/posts.md` › ▶ on every blog project's group).
-- [x] Preview's running server as one control (0.164.0, a53145b4, T232): ▶ pulses Sage, the site opens by itself, and a drop holds the link, details, Show Log and Stop, or the error (`docs/design/posts.md` › Preview's running server as one control)
-- [x] Settings in System Settings' style (0.165.0, b7a9b6b0, T233): ‹ › on every pane, header cards, section explanations, Sites restyled (`docs/design/settings.md` › Settings in System Settings' style, decided)
-- [x] Watched folders open their own pages, as sites do (0.165.1, 37ee0afa, T234) (`docs/design/settings.md` › Watched folders open their own pages)
+- [x] Done (squashed; 0.147.0–0.166.8; in full with `git show 0baf2957:PLAN.md`, `git show 420ad0e2:PLAN.md`, `git show 6e2f8b93:PLAN.md` and `git show ec326a0c:PLAN.md`): Projects as a filter, with four tabs (questions 131–134); a project's page showing what's next (0.149.0); renaming a project without its folder (0.151.0–0.153.0); Space Command for Claude Code, plugin 0.3.0 from its zip on the site (T190 passed 2026-11-05); answers sent straight to a session (0.152.0); the `CLAUDE.md` snippet for reveal links (`docs/help/tips.md`); links that underline on hover (0.153.5, T189); Copy for Claude on file and image tiles (0.159.0); no second click on a tab; a click on a post opening its detail (0.162.0); the focus folding into the header, and its flash on entering; the Sites settings covering every kind of site, each with its own page (0.163.2–0.163.3, T227, T228); ▶ on every site's group and project card (0.163.4, T229); Preview's running server as one control (0.164.0, T232; `docs/design/posts.md`); Settings in System Settings' style, with watched folders on pages of their own (0.165.0–0.165.1, T233, T234); and Settings said in fewer words: folder names, Ignored paths, no counts, a line under every group, status as a dot and a word, and no "This folder" row (0.166.0–0.166.8, T238, T239; `docs/design/settings.md` › A folder's page, reworded, and › Settings said in fewer words).
 
 ## Future
 
-Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up.
-
+Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up. None yet.
 
 ## 2.0 candidates
 
