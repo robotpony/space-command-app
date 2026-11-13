@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.165.3 — 2026-11-12
+
+### Fixed
+
+- Picking Ideas, Tasks or a file in the filter bar on Tasks no longer changes what Today shows. Each tab keeps its own filter, and Today's bar shows what's actually filtering Today.
+
 ## 0.165.2 — 2026-11-12
 
 ### Changed

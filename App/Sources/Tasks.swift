@@ -877,7 +877,8 @@ final class TasksController {
     /// focus card's first), then those folded into its "N more in K
     /// projects" line, each once (docs/design/panel.md, Recent follows Today).
     func todayProjects(in state: PanelState) -> [RootPath] {
-        guard let list = list(.today, tasks: state.showsTasks, ideas: state.showsIdeas, looking: true) else { return [] }
+        // Today's, whatever Tasks' filter bar is set to.
+        guard let list = list(.today, tasks: true, ideas: true, looking: true) else { return [] }
         var seen = Set<RootPath>()
         return (list.groups.compactMap(\.project) + list.foldedProjects).filter { seen.insert($0).inserted }
     }
@@ -891,7 +892,7 @@ final class TasksController {
         }
         let scope = scope(named: state.tasksScope) ?? .today
         let built = list(scope, tasks: state.showsTasks, ideas: state.showsIdeas,
-             search: SearchQuery(state.query), files: state.fileChoice, within: state.todayProject,
+             search: SearchQuery(state.query), files: state.listFile, within: state.todayProject,
              pick: state.tab == .today ? Self.pick(state.todayShow) : nil)
         guard let built, Self.showsP0Card(scope, state: state) else { return built }
         return withP0(built, tasks: state.showsTasks, ideas: state.showsIdeas)
@@ -2370,6 +2371,7 @@ final class TasksController {
         let items = item.map { [($0.file, $0.item.anchor.text)] } ?? []
         hold = Hold(list: item.map { Self.flipping($0, in: list) } ?? list, items: items,
                     refreshes: library.refreshes, id: id)
+        Self.traceHold(id, "starts on \(list.promptID ?? "?"), \(item.map { $0.item.anchor.text } ?? "an undo")")
         Task { [weak self] in
             // Until the write is read back, for two seconds at most.
             var waited = 0.0
@@ -2395,8 +2397,10 @@ final class TasksController {
             guard self.hold?.id == id else { return }
             guard let live = self.latestLive, case let (moving, card) = Self.moves(held, to: live),
                   !moving.isEmpty || !card.isEmpty else {
+                Self.traceHold(id, "ends in place, read back after \(waited) s")
                 return self.hold = nil
             }
+            Self.traceHold(id, "\(moving.count) moving, \(card.count) leaving the p0 card")
             self.hold?.moving = moving
             self.hold?.leavingCard = card
             withAnimation(.easeOut(duration: 0.2)) { self.hold?.phase = .leaving }
@@ -2407,7 +2411,15 @@ final class TasksController {
             try? await Task.sleep(for: .milliseconds(250))
             guard self.hold?.id == id else { return }
             withAnimation(.easeIn(duration: 0.2)) { self.hold = nil }
+            Self.traceHold(id, "ends")
         }
+    }
+
+    /// `--trace-windows`: each completion's hold, from its start to its end,
+    /// so a hold that never ends shows (BUGS.md, Let Go in All tasks · Ideas).
+    private static func traceHold(_ id: Int, _ step: String) {
+        guard CommandLine.arguments.contains("--trace-windows") else { return }
+        NSLog("[windows] hold %ld: %@", id, step)
     }
 
     /// The card's item and every row, in order.
@@ -2855,7 +2867,7 @@ struct TasksView: View {
 
     /// What the list's length is kept for: its scope, search and Show.
     private var lineView: String {
-        "\(state.tab)\u{0}\(state.tasksScope)\u{0}\(state.query)\u{0}\(String(describing: state.fileChoice))\u{0}\(state.showsTasks)\(state.showsIdeas)"
+        "\(state.tab)\u{0}\(state.tasksScope)\u{0}\(state.query)\u{0}\(String(describing: state.listFile))\u{0}\(state.showsTasks)\(state.showsIdeas)"
     }
 
     /// The lines laid out: the first `TaskLines.first`, plus however many
@@ -2903,12 +2915,12 @@ struct TasksView: View {
         // Today with a project picked: what's next, under its card.
         let home = choice == .all && search.isEmpty ? state.todayProject : nil
         if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search,
-                                 files: state.fileChoice, within: state.todayProject, pick: TasksController.pick(choice))
+                                 files: state.listFile, within: state.todayProject, pick: TasksController.pick(choice))
             .map({ TasksController.showsP0Card(scope, state: state) ? tasks.withP0($0, tasks: state.showsTasks, ideas: state.showsIdeas) : $0 }) {
             // A ticked row that moves holds its place a moment first, and a
             // row a file change took out fades before the list closes up.
             let list = home != nil ? live : tasks.shown(live, view: "\(state.tab)|\(state.tasksScope)|\(state.showsTasks)|\(state.showsIdeas)|"
-                                       + "\(state.query)|\(String(describing: state.fileChoice))|\(choice)")
+                                       + "\(state.query)|\(String(describing: state.listFile))|\(choice)")
             let selection = home != nil ? nil : tasks.selection(in: list)
             ScrollViewReader { scroller in
                 ScrollView {
@@ -3408,7 +3420,7 @@ struct TaskGroupLines: View {
                 }
                 // With Tests picked, a file with failed tests offers them as
                 // the focus, once, under its first section (question 18).
-                if state.fileChoice == .tests, (section.tally?.failed ?? 0) > 0,
+                if state.listFile == .tests, (section.tally?.failed ?? 0) > 0,
                    group.sections.first(where: { $0.tally != nil && $0.file == section.file })?.id == section.id,
                    let failed = tasks.failedTests(in: section.file) {
                     FailedTestsLine(failed: failed, tasks: tasks)

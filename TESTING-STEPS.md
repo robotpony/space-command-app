@@ -453,6 +453,16 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T237. A filter on Tasks leaves Today alone
+
+Since 0.165.3. `tools/debug.sh test --folder .build/demo-world`, or `/debug` on your own folders.
+
+1. On Tasks, pick Ideas in the filter bar. Switch to Today: All today lists tasks and ideas as before, and Today's filter bar shows All.
+2. Back on Tasks, Ideas is still picked. Pick Plan, then switch to Today: Today is unchanged again.
+3. On Today, open the picker: its Today list names the same projects whatever Tasks' bar is set to.
+4. On Today, pick a project: what's next under its card is the same with Ideas or All set on Tasks.
+5. Back on Tasks, pick All: Tasks lists everything again.
+
 ### T236. The p0 card's rows are task rows
 
 Since 0.165.2. `tools/debug.sh test --folder .build/demo-world` (starter-timer's `PLAN.md` has a `#p0`), or `/debug` with a `#p0` of your own.

@@ -332,11 +332,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     return
                 }
                 if let at = args.firstIndex(of: "--press"), at + 1 < args.count {
-                    let steps = args[at + 1].split(separator: ",").compactMap { step -> (TasksController.ListKey, Int)? in
+                    // `space` ticks the selected row; `wait:<n>` waits n × 50 ms.
+                    let steps = args[at + 1].split(separator: ",").compactMap { step -> (TasksController.ListKey?, Int)? in
                         let parts = step.split(separator: ":")
-                        guard let key: TasksController.ListKey = parts.first == "up" ? .up : parts.first == "down" ? .down : nil
-                        else { return nil }
-                        return (key, parts.count > 1 ? Int(parts[1]) ?? 1 : 1)
+                        let count = parts.count > 1 ? Int(parts[1]) ?? 1 : 1
+                        switch parts.first {
+                        case "up": return (.up, count)
+                        case "down": return (.down, count)
+                        case "space": return (.complete, count)
+                        case "wait": return (nil, count)
+                        default: return nil
+                        }
                     }
                     panel.press(steps, then: draw)
                 } else if CommandLine.arguments.contains("--finish-focus") {

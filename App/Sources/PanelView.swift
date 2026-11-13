@@ -395,9 +395,15 @@ final class PanelState {
         barShown = true
     }
 
-    /// A file choice shows tasks and ideas alike.
-    var showsTasks: Bool { fileChoice != nil || filters.contains(.tasks) }
-    var showsIdeas: Bool { fileChoice != nil || filters.contains(.ideas) }
+    /// What the lists in view show. The kind filters and the file choice
+    /// are the Tasks tab's alone: every other tab, Today included, lists
+    /// tasks and ideas alike, so a choice on Tasks never changes Today
+    /// (docs/design/panel.md, Filters belong to their tab). A file choice
+    /// shows tasks and ideas alike.
+    var showsTasks: Bool { tab != .tasks || fileChoice != nil || filters.contains(.tasks) }
+    var showsIdeas: Bool { tab != .tasks || fileChoice != nil || filters.contains(.ideas) }
+    /// The file choice narrowing the list in view: Tasks' own, nil elsewhere.
+    var listFile: ShowFile? { tab == .tasks ? fileChoice : nil }
 
     /// The filter bar's choice: both kinds, or one.
     func show(_ kinds: Set<Filter>) {

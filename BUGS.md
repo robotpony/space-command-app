@@ -9,7 +9,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 Grouped by what's next, then in area order within each group.
 
 - [ ] **Let Go on an idea in All tasks with Ideas picked holds and never finishes** (0.165.2, the user, 2026-11-12). T235.
-- [ ] **The Tasks tab's filter carries over to Today: Ideas on Tasks shows only ideas in All today, and Today's filter bar shows no filter set** (0.165.2, the user, 2026-11-12; `docs/design/panel.md` › Filters belong to their tab)
+- [ ] **The Tasks tab's filter carries over to Today: Ideas on Tasks shows only ideas in All today, and Today's filter bar shows no filter set** (0.165.2, the user, 2026-11-12; `docs/design/panel.md` › Filters belong to their tab; T237)
 
 
 ## Fixed

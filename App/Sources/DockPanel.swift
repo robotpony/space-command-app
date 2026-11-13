@@ -234,7 +234,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             let search = onList ? SearchQuery(state.query) : SearchQuery("")
             // The list in view holds while the undo is read back, so a row it
             // reopens can pause before it moves.
-            let files = onList ? state.fileChoice : nil
+            let files = onList ? state.listFile : nil
             let shown = onList ? tasks.list(in: state).map(tasks.displayed) : nil
             tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks, ideas: state.showsIdeas,
                                                   search: search, files: files),
@@ -1062,10 +1062,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
         wait()
     }
 
-    /// `--press <down|up>:<n>,…`: presses those arrow keys on the list in
-    /// view, one every 50 ms, as the list's own keys do, then draws, so a
+    /// `--press <down|up|space|wait>:<n>,…`: presses those keys on the list
+    /// in view (Space ticks; a wait presses nothing), one every 50 ms, as the list's own keys do, then draws, so a
     /// snapshot shows the selection scrolled to. Prints the selected row.
-    func press(_ steps: [(TasksController.ListKey, Int)], then: @escaping () -> Void) {
+    func press(_ steps: [(TasksController.ListKey?, Int)], then: @escaping () -> Void) {
         let keys = steps.flatMap { Array(repeating: $0.0, count: $0.1) }
         func list() -> TaskList? { tasks.list(in: state) }
         func step(_ index: Int) {
@@ -1077,7 +1077,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 FileHandle.standardError.write(Data("--press: selected \(selected.map { "\($0.group) \($0.file.path):\($0.line + 1)" } ?? "nothing")\n".utf8))
                 return DispatchQueue.main.asyncAfter(deadline: .now() + 0.8, execute: then)
             }
-            _ = tasks.press(keys[index], in: shown)
+            if let key = keys[index] { _ = tasks.press(key, in: shown) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { step(index + 1) }
         }
         // At the snapshot's size from the first press, so each scroll is the one it draws,
