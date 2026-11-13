@@ -190,9 +190,9 @@ On the Tasks tab, its `PLAN.md` is one Plan section, with each phase's progress 
 
 ### Test folders
 
-A project with open tasks under `tests/` or `fixtures/` gets a one-time card on Tasks, under its own card, such as "3 tasks are in tests/. Leave test folders out?"
+A project with open tasks under `tests/` or `fixtures/` gets a one-time card on Tasks, under its own card, such as "3 tasks are in tests/. Ignore test folders?"
 
-- **Leave Out** adds those folders to the project's `.spacecommand.toml` ignores.
+- **Ignore** adds those folders to the project's ignored paths, in its `.spacecommand.toml`.
 - **Not Now** puts the card away.
 
 ## Bringing things back

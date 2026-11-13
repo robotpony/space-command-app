@@ -25,7 +25,7 @@ Its dashed card offers **Show Posts** again.
 
 To make a site inside a project, like a repo's `docs/` site or blog, a project of its own, use **Settings › Sites › Treat sites inside a project as projects**. It covers every kind of site: Hugo, Jekyll, Hexo, Eleventy, Astro, and a folder you made a [blog](#markdown-blogs). The new project is named for its place, such as "app/blog". It's on by default; turn it off to keep such sites inside their project.
 
-Sites that are only test fixtures stay inside their project, with their dashed cards. **Never treat as sites**, folded under the switch with its count, names their folders. Click it to open the list. Their files are still read, so their tasks still show; to skip a folder's files, add it to that folder's ignores in **Settings › Folders**. It shows only while the switch is on, and searching Settings for it opens it. By default it holds:
+Sites that are only test fixtures stay inside their project, with their dashed cards. **Never treat as sites**, folded under the switch with its count, names their folders. Click it to open the list. Their files are still read, so their tasks still show; to skip a folder's files, add it to that folder's ignored paths in **Settings › Folders**. It shows only while the switch is on, and searching Settings for it opens it. By default it holds:
 
 - `exampleSite`, a theme's example site
 - `tests/`, `test/`, `testdata/`, and `fixtures/`
