@@ -101,7 +101,66 @@ import SpaceCommandCore
         #expect(TaskList.ending(try item("One", in: more), test: nil, kept: KeptFocus(), in: more) == nil)
     }
 
-    @Test func aFileThatEndsOffersToo() async throws {
+    /// Question 183: a file's focus ends with no what's-next offer. The card
+    /// moves to the next focus, or, with none, has nothing (the ask).
+    @Test func aFileFocusThatEndsMovesOnWithoutAnOffer() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/notes.md": "#focus\n\n- [ ] Only task #todo\n",
+            "app/TODO.md": "- [ ] Next thing\n",
+        ])
+        let ended = try #require(TaskList.ending(try item("Only task", in: snapshot), test: nil, kept: KeptFocus(), in: snapshot))
+        #expect(ended.key == TaskList.fileKey(RootPath(root: root, path: "app/notes.md")))
+        // Once written: the task ticked and the `#focus` line out.
+        func moved(_ root2: RootID) -> TaskList.EndedBlock {
+            var moved = ended
+            moved.file = RootPath(root: root2, path: "app/notes.md")
+            moved.key = TaskList.fileKey(moved.file)
+            moved.group = TaskList.id(RootPath(root: root2, path: "app"))
+            return moved
+        }
+        let (alone, aloneRoot, _) = try await self.snapshot([
+            "app/notes.md": "- [x] Only task #todone\n",
+            "app/TODO.md": "- [ ] Next thing\n",
+        ])
+        for scope in [TaskList.Scope.today, .all, .project(RootPath(root: aloneRoot, path: "app"))] {
+            let list = TaskList.build(alone, scope: scope, ended: moved(aloneRoot))
+            #expect(list.offer == nil)
+            #expect(list.focus == nil)
+        }
+        let (another, anotherRoot, _) = try await self.snapshot([
+            "app/notes.md": "- [x] Only task #todone\n",
+            "app/TODO.md": "- [ ] Next thing #focus\n",
+        ])
+        let list = TaskList.build(another, scope: .all, ended: moved(anotherRoot))
+        #expect(list.offer == nil)
+        #expect(list.focus?.item.displayText.hasPrefix("Next thing") == true)
+    }
+
+    /// A focused test file whose run ends with failures still offers them,
+    /// with no next item.
+    @Test func aTestFileFocusThatEndsOffersOnlyItsFailures() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/TESTING.md": "#focus\n\n# Tests\n\n- [x] T1. One\n- [ ] T2. Two\n",
+            "app/TODO.md": "- [ ] Next thing\n",
+        ])
+        let file = RootPath(root: root, path: "app/TESTING.md")
+        let ended = try #require(TaskList.ending(try item("T2", in: snapshot), test: .fail, kept: KeptFocus(), in: snapshot))
+        #expect(ended.key == TaskList.fileKey(file))
+        #expect(ended.failed == ["T2"])
+        let (after, root2, _) = try await self.snapshot([
+            "app/TESTING.md": "# Tests\n\n- [x] T1. One\n- [ ] T2. Two #fail\n",
+            "app/TODO.md": "- [ ] Next thing\n",
+        ])
+        var moved = ended
+        moved.file = RootPath(root: root2, path: "app/TESTING.md")
+        moved.key = TaskList.fileKey(moved.file)
+        moved.group = TaskList.id(RootPath(root: root2, path: "app"))
+        let offer = try #require(TaskList.build(after, scope: .all, ended: moved).offer)
+        #expect(offer.failed?.tests == ["T2"])
+        #expect(offer.candidate == nil)
+    }
+
+    @Test func aKeptFileEndsToo() async throws {
         let (snapshot, root, _) = try await snapshot([
             "app/notes.md": "- [ ] Only task #todo\n",
             "app/TODO.md": "- [ ] Elsewhere\n",

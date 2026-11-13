@@ -1955,6 +1955,15 @@ final class TasksController {
         // The #p0s end with their last, and Today's card offers what's next.
         let p0s = ended.key == TaskList.p0Key
         if p0s, kept.p0s { changeKept(withWrite: true) { $0.p0s = false } }
+        // A file's focus moves on with no what's-next offer (question 183):
+        // to the next focus, or, with none, back to "What is your focus
+        // today?". Only a test file's failed tests are still offered.
+        if ended.key == TaskList.fileKey(ended.file) {
+            for id in ["today", "all", ended.group] { prompts.reopen(id) }
+            promptsChanged += 1
+            savePrompts()
+            if ended.failed.isEmpty { return }
+        }
         guard offers[ended.group] == nil else { return }
         offers[ended.group] = Finished(key: ended.key, fromRow: true, ended: ended)
         if p0s {

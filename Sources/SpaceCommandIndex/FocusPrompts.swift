@@ -87,6 +87,12 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
         done[id] = day
     }
 
+    /// A file's focus ended with its last task: the prompt asks again today,
+    /// once nothing else is the focus (question 183).
+    public mutating func reopen(_ id: String) {
+        done[id] = nil
+    }
+
     /// Yesterday's focus, for ranking Today's: the last day's lead before
     /// today.
     public func carried(on day: String) -> TaskList.Key? {

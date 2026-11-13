@@ -723,6 +723,15 @@ Since 0.69.0.
 
 ## Focus
 
+### T240. A focused file's last task moves the card on, with no offer
+
+Since 0.166.9. Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › A file's focus moves on, then check:
+
+1. In `file-focus-next`'s scope, tick "Last task in the file": notes.md's `#focus` line goes, and the card shows "Up next" straight away, with no offer.
+2. In `file-focus-last`'s scope, tick the same task: the card reads "What is your focus today?", even if you'd already picked a focus today.
+3. Ending a single task's focus still offers what's next (`offer-file`'s "Tick me first").
+4. ⌘Z each tick: notes.md's `#focus` line and the task's box come back.
+
 ### T230. A project's focus detail draws its tasks as Tasks does
 
 Since 0.163.5. `/debug`, with fugu as the focus (its group's Focus Project), or `starter-timer` in `tools/debug.sh test --folder .build/demo-world`.

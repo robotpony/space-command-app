@@ -847,7 +847,11 @@ public struct TaskList: Equatable, Sendable {
                 $0.file == ended.file && !$0.item.isDone && !$0.item.isSnoozed && isTask($0.item)
                     && SectionFocus.isOpenTask($0.item) && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
             }
-            let next = cards[at] ?? ((scope == .today || scope == .all) && !fromRow ? focus : nil)
+            // A file's focus offers no next (question 183): the card moves
+            // on to the next focus, or back to the ask; only a test file's
+            // failed tests are still offered.
+            let next = ended.key == Self.fileKey(ended.file) ? nil
+                : cards[at] ?? ((scope == .today || scope == .all) && !fromRow ? focus : nil)
                 ?? open.min { a, b in
                     let (wa, wb) = (a.item.line < ended.line, b.item.line < ended.line)
                     return wa != wb ? wb : a.item.line < b.item.line

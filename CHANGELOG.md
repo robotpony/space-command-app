@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.166.9 — 2026-11-13
+
+### Fixed
+
+- When you tick the last open task in a file that's your focus, the focus card moves straight to your next focus, or back to "What is your focus today?" if you have none. It no longer offers what's next. A focused test file that ends with failed tests still offers to focus them.
+
 ## 0.166.8 — 2026-11-13
 
 ### Changed

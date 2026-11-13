@@ -16,6 +16,13 @@ import Testing
         #expect(prompts.asks("r/app", on: "2026-10-18"))
     }
 
+    @Test func aFileFocusEndingAsksAgain() {
+        var prompts = FocusPrompts()
+        prompts.putAway("today", on: "2026-11-13")
+        prompts.reopen("today")
+        #expect(prompts.asks("today", on: "2026-11-13"))
+    }
+
     @Test func oldDaysAreDropped() {
         var prompts = FocusPrompts()
         prompts.putAway("r/app", on: "2026-10-17")

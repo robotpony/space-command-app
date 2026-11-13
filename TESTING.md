@@ -73,6 +73,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Focus
 
+- [ ] T240. A focused file's last task moves the card on, with no offer #p0
 - [ ] T230. A project's focus detail draws its tasks as Tasks does #p0
 - [ ] T223. The header's focus flashes going inside
 - [ ] T222. The focus folds into the header inside it
