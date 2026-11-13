@@ -41,6 +41,8 @@ Drafted 2026-10-16. Every row is now decided and built (0.101.0); they weren't m
 
 **One completion everywhere, as built (0.165.2, 024b1204, T235).** The words strike through and turn Faint about 0.25 s after the box fills, wherever a row ticks; reopening clears both at once, and a row already done when drawn is struck from the start. The p0 card's rows come from the list (a `p0` field on the Tasks list), so a tick there takes the list's hold, which now tells a move (fade out, fade in at the new place) from a row leaving the card (fade out of it); the item's row in its group stays, struck. The focus detail, a project's focus detail and a post's tasks keep ticked rows struck rather than dropping them, so they take a per-item hold instead: drawn done from the tick, about 0.6 s and until the write is read back; the focus detail's own box closes the detail after that hold, not at once. Let Go on an idea, from the row, Space or right-click, takes the same hold. The timing is checked by hand in T235; snapshots draw a still frame.
 
+**A let-go idea stays struck (the user, 2026-11-12, from playtesting 0.165.2).** Letting an idea go follows the same rule as ticking a task: after the hold it stays struck in its view until roll-off, rather than fading out. What looked like a hold that never ended was this rule, set against the p0 card's old habit of hiding rows at once.
+
 **Rows let into Today, as built (0.80.0).** The first built piece of Items arriving: when Squash Done frees budget slots in Today, the rows that come in get a Sage tint at 22% that fades over 1.2 s. The accordion and other file-change arrivals followed in 0.101.0.
 
 **As built, for the review (0.56.0)**
