@@ -8,12 +8,14 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Ticking isn't the same everywhere: the p0 card, the focus detail and a post's tasks drop the row with no hold, and no tick staggers its check and strike** (0.165.1, the user, 2026-11-12; `docs/design/motion.md` › One completion everywhere; T235)
-- [ ] **The p0 card's rows don't act like task rows: no hover, selection, keys or action row, and their source always shows** (0.165.1, the user, 2026-11-12; `docs/design/panel.md` › The p0 card's rows are task rows; T236)
+- [ ] **Let Go on an idea in All tasks with Ideas picked holds and never finishes** (0.165.2, the user, 2026-11-12). T235.
+- [ ] **The Tasks tab's filter carries over to Today: Ideas on Tasks shows only ideas in All today, and Today's filter bar shows no filter set** (0.165.2, the user, 2026-11-12; `docs/design/panel.md` › Filters belong to their tab)
 
 
 ## Fixed
 
+- 2026-11-12 (0.165.2, 024b1204): one completion sequence for every tick (box, then strike, then hold; a row leaving its view fades), on the p0 card, the focus details and a post's tasks too; Let Go's hold in All tasks · Ideas is still open. T235.
+- 2026-11-12 (0.165.2, 024b1204): the p0 card's rows are task rows, with hover, selection, keys and the action row; the project and file show on an opened row. T236.
 - 2026-11-10 (0.163.5, 205eb2d7): a project's focus detail listed its tasks flat; it now draws them as its Tasks view does, the plan by phase with its bars and folds. T230.
 - 2026-11-10 (no app change): a fugu test fixture's `# ` comment lines headed a group on Tasks; fugu now ignores `tests/sites/` (the user's call: the fixture, not the heading rules). T231.
 - 2026-11-05 to 2026-11-07 (0.153.5–0.163.1, squashed): 10 fixes, from the panel dragging only from the header's gap (0.153.5) to the stoplights near-black while the panel wasn't key (0.163.1). Each is in `CHANGELOG.md` under its version, and in full with `git show 32016df1:BUGS.md`; T155, T185, T197, T198, T205 and T226 passed, and T43, T189, T193 and T218 have their case in `TESTING.md`. #focus
