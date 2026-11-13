@@ -9,7 +9,7 @@ Drafted 2026-10-16. Every row is now decided and built (0.101.0); they weren't m
 - Motion shows a change of state: something appeared, moved, finished, or was refused. Nothing moves to decorate.
 - System animations only (SwiftUI's default and snappy springs), short (around 0.2s). No custom curves to tune per view.
 - The app doesn't move things the user didn't cause, with one exception on trial: items that arrive from a file change accordion in, so you see what it noticed. Revert if it's too much.
-- One looping animation: the live dot on a running preview server.
+- Looping animations only where something is running: the live dot and pulsing ▶ of a running preview server (0.164.0), and the launch wait's "Catching up" line (0.156.2).
 - Reduce Motion: movement becomes a crossfade or an instant change, the pulse becomes a still halo, and smooth scrolling jumps.
 - **Show fewer animations (decided 2026-10-19, question 66).** A switch in Settings › Appearance, beside Appearance, off by default. On, the app uses its Reduce Motion fallbacks even when the system's Reduce Motion is off: the same fallbacks, not a third set. The system setting still turns them on by itself. Why: some people want a calmer panel without changing every app on the Mac. Superseded 2026-11-05 (question 143; `settings.md` › The review): the switch is cut, and the panel follows the system's Reduce Motion only.
   As built (0.69.0): `Preferences.reducesMotion` is the system setting or the switch, read at the three existing Reduce Motion checks (the panel's slide, search's transition, Posts' year jumps). Rows and cards that open check it too since 0.83.3.
@@ -19,7 +19,7 @@ Drafted 2026-10-16. Every row is now decided and built (0.101.0); they weren't m
 | Moment | Motion | Status |
 |---|---|---|
 | Search on ⌘F | slides in under the header; Esc reverses it | decided |
-| Completing an item | one sequence wherever an item is ticked, by its box, Space or Complete: the box fills, the text strikes through about 0.25 s later, and the row holds about 0.6 s; then a row that stays in its view stays struck until it rolls off (see `tasks.md` › Roll-off), and one that leaves it fades over 0.2 s (the user, 2026-11-12, questions 129–130) | decided |
+| Completing an item | one sequence wherever an item is ticked, by its box, Space or Complete: the box fills, the text strikes through about 0.25 s later, and the row holds about 0.6 s; then a row that stays in its view stays struck until it rolls off (see `tasks.md` › Roll-off), and one that leaves it fades over 0.2 s (the user, 2026-11-12, questions 129–130) | built (0.165.2, T235) |
 | Completing an item that moves | when ticking an item changes where it sits (the focus card's item into the list, a `BUGS.md` report into Fixed, a sort), it first stays put showing its finished state (box filled, struck through) for about 0.6s, fades out over 0.2s, and fades in at its new place over 0.2s; the rows around it don't move during the pause, then close the gap with the list's default move. Same under Reduce Motion (fades are allowed). Why: keep the user anchored in their world; nothing jumps out from under the click (decided 2026-10-18) | decided |
 | ⌘Z | the same change, reversed; no toast | decided |
 | Item leaving a view | fades out | decided (mock) |
