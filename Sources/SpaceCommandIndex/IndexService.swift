@@ -561,7 +561,7 @@ public actor IndexService {
         changed.yield(folder.root)
     }
 
-    /// Not Now on "Leave test folders out?".
+    /// Not Now on "Ignore test folders?".
     public func setTestFoldersDismissed(_ project: RootPath, _ dismissed: Bool) throws {
         try store.dismiss(project, kind: TestFolderSuggestion.dismissalKind, dismissed: dismissed)
         changed.yield(project.root)

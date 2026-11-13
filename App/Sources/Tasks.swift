@@ -60,7 +60,7 @@ final class TasksController {
     /// and scope, so the card keeps its shape as you move around, and kept
     /// across launches.
     private(set) var cardOpen: Bool
-    /// Why "Leave test folders out?" couldn't write, if it couldn't.
+    /// Why "Ignore test folders?" couldn't write, if it couldn't.
     private(set) var testFoldersRefusal: RefusalText?
     /// The project whose ⓘ popover is open, from its card or Project Info.
     var infoProject: RootPath?
@@ -2743,10 +2743,10 @@ final class TasksController {
             ?? RefusalText(message: "Couldn't add it to \((file.path as NSString).lastPathComponent).", open: file)
     }
 
-    /// Yes on "Leave test folders out?": the folders go in the project's
+    /// Ignore on "Ignore test folders?": the folders go in the project's
     /// `.spacecommand.toml` ignores, made if it isn't there, through the
     /// Writer. A refusal shows in place of the card's choices.
-    func leaveOut(_ suggestion: TestFolderSuggestion) {
+    func ignore(_ suggestion: TestFolderSuggestion) {
         let ref = suggestion.project
         let file = RootPath(root: ref.root, path: ref.path.isEmpty ? ".spacecommand.toml" : ref.path + "/.spacecommand.toml")
         let entries = suggestion.folders.map { $0 + "/" }
@@ -2757,7 +2757,7 @@ final class TasksController {
                                            : .create(ConfigEditor.newFile(ignoring: entries))
         testFoldersRefusal = nil
         Task {
-            guard let refused = await library.perform("Leave Test Folders Out", [FileChange(file, kind)]) else { return }
+            guard let refused = await library.perform("Ignore Test Folders", [FileChange(file, kind)]) else { return }
             testFoldersRefusal = RefusalText(refused, rootName: rootName, rootURL: rootURL)
         }
     }
@@ -5333,7 +5333,7 @@ private struct InterruptedCard: View {
     }
 }
 
-/// "3 tasks are in tests/. Leave test folders out?", once per project.
+/// "3 tasks are in tests/. Ignore test folders?", once per project.
 /// Nothing is left out until you say so.
 struct TestFoldersCard: View {
     let suggestion: TestFolderSuggestion
@@ -5349,7 +5349,7 @@ struct TestFoldersCard: View {
                            why: "Test fixtures and example sites often hold tagged lines that look like real notes. "
                                + "Ignore adds \(folders) to this project's .spacecommand.toml ignored paths.",
                            choices: [Choice(title: "Not Now") { tasks.library.dismissTestFolders(suggestion.project) },
-                                     Choice(title: "Ignore", help: "Add these folders to the project's ignored paths") { tasks.leaveOut(suggestion) }])
+                                     Choice(title: "Ignore", help: "Add these folders to the project's ignored paths") { tasks.ignore(suggestion) }])
             if let refusal = tasks.testFoldersRefusal {
                 Text(refusal.message)
                     .font(Typeface.prose())

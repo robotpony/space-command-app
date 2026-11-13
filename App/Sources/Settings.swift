@@ -2565,7 +2565,7 @@ private struct HiddenSection: View {
                       "Looks like a blog", "Show Again") { library.dismissBlogSuggestion(suggestion.folder, false) }
             }
             ForEach(hidden.testFolders, id: \.self) { project in
-                entry(name(project), "Leave test folders out?", "Ask Again") { library.showTestFolders(project) }
+                entry(name(project), "Ignore test folders?", "Ask Again") { library.showTestFolders(project) }
             }
             ForEach(hidden.healthChecks.map { (id: "\($0.project.root)/\($0.project.path)|\($0.check)", project: $0.project, check: $0.check) },
                     id: \.id) { hidden in

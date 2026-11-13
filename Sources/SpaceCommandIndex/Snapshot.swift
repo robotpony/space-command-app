@@ -102,7 +102,7 @@ public struct HiddenItems: Sendable {
     public var unlinkedTags: [String] = []
     /// "#app matches 2 projects" answered Not Now, while it still does.
     public var tagChoices: [String] = []
-    /// "Leave test folders out?" answered Not Now.
+    /// "Ignore test folders?" answered Not Now.
     public var testFolders: [RootPath] = []
     /// Hugo sites kept inside their project as fixtures (Settings ›
     /// Folders › Not sites), while microsites are projects.
@@ -662,7 +662,7 @@ enum HealthCheck {
     }
 }
 
-/// "3 tasks are in tests/. Leave test folders out?": a project whose test
+/// "3 tasks are in tests/. Ignore test folders?": a project whose test
 /// or example folders hold tagged lines (fixtures and demo sites look like
 /// real notes). Shown once,
 /// until Yes writes the ignore or Not Now puts it away.

@@ -284,7 +284,7 @@ final class Library {
         }
     }
 
-    /// Not Now on "Leave test folders out?", kept app-side.
+    /// Not Now on "Ignore test folders?", kept app-side.
     func dismissTestFolders(_ project: RootPath) {
         guard let index else { return }
         Task {
@@ -438,7 +438,7 @@ final class Library {
         change { try await $0.showHealthCheck(check, for: project) }
     }
 
-    /// "#app matches 2 projects" or "Leave test folders out?", back from Hidden.
+    /// "#app matches 2 projects" or "Ignore test folders?", back from Hidden.
     func showTagChoice(_ tag: String) { change { try await $0.setTagChoiceDismissed(tag, false) } }
     func showTestFolders(_ project: RootPath) { change { try await $0.setTestFoldersDismissed(project, false) } }
 

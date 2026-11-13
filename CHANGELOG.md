@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.166.1 — 2026-11-13
+
+### Fixed
+
+- Settings › Advanced › Hidden lists a put-away test-folders card as "Ignore test folders?", as the card reads, and Undo after it says Undo Ignore Test Folders.
+
 ## 0.166.0 — 2026-11-13
 
 ### Added
