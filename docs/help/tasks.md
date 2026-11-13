@@ -201,7 +201,7 @@ Finished rows keep their place until you choose **Squash Done**. The rows that t
 
 When a file changes, rows it adds open into the list, and rows it takes out fade before the gap closes. With the system's Reduce Motion on, they appear in place with the Sage tint and leave without sliding.
 
-Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow. Within a section, rows go by priority, then in the file's order. Today lists its rows the same way.
+Items group by project. Folders that aren't projects group under their folder's name, or the name you gave it in **Settings › Folders**, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow. Within a section, rows go by priority, then in the file's order. Today lists its rows the same way.
 
 A file you're editing leads. For an hour after a file changes, its sections come first in their project and on Today, below your focus, the plan, and anything `#p0`, newest first. Once it's been quiet for an hour, it drops back to its usual place. While the pointer is over the list, the order holds still, so a file that keeps changing never moves a row out from under your click.
 
