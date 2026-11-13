@@ -49,8 +49,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 - [ ] T237. A filter on Tasks leaves Today alone #p0
 - [x] T236. The p0 card's rows are task rows
-- [ ] T235. Every tick fills the box, then strikes, then holds #p0
-  Result: Passed except step 6: Let Go's hold never ends in All tasks · Ideas.
+- [x] T235. Every tick fills the box, then strikes, then holds
 - [ ] T231. A test fixture's comments don't head a group #p0
 - [x] T192. How search feels while you type
 - [ ] T186. Rename a project
