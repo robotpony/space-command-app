@@ -119,3 +119,8 @@ The native Settings window, About, adding folders, onboarding and updates. Part 
   - **A submodule is offered once.** Its Ignore offer leaves the Ignored paths list. A submodule that's already a project says "submodule" on its project row, whose eye icon ignores it. One that isn't a project is offered on a line under the list, outside it.
   - **One name for a folder that's also a project (165, A).** A watched folder that is itself a project (not-a-chef's root, renamed b❤2c) has one name: renaming the folder or its project changes the same name, and the panel, picker and Settings all show it, with the full path under it in Settings. A folder that isn't a project has its own name, its last path component by default.
   - Sent to the coder (164); a minor, for the folder name.
+  - **Built in 0.166.0 (a7737168, T234 rewritten, T238), as reported by the coder.** As decided. Rename… sits on the folder's card; a non-project folder's name is kept app-side, and Use Folder Name clears it. A folder without a `.spacecommand.toml` adds "Adding a path creates its .spacecommand.toml." under Ignored paths. Search gains a Folder name entry. The coder's calls:
+    - Watched folders' line drops "Click one for its projects and ignores.", since it explained a control.
+    - The panel's test-folders suggestion reads "Ignore test folders?" with Ignore, for Ignore everywhere (question 167).
+    - A non-project folder's name shows in Settings only; the panel and picker still use its path's name for its loose files (question 166).
+    - The heading audit found groups with no line, and two lines that explain controls (question 168).
