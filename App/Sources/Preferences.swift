@@ -355,6 +355,12 @@ final class Preferences {
         didSet { defaults.set(projectEditors.mapValues(\.rawValue), forKey: Key.projectEditors) }
     }
 
+    /// Settings › Folders: a watched folder's name of the user's, by its
+    /// RootID. Without one, a folder goes by its last path component.
+    var folderNames: [String: String] {
+        didSet { defaults.set(folderNames, forKey: Key.folderNames) }
+    }
+
     /// Mirrors the login item's state, which System Settings can change too.
     private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
 
@@ -422,6 +428,8 @@ final class Preferences {
 
     /// Editor settings: kept by Reset Panel State…, cleared by `--reset-all`.
     static let editorKeys = [Key.codeEditor, Key.markdownEditor, Key.vaultMarkdownInObsidian, Key.projectEditors]
+    /// Folder names: kept by Reset Panel State…, cleared by `--reset-all` with the folders.
+    static let folderKeys = [Key.folderNames]
 
     private enum Key {
         static let appearance = "appearance"
@@ -471,6 +479,7 @@ final class Preferences {
         static let markdownEditor = "markdownEditor"
         static let vaultMarkdownInObsidian = "vaultMarkdownInObsidian"
         static let projectEditors = "projectEditors"
+        static let folderNames = "folderNames"
     }
 
     /// Settings cut in the pre-1.0 review (questions 138–144): their saved
@@ -541,6 +550,7 @@ final class Preferences {
         vaultMarkdownInObsidian = defaults.object(forKey: Key.vaultMarkdownInObsidian) as? Bool ?? true
         let stored = defaults.dictionary(forKey: Key.projectEditors) as? [String: String] ?? [:]
         projectEditors = stored.compactMapValues(Editor.init(rawValue:))
+        folderNames = defaults.dictionary(forKey: Key.folderNames) as? [String: String] ?? [:]
     }
 
     func applyAppearance() {

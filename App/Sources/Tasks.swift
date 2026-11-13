@@ -5345,11 +5345,11 @@ struct TestFoldersCard: View {
         VStack(alignment: .leading, spacing: 4) {
             let kinds = suggestion.hasTests && suggestion.hasExamples ? "test and example"
                 : suggestion.hasExamples ? "example" : "test"
-            SuggestionCard(text: .suggestion("**\(count) in \(folders)**. Leave \(kinds) folders out?"),
+            SuggestionCard(text: .suggestion("**\(count) in \(folders)**. Ignore \(kinds) folders?"),
                            why: "Test fixtures and example sites often hold tagged lines that look like real notes. "
-                               + "Leave Out adds \(folders) to this project's .spacecommand.toml ignores.",
+                               + "Ignore adds \(folders) to this project's .spacecommand.toml ignored paths.",
                            choices: [Choice(title: "Not Now") { tasks.library.dismissTestFolders(suggestion.project) },
-                                     Choice(title: "Leave Out", help: "Add these folders to the project's ignores") { tasks.leaveOut(suggestion) }])
+                                     Choice(title: "Ignore", help: "Add these folders to the project's ignored paths") { tasks.leaveOut(suggestion) }])
             if let refusal = tasks.testFoldersRefusal {
                 Text(refusal.message)
                     .font(Typeface.prose())

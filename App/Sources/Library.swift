@@ -15,6 +15,14 @@ final class Library {
         var id: RootID { info.id }
     }
 
+    /// A watched folder's name (question 165): when the folder is itself a
+    /// project, that project's name, so the two are one; otherwise the
+    /// user's name for it, or its last path component.
+    func name(of root: Root) -> String {
+        if let project = snapshot?.project(RootPath(root: root.id, path: "")) { return project.project.name }
+        return Preferences.shared.folderNames[root.id] ?? root.info.name
+    }
+
     private(set) var roots: [Root] = []
     /// How many folders are granted, read from the store at launch before
     /// anything else, so the panel never says "Add a folder" while it

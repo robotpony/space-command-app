@@ -93,7 +93,7 @@ final class SettingsWindow {
     /// The title of the page open inside a pane: the open site's name, in Sites.
     private func page(_ tab: SettingsTab) -> String? {
         if tab == .folders, let id = nav.folder {
-            return library.roots.first { $0.id == id }.map { WelcomeView.abbreviated($0.info.url) }
+            return library.roots.contains { $0.id == id } ? "Folder" : nil
         }
         guard tab == .hugoSites, let ref = nav.site else { return nil }
         return sites().first { $0.ref == ref }?.name
@@ -1022,12 +1022,13 @@ private struct AddFormatSheet: View {
 /// not yet followed are offered under their folder's row.
 private struct FoldersSettings: View {
     /// What search finds here: keep it in step with the form below. With
-    /// one folder, Projects and Ignored open its page.
+    /// one folder, Projects, Ignored paths and Folder name open its page.
     static let soleFolder = "soleFolder"
     static let search: [SettingsEntry] = [
         SettingsEntry("Watched folders", also: "add remove grant stop watching"),
-        SettingsEntry("Projects", group: "Watched folders", also: "leave out review archive rename name", unfolds: soleFolder),
-        SettingsEntry("Ignored", group: "Watched folders", also: "ignored in ignore ignores skip exclude pattern", unfolds: soleFolder),
+        SettingsEntry("Projects", group: "Watched folders", also: "ignore leave out review archive rename name submodule", unfolds: soleFolder),
+        SettingsEntry("Ignored paths", group: "Watched folders", also: "ignored in ignore ignores skip exclude pattern submodule", unfolds: soleFolder),
+        SettingsEntry("Folder name", group: "Watched folders", also: "rename name folder", unfolds: soleFolder),
         SettingsEntry("Follow a symlinked folder", group: "Watched folders", also: "symlink link follow"),
         SettingsEntry("Stop Watching", group: "Watched folders", also: "remove unwatch forget folder", unfolds: soleFolder),
     ]
@@ -1057,7 +1058,7 @@ private struct FoldersSettings: View {
                 Text("Space Command forgets this folder and its projects. Nothing in the folder changes.")
             }
         }
-        // Search's match for Projects or Ignored: with one folder, its page.
+        // Search's match for Projects, Ignored paths or Folder name: with one folder, its page.
         .onChange(of: nav.unfold, initial: true) { _, key in
             guard key == Self.soleFolder else { return }
             nav.unfold = nil
@@ -1086,7 +1087,7 @@ private struct FoldersSettings: View {
                 if !library.roots.isEmpty || !library.adding.isEmpty {
                     CappedList(maxHeight: SettingsType.scaled(320)) {
                         ForEach(library.roots) { root in
-                            FolderRow(root: root) { nav.open(.folders, folder: root.id) }
+                            FolderRow(root: root, name: library.name(of: root)) { nav.open(.folders, folder: root.id) }
                                 .contextMenu {
                                     if root.info.hasConfig {
                                         Button("Open .spacecommand.toml") { NSWorkspace.shared.open(Library.configURL(of: root.info.url)) }
@@ -1102,8 +1103,9 @@ private struct FoldersSettings: View {
                         ForEach(library.adding, id: \.self) { url in
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(abbreviated(url)).font(SettingsType.mono)
-                                    Text("Scanning…").font(SettingsType.note).foregroundStyle(.secondary)
+                                    Text(url.lastPathComponent)
+                                    Text(abbreviated(url)).font(SettingsType.captionMono).foregroundStyle(.secondary)
+                                    Text("Scanning…").font(SettingsType.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 ProgressView().controlSize(.small)
@@ -1112,7 +1114,7 @@ private struct FoldersSettings: View {
                     }
                 }
             } header: {
-                GroupHeading(title: "Watched folders", explain: "Space Command reads these, and every folder inside them. Click one for its projects and ignores.")
+                GroupHeading(title: "Watched folders", explain: "Space Command reads these, and every folder inside them.")
             } footer: { Group {
                 VStack(alignment: .leading, spacing: 8) {
                     Button(action: chooseFolders) { Image(systemName: "plus").frame(width: 16, height: 16) }
@@ -1135,11 +1137,11 @@ private struct FoldersSettings: View {
         }
     }
 
-    /// A folder's own page: a card with its path and what it holds, its
-    /// projects, its ignores, then Stop Watching….
+    /// A folder's own page: a card with its name, path and status, its
+    /// projects, its ignored paths, then Stop Watching….
     private func page(_ root: Library.Root) -> some View {
         Form {
-            PaneCard(tab: .folders, title: abbreviated(root.info.url), detail: FolderRow.summary(root))
+            FolderCard(root: root, library: library)
             ProjectsSection(root: root, library: library)
                 .id("projects-\(root.id)")
             IgnoresSection(root: root, library: library)
@@ -1198,6 +1200,7 @@ private struct FoldersSettings: View {
         } else {
             library.remove(root.id)
         }
+        prefs.folderNames[root.id] = nil
         stopping = nil
         if nav.folder == root.id { nav.leavePage() }
     }
@@ -1261,10 +1264,11 @@ private struct FolderGlyph: View {
 
 /// The selected folder's projects, to review (question 71). Projects
 /// directly in it list one by one; a subfolder holding two or more (an
-/// `archive/`) is one row, folded, with its own Leave Out (docs/design/
-/// settings.md, Settings sidebar). Leave Out writes the folder to the
-/// folder's ignores, as + under Ignored in does, with ⌘Z. The folder
-/// itself, when it's a project, can't be left out here; removing the
+/// `archive/`) is one row, folded, with its own Ignore All (docs/design/
+/// settings.md, Settings sidebar). Ignore writes the folder to the
+/// folder's ignored paths, as + under Ignored paths does, with ⌘Z. A
+/// submodule says so on its row, and is offered nowhere else. The folder
+/// itself, when it's a project, can't be ignored here; removing the
 /// folder does that.
 private struct ProjectsSection: View {
     let root: Library.Root
@@ -1348,11 +1352,10 @@ private struct ProjectsSection: View {
             VStack(alignment: .leading, spacing: SettingsType.scaled(3)) {
                 HStack {
                     Text("Projects")
-                    Text("\(projects.count)").fontWeight(.regular).foregroundStyle(.secondary)
                     Spacer()
                     if edit != nil { Updating() }
                 }
-                GroupExplanation("Leave Out adds a folder to what's ignored below. ⌘Z brings it back.")
+                GroupExplanation("The projects Space Command found in this folder.")
             }
             .font(SettingsType.header)
         } footer: {
@@ -1441,7 +1444,14 @@ private struct ProjectsSection: View {
                 .foregroundStyle(path.isEmpty ? .secondary : .primary)
                 .lineLimit(1)
                 .truncationMode(.middle)
-            if project.project.isRenamed {
+            if root.info.submodules.contains(path) {
+                Text("submodule")
+                    .font(SettingsType.caption)
+                    .foregroundStyle(Palette.sage)
+                    .help("A submodule, from .gitmodules")
+            }
+            // The folder's own row needn't: its name heads the page.
+            if project.project.isRenamed, !path.isEmpty {
                 Text("shows as \(project.project.name)")
                     .font(SettingsType.caption)
                     .foregroundStyle(.secondary)
@@ -1454,7 +1464,7 @@ private struct ProjectsSection: View {
                 renaming = project.ref
             }
             if !path.isEmpty {
-                RowIcon(symbol: "eye.slash", label: "Leave Out", help: "Leave this folder's projects out") { leaveOut(path) }
+                RowIcon(symbol: "eye.slash", label: "Ignore", tooltip: "Ignore this folder") { ignore(path) }
             }
         }
         .padding(.leading, group == nil ? 0 : SettingsType.scaled(30))
@@ -1486,15 +1496,8 @@ private struct ProjectsSection: View {
                 .font(SettingsType.mono.weight(.semibold))
                 .lineLimit(1)
                 .truncationMode(.middle)
-            Text("\(members.count)")
-                .font(SettingsType.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, SettingsType.scaled(7))
-                .padding(.vertical, 1)
-                .background(.quaternary, in: Capsule())
-                .accessibilityLabel(count(members.count, "project"))
             Spacer()
-            Button("Leave Out All") { leaveOut(path) }
+            Button("Ignore All") { ignore(path) }
         }
         .padding(.vertical, 1)
         .contentShape(.rect)
@@ -1502,11 +1505,11 @@ private struct ProjectsSection: View {
         .help(isOpen ? "Hide its projects" : "Show its projects")
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("\(path)/, \(count(members.count, "project")), \(isOpen ? "open" : "closed")")
+        .accessibilityLabel("\(path)/, \(isOpen ? "open" : "closed")")
         .accessibilityAction(named: isOpen ? "Hide projects" : "Show projects", toggle)
     }
 
-    private func leaveOut(_ path: String) {
+    private func ignore(_ path: String) {
         Task {
             let refused = await library.editIgnores(root, adding: [IgnoreRules.entry(forFolder: path)])
             refusal = refused.flatMap { RefusalText($0, rootName: { _ in root.info.name })?.message }
@@ -1543,7 +1546,9 @@ private struct ProjectKind: View {
 private struct RowIcon: View {
     let symbol: String
     let label: String
-    let help: String
+    var help: String = ""
+    /// The whole tooltip, in place of "label: help".
+    var tooltip: String?
     let action: () -> Void
     @State private var hovering = false
 
@@ -1558,7 +1563,7 @@ private struct RowIcon: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("\(label): \(help)")
+        .help(tooltip ?? "\(label): \(help)")
         .accessibilityLabel(label)
     }
 }
@@ -1598,9 +1603,6 @@ private struct Updating: View {
     }
 }
 
-/// The selected folder's own ignores, saved in its `.spacecommand.toml`,
-/// and its submodules, each offered as an ignore in Sage. Nothing is
-/// ignored until it's added.
 // MARK: Hugo Sites
 
 /// Settings › Sites (Hugo Sites until plain Markdown blogs, question 156):
@@ -2003,6 +2005,9 @@ private struct NotSitesFold: View {
     }
 }
 
+/// The selected folder's ignored paths, saved in its `.spacecommand.toml`,
+/// and its submodules that aren't projects, each offered under the list in
+/// Sage. Nothing is ignored until it's added.
 private struct IgnoresSection: View {
     let root: Library.Root
     let library: Library
@@ -2019,12 +2024,15 @@ private struct IgnoresSection: View {
         // An edit shows at once, before the index has it.
         let pending = library.ignoreEdits[root.id]
         let ignores = pending?.applied(to: root.info.ignores) ?? root.info.ignores
+        // A submodule that's a project is offered on its project row instead.
+        let projects = Set((library.snapshot?.projects ?? []).filter { $0.ref.root == root.id }.map(\.ref.path))
+        let submodules = root.info.submodules.filter { !projects.contains($0) && !ignores.contains(IgnoreRules.entry(forFolder: $0)) }
         Section {
-            if ignores.isEmpty && root.info.submodules.isEmpty && newPattern == nil {
+            if ignores.isEmpty && newPattern == nil {
                 Text("Nothing ignored here yet.")
                     .foregroundStyle(.secondary)
             }
-            if !ignores.isEmpty || !root.info.submodules.isEmpty || newPattern != nil {
+            if !ignores.isEmpty || newPattern != nil {
                 CappedList(maxHeight: SettingsType.scaled(180)) {
                     ForEach(ignores, id: \.self) { entry in
                         if editing == entry {
@@ -2042,30 +2050,17 @@ private struct IgnoresSection: View {
                     if newPattern != nil {
                         field(prompt: "build/ or *.bak", commit: commitNew)
                     }
-                    ForEach(root.info.submodules, id: \.self) { path in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(path + "/").font(SettingsType.mono)
-                                Text("A submodule, from .gitmodules").font(SettingsType.note).foregroundStyle(Palette.sage)
-                            }
-                            Spacer()
-                            Button("Ignore") { change(adding: [IgnoreRules.entry(forFolder: path)]) }
-                                .help("Add this submodule to the ignores")
-                                .tint(Palette.sage)
-                        }
-                    }
                 }
             }
         } header: {
             VStack(alignment: .leading, spacing: SettingsType.scaled(3)) {
                 HStack {
-                    Text("Ignored")
-                    Text("\(ignores.count)").fontWeight(.regular).foregroundStyle(.secondary)
+                    Text("Ignored paths")
                     Spacer()
                     if pending != nil { Updating() }
                 }
-                GroupExplanation(root.info.hasConfig ? "Never read. Double-click an entry to edit it. Saved in its .spacecommand.toml."
-                                                     : "Never read. Adding one creates its .spacecommand.toml.")
+                GroupExplanation("Folders and files Space Command never reads, or anything inside them."
+                                 + (root.info.hasConfig ? "" : " Adding a path creates its .spacecommand.toml."))
             }
             .font(SettingsType.header)
         } footer: { Group {
@@ -2099,6 +2094,19 @@ private struct IgnoresSection: View {
                 .controlSize(.small)
                 if let refusal {
                     Text(refusal).foregroundStyle(.red)
+                }
+                // A submodule that isn't a project, offered once, outside the list.
+                ForEach(submodules, id: \.self) { path in
+                    HStack(spacing: SettingsType.scaled(8)) {
+                        Text("\(path)/ is a submodule, from .gitmodules.")
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer(minLength: 0)
+                        Button("Ignore") { change(adding: [IgnoreRules.entry(forFolder: path)]) }
+                            .help("Ignore this submodule")
+                            .controlSize(.small)
+                    }
+                    .foregroundStyle(Palette.sage)
                 }
             }
         }.font(SettingsType.note)
@@ -2149,7 +2157,7 @@ private struct IgnoresSection: View {
         panel.allowsMultipleSelection = true
         panel.directoryURL = root.info.url
         panel.prompt = "Ignore"
-        panel.message = "Choose folders inside \(abbreviated(root.info.url)) to leave out."
+        panel.message = "Choose folders inside \(abbreviated(root.info.url)) to ignore."
         // One focus rule: the app is active before a picker opens.
         NSApp.activate()
         guard panel.runModal() == .OK else { return }
@@ -2169,11 +2177,13 @@ private struct IgnoresSection: View {
     }
 }
 
-/// A watched folder in Folders' list: its path, what was found, the
+/// A watched folder in Folders' list: its name, its path under it, its
+/// status when there's any (no counts: question 161), the
 /// `.spacecommand.toml` mark in Sage when it has one, and a ›. The whole
 /// row opens its page.
 private struct FolderRow: View {
     let root: Library.Root
+    let name: String
     let open: () -> Void
 
     var body: some View {
@@ -2183,18 +2193,15 @@ private struct FolderRow: View {
                 FolderGlyph(link: root.info.followedFrom != nil)
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
+                    Text(name)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                     Text(abbreviated(root.info.url))
-                        .font(SettingsType.mono)
+                        .font(SettingsType.captionMono)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                    if let from = root.info.followedFrom {
-                        Text("Followed from \(abbreviated(from))/")
-                            .font(SettingsType.caption)
-                            .foregroundStyle(Palette.dim)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                    details
+                    FolderStatus(root: root, kind: false)
                         .font(SettingsType.caption)
                 }
                 Spacer(minLength: 0)
@@ -2213,41 +2220,141 @@ private struct FolderRow: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .help("Open \(abbreviated(root.info.url))'s projects and ignores")
+        .help("Open \(name)'s projects and ignored paths")
     }
+}
 
-    /// "4 projects · .spacecommand.toml", or "Isn't available", for its page's card.
-    static func summary(_ root: Library.Root) -> String {
-        let info = root.info
-        if info.unavailable != nil { return "Isn't available" }
-        let parts = [root.isVault ? "Obsidian vault" : nil,
-                     root.projects > 0 || !root.isVault ? count(root.projects, "project") : nil,
-                     info.hasConfig ? ".spacecommand.toml" : nil,
-                     info.followedFrom.map { "followed from \(abbreviated($0))/" }]
-        return parts.compactMap(\.self).joined(separator: " · ")
-    }
+/// A watched folder's status line: Isn't available, or followed from …,
+/// with files not downloaded and problems in its `.spacecommand.toml` in
+/// Amber. With `kind`, for its page's card, it starts with what the
+/// folder is and its settings file ("Obsidian vault · .spacecommand.toml").
+/// Nothing at all when there's nothing to say.
+private struct FolderStatus: View {
+    let root: Library.Root
+    let kind: Bool
 
-    /// What was found, in grey; anything that needs a look, in Amber.
-    @ViewBuilder private var details: some View {
+    var body: some View {
         let info = root.info
         if let unavailable = info.unavailable {
             Text("Isn't available").foregroundStyle(Palette.amber).help(unavailable)
         } else {
-            // Links not followed are offered under the row, so aren't counted here.
-            let found = [root.isVault ? "Obsidian vault" : nil,
-                         root.projects > 0 || !root.isVault ? count(root.projects, "project") : nil]
+            let plain = (kind ? [root.isVault ? "Obsidian vault" : nil, info.hasConfig ? ".spacecommand.toml" : nil] : [])
+                + [info.followedFrom.map { "followed from \(abbreviated($0))/" }]
             let warnings = [info.evictedFiles > 0 ? "\(count(info.evictedFiles, "file")) not downloaded" : nil,
                             info.configProblems.isEmpty ? nil : "\(count(info.configProblems.count, "problem")) in .spacecommand.toml"]
-            HStack(spacing: 0) {
-                Text(found.compactMap(\.self).joined(separator: " · ")).foregroundStyle(.secondary)
-                let shown = warnings.compactMap(\.self)
-                if !shown.isEmpty {
-                    Text(" · " + shown.joined(separator: " · "))
-                        .foregroundStyle(Palette.amber)
-                        .help(info.configProblems.joined(separator: "\n"))
+            let said = plain.compactMap(\.self).joined(separator: " · ")
+            let shown = warnings.compactMap(\.self)
+            if !said.isEmpty || !shown.isEmpty {
+                HStack(spacing: 0) {
+                    if !said.isEmpty {
+                        Text(kind ? said : said.prefix(1).uppercased() + said.dropFirst()).foregroundStyle(.secondary)
+                    }
+                    if !shown.isEmpty {
+                        Text((said.isEmpty ? "" : " · ") + shown.joined(separator: " · "))
+                            .foregroundStyle(Palette.amber)
+                            .help(info.configProblems.joined(separator: "\n"))
+                    }
                 }
+                .lineLimit(1)
+                .truncationMode(.middle)
             }
         }
+    }
+}
+
+/// A folder's page's card: its name in bold, its path and status under
+/// it, and Rename…. A folder that's itself a project has one name, the
+/// project's, so Rename… here renames that project (question 165).
+private struct FolderCard: View {
+    let root: Library.Root
+    let library: Library
+    @Bindable private var prefs = Preferences.shared
+    @State private var renaming = false
+    @State private var draft = ""
+    @FocusState private var typing: Bool
+
+    init(root: Library.Root, library: Library) {
+        self.root = root
+        self.library = library
+    }
+
+    /// The folder itself, when it's a project: its name is the project's.
+    private var project: ProjectInfo? { library.snapshot?.project(RootPath(root: root.id, path: "")) }
+
+    var body: some View {
+        Section {
+            HStack(alignment: .top, spacing: SettingsType.scaled(12)) {
+                PaneIcon(tab: .folders, size: 32)
+                VStack(alignment: .leading, spacing: SettingsType.scaled(2)) {
+                    if renaming {
+                        renameField
+                    } else {
+                        Text(library.name(of: root)).font(SettingsType.header)
+                    }
+                    Text(abbreviated(root.info.url))
+                        .font(SettingsType.note.monospaced())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    FolderStatus(root: root, kind: true)
+                        .font(SettingsType.note)
+                }
+                Spacer(minLength: 0)
+                if !renaming {
+                    Button("Rename…") {
+                        draft = library.name(of: root)
+                        renaming = true
+                    }
+                    .help("Give this folder a name of your own; the folder stays as it is")
+                }
+            }
+            .padding(.vertical, SettingsType.scaled(2))
+        }
+    }
+
+    private var renameField: some View {
+        // A project's rename has the project's checks and note.
+        let check = project.map { ProjectRename.check(draft, for: $0, in: library.snapshot) }
+        return VStack(alignment: .leading, spacing: SettingsType.scaled(6)) {
+            TextField("Name", text: $draft, prompt: Text(root.info.name))
+                .textFieldStyle(.roundedBorder)
+                .labelsHidden()
+                .focused($typing)
+                .onSubmit(rename)
+                .onExitCommand { renaming = false }
+                .onAppear { typing = true }
+            if let check, !check.note.isEmpty {
+                Text(check.note)
+                    .font(SettingsType.note)
+                    .foregroundStyle(check.warns ? Palette.amber : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: SettingsType.scaled(8)) {
+                Spacer()
+                if project?.project.isRenamed ?? (prefs.folderNames[root.id] != nil) {
+                    Button("Use Folder Name") {
+                        if let project { library.renameProject(project.ref, to: nil) } else { prefs.folderNames[root.id] = nil }
+                        renaming = false
+                    }
+                }
+                Button("Cancel") { renaming = false }
+                Button("Rename", action: rename)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(check.map { !$0.canRename } ?? false)
+            }
+        }
+    }
+
+    /// An empty name, or the folder's own, goes back to the folder's name.
+    private func rename() {
+        if let project {
+            guard ProjectRename.check(draft, for: project, in: library.snapshot).canRename else { return }
+            library.renameProject(project.ref, to: draft)
+        } else {
+            let name = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            prefs.folderNames[root.id] = name.isEmpty || name == root.info.name ? nil : name
+        }
+        renaming = false
     }
 }
 

@@ -234,20 +234,31 @@ Since 0.69.1. This writes to the file.
 
 ### T234. Watched folders open their own pages
 
-Since 0.165.1. `/debug`, your own folders, with at least two watched folders (or `/debug-test` with two `--folder`s).
+Since 0.165.1, reworded in 0.166.0. `/debug`, your own folders, with at least two watched folders (or `/debug-test` with two `--folder`s).
 
-1. Settings › Folders: Watched folders lists one row per folder, with its path, its project count, ".spacecommand.toml" in Sage when it has one, and a › at the end. No row is selected, and there's + under the list but no −.
-2. Click a folder: its path is the title, after ‹ ›. The card shows the path and "N projects", with .spacecommand.toml when it has one.
-3. Then Projects (with its count, and the Leave Out line under the heading), Ignored (with its count and line), and Stop Watching… at the foot. Neither heading names the folder.
-4. Leave Out a project, then press ⌘Z: it comes back, as before.
+1. Settings › Folders: Watched folders lists one row per folder: its name, its path under it, and a status line only when there's something to say (Isn't available, files not downloaded, problems in .spacecommand.toml, followed from …). No counts. ".spacecommand.toml" in Sage when it has one, and a › at the end. No row is selected, and there's + under the list but no −.
+2. Click a folder: the title after ‹ › reads Folder. The card shows its name in bold, its path under it, then "Obsidian vault · .spacecommand.toml" as far as each applies.
+3. Then Projects, with "The projects Space Command found in this folder." under it, Ignored paths, with "Folders and files Space Command never reads, or anything inside them.", and Stop Watching… at the foot. Neither heading has a count or names the folder.
+4. Hover a project's eye with a slash: "Ignore this folder". Click it, then press ⌘Z: it comes back, as before. A subfolder of projects has Ignore All, and no count.
 5. Click ‹: the list. Click ›: the folder's page again.
 6. Right-click a folder's row: Open .spacecommand.toml (when it has one) and Stop Watching….
 7. Click Stop Watching… on a folder's page: it asks "Stop watching ~/…?" first. Cancel leaves it as it was.
 8. Click Stop Watching… again and confirm: the list is back, without that folder. Add it back with +.
 9. A folder watched through a followed link says Stop Following… instead; confirming unfollows the link, and the folder holding it offers Follow again under its row.
 10. A symlink not yet followed is still offered, with Follow, under its folder's row in the list.
-11. Search for "ignored": with one watched folder, its match opens that folder's page; with several, it opens the list.
+11. Search for "ignored paths": with one watched folder, its match opens that folder's page; with several, it opens the list.
 
+
+### T238. A watched folder's name, and a submodule offered once
+
+Since 0.166.0. `/debug`, your own folders, with `~/writing/not-a-chef` watched (its root is a project renamed b❤2c, with a submodule), and a folder that isn't itself a project, like `~/projects`.
+
+1. Open `~/projects`' page and click Rename… on its card. Type a name and press Return: the card and its row in the list show that name, with the path under it.
+2. Rename… again and click Use Folder Name: it's back to `projects`.
+3. Open not-a-chef's page: the card reads b❤2c. Its This folder row in Projects has no "shows as …".
+4. Rename… on the card to another name: the panel's picker and This folder's project show the new name. Rename the project back from its pencil: the card follows.
+5. On not-a-chef, the submodule that's a project says "submodule" on its project row, and Ignored paths lists only the real entries.
+6. In a folder with a submodule that isn't a project, it's offered once, on a line under Ignored paths' + and −, with Ignore.
 ### T233. Settings in System Settings' style: ‹ ›, header cards and group headings
 
 Since 0.165.0. `/debug`, your own folders, with at least two sites, and Settings › Sites › Treat sites inside a project as projects on.

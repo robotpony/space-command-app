@@ -2,6 +2,23 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.166.0 — 2026-11-13
+
+### Added
+
+- A watched folder has a name: its folder's name, until you click Rename… on its card in Settings › Folders. A folder that's itself a project shares that project's name, so renaming either renames both.
+
+### Changed
+
+- Settings › Folders lists each folder by its name, with its path under it. A folder's page is titled Folder, and its card shows the name, the path, and what the folder is.
+- Settings › Folders no longer shows counts. A folder's second line says only what needs saying, like a folder that isn't available or files not downloaded.
+- Ignored is now Ignored paths, since it holds patterns too. Leave Out is now Ignore everywhere, and Leave Out All is Ignore All.
+- A submodule is offered once. One that's a project says "submodule" on its row in Projects, and its eye ignores it. One that isn't is offered under Ignored paths.
+
+### Fixed
+
+- A vault's folder page no longer says "1 project" over a list of two.
+
 ## 0.165.3 — 2026-11-12
 
 ### Fixed
