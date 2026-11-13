@@ -27,7 +27,7 @@ struct LicenceSettings: View {
                 if BuildInfo.isBeta || licence.edition == .beta { beta(licence) } else { licensed(licence) }
             } else {
                 if BuildInfo.isBeta {
-                    Section(settings: "Beta") {
+                    Section(settings: "Beta", explain: "The beta key this copy runs on.") {
                         LabeledContent {
                             EmptyView()
                         } label: {
@@ -63,7 +63,7 @@ struct LicenceSettings: View {
     /// The app's state without a key: a title, a Dim note, and a button at
     /// the trailing edge, as the mock's Demo row (`mocks/licence.html`).
     private func state(_ title: String, note: String, action: String, opening url: URL) -> some View {
-        Section(settings: "Licence") {
+        Section(settings: "Licence", explain: "Who this copy of Space Command is licensed to.") {
             LabeledContent {
                 Button(action) { NSWorkspace.shared.open(url) }
                     .help("Open \(url.host() ?? url.absoluteString)")
@@ -76,7 +76,7 @@ struct LicenceSettings: View {
 
     /// "Add the licence for Ada Lovelace?", from a link.
     private func confirmation(_ offered: Licence) -> some View {
-        Section(settings: "Licence") {
+        Section(settings: "Licence", explain: "Who this copy of Space Command is licensed to.") {
             LabeledContent {
                 HStack {
                     Button("Cancel") {
@@ -97,7 +97,7 @@ struct LicenceSettings: View {
 
     private func licensed(_ licence: Licence) -> some View {
         Group {
-            Section(settings: "Licence") {
+            Section(settings: "Licence", explain: "Who this copy of Space Command is licensed to.") {
                 LabeledContent {
                     EmptyView()
                 } label: {
@@ -108,7 +108,7 @@ struct LicenceSettings: View {
                     Button("Copy Key") { copy(licence) }
                 }
             }
-            Section(settings: "Remove") {
+            Section(settings: "Remove", explain: "Taking the licence off this Mac.") {
                 LabeledContent {
                     Button("Remove Licence…") { confirmingRemove = true }
                 } label: {
@@ -120,7 +120,7 @@ struct LicenceSettings: View {
     }
 
     private func beta(_ licence: Licence) -> some View {
-        Section(settings: "Beta") {
+        Section(settings: "Beta", explain: "The beta key this copy runs on.") {
             LabeledContent {
                 EmptyView()
             } label: {
@@ -139,7 +139,7 @@ struct LicenceSettings: View {
     private var keyField: some View {
         let problem = saveFailed ? "Couldn't save the key. Try again." : store.problem(with: store.draft)
         let addable = store.addable(store.draft)
-        return Section(settings: BuildInfo.isBeta ? "Beta key" : "Licence key") {
+        return Section(settings: BuildInfo.isBeta ? "Beta key" : "Licence key", explain: "Your key, to copy and keep somewhere safe.") {
             TextField("Licence key", text: $store.draft,
                       prompt: Text(BuildInfo.isBeta ? "Paste your beta key, or the whole email"
                                                     : "Paste your licence key, or the whole email"),

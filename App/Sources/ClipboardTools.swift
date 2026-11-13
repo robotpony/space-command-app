@@ -357,7 +357,7 @@ struct ClipboardSettings: View {
     var body: some View {
         Form {
             PaneCard(tab: .clipboard)
-            Section(settings: "Copies") {
+            Section(settings: "Copies", explain: "What the Clipboard tab keeps, and for how long.") {
                 Toggle(isOn: $prefs.keepCopiesClosed) {
                     Text("Keep copies while the panel is closed")
                     Text(prefs.keepCopiesClosed && NSPasteboard.general.accessBehavior != .alwaysAllow
@@ -388,9 +388,13 @@ struct ClipboardSettings: View {
                     if open.contains(transform) { options(transform) }
                 }
             } header: {
-                GroupHeading(title: "Chips", explain: "Off hides the chip only; its shortcut and Services entry still work.")
+                GroupHeading(title: "Chips", explain: "The tools on a copy's tile.")
+            } footer: {
+                Text("Off hides the chip only; its shortcut and Services entry still work.")
+                    .font(SettingsType.note)
+                    .foregroundStyle(.secondary)
             }
-            Section(settings: "References") {
+            Section(settings: "References", explain: "Where a copy goes when you save it as a file.") {
                 LabeledContent {
                     TextField("Save copies to", text: $prefs.referencesFile, prompt: Text(IndexSettings.defaultReferenceFile))
                         .labelsHidden()

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.166.3 — 2026-11-13
+
+### Changed
+
+- Every group in Settings has a line under its heading saying what it's for. Clipboard › Chips' note on what Off does now sits under the chips.
+
 ## 0.166.2 — 2026-11-13
 
 ### Changed

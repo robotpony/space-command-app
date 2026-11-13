@@ -345,10 +345,10 @@ private struct GeneralSettings: View {
     var body: some View {
         Form {
             PaneCard(tab: .general)
-            Section(settings: "Startup") {
+            Section(settings: "Startup", explain: "What happens when you log in.") {
                 Toggle("Launch at login", isOn: Binding(get: { prefs.launchAtLogin }, set: { prefs.setLaunchAtLogin($0) }))
             }
-            Section(settings: "Panel") {
+            Section(settings: "Panel", explain: "How you open the panel, where it sits, and what it stays in front of.") {
                 LabeledContent {
                     ShortcutRecorder(action: .panel)
                 } label: {
@@ -370,7 +370,7 @@ private struct GeneralSettings: View {
                     Text("When Space Command starts, the panel comes back shown or hidden, docked or floating, and where it was.").font(SettingsType.note)
                 }
             }
-            Section(settings: "Projects") {
+            Section(settings: "Projects", explain: "What Today's Projects board shows, and when a project goes quiet.") {
                 LabeledContent {
                     HStack(spacing: 10) {
                         ShortcutRecorder(action: .quietMode)
@@ -422,7 +422,7 @@ struct UpdatesSection: View {
 
     var body: some View {
         if updates.isAvailable {
-            Section(settings: "Updates") {
+            Section(settings: "Updates", explain: "New versions of Space Command, from space-command.ca.") {
                 Toggle("Check for updates automatically", isOn: Binding(get: { updates.automaticallyChecks },
                                                                        set: { updates.automaticallyChecks = $0 }))
                 LabeledContent {
@@ -479,7 +479,7 @@ private struct IntegrationsSettings: View {
                 }
                 ClaudeCodeRow()
             } header: {
-                GroupHeading(title: "Plugins and extensions")
+                GroupHeading(title: "Plugins and extensions", explain: "Space Command in the other apps you use: Obsidian, VS Code and Claude Code.")
             } footer: {
                 HStack {
                     Spacer()
@@ -663,12 +663,12 @@ private struct AppearanceSettings: View {
     var body: some View {
         Form {
             PaneCard(tab: .appearance)
-            Section(settings: "Theme") {
+            Section(settings: "Theme", explain: "Light, dark, or as your Mac is set.") {
                 Picker("Appearance", selection: $prefs.appearance) {
                     ForEach(Preferences.Appearance.allCases, id: \.self) { Text($0.title) }
                 }
             }
-            Section(settings: "Menu bar and Dock") {
+            Section(settings: "Menu bar and Dock", explain: "Where Space Command shows outside the panel.") {
                 // Hidden only with another way to the panel (the Dock, ⌘-Tab or a hotkey).
                 Picker(selection: $prefs.menuBarIcon) {
                     ForEach(Preferences.MenuBarIcon.allCases, id: \.self) { icon in
@@ -693,7 +693,7 @@ private struct AppearanceSettings: View {
                     Text("⌘-Tab and the Dock bring the panel forward, with Space Command's menus in the menu bar. Off, it lives in the menu bar only.").font(SettingsType.note)
                 }
             }
-            Section(settings: "Dates") {
+            Section(settings: "Dates", explain: "How dates read in lists and cards.") {
                 // Each format with the relative span or without, in one
                 // choice (question 146): a group per format.
                 Picker("Format", selection: Binding(
@@ -734,7 +734,7 @@ private struct TasksSettings: View {
             PaneCard(tab: .tasks)
             // Draft in progress and Latest copy went to General › Projects,
             // beside Quiet (question 145).
-            Section(settings: "Today") {
+            Section(settings: "Today", explain: "What happens to tasks once they're done.") {
                 Picker(selection: $prefs.clearFinished) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
@@ -742,7 +742,7 @@ private struct TasksSettings: View {
                     Text("Finished tasks leave Today and Tasks, counted from when each was finished. Search still finds them.").font(SettingsType.note)
                 }
             }
-            Section(settings: "New tasks") {
+            Section(settings: "New tasks", explain: "Where a task you add from the panel is written.") {
                 LabeledContent {
                     TextField("Add new tasks to", text: $prefs.newTasksFile, prompt: Text(Preferences.defaultNewTasksFile))
                         .labelsHidden()
@@ -1653,13 +1653,13 @@ private struct HugoSitesSettings: View {
     private func list(_ all: [HugoSite]) -> some View {
         Form {
             PaneCard(tab: .hugoSites)
-            Section(settings: "Posts") {
+            Section(settings: "Posts", explain: "Which sites list their posts on the Posts tab.") {
                 Toggle(isOn: $prefs.postsForSites) {
                     Text("Show posts for sites")
                     Text("Off, a site's posts wait until you show them from the Posts tab.").font(SettingsType.note)
                 }
             }
-            Section(settings: "Preview", explain: "▶ runs the site's own server, so you see a post as it will look.") {
+            Section(settings: "Preview", explain: "Seeing a post as it will look, served by the site's own tools.") {
                 Toggle(isOn: $prefs.openPreviewInBrowser) {
                     Text("Open the site in your browser when Preview starts")
                     Text("Started from a post, its page opens.").font(SettingsType.note)
@@ -1787,7 +1787,7 @@ private struct SiteSection: View {
                 }
             }
         }
-        Section(settings: "Posts") {
+        Section(settings: "Posts", explain: "How many of this site's posts count as recent, and where they're kept.") {
             LabeledContent("Recent") {
                 Text("\(PostsController.recentCount) posts")
             }
@@ -2660,17 +2660,17 @@ private struct AdvancedSettings: View {
                         .onExitCommand { newIgnore = nil }
                 }
             } header: {
-                GroupHeading(title: "Ignored in every folder", explain: "Never read, in any watched folder.")
+                GroupHeading(title: "Ignored in every folder", explain: "Folders and files Space Command never reads in any watched folder, or anything inside them.")
             } footer: { Group {
                 PlusMinus(add: { newIgnore = ""; editing = true },
                           remove: removeIgnore, canRemove: selection != nil)
             }.font(SettingsType.note)
             }
-            Section(settings: "Git") {
+            Section(settings: "Git", explain: "Whether git's own ignore files count.") {
                 Toggle("Honour .gitignore", isOn: $prefs.honourGitignore)
             }
             HiddenSection(library: library)
-            Section(settings: "Start over") {
+            Section(settings: "Start over", explain: "Reading everything again, or resetting the panel, when something looks wrong.") {
                 LabeledContent {
                     if library.rebuilding {
                         ProgressView().controlSize(.small)
