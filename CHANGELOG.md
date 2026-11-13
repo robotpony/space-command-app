@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.166.7 — 2026-11-13
+
+### Changed
+
+- A folder's page in Settings › Folders no longer lists the folder itself under Projects. When the folder is a project, its card says what kind, like "Hugo site · .spacecommand.toml", and Rename… on the card renames it.
+
 ## 0.166.6 — 2026-11-13
 
 ### Changed

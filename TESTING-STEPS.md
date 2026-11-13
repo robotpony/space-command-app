@@ -255,11 +255,13 @@ Since 0.166.0. `/debug`, your own folders, with `~/writing/not-a-chef` watched (
 
 1. Open `~/projects`' page and click Rename… on its card. Type a name and press Return: the card and its row in the list show that name, with the path under it.
 2. Rename… again and click Use Folder Name: it's back to `projects`.
-3. Open not-a-chef's page: the card reads b❤2c. Its This folder row in Projects has no "shows as …".
-4. Rename… on the card to another name: the panel's picker and This folder's project show the new name. Rename the project back from its pencil: the card follows.
+3. Open not-a-chef's page: the card reads b❤2c, with its kind first in the line under the path (since 0.166.7), like "Git repo · .spacecommand.toml". Projects lists only the projects inside the folder, with no row for the folder itself.
+4. Rename… on the card to another name: the panel's picker shows the new name. Rename it back with Use Folder Name: the card and picker follow.
 5. On not-a-chef, the submodule that's a project says "submodule" on its project row, and Ignored paths lists only the real entries.
 6. In a folder with a submodule that isn't a project, it's offered once, on a line under Ignored paths' + and −, with Ignore.
 7. Since 0.166.2: give a folder that holds loose tasks (outside any project) a name with Rename…. On Tasks, under All, those tasks' group takes the new name, and Use Folder Name puts the folder's own back.
+8. Since 0.166.7: a folder with no projects inside it reads "No projects inside this folder." under Projects, and a folder that isn't a project itself shows no kind on its card.
+
 ### T233. Settings in System Settings' style: ‹ ›, header cards and group headings
 
 Since 0.165.0. `/debug`, your own folders, with at least two sites, and Settings › Sites › Treat sites inside a project as projects on.

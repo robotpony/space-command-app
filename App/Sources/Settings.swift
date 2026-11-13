@@ -1324,8 +1324,8 @@ private struct FolderGlyph: View {
 /// settings.md, Settings sidebar). Ignore writes the folder to the
 /// folder's ignored paths, as + under Ignored paths does, with ⌘Z. A
 /// submodule says so on its row, and is offered nowhere else. The folder
-/// itself, when it's a project, can't be ignored here; removing the
-/// folder does that.
+/// itself, when it's a project, has no row: the card above names it and
+/// renames it (question 180), and removing the folder ignores it.
 private struct ProjectsSection: View {
     let root: Library.Root
     let library: Library
@@ -1379,7 +1379,8 @@ private struct ProjectsSection: View {
         let edit = library.ignoreEdits[root.id]
         let leaving = edit?.adding.map(IgnoreRules.folder(ofEntry:)) ?? []
         let projects = (library.snapshot?.projects ?? [])
-            .filter { $0.ref.root == root.id }
+            // The folder's own project is the card, not a row (question 180).
+            .filter { $0.ref.root == root.id && !$0.ref.path.isEmpty }
             .filter { project in !leaving.contains { project.ref.path == $0 || project.ref.path.hasPrefix($0 + "/") } }
             .sorted { $0.ref.path.localizedStandardCompare($1.ref.path) == .orderedAscending }
         Section {
@@ -1387,7 +1388,7 @@ private struct ProjectsSection: View {
             let _ = openRenameFixture(projects)
             #endif
             if projects.isEmpty {
-                Text("No projects found here yet.")
+                Text("No projects inside this folder.")
                     .foregroundStyle(.secondary)
             } else {
                 CappedList(maxHeight: SettingsType.scaled(300)) {
@@ -1411,7 +1412,7 @@ private struct ProjectsSection: View {
                     Spacer()
                     if edit != nil { Updating() }
                 }
-                GroupExplanation("The projects Space Command found in this folder.")
+                GroupExplanation("Projects Space Command found inside this folder.")
             }
             .font(SettingsType.header)
         } footer: {
@@ -1578,12 +1579,17 @@ private struct ProjectsSection: View {
 private struct ProjectKind: View {
     let project: Project
 
-    var body: some View {
-        let (symbol, label) = project.signals.contains(.vault) ? ("shippingbox", "Obsidian vault")
+    /// Its glyph and the words for it, for its tooltip and a folder's card.
+    static func kind(_ project: Project) -> (symbol: String, label: String) {
+        project.signals.contains(.vault) ? ("shippingbox", "Obsidian vault")
             : project.signals.contains(.hugo) ? ("globe", "Hugo site")
             : project.signals.contains(.site) ? ("globe", "Site inside a project")
             : project.signals.contains(.git) ? ("arrow.triangle.branch", "Git repo")
             : ("folder", "Folder you made a project")
+    }
+
+    var body: some View {
+        let (symbol, label) = Self.kind(project)
         Image(systemName: symbol)
             .font(.system(size: SettingsType.scaled(13)))
             .frame(width: SettingsType.scaled(20), height: SettingsType.scaled(20))
@@ -2287,22 +2293,23 @@ extension FolderStatus {
     }
 }
 
-/// A watched folder's status line: Isn't available, or followed from …,
-/// with files not downloaded and problems in its `.spacecommand.toml` in
-/// Amber. With `kind`, for its page's card, it starts with what the
-/// folder is and its settings file ("Obsidian vault · .spacecommand.toml").
-/// Nothing at all when there's nothing to say.
+/// A watched folder's status line on its page's card: what kind of
+/// project the folder is, when it's one (question 180), its settings file,
+/// followed from …, then files not downloaded and problems in its
+/// `.spacecommand.toml` in Amber ("Hugo site · .spacecommand.toml"), or
+/// Isn't available. Nothing at all when there's nothing to say.
 private struct FolderStatus: View {
     let root: Library.Root
-    let kind: Bool
+    /// The folder's own project's kind, "Hugo site"; nil when it isn't one.
+    let kind: String?
 
     var body: some View {
         let info = root.info
         if let unavailable = info.unavailable {
             Text("Isn't available").foregroundStyle(Palette.amber).help(unavailable)
         } else {
-            let plain = (kind ? [root.isVault ? "Obsidian vault" : nil, info.hasConfig ? ".spacecommand.toml" : nil] : [])
-                + [info.followedFrom.map { "followed from \(abbreviated($0))/" }]
+            let plain = [kind ?? (root.isVault ? "Obsidian vault" : nil), info.hasConfig ? ".spacecommand.toml" : nil,
+                         info.followedFrom.map { "followed from \(abbreviated($0))/" }]
             let warnings = [info.evictedFiles > 0 ? "\(count(info.evictedFiles, "file")) not downloaded" : nil,
                             info.configProblems.isEmpty ? nil : "\(count(info.configProblems.count, "problem")) in .spacecommand.toml"]
             let said = plain.compactMap(\.self).joined(separator: " · ")
@@ -2310,7 +2317,7 @@ private struct FolderStatus: View {
             if !said.isEmpty || !shown.isEmpty {
                 HStack(spacing: 0) {
                     if !said.isEmpty {
-                        Text(kind ? said : said.prefix(1).uppercased() + said.dropFirst()).foregroundStyle(.secondary)
+                        Text(said.prefix(1).uppercased() + said.dropFirst()).foregroundStyle(.secondary)
                     }
                     if !shown.isEmpty {
                         Text((said.isEmpty ? "" : " · ") + shown.joined(separator: " · "))
@@ -2359,7 +2366,7 @@ private struct FolderCard: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                    FolderStatus(root: root, kind: true)
+                    FolderStatus(root: root, kind: project.map { ProjectKind.kind($0.project).label })
                         .font(SettingsType.note)
                 }
                 Spacer(minLength: 0)
