@@ -453,6 +453,29 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T236. The p0 card's rows are task rows
+
+Since 0.165.2. `tools/debug.sh test --folder .build/demo-world` (starter-timer's `PLAN.md` has a `#p0`), or `/debug` with a `#p0` of your own.
+
+1. On Today's All, the P0 card's rows look like the rows in the groups below: no "project · file" line under them. Hover one: it tints as a row does.
+2. Press ↓ from the top: the card's row is selected first, then the groups' rows in order. The same item is selected again where it sits in its group, which is a second row on screen, not a jump back.
+3. Click a card row: its actions open (the priority strip, Snooze, Focus), with "project · file" above them. Click "project · file": the file opens at its line.
+4. Right-click a card row: the same menu as its row in its group. Right-click the card's P0 label: Focus or Remove Focus, as before.
+5. With a card row selected, press 1 to make it `#p1`: it leaves the card, and its row in its group shows `#p1`.
+
+### T235. Every tick fills the box, then strikes, then holds
+
+Since 0.165.2. `tools/debug.sh test --folder .build/demo-world`, or `/debug` on your own folders. Watch each tick closely: the box fills at once, the words strike through a beat later, and the row holds about half a second before anything moves.
+
+1. Tick a row on Today with its box, another with Space, and a third with right-click Complete: all three look the same.
+2. Tick a `#p0` on the P0 card: it fills, strikes, holds, then fades from the card. Its row in its group stays, struck through.
+3. Open a task's focus detail (click the focus card) and tick its box: it fills, strikes and holds, then the detail closes to the card's offer.
+4. Open a project's or a section's focus detail and tick a row in it: it fills, strikes, holds, and stays struck.
+5. Open a post with tasks on Posts and tick one: it fills, strikes, and stays struck.
+6. Let Go of an idea (Space, or its Let Go): it holds, struck, before it leaves.
+7. Reopen a ticked row: the box and the strike clear together, at once.
+8. Turn on System Settings › Accessibility › Display › Reduce motion and repeat step 2: the same beats.
+
 ### T231. A test fixture's comments don't head a group
 
 Since 0.163.5 (no app change: fugu's `.spacecommand.toml` now ignores `tests/sites/`). `/debug`.

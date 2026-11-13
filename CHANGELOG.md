@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.165.2 — 2026-11-12
+
+### Changed
+
+- Ticking a task looks the same everywhere, by its box, Space or Complete: the box fills at once, the words strike through a beat later, and the row holds a moment before it moves or leaves. That now includes the P0 card, a focus's detail, a post's tasks and Let Go on an idea.
+- The P0 card's rows are ordinary task rows. They highlight on hover, take the arrow keys and Space, and open their actions on a click. Where each one lives shows only once it's opened.
+
 ## 0.165.1 — 2026-11-12
 
 ### Changed

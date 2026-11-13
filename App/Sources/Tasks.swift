@@ -110,7 +110,13 @@ final class TasksController {
         var list: TaskList
         /// The items it's about, by file and text: the done state isn't
         /// part of either, and a report moved to Fixed changes its heading.
-        var items: [(file: RootPath, text: String)]
+        typealias Ref = (file: RootPath, text: String)
+        var items: [Ref]
+        /// Once the hold ends: the items whose rows move, which fade out and
+        /// in at their new places, and those leaving the p0 card, which fade
+        /// out of it.
+        var moving: [Ref] = []
+        var leavingCard: [Ref] = []
         var phase = Phase.holding
         /// The library's refreshes when it began: the write is read back
         /// once they've moved on.
@@ -118,8 +124,8 @@ final class TasksController {
         /// Bumped by each new hold, so an older one's steps stop.
         var id: Int
 
-        func holds(_ item: IndexedItem) -> Bool {
-            items.contains { $0.file == item.file && $0.text == item.item.anchor.text }
+        func holds(_ item: IndexedItem, in refs: [Ref]) -> Bool {
+            refs.contains { $0.file == item.file && $0.text == item.item.anchor.text }
         }
     }
 
@@ -883,9 +889,35 @@ final class TasksController {
         if let project = state.todayProject, state.todayShow == .all, state.query.isEmpty {
             return next(in: project)?.list
         }
-        return list(scope(named: state.tasksScope) ?? .today, tasks: state.showsTasks, ideas: state.showsIdeas,
+        let scope = scope(named: state.tasksScope) ?? .today
+        let built = list(scope, tasks: state.showsTasks, ideas: state.showsIdeas,
              search: SearchQuery(state.query), files: state.fileChoice, within: state.todayProject,
              pick: state.tab == .today ? Self.pick(state.todayShow) : nil)
+        guard let built, Self.showsP0Card(scope, state: state) else { return built }
+        return withP0(built, tasks: state.showsTasks, ideas: state.showsIdeas)
+    }
+
+    /// Today's p0 card shows on Today's All, with nothing searched and no
+    /// project picked.
+    static func showsP0Card(_ scope: TaskList.Scope, state: PanelState) -> Bool {
+        scope == .today && state.todayShow == .all && SearchQuery(state.query).isEmpty && state.todayProject == nil
+    }
+
+    /// `list` with the p0 card's rows, by the scope menu's filters.
+    func withP0(_ list: TaskList, tasks: Bool, ideas: Bool) -> TaskList {
+        guard let snapshot = library.snapshot else { return list }
+        var list = list
+        list.p0 = Self.p0(in: snapshot).filter { $0.item.kind == .idea ? ideas : tasks }
+        return list
+    }
+
+    /// The group an item's row sits in, for a row on the p0 card: what its
+    /// actions act on, as from the row itself. The card's own group when
+    /// the item has no row in the list.
+    func home(of item: IndexedItem, in group: TaskList.Group, of list: TaskList) -> TaskList.Group {
+        guard group.id == TaskList.p0GroupID else { return group }
+        let key = TaskList.Key(item)
+        return list.groups.first { $0.sections.contains { $0.rows.contains { TaskList.Key($0) == key } } } ?? group
     }
 
     /// A project's next tasks, as a list of only those, with how many tasks
@@ -922,6 +954,57 @@ final class TasksController {
         guard let scope, let list = list(scope, tasks: tasks, ideas: ideas, search: search, files: files) else { return [] }
         let card = list.focus.map { [$0] } ?? []
         return cardOnly ? card : card + list.groups.flatMap { $0.sections.flatMap(\.rows) }
+    }
+
+    // MARK: Ticks outside a held list
+
+    /// Items ticked where no held list draws them (a focus's detail, a
+    /// post's tasks), by their new state: drawn so from the tick, the box
+    /// filling at once, until the write is read back and the hold is over
+    /// (docs/design/motion.md, One completion everywhere). Those views keep
+    /// a row they ticked, struck through, so nothing moves.
+    private(set) var ticked: [TaskList.Key: Bool] = [:]
+    @ObservationIgnored private var tickIDs: [TaskList.Key: Int] = [:]
+    @ObservationIgnored private var ticks = 0
+
+    /// `item` as drawn: in its ticked state while its tick holds.
+    func drawn(_ item: IndexedItem) -> IndexedItem {
+        guard let done = ticked[TaskList.Key(item)], done != item.item.isDone else { return item }
+        var item = item
+        item.item.status = done ? .done : .open
+        return item
+    }
+
+    /// A tick outside a held list: drawn at once, written by `write` (a
+    /// plain toggle unless given), held about 0.6 s and until the write is
+    /// read back, two seconds at most, and then `after`, for a view the
+    /// item leaves, such as a detail that closes. A test's box steps
+    /// through three states, so it's written straight away.
+    func tickInPlace(_ item: IndexedItem, write: (() -> Void)? = nil, after: (() -> Void)? = nil) {
+        let key = TaskList.Key(item)
+        guard item.item.testState == nil, item.fileFocus == nil else {
+            (write ?? { self.toggle(item) })()
+            after?()
+            return
+        }
+        ticks += 1
+        let id = ticks
+        tickIDs[key] = id
+        ticked[key] = !item.item.isDone
+        let refreshes = library.refreshes
+        (write ?? { self.toggle(item) })()
+        Task { [weak self] in
+            var waited = 0.0
+            while let self, self.tickIDs[key] == id, self.library.refreshes == refreshes, waited < 2 {
+                try? await Task.sleep(for: .milliseconds(100))
+                waited += 0.1
+            }
+            try? await Task.sleep(for: .seconds(max(0.6 - waited, 0)))
+            guard let self, self.tickIDs[key] == id else { return }
+            self.tickIDs[key] = nil
+            self.ticked[key] = nil
+            if let after { withAnimation(.easeOut(duration: 0.2)) { after() } }
+        }
     }
 
     // MARK: Actions
@@ -1142,6 +1225,10 @@ final class TasksController {
     /// group's card, as checking off the card does, and in All tasks on
     /// its card. A second focus offers nothing, since the card has one.
     func finishRow(_ item: IndexedItem, in group: TaskList.Group, of list: TaskList) {
+        // From the p0 card: as from the item's row in its group.
+        if group.id == TaskList.p0GroupID, case let home = home(of: item, in: group, of: list), home.id != group.id {
+            return finishRow(item, in: home, of: list)
+        }
         // The card's own item, as a row: the same tick as the card's, so
         // the pause and the offer run once.
         if let focus = list.focus, TaskList.Key(focus) == TaskList.Key(item) { return finishFocus(item, in: list) }
@@ -2262,7 +2349,13 @@ final class TasksController {
     /// new place.
     func isFading(_ item: IndexedItem) -> Bool {
         guard let hold, hold.phase != .holding else { return false }
-        return hold.holds(item)
+        return hold.holds(item, in: hold.moving)
+    }
+
+    /// A finished row on the p0 card, fading out of it after the hold.
+    func isLeavingCard(_ item: IndexedItem) -> Bool {
+        guard let hold, hold.phase != .holding else { return false }
+        return hold.holds(item, in: hold.leavingCard)
     }
 
     /// Ticking `item` (or, with nil, an undo whose items aren't known until
@@ -2300,9 +2393,12 @@ final class TasksController {
             }
             try? await Task.sleep(for: .seconds(max(0.6 - waited, 0)))
             guard self.hold?.id == id else { return }
-            guard let live = self.latestLive, Self.moves(held, to: live) else {
+            guard let live = self.latestLive, case let (moving, card) = Self.moves(held, to: live),
+                  !moving.isEmpty || !card.isEmpty else {
                 return self.hold = nil
             }
+            self.hold?.moving = moving
+            self.hold?.leavingCard = card
             withAnimation(.easeOut(duration: 0.2)) { self.hold?.phase = .leaving }
             try? await Task.sleep(for: .milliseconds(200))
             guard self.hold?.id == id else { return }
@@ -2316,7 +2412,7 @@ final class TasksController {
 
     /// The card's item and every row, in order.
     private static func rows(of list: TaskList) -> [IndexedItem] {
-        (list.focus.map { [$0] } ?? []) + list.groups.flatMap { $0.sections.flatMap(\.rows) }
+        (list.focus.map { [$0] } ?? []) + list.p0 + list.groups.flatMap { $0.sections.flatMap(\.rows) }
     }
 
     /// `list` with `item` drawn finished, or open again if it was finished.
@@ -2329,6 +2425,7 @@ final class TasksController {
         }
         var list = list
         list.focus = list.focus.map(flipped)
+        list.p0 = list.p0.map(flipped)
         for g in list.groups.indices {
             list.groups[g].focus = list.groups[g].focus.map(flipped)
             for s in list.groups[g].sections.indices {
@@ -2350,9 +2447,15 @@ final class TasksController {
         return nil
     }
 
-    /// Whether any held item sits somewhere else in `live`.
-    private static func moves(_ hold: Hold, to live: TaskList) -> Bool {
-        hold.items.contains { place(of: $0, in: hold.list) != place(of: $0, in: live) }
+    /// The held items that sit somewhere else in `live`, by their rows (and
+    /// the focus card), and those that leave the p0 card, which a finished
+    /// `#p0` does while its row in its group can stay put.
+    private static func moves(_ hold: Hold, to live: TaskList) -> (rows: [Hold.Ref], card: [Hold.Ref]) {
+        func onCard(_ item: Hold.Ref, _ list: TaskList) -> Bool {
+            list.p0.contains { $0.file == item.file && $0.item.anchor.text == item.text }
+        }
+        return (hold.items.filter { place(of: $0, in: hold.list) != place(of: $0, in: live) },
+                hold.items.filter { onCard($0, hold.list) && !onCard($0, live) })
     }
 
     // MARK: Keys
@@ -2391,7 +2494,8 @@ final class TasksController {
 
     /// The list's rows in order, each with its group.
     private func rows(of list: TaskList) -> [(item: IndexedItem, group: TaskList.Group)] {
-        list.groups.flatMap { group in group.sections.flatMap(\.rows).map { ($0, group) } }
+        let card = list.p0Group
+        return list.p0.map { ($0, card) } + list.groups.flatMap { group in group.sections.flatMap(\.rows).map { ($0, group) } }
     }
 
     /// The selected row, or the one now in its place when it has left the
@@ -2475,9 +2579,11 @@ final class TasksController {
             focusNext(item, behind: focus)
             return true
         }
-        guard let (index, (item, group)) = current else { return false }
+        guard let (index, (item, row)) = current else { return false }
         selectedIndex = index
-        selected = Row(item, in: group)
+        selected = Row(item, in: row)
+        // A row on the p0 card acts as its row in its group does.
+        let group = home(of: item, in: row, of: list)
         // Tracked in another project: Return goes there; nothing changes here.
         if let project = trackedElsewhere(item, in: group) {
             guard case .open = key else { return false }
@@ -2487,7 +2593,8 @@ final class TasksController {
         let isIdea = item.item.kind == .idea
         switch key {
         case .complete:
-            isIdea && !item.item.isDone ? toggle(item) : finishRow(item, in: group, of: list)
+            // Let Go on an idea holds as a tick does.
+            finishRow(item, in: group, of: list)
         case .priority(let priority):
             setPriority(item, item.item.priority == priority ? nil : priority)
         case .focus:
@@ -2796,7 +2903,8 @@ struct TasksView: View {
         // Today with a project picked: what's next, under its card.
         let home = choice == .all && search.isEmpty ? state.todayProject : nil
         if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search,
-                                 files: state.fileChoice, within: state.todayProject, pick: TasksController.pick(choice)) {
+                                 files: state.fileChoice, within: state.todayProject, pick: TasksController.pick(choice))
+            .map({ TasksController.showsP0Card(scope, state: state) ? tasks.withP0($0, tasks: state.showsTasks, ideas: state.showsIdeas) : $0 }) {
             // A ticked row that moves holds its place a moment first, and a
             // row a file change took out fades before the list closes up.
             let list = home != nil ? live : tasks.shown(live, view: "\(state.tab)|\(state.tasksScope)|\(state.showsTasks)|\(state.showsIdeas)|"
@@ -2824,15 +2932,8 @@ struct TasksView: View {
                             ObsidianHintCard()
                             // Under the focus card and progress, so focus still
                             // leads; its rows stay in their groups too.
-                            if scope == .today, let snapshot = tasks.library.snapshot {
-                                // Narrowed to the picked project, as Today's list is.
-                                let pick = state.todayProject
-                                let p0 = TasksController.p0(in: snapshot).filter { indexed in
-                                    (indexed.item.kind == .idea ? state.showsIdeas : state.showsTasks)
-                                        && (pick == nil || indexed.project == pick)
-                                }
-                                if !p0.isEmpty, home == nil { P0Card(items: p0, focus: list.focus, tasks: tasks) }
-                            }
+                            // Its rows come from the list, so they hold and select as rows do.
+                            if !list.p0.isEmpty { P0Card(list: list, selection: selection, tasks: tasks) }
                             if scope == .today || scope == .all, let snapshot = tasks.library.snapshot {
                                 ForEach(snapshot.tagChoices, id: \.self) { tag in
                                     TagChoiceCard(tag: tag, candidates: snapshot.tagCandidates(tag), tasks: tasks)
@@ -3869,7 +3970,7 @@ final class ShownList {
 
     init(_ list: TaskList) {
         self.list = list
-        groups = Dictionary(list.groups.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        groups = Dictionary((list.groups + [list.p0Group]).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     func group(_ id: String) -> TaskList.Group? { groups[id] }
@@ -3888,7 +3989,14 @@ private struct TaskRow: View {
     var source: String?
 
     private var list: TaskList { shown.list }
-    private var group: TaskList.Group { shown.group(groupID)! }
+    /// The group it's drawn in, which selection tells apart.
+    private var row: TaskList.Group { shown.group(groupID)! }
+    /// The group it acts in: its own, or for a row on the p0 card, the
+    /// item's row's group, so the card's row does what that row does.
+    private var group: TaskList.Group { tasks.home(of: item, in: row, of: list) }
+    /// On the p0 card, away from its project: where it lives shows once
+    /// it's opened.
+    private var onCard: Bool { groupID == TaskList.p0GroupID }
 
     /// The one on its group's card.
     private var focus: IndexedItem? { group.focus }
@@ -3904,10 +4012,10 @@ private struct TaskRow: View {
         #if DEBUG
         let _ = TaggedText.bodies["TaskRow", default: 0] += 1
         #endif
-        row
+        content
     }
 
-    @ViewBuilder private var row: some View {
+    @ViewBuilder private var content: some View {
         let key = TaskList.Key(item)
         VStack(alignment: .leading, spacing: 4) {
             if let project = tasks.trackedElsewhere(item, in: group) {
@@ -3933,14 +4041,16 @@ private struct TaskRow: View {
             } else if item.item.kind == .idea && !item.item.isDone {
                 // An open idea's click shows its choices; Let Go is the same
                 // write as completing, matching the file.
-                ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, onOpen: { tasks.open(item) },
+                // Let Go holds as a tick does (One completion everywhere).
+                ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
                         selected: selected, onSelect: select, dim: snoozed) {
+                    if onCard { CardSource(item: item, tasks: tasks) }
                     RowActions(item: item, tasks: tasks, choices: snoozeChoice + [
-                        Choice(title: "Let Go", help: "Let this idea go (Space)") { tasks.toggle(item) },
+                        Choice(title: "Let Go", help: "Let this idea go (Space)") { tasks.finishRow(item, in: group, of: list) },
                         Choice(title: "Make a Task") { tasks.makeTask(item) },
                     ])
                 }
-                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus) }
+                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
             } else if item.item.isDone {
                 ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
                         selected: selected, onSelect: select, dim: snoozed)
@@ -3949,6 +4059,7 @@ private struct TaskRow: View {
                 ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
                         onPick: tasks.picking == nil ? nil : { tasks.pick(item) },
                         selected: selected, onSelect: select, dim: snoozed) {
+                    if onCard { CardSource(item: item, tasks: tasks) }
                     // The focus question takes the actions' place while it's asked.
                     if tasks.confirmingFocus != key {
                         // Focused by its heading: Snooze alone, in Remove Focus's place.
@@ -3984,12 +4095,12 @@ private struct TaskRow: View {
         .environment(\.refused, tasks.refusal?.key == key)
         // Out of its old place and into its new one, after a tick moves it;
         // out of the list, when a file change took it.
-        .opacity(tasks.isFading(item) || tasks.isLeaving(item) ? 0 : 1)
+        .opacity((onCard ? tasks.isLeavingCard(item) : tasks.isFading(item) || tasks.isLeaving(item)) ? 0 : 1)
         .environment(\.wikiNotes, tasks.wikiNotes(item.root))
     }
 
     private func select() {
-        tasks.select(item, in: group, of: list)
+        tasks.select(item, in: row, of: list)
     }
 }
 
@@ -4202,7 +4313,7 @@ private struct ItemMenu: View {
     var body: some View {
         if isIdea && !item.item.isDone {
             Button("Make a Task") { tasks.makeTask(item) }
-            Button("Let Go") { tasks.toggle(item) }
+            Button("Let Go") { (toggle ?? { tasks.toggle(item) })() }
                 .keyboardShortcut(.space, modifiers: [])
         } else {
             Button(item.item.isDone ? "Reopen" : "Complete") { (toggle ?? { tasks.toggle(item) })() }
@@ -4632,19 +4743,22 @@ struct TodayLine: View {
 
 /// Today's p0 card: every open `#p0`, while there are any (the menu bar
 /// dot's rule), built like the focus card in Terracotta, without its glow.
-/// Each row ticks, and its "project · file" opens it at its line
-/// (docs/design/panel.md, Answering the #p0 dot). Its right-click's Focus
-/// makes them all the focus, asking Focus Now or Focus Next under its
-/// label when the card has a focus already (docs/design/focus.md, Focus
-/// the #p0s).
+/// Its rows are task rows, as in Today's groups (docs/design/panel.md, The
+/// p0 card's rows are task rows): hover, selection first in the keys'
+/// order, Space, a click for the actions with where the item lives, and
+/// the row's menu. A tick holds, then the row fades from the card, while
+/// its row in its group stays struck. Its right-click's Focus makes them
+/// all the focus, asking Focus Now or Focus Next under its label when the
+/// card has a focus already (docs/design/focus.md, Focus the #p0s).
 private struct P0Card: View {
-    let items: [IndexedItem]
-    /// Today's card focus, which Focus places them against.
-    let focus: IndexedItem?
+    /// The list shown, whose `p0` are the card's rows.
+    let list: TaskList
+    let selection: TasksController.Row?
     let tasks: TasksController
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let card = list.p0Group
+        VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Circle().fill(Palette.terracotta).frame(width: 5, height: 5)
                 Text("P0")
@@ -4652,38 +4766,21 @@ private struct P0Card: View {
                     .tracking(0.8)
                     .foregroundStyle(Palette.terracotta)
             }
-            .padding(.leading, 26)
+            .padding(.leading, 30)
+            .padding(.bottom, 4)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("#p0 tasks")
             if let asking = tasks.confirmingBlock, asking.section == TasksController.p0CardID {
                 BlockPlacement(block: asking.block, current: asking.current, tasks: tasks)
-                    .padding(.leading, 22)
+                    .padding(.leading, 26)
             }
-            ForEach(items, id: \.rowID) { item in
-                HStack(alignment: .top, spacing: 8) {
-                    ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.toggle(item) })
-                        .frame(width: 18, alignment: .leading)
-                        .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
-                    VStack(alignment: .leading, spacing: 2) {
-                        TaggedText(text: item.item.displayText, done: item.item.isDone,
-                                   lineLimit: TaggedText.unfolds ? nil : 2)
-                        Button("\(source(of: item)) · \(FocusSource.file(item))") { tasks.open(item) }
-                            .help("Open \(FocusSource.file(item))")
-                            .buttonStyle(.plain)
-                            .font(Typeface.meta())
-                            .foregroundStyle(Palette.faint)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: nil) }
-                .opacity(tasks.isFading(item) ? 0 : 1)
-                .environment(\.wikiNotes, tasks.wikiNotes(item.root))
-                if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
-                    RefusalLine(text: refusal.text, tasks: tasks)
-                }
+            ForEach(list.p0, id: \.rowID) { item in
+                TaskRow(item: item, tasks: tasks, shown: tasks.shown(list), groupID: card.id,
+                        selected: TasksController.Row(item, in: card) == selection)
             }
         }
-        .padding(12)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.terracotta.opacity(0.45)))
@@ -4692,13 +4789,29 @@ private struct P0Card: View {
             if tasks.isFocusP0s {
                 Button("Remove Focus") { tasks.unfocusP0s() }
             } else {
-                Button("Focus") { tasks.focusP0s(behind: focus) }
+                Button("Focus") { tasks.focusP0s(behind: list.focus) }
             }
         }
     }
+}
+
+/// Where a row on the p0 card lives, once it's opened: "project · file",
+/// opening it at its line, since the card isn't under its project.
+private struct CardSource: View {
+    let item: IndexedItem
+    let tasks: TasksController
+
+    var body: some View {
+        Button("\(source) · \(FocusSource.file(item))") { tasks.open(item) }
+            .help("Open \(FocusSource.file(item))")
+            .buttonStyle(.plain)
+            .font(Typeface.meta())
+            .foregroundStyle(Palette.faint)
+            .padding(.bottom, 4)
+    }
 
     /// The project's name, or the folder's for a line outside any project.
-    private func source(of item: IndexedItem) -> String {
+    private var source: String {
         guard let project = item.project, let info = tasks.library.snapshot?.project(project) else {
             return tasks.library.roots.first { $0.id == item.root }?.info.name ?? ""
         }

@@ -218,7 +218,26 @@ struct TaggedText: View {
         role == .todo || role == .todone || role == .idea || role == .fail
     }
 
+    /// A tick's strike follows its box by a beat: `done` turns true, and the
+    /// words strike through about 0.25 s later (docs/design/motion.md, One
+    /// completion everywhere). Reopening clears it at once. Drawn done from
+    /// the start, it's struck from the start.
+    @State private var lagging = false
+    private var struck: Bool { done && !lagging }
+
     var body: some View {
+        content
+            .onChange(of: done) { _, now in
+                guard now else { return lagging = false }
+                lagging = true
+                Task {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    withAnimation(.easeOut(duration: 0.15)) { lagging = false }
+                }
+            }
+    }
+
+    @ViewBuilder private var content: some View {
         #if DEBUG
         let _ = Self.bodies["TaggedText", default: 0] += 1
         #endif
@@ -327,7 +346,7 @@ struct TaggedText: View {
                 let styled = spans.reduce(Text("")) { text, span in
                     defer { offset += span.text.count }
                     let url = span.link.flatMap(URL.init(string:)) ?? span.wiki.flatMap { wikiNotes?.resolve($0) }
-                    let run = Self.text(span, url: url, quiet: done || dim, found: found, at: offset)
+                    let run = Self.text(span, url: url, quiet: struck || dim, found: found, at: offset)
                     return text + (marking ? run : run.customAttribute(SpanMark(segment: index, offset: offset, count: span.text.count)))
                         .font(span.code ? Typeface.mono(size - 1, weight: weight)
                                         : Typeface.ui(size, weight: span.bold ? (weight == .regular ? .semibold : .bold) : weight))
@@ -335,8 +354,8 @@ struct TaggedText: View {
                 }
                 // The space before a chip isn't struck through.
                 return line + styled
-                    .foregroundStyle(done ? Palette.faint : dim ? Palette.dim : Palette.text)
-                    .strikethrough(done, color: Palette.faint)
+                    .foregroundStyle(struck ? Palette.faint : dim ? Palette.dim : Palette.text)
+                    .strikethrough(struck, color: Palette.faint)
                     + Text(words.trailing).font(Typeface.ui(size, weight: weight))
             case .tag(let tag):
                 // Before a search's lead-in, it goes with the words cut.
@@ -345,13 +364,13 @@ struct TaggedText: View {
                 // chip keeps the text's line height, and the chip can't wrap
                 // apart from it.
                 return line + Text(lead(segments, index)).font(Typeface.ui(size, weight: weight))
-                    + TagChip.text(tag, done: done, found: marking && !search.isEmpty && search.matches(["#" + tag.raw]),
+                    + TagChip.text(tag, done: struck, found: marking && !search.isEmpty && search.matches(["#" + tag.raw]),
                                    match: marking ? nil : "#" + tag.raw)
                     + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             case .mention(let handle):
                 if skip > 0 { return line }
                 return line + Text(lead(segments, index)).font(Typeface.ui(size, weight: weight))
-                    + TagChip.text(mention: handle, done: done, found: marking && !search.isEmpty && search.matches(["@" + handle]),
+                    + TagChip.text(mention: handle, done: struck, found: marking && !search.isEmpty && search.matches(["@" + handle]),
                                    match: marking ? nil : "@" + handle)
                     + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             }
@@ -386,7 +405,7 @@ struct TaggedText: View {
     private func styled(_ text: Text, _ parsed: Parsed, drawn: Bool, marks: [Int: [Range<Int>]] = [:]) -> some View {
         let view = Group {
             if parsed.hasLinks {
-                HoverLinks(text: text, underline: done ? Palette.faint : dim ? Palette.dim : Palette.sage, marks: marks, search: search)
+                HoverLinks(text: text, underline: struck ? Palette.faint : dim ? Palette.dim : Palette.sage, marks: marks, search: search)
             } else if drawn {
                 text.textRenderer(ChipRenderer(marks: marks, search: search))
             } else {
@@ -397,7 +416,7 @@ struct TaggedText: View {
         // Links are Sage and underline on hover, as in an opened copy; a done
         // or dim row's keep its colour, underlined faintly, or they'd vanish
         // into it. A click on one opens it; a click anywhere else is the row's.
-        .tint(done ? Palette.faint : dim ? Palette.dim : Palette.sage)
+        .tint(struck ? Palette.faint : dim ? Palette.dim : Palette.sage)
         .environment(\.openURL, OpenURLAction { url in
             // A wiki link's note opens in its editor, as a row's file does.
             if url.isFileURL, let wikiNotes { wikiNotes.open(url) } else { NSWorkspace.shared.open(url) }

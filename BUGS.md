@@ -8,8 +8,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Ticking isn't the same everywhere: the p0 card, the focus detail and a post's tasks drop the row with no hold, and no tick staggers its check and strike** (0.165.1, the user, 2026-11-12; `docs/design/motion.md` › One completion everywhere)
-- [ ] **The p0 card's rows don't act like task rows: no hover, selection, keys or action row, and their source always shows** (0.165.1, the user, 2026-11-12; `docs/design/panel.md` › The p0 card's rows are task rows)
+- [ ] **Ticking isn't the same everywhere: the p0 card, the focus detail and a post's tasks drop the row with no hold, and no tick staggers its check and strike** (0.165.1, the user, 2026-11-12; `docs/design/motion.md` › One completion everywhere; T235)
+- [ ] **The p0 card's rows don't act like task rows: no hover, selection, keys or action row, and their source always shows** (0.165.1, the user, 2026-11-12; `docs/design/panel.md` › The p0 card's rows are task rows; T236)
 
 
 ## Fixed

@@ -1714,9 +1714,11 @@ struct PostTaskLine: View {
 
     var body: some View {
         let key = TaskList.Key(task)
+        // Drawn in its ticked state from the tick, as every tick is.
+        let task = posts.tasks.drawn(self.task)
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .top, spacing: 8) {
-                ItemMarker(kind: task.item.kind, done: task.item.isDone, onToggle: { posts.tasks.toggle(task) })
+                ItemMarker(kind: task.item.kind, done: task.item.isDone, onToggle: { posts.tasks.tickInPlace(self.task) })
                     .frame(width: 18, alignment: .leading)
                     .environment(\.refused, posts.tasks.refusal?.key == key)
                 Button {

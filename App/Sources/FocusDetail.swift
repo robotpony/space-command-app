@@ -35,7 +35,7 @@ struct SlimFocus<Box: View>: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
-                    title(TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold, dim: dim,
+                    title(TaggedText(text: item.item.displayText, done: tasks.drawn(item).item.isDone, weight: .semibold, dim: dim,
                                      lineLimit: lines.map { TaggedText.unfolds ? nil : $0 } ?? nil))
                     // In the detail, where it sits.
                     if lines == nil, let section = item.item.section {
@@ -191,7 +191,7 @@ struct FocusDetail: View {
                 } else if item.fileFocus != nil {
                     StackBox(count: tasks.openTasks(item).count) { withAnimation(Motion.open) { tasks.tickBox(item, in: nil) } }
                 } else {
-                    ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { finish(item) })
+                    ItemMarker(kind: item.item.kind, done: tasks.drawn(item).item.isDone, onToggle: { finish(item) })
                 }
             }
             if tasks.askingTickAll == TaskList.Key(item) {
@@ -215,14 +215,17 @@ struct FocusDetail: View {
         .contextMenu { FocusMenu(item: item, tasks: tasks, remove: { tasks.removeDetailFocus(item) }, finish: { finish(item) }) }
     }
 
-    /// A task's box: ticked, the detail goes back to the card's offer.
+    /// A task's box: ticked, it holds as any tick does, then the detail
+    /// goes back to the card's offer (docs/design/motion.md, One completion
+    /// everywhere).
     private func finish(_ item: IndexedItem) {
-        if let list = tasks.list(.all), let focus = list.queue.first(where: { TaskList.Key($0) == TaskList.Key(item) }) {
-            tasks.finishFocus(focus, in: list)
-        } else {
-            tasks.toggle(item)
-        }
-        tasks.closeDetail()
+        tasks.tickInPlace(item, write: {
+            if let list = tasks.list(.all), let focus = list.queue.first(where: { TaskList.Key($0) == TaskList.Key(item) }) {
+                tasks.finishFocus(focus, in: list)
+            } else {
+                tasks.toggle(item)
+            }
+        }, after: { tasks.closeDetail() })
     }
 
     // MARK: Metadata
@@ -395,7 +398,7 @@ struct FocusDetail: View {
                                 onOpenSource: { tasks.open(section.file, line: section.line) }) {
                         ForEach(section.tasks, id: \.rowID) { task in
                             let me = TaskList.Key(task) == TaskList.Key(item)
-                            ItemRow(item: task.item, onToggle: { tasks.toggle(task) }, onOpen: { tasks.open(task) })
+                            ItemRow(item: tasks.drawn(task).item, onToggle: { tasks.tickInPlace(task) }, onOpen: { tasks.open(task) })
                                 .overlay {
                                     if me { RoundedRectangle(cornerRadius: 7).strokeBorder(Palette.leaf.opacity(0.7)) }
                                 }

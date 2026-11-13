@@ -171,6 +171,17 @@ public struct TaskList: Equatable, Sendable {
     /// The card: the scope's group's focus, or for Today and All tasks the
     /// top-ranking one across groups. nil while there's an offer.
     public var focus: IndexedItem?
+    /// Today's p0 card's rows, every open `#p0`, set by the app where the
+    /// card shows. They also keep their rows in their groups; the card's come
+    /// first in the keyboard's order, as the card draws above the groups.
+    public var p0: [IndexedItem] = []
+    /// The card as a group of its own, so a row on it is told apart from
+    /// the same item's row in its project's group.
+    public var p0Group: Group {
+        Group(title: Self.p0GroupTitle, project: nil, folder: nil, health: nil, focus: nil, sections: [])
+    }
+    public static let p0GroupTitle = "\u{0}p0"
+    public static var p0GroupID: String { "other/\(p0GroupTitle)" }
     /// How many open focus items the scope's queue holds, the card's
     /// included: the card's "1 of 5".
     public var queued = 0
