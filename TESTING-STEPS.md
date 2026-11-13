@@ -261,6 +261,7 @@ Since 0.166.0. `/debug`, your own folders, with `~/writing/not-a-chef` watched (
 6. In a folder with a submodule that isn't a project, it's offered once, on a line under Ignored paths' + and −, with Ignore.
 7. Since 0.166.2: give a folder that holds loose tasks (outside any project) a name with Rename…. On Tasks, under All, those tasks' group takes the new name, and Use Folder Name puts the folder's own back.
 8. Since 0.166.7: a folder with no projects inside it reads "No projects inside this folder." under Projects, and a folder that isn't a project itself shows no kind on its card.
+9. Since 0.166.8: watch a folder that's a Jekyll, Hexo, Eleventy or Astro site at its top (one of `~/projects/test`'s `*-real` starters): its card reads "Jekyll site" and so on, never "Site inside a project", even when it's a git repo.
 
 ### T233. Settings in System Settings' style: ‹ ›, header cards and group headings
 

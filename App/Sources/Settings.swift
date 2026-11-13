@@ -2351,6 +2351,18 @@ private struct FolderCard: View {
     /// The folder itself, when it's a project: its name is the project's.
     private var project: ProjectInfo? { library.snapshot?.project(RootPath(root: root.id, path: "")) }
 
+    /// What the folder is, when it's a project: a site at its top by its
+    /// tool ("Jekyll site", "Markdown blog"), git repo or not (question
+    /// 181), so never "Site inside a project"; otherwise ProjectKind's words.
+    private var kind: String? {
+        guard let project else { return nil }
+        if let site = library.snapshot?.sites.first(where: { $0.ref == project.ref }) {
+            return site.system == .markdown ? "Markdown blog" : "\(site.system.title) site"
+        }
+        let label = ProjectKind.kind(project.project).label
+        return label == "Site inside a project" ? "Site" : label
+    }
+
     var body: some View {
         Section {
             HStack(alignment: .top, spacing: SettingsType.scaled(12)) {
@@ -2366,7 +2378,7 @@ private struct FolderCard: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                    FolderStatus(root: root, kind: project.map { ProjectKind.kind($0.project).label })
+                    FolderStatus(root: root, kind: kind)
                         .font(SettingsType.note)
                 }
                 Spacer(minLength: 0)

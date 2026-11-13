@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.166.8 — 2026-11-13
+
+### Changed
+
+- A watched folder that's a site names its tool on its card in Settings › Folders, like "Jekyll site" or "Astro site", even when it's also a git repo.
+
 ## 0.166.7 — 2026-11-13
 
 ### Changed
