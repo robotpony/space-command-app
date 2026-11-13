@@ -6,7 +6,7 @@ Space Command finds tasks and ideas in the Markdown (MDX included) and text file
 
 ### A tagged section
 
-A `###` heading with a tag makes every checkbox under it a task:
+A heading tagged `#todo`, `#idea`, or `#principle` makes the list under it items of that kind: every checkbox, at any depth, and every plain bullet at the list's outer level. A bullet indented under one is a note on it. The section ends at the next heading:
 
 ```
 ### Launch prep #todo
@@ -58,7 +58,7 @@ That's three tasks. Plain bullets and prose stay as they are, and the title itse
 
 To stop reading one of them by name:
 
-1. Open **Settings › Tasks › Task files**.
+1. Open **Settings › Tasks**.
 2. Under **Well-known files**, turn off its switch.
 
 Each switch shows how the file is read. A switch applies to every folder and is kept in the app, never written to your files. Turned off, the file is read like any other note, so only its tagged lines count.
@@ -73,21 +73,21 @@ To read a project's changelog for tasks:
 
 ### Your own task files
 
-A folder can name its own task files, such as `notes/*.txt` or every `ROADMAP.md`. These formats are kept in the folder's `.spacecommand.toml`, so they travel with it. **Settings › Tasks › Task files › Your formats** lists the chosen folder's formats, each with how it's read and the files it matches. They're tried in that order, before the well-known files. A folder without a `.spacecommand.toml` gets one when you add its first format.
+A folder can name its own task files, such as `notes/*.txt` or every `ROADMAP.md`. These formats are kept in the folder's `.spacecommand.toml`, so they travel with it. **Settings › Tasks › Your formats** lists the chosen folder's formats, each with how it's read and what its items are. They're tried in that order, before the well-known files. A folder without a `.spacecommand.toml` gets one when you add its first format.
 
 To add a format:
 
-1. Open **Settings › Tasks › Task files**.
+1. Open **Settings › Tasks**.
 2. Under **Your formats**, choose the folder.
 3. Click **+**.
-4. In **Files**, type a pattern, such as `**/ROADMAP.md`. The count under it shows how many files it matches as you type.
+4. In **Files**, type a pattern, such as `**/ROADMAP.md`. The line under it names the files it matches as you type.
 5. Pick how it's read in **Read as**: Checkbox list, Header report, Tagged lines, or Plan.
 6. Pick what its items are in **Items are**: Tasks, Ideas, Principles, or Bugs.
 7. Click **Add Format**.
 
 To remove one, select it and click **−**.
 
-A format that can't be read shows why, and its line in the file, in terracotta. Use its **Read as…** menu to fix it in place. A format with its own regular expression has **Edit in File…**, which opens the file at that format.
+A format that can't be read shows why, and its line in the file, in terracotta. Use its **Read as…** menu to fix it in place. A format with its own regular expression, or one with a problem **Read as…** can't fix, has **Edit in File…**, which opens the file at that format.
 
 Changes keep the file's comments and layout. Press <kbd>⌘Z</kbd> in Settings to take one back.
 
@@ -104,7 +104,7 @@ A row shows its line as written, with each tag as a chip where you wrote it, `#t
 | `#todo` | An open task | `#todos` |
 | `#todone` | A completed task | `#todones` |
 | `#idea` | A captured idea | `#ideas`, `#ideation` |
-| `#principle` | A principle: an item of its own kind, beside tasks and ideas | |
+| `#principle` | A principle: an item of its own kind, beside tasks and ideas | `#principles` |
 | `#focus` | The top priority, first in every view | |
 | `#p0` `#p1` `#p2` `#p3` `#p4` | Priority tiers, `#p0` highest | |
 | `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
@@ -181,7 +181,7 @@ In Today and Tasks, click a project's name on its group's line to see that proje
 
 Under the focus card, two lines show where you left off, each with its age:
 
-- **Draft in progress**: the draft you changed last, within your stale threshold: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor. The line leaves after the **Squash clipboard copies** delay, counted from your last edit, or on **Squash in Today**, and comes back when you edit it again. The draft itself stays.
+- **Draft in progress**: the draft you changed last, within **Stale after**: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor. The line leaves after the delay in **Settings › Clipboard › Copies › Squash clipboard copies**, counted from your last edit, or on **Squash in Today**, and comes back when you edit it again. The draft itself stays.
 - **Latest copy**: the last thing you copied. Click it to open the copy on Clipboard.
 
 Turn either off in **Settings › General › Projects**. [Quiet](focus.md#quiet) hides both. With a project picked, both show whatever those say.
@@ -231,7 +231,7 @@ The focus card leads every choice. The draft and latest-copy lines, the progress
 
 | Block | Lists | Action |
 | --- | --- | --- |
-| **Stale tasks** | Open tasks, oldest first, with their age in Amber | **Snooze All** and **Squash Stale** |
+| **Stale** | Open tasks, oldest first, with their age in Amber | **Snooze All** and **Squash Stale** |
 | **Snoozed long** | Snoozed tasks unchanged that long | **Squash Stale** |
 | **Gone cold** | Drafts with no edit that long | None |
 | **Failed tests** | Tests that failed | **Focus** (see [Failed tests as the focus](focus.md#failed-tests-as-the-focus)) |
@@ -242,7 +242,7 @@ The focus card leads every choice. The draft and latest-copy lines, the progress
 - **Snooze All** writes `#snooze` to each task's line, and one <kbd>⌘Z</kbd>, or the notice's **Undo**, takes them all back.
 - **Squash Stale** writes nothing: the tasks leave Today and Stale until their line changes. Its notice reads "Squashed 3 stale tasks", with **Undo**.
 
-Changing a task's text or tags, such as giving it a priority or snoozing it, counts as touching it, so it leaves Stale. On a fresh install, Stale fills only from files untouched for 30 days, and New starts empty.
+Changing a task's text or tags, such as giving it a priority or snoozing it, counts as touching it, so it leaves Stale. On a fresh install, Stale fills only from files untouched longer than **Stale after**, and New starts empty.
 
 ### The filter bar
 
@@ -327,6 +327,8 @@ Every change goes to the line in your file:
 
 - Completing a tagged line ticks its box, if it has one, and changes `#todo` to `#todone`.
 - Completing a task under a tagged heading ticks its box only.
+- Completing an untagged plain bullet, in a task file or under a tagged heading, gives it a ticked box.
+- **Let Go** on an idea with no box strikes the line through.
 - Completing a `BUGS.md` report moves it to the end of its `## Fixed` section.
 - Priorities, snoozes, and focus add or remove the tag.
 
@@ -416,7 +418,7 @@ Squash Done takes every finished task in its reach, including ones Today's budge
 
 ### The squash notice
 
-Every squash leaves a notice above the list for a minute, such as "Squashed 3 done tasks", with **Undo** and **✕**. That includes rows rolling off on their own, as well as **Squash Done**. After **Squash in Today**, one notice counts both kinds, such as "Squashed 3 done tasks and 4 old copies", or names the one kind that went. Sorted lines from a [triage list](triage.md) count as their own kind, as in "Squashed 2 done tasks and 3 sorted lines". Its **Undo**, or <kbd>⌘Z</kbd> on Today, brings both back. A small ring empties as the minute runs.
+Every squash leaves a notice above the list for a minute, such as "Squashed 3 done tasks", with **Undo** and **✕**. That includes rows rolling off on their own, as well as **Squash Done**. After **Squash in Today**, one notice counts every kind that went, such as "Squashed 3 done tasks, 4 old copies, and a draft", where the draft is Today's **Draft in progress** line. Sorted lines from a [triage list](triage.md) count as their own kind, as in "Squashed 2 done tasks and 3 sorted lines". Its **Undo**, or <kbd>⌘Z</kbd> on Today, brings them all back. A small ring empties as the minute runs.
 
 - Click **Undo** to bring the rows back.
 - Another squash within the minute adds to the count and starts the minute again.
@@ -475,7 +477,7 @@ To add a task to a particular section:
 2. Choose **Add Task Here**.
 3. Type the task, and press <kbd>Return</kbd>.
 
-Under a tagged `###` heading, the task goes in as a plain `- [ ] text`, since the heading carries the tag.
+Under a tagged heading, the task goes in as a plain `- [ ] text`, since the heading carries the tag.
 
 The same card adds a task to a post, starts a new post, adds a copy as an item, saves a reference, starts a test round, and squashes a phase, so each works the same way.
 
@@ -487,6 +489,6 @@ If the project has no `TODO.md`, the card asks before it's made: **Create TODO.m
 
 ## The menu bar dot
 
-A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug somewhere. It goes when the last one is done or snoozed, and hides while [Quiet](focus.md#quiet) is on. Today lists them in a card of their own; see [The menu bar dot](focus.md#the-menu-bar-dot).
+A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug somewhere. Tests tagged `#p0` don't count. It goes when the last one is done or snoozed, and hides while [Quiet](focus.md#quiet) is on. Today lists them in a card of their own; see [The menu bar dot](focus.md#the-menu-bar-dot).
 
-In a notes file, a `### heading #p0` makes the items under it `#p0`; the heading itself doesn't count. In a task file like `TODO.md`, a heading's tags don't pass to its items.
+A `#p0` on a heading makes the items under it `#p0`, in a notes file or a task file like `TODO.md`; the heading itself doesn't count.

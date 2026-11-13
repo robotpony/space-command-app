@@ -68,7 +68,12 @@ To update it:
 
 4. Start a new Claude Code session.
 
-Or, in **Settings › Integrations**, click **Update…**, then **Copy Update Steps**, and paste them into Terminal. They replace the old folder for you.
+If the folder is in your home folder, **Settings › Integrations** can replace it for you:
+
+1. Click **Update…** beside Space Command for Claude Code.
+2. Click **Copy Update Steps**.
+3. Paste the steps into Terminal and press <kbd>Return</kbd>.
+4. Start a new Claude Code session.
 
 ## What the plugin does
 

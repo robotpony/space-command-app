@@ -66,7 +66,7 @@ In a Markdown file, a heading tagged `#triage` makes the lines under it a list t
 - A dark-mode app icon
 ```
 
-A `#triage` line of its own, or `#triage` at the end of the `#` title, makes the whole file a list. The list's items are its plain bullets and its checkbox lines, at the left margin. A bullet indented under one is a note on it, not an item.
+A `#triage` line of its own, or `#triage` at the end of the `#` title, makes the whole file a list. The list's items are its plain bullets at the left margin and its checkbox lines. A plain bullet indented under one is a note on it, not an item.
 
 Triage lists in files show on the Tasks tab, under their project, never on Today. `PLAN.md`, `TODO.md`, and the other task files don't read `#triage`.
 

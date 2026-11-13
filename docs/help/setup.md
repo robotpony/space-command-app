@@ -17,9 +17,9 @@ The ␣⌘ mark appears in the menu bar, and the app's icon in the Dock. The fir
 | --- | --- |
 | Show the panel | Click the ␣⌘ mark. |
 | Hide the panel | Click the ␣⌘ mark again. |
-| Open the app's menu | Right-click the ␣⌘ mark. |
+| Open the app's menu | Right-click or Control-click the ␣⌘ mark. |
 
-The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help** (these pages), and **Quit Space Command**. While its dot shows, it leads with **Focus the `#p0`s**.
+The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help** (these pages), and **Quit Space Command**. While its dot shows, it leads with **Focus the `#p0s`**.
 
 ## 2. Follow the welcome
 
@@ -54,6 +54,8 @@ Three defaults, set before anything is scanned. Each can be changed later in Set
 | **Suggest folders that look like projects** | On | Suggests folders with a `PLAN.md` or numbered chapters. Each becomes a project only if you say yes |
 | **Treat sites inside a project as projects** | On | Makes a site inside a repo, like its `docs/` site or blog, a project of its own |
 
+A note under them says the Clipboard tab reads what you copy only while the panel is open, and that Settings can keep copies while it's closed (see [step 6](#6-allow-the-clipboard-optional)).
+
 Click **Scan Folders** to read your folders.
 
 While it reads them, the welcome shows how far it's got, such as "312 folders read · 14 projects so far", and each folder you chose appears with its project count as its scan finishes. A card under it shows a tip about Space Command every few seconds; **More tips** opens [Tips and special interactions](tips.md). The count so far is a rough one; the next step has the real count.
@@ -72,7 +74,7 @@ Past 40 projects, it says "That's a lot of projects". Space Command handles that
 
 [Quiet](focus.md#quiet) also folds away projects with no recent activity.
 
-A folder with an Obsidian vault in it offers [Space Command for Obsidian](obsidian.md), with **Get Plugin…**. This step also offers the [tour](#take-the-tour).
+A folder with an Obsidian vault that doesn't have [Space Command for Obsidian](obsidian.md) yet offers it, with **Get Plugin…**. This step also offers the [tour](#take-the-tour).
 
 ### Keep it a key away
 
@@ -85,7 +87,7 @@ The last step sets how you reach the panel.
 | **Show in Dock and app switcher** | Keeps the app in the Dock and <kbd>⌘Tab</kbd> |
 | **Open at login** | Opens Space Command when you log in (off to start) |
 
-Click **Open Space Command**. The welcome closes and the panel opens, on Tasks.
+Click **Open Space Command**. The welcome closes and the panel opens, on Today.
 
 ### Take the tour
 
@@ -102,7 +104,7 @@ Space Command writes one file, `Space Command Tour/Tour.md`, into that folder, a
 
 Each task says what to try, and the file changes as you do it. A struck-through line and a tag in backticks show what Space Command reads and what it skips.
 
-Once every task is ticked or snoozed, a card leads Tasks: "**Tour done.** You've ticked, prioritized, focused, and snoozed: that's onboarding finished." It links to this page. The card shows on Tasks only, with All or the tour's project picked, and not during a search.
+Once every task is ticked or snoozed, a card leads Tasks: "**Tour done.** You've ticked, prioritized, focused, and snoozed: that's onboarding finished. The tour can go now." Its **Next:** link opens this page. The card shows on Tasks only, with All or the tour's project picked, and not during a search.
 
 ![The tour project with every task finished: its card's line reads "Active today · 6 done", and the progress line reads 6 / 6. The Tour done card sits under them. It reads "Tour done. You've ticked, prioritized, focused, and snoozed: that's onboarding finished. The tour can go now.", then "Next: Setting up Space Command", then Keep Tour and Remove Tour.](shot:tour-done "The card once the tour is done.")
 
@@ -127,11 +129,13 @@ To add a folder:
 
 You can also drop folders from the Finder onto the Folders list. A dropped folder has no name field; rename it afterwards (see [Renaming a project](projects.md#renaming-a-project)).
 
+Once a new folder is read, the panel opens on it: on its project when it holds one, or on Today when it holds several.
+
 Each folder's row shows its name, with its path under it, and "Scanning…" while the app reads it. When something's wrong, such as files not downloaded from iCloud or a problem in its `.spacecommand.toml`, the row shows an Amber dot and "Needs a look". Point at the dot to see what. A Sage `.spacecommand.toml` on the row means the folder has that file (see [Leaving folders out](#leaving-folders-out)); right-click the row and choose **Open .spacecommand.toml** to see it.
 
 ![Settings › Folders. The sidebar lists the panes, with Search at its top. The pane opens with ‹ › before its title, then a card: "Choose the folders Space Command reads, and what it skips in each. Learn more…". Watched folders, with "Space Command reads these, and every folder inside them." under it, lists projects, with ~/projects under the name and a › at its end, and + under the list. Advanced and Licence and Updates sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
 
-Click a folder's row to open its page, titled **Folder**. Its card shows the folder's name in bold, with its path under it. When the folder is itself a project, the line under the name starts with its kind, such as "Git repo" or "Hugo site · .spacecommand.toml". A site is named by its tool (**Hugo site**, **Jekyll site**, **Hexo site**, **Eleventy site**, **Astro site**, or **Markdown blog**), even when it's a Git repo too. Then come its **Projects**, the projects inside the folder ("No projects inside this folder." when there are none), and its **Ignored paths**. **‹** goes back to the list.
+Click a folder's row to open its page, titled **Folder**. Its card shows the folder's name in bold, with its path under it, then a line that says what the folder is, when there's something to say. When the folder is itself a project or a vault, the line starts with its kind, such as "Git repo" or "Hugo site · .spacecommand.toml". A site is named by its tool (**Hugo site**, **Jekyll site**, **Hexo site**, **Eleventy site**, **Astro site**, or **Markdown blog**), even when it's a Git repo too. Files not downloaded and problems in its `.spacecommand.toml` follow in Amber, and a folder that can't be reached reads "Isn't available". Then come its **Projects**, the projects inside the folder ("No projects inside this folder." when there are none), and its **Ignored paths**. **‹** goes back to the list.
 
 A folder's name is its own folder's name unless you change it. To rename it, click **Rename…** on its card, type the name, and click **Rename**. **Use Folder Name** goes back to the folder's own name. The name shows in the panel too: tasks and ideas in the folder but outside any project are grouped under it on Tasks, and the picker and each row's source use it. A watched folder that's itself a project has one name: renaming either renames both (see [Renaming a project](projects.md#renaming-a-project)).
 
@@ -147,7 +151,7 @@ Or right-click the folder's row and choose **Stop Watching…**. Nothing in the 
 
 ### What counts as a project
 
-Space Command finds Git repos, Obsidian vaults, and Hugo sites. A folder you choose can be a project itself.
+Space Command finds Git repos, Obsidian vaults, and Hugo sites. A folder you choose can be a project itself. With **Treat sites inside a project as projects** on, a site of any kind inside a project, such as a Jekyll blog in a repo, becomes a project too.
 
 Some folders look like projects without being one, such as a folder with a `PLAN.md` or numbered chapters. Space Command suggests these under the projects board, and they only become projects if you say so.
 
@@ -173,7 +177,7 @@ A folder's page in **Settings › Folders** lists its projects, each with an eye
 
 The project's folder joins that folder's ignored paths, and its tasks leave the panel at once. Press <kbd>⌘Z</kbd> to bring it back, or select it under **Ignored paths** and click **−**. "Updating…" shows beside the list's header until the change is read.
 
-Each project is marked as a Git repo, an Obsidian vault, a Hugo site, or a folder you made a project.
+Each project is marked as a Git repo, an Obsidian vault, a Hugo site, another site inside a project, or a folder you made a project. Point at the mark to see which.
 
 A subfolder holding two or more projects, such as an `archive/`, is one row, folded. Click anywhere on its row to see the projects in it, and again to fold it. **Ignore All** ignores the whole subfolder.
 
@@ -196,11 +200,9 @@ A Git submodule is offered for ignoring in one place:
 
 ### Symlinked folders
 
-Space Command doesn't follow symlinked folders on its own.
+Space Command doesn't follow symlinked folders on its own. A link that isn't followed is offered in Sage under its folder in "Watched folders", as "shared/ → ~/elsewhere/shared".
 
-To watch where a link points:
-
-A link that isn't followed is offered in Sage under its folder in "Watched folders", as "shared/ → ~/elsewhere/shared". To watch where it points:
+To watch where it points:
 
 1. In **Settings › Folders**, click **Follow** beside the link.
 2. Approve its target in the dialog that opens.
@@ -222,7 +224,7 @@ Items open at their line in the editor that fits where they live. Space Command 
 | --- | --- |
 | First | A project override from **Settings › Open In** |
 | Then | The editor the folder's `.spacecommand.toml` names |
-| Then | Obsidian, for Markdown in a vault |
+| Then | Obsidian, for Markdown in a vault, while **Vault Markdown opens in Obsidian** is on |
 | Then | Xcode, for source files in an Xcode project or Swift package |
 | Then | VS Code, or another editor in its family, for a project with a `.vscode` folder |
 | Then | A JetBrains IDE, for a project with an `.idea` folder |
@@ -253,6 +255,8 @@ To set or change it:
 1. Open **Settings › General**.
 2. Under **Panel**, click the recorder beside "Show or hide the panel".
 3. Press the keys you want, such as <kbd>⌃⌥Space</kbd>, which is free on most Macs.
+
+Press <kbd>Esc</kbd> to stop recording without a change. To clear the shortcut, click the ⓧ beside it, or press <kbd>Delete</kbd> while recording. If another app has those keys, the recorder says "In use elsewhere".
 
 The keyboard shortcut shows the panel, brings it forward when other windows cover it, and hides it when it's in front.
 
@@ -349,7 +353,7 @@ The buttons are coloured while the panel is in front, and grey while it isn't.
 
 ## Settings
 
-Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the ␣⌘ mark's menu. The sidebar lists its panes, and <kbd>⌘F</kbd> finds a setting by its name or a word for it.
+Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the ␣⌘ mark's menu. The sidebar lists its panes, with **Advanced** and **Licence and Updates** apart at its foot, and <kbd>⌘F</kbd> finds a setting by its name or a word for it.
 
 Each pane starts with a card that says what it's for. Its **Learn more…** opens the pane's help page. Under the card, each group of settings has a heading, with a line that explains the group where it needs one.
 
@@ -366,10 +370,10 @@ Each pane, in the sidebar's order:
 | **Panel › Dock to screen edges** | Docks the panel when you drop it near a screen edge (on by default; see [Window buttons](#window-buttons)) |
 | **Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** |
 | **Panel › Reopen where you left it** | Brings the panel back at launch as you left it: shown or hidden, docked or floating, and where it was (off by default) |
-| **Projects › Quiet** | Folds projects with no activity past Stale after into a **Quiet (N)** line on the projects board, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out (off by default; its ⓘ says the same; see [Quiet](focus.md#quiet)) |
+| **Projects › Quiet** | Folds projects with no activity past Stale after into a **Quiet (N)** line on the projects board, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out (off by default; its ⓘ says the same; see [Quiet](focus.md#quiet)). The recorder beside its switch sets a keyboard shortcut for it |
 | **Projects › Draft in progress** and **Latest copy** | Show the draft you changed last and your latest copy under Today's focus card (both on by default; see [What Today lists](tasks.md#what-today-lists)). The draft's line leaves on the **Squash clipboard copies** delay. |
 | **Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |
-| **Projects › Stale after** | When a project, and a task on Today's Stale, reads as stale (30 days, by default) |
+| **Projects › Stale after** | When a project, and a task on Today's Stale, reads as stale: 14, 30, 60, or 90 days without activity (30, by default) |
 
 ### Appearance
 
@@ -396,18 +400,18 @@ Each pane, in the sidebar's order:
 | Setting | Does |
 | --- | --- |
 | **Editors › Code editor** and **Markdown editor** | The editors files open in (see [Choose your editors](#3-choose-your-editors)) |
-| **Editors › Vault Markdown opens in Obsidian** | Opens Markdown in an Obsidian vault in Obsidian, whatever the Markdown editor |
+| **Editors › Vault Markdown opens in Obsidian** | Opens Markdown in an Obsidian vault in Obsidian, whatever the Markdown editor (on by default; shown while Obsidian is installed) |
 | **Projects with their own editor** | Gives a project an editor of its own |
 
 ### Integrations
 
-Each row shows a dot and a word: **On**, **Update available**, or **Not installed**. Point at the dot for the details, such as which vaults or editors. The button follows: **Get…** or **Download…** when it's not installed, **Update…** when there's a newer one, and **Learn More…**, opening its help page, when it's current.
+Each row shows a dot and a word: **On**, **Update available**, or **Not installed**. Point at the dot for the details, such as which vaults or editors. The button follows: **Get Plugin…**, **Get Extension…**, or **Download…** when it's not installed, **Update…** when there's a newer one, and **Learn More…**, opening its help page, when it's current.
 
 | Setting | Does |
 | --- | --- |
 | **Space Command for Obsidian** | Whether the Obsidian plugin is on in your vaults, and whether any need an update (see [Check which vaults have it](obsidian.md#check-which-vaults-have-it)) |
 | **Space Command for VS Code** | Whether VS Code, Cursor, or VSCodium has the extension, and whether an update is available (see [Space Command for VS Code](vscode.md)) |
-| **Space Command for Claude Code** | Whether the Claude Code plugin is installed, and whether an update is available, with **Download…** and **Copy Install Steps**, which copies the Terminal commands (see [Space Command for Claude Code](claude-code.md)) |
+| **Space Command for Claude Code** | Whether the Claude Code plugin is installed, and whether an update is available, with **Copy Install Steps**, which copies the Terminal commands, and **Download…**. With an older version installed, they're **Copy Update Steps** and **Update…** (see [Space Command for Claude Code](claude-code.md)) |
 | **Request an Integration…** | Opens a new mail to support@space-command.ca, titled "Integration request", with your version filled in. Nothing is sent until you send it. |
 
 ![Settings › Integrations. Its card reads "Use Space Command inside Obsidian, VS Code, and Claude Code. Learn more…". Under Plugins and extensions, "Space Command in the other apps you use: Obsidian, VS Code, and Claude Code.", Space Command for Obsidian shows a hollow dot and Not installed, with Get Plugin…. Space Command for VS Code shows an Amber dot and Update available, with Update…. Space Command for Claude Code shows a hollow dot and Not installed, with Copy Install Steps and Download…. Request an Integration… sits under them.](shot:settings-integrations "Settings › Integrations.")
@@ -416,9 +420,10 @@ Each row shows a dot and a word: **On**, **Update available**, or **Not installe
 
 | Setting | Does |
 | --- | --- |
-| **Today › Squash done tasks** | Sets how long finished tasks stay in the list (5 minutes, by default; see [Finished tasks](tasks.md#finished-tasks)) |
-| **New tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
-| **Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
+| **Today › Squash done tasks** | Sets how long finished tasks stay in the list: **After 5 minutes** (the default), **After 15 minutes**, or **The next day**. Search still finds them (see [Finished tasks](tasks.md#finished-tasks)) |
+| **New tasks › Add new tasks to** | Names the file new tasks go to, in each project's top folder (`TODO.md`, by default). You're asked before one is made |
+| **Well-known files** | Turns each well-known task file on or off: `PLAN.md`, `BUGS.md`, `TODO.md`, `IDEAS.md`, and `TESTING.md`, each with the other names it goes by. All on, by default; one that's off reads as a plain note |
+| **Your formats** | A folder's own task formats, kept in its `.spacecommand.toml` and tried before the well-known files. With several folders, pick the folder beside the heading. **+** adds one: the files it takes, how they're read, and whether their items are tasks, ideas, principles, or bugs |
 
 ### Sites
 
@@ -428,7 +433,7 @@ Each row shows a dot and a word: **On**, **Update available**, or **Not installe
 | **Preview › Open the site in your browser when Preview starts** | Opens the site once its preview server is up, or the post's page when started from a post (on by default; see [Preview](posts.md#preview)) |
 | **Sites inside projects › Treat sites inside a project as projects** | Makes a site of any kind inside a project a project of its own in the picker (on by default; see [Microsites as projects](posts.md#microsites-as-projects)) |
 | **Sites inside projects › Never treat as sites** | Folders that look like sites but aren't, such as test fixtures. It's folded under the switch above, with its count, and shows only while that switch is on. Click it to see and change the list |
-| **Site settings** | One row per site, with its system and what it sets for itself, such as "Hugo · own Preview". Click a row to open the site's page, and **‹** to go back. The page's card names its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**) and its folder. Under **New posts**, it shows where its new posts go and sets where Save to Post puts its images. For every system but a blog, it also sets the draft note's field and, under **Preview**, the site's own command (see [The command](posts.md#the-command)). A blog's page has **Stop Treating as Blog**. Search Settings for a site's name to open its page (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
+| **Site settings** | One row per site, with its system, such as "Hugo". Click a row to open the site's page, and **‹** to go back. The page's card names its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**) and its folder. Under **New posts**, it shows where its new posts go and sets where Save to Post puts its **Images**. For every system but a blog, it also sets the **Draft note**'s field and, under **Preview**, the site's own **Command** (see [The command](posts.md#the-command)). Under **Posts**, **Recent** says how many of its posts count as recent, and a folder you made a blog has **Stop Treating as Blog**. Search Settings for a site's name to open its page (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
 
 ### Clipboard
 
@@ -449,16 +454,17 @@ Each row shows a dot and a word: **On**, **Update available**, or **Not installe
 | --- | --- |
 | **Ignored in every folder** | Folders and files Space Command never reads in any watched folder, or anything inside them, such as `node_modules` (see [Leaving folders out](#leaving-folders-out)) |
 | **Git › Honour .gitignore** | Skips what each repo's `.gitignore` leaves out |
-| **Hidden** | Brings back suggestions and flags you put away (see [Bringing things back](projects.md#bringing-things-back)) |
+| **Hidden** | Brings back the suggestions, health checks, and tag links you put away, and the test sites kept inside their project ("Nothing hidden." when there are none; see [Bringing things back](projects.md#bringing-things-back)) |
 | **Start over › Read every folder again** | Reads every folder from scratch, with **Read Again**. Your settings and history stay. |
-| **Start over › Reset the panel** | Starts the panel over, as on first launch, keeping your folders, your settings, and the focus you set on files and projects |
+| **Start over › Reset the panel** | Starts the panel over, as on first launch, with **Reset…**, after asking. It clears each tab's scope, the open tab, the daily focus prompts, focus offers, open focus cards, and the panel's side and width. Your folders, your settings, and the focus you set on files and projects stay |
 
 ### Licence and Updates
 
 | Setting | Does |
 | --- | --- |
-| **Licence key** | Your key, and who it's for (see [Beta builds](#beta-builds)) |
-| **Updates › Check for updates automatically** | Looks for a new build on its own, with the version you have and **Check Now** |
+| **Licence**, or **Beta** in a beta | What this copy runs as: "Alpha", with **What's New…**, "This beta needs a beta key", or who the key is for (see [Alpha builds](#alpha-builds) and [Beta builds](#beta-builds)) |
+| **Licence key**, or **Beta key** in a beta | The field to paste a key into, with **Add Licence** (**Add Key** in a beta) |
+| **Updates › Check for updates automatically** | Looks for a new build on its own. Under it are the version you have and **Check Now** |
 
 ## Alpha builds
 
@@ -470,7 +476,7 @@ Until licences go on sale, a build without a key is an alpha. It runs for 14 day
 | The last 3 days | "This alpha ends Thursday. Update to keep going.", with **Check for Updates** |
 | After the 14th day | "This alpha has ended. Everything still shows; update to make changes." Nothing is changed until you update |
 
-A beta key lifts it: add one in **Settings › Licence and Updates**, as below.
+A key lifts it. To add one, paste it into the field in **Settings › Licence and Updates**, and click **Add Licence**.
 
 ## Beta builds
 

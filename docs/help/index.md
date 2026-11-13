@@ -4,15 +4,15 @@ Space Command is a macOS menu bar app and sidebar for people who work in Markdow
 
 ## Getting started
 
-- [Setting up Space Command](setup.md): the welcome, the tour, choosing folders, editors, a keyboard shortcut, your first focus, and beta builds.
+- [Setting up Space Command](setup.md): the welcome, the tour, choosing folders, editors, a keyboard shortcut, your first focus, the clipboard, Settings, and alpha and beta builds.
 
 ## Using the app
 
-- [Tasks and ideas](tasks.md): the tags, Today, picking a project, adding tasks, and what gets written to your files.
+- [Tasks and ideas](tasks.md): the tags, Today, picking a project, adding tasks, test rounds, finished tasks, and what gets written to your files.
 - [Focus and calm](focus.md): focus on a task, file, or project, finishing gently, snoozing, Quiet, Reduce Motion, and suggestions that wait for you.
-- [Projects and health](projects.md): picking a project, its card, health flags, Project Info, what's next, and the board.
+- [Projects and health](projects.md): picking a project, the board, renaming, its card, health flags, Project Info, and what's next.
 - [Posts](posts.md): drafts and posts on Hugo, Jekyll, Hexo, Eleventy, and Astro sites and Markdown blogs, new posts, publishing, and preview.
-- [Clipboard](clipboard.md): cleaning up copies, Markdown styles, images and Save to Post, tasks, saved references, and agent maps.
+- [Clipboard](clipboard.md): cleaning up copies, Markdown styles, links, images and Save to Post, tasks, saved references, answering questions, agent maps, and squashing.
 - [Triage lists](triage.md): sorting a list into your plan, from a copy or a file, with Plan, Later, and Drop.
 
 ## Integrations
@@ -20,8 +20,8 @@ Space Command is a macOS menu bar app and sidebar for people who work in Markdow
 Integrations are optional: Space Command reads your files the same way without them. Each one helps you write tasks where you already work, and switch to Space Command at the line you're on.
 
 - [Space Command for Obsidian](obsidian.md): the optional Obsidian plugin: tags as you type, tag commands, blocks, and switching between the apps.
-- [Space Command for VS Code](vscode.md): an early test of the extension for VS Code, Cursor, and VSCodium: tag commands, and switching between the apps.
-- [Space Command for Claude Code](claude-code.md): an early test of the Claude Code plugin: questions copied to the Clipboard tab, and your answers sent back.
+- [Space Command for VS Code](vscode.md): an early test of the extension for VS Code, Cursor, and VSCodium: tag commands, suggestions as you type, tag colours, and switching between the apps.
+- [Space Command for Claude Code](claude-code.md): an early test of the Claude Code plugin: questions copied to the Clipboard tab, your answers sent back, your edits named to a session, and agent maps.
 
 Want Space Command in another app? Ask for it, and say how you'd use it.
 

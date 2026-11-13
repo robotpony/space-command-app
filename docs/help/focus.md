@@ -28,7 +28,7 @@ A card you're peeking at goes quiet, with a dashed edge, and its task is tinted 
 
 ### Skipping a focus
 
-**Skip**, first on the focus card's right-click menu, sends the task to the back of the queue until tomorrow. It keeps its `#focus`, and nothing is written. Tasks you skip come round again in the order you skipped them, and a skipped task's card says "Skipped today". **Settings › Advanced › Reset the panel** clears your skips.
+**Skip**, first on the focus card's right-click menu when others wait behind it, sends the task to the back of the queue until tomorrow. It keeps its `#focus`, and nothing is written. Tasks you skip come round again in the order you skipped them, and a skipped task's card says "Skipped today". **Settings › Advanced › Reset the panel** clears your skips.
 
 ### The focus on its own
 
@@ -192,7 +192,7 @@ A file's box is drawn as two stacked boxes and works as a section's: it ticks ev
 
 ![The focus card for a post. Beside its box, which publishes, it reads "What a starter actually is", then "Next: Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." with the tag as a chip.](shot:file-focus "A post as the focus.")
 
-Right-click the card for **Open**, **Remove Focus**, and **Copy** (see [Copying from a menu](tasks.md#copying-from-a-menu)). **Remove Focus** also takes out a `#focus` line you typed in the file.
+Right-click the card for **Open**, **Copy**, and **Remove Focus** (see [Copying from a menu](tasks.md#copying-from-a-menu)). **Remove Focus** also takes out a `#focus` line you typed in the file.
 
 A post's focus ends when you publish it or choose **Remove Focus**, not when its tasks run out. Publishing the focus asks whether to end it (see [Publishing with tasks or a focus](posts.md#publishing-with-tasks-or-a-focus)). A published post is never the focus, so a `#focus` left in its title is only text, until you unpublish it.
 
@@ -209,7 +209,7 @@ To focus a project:
 
 The focus card then shows the project's name, with its next task under it: its focused task if it has one, otherwise its most urgent. Its detail counts its open tasks and files, such as "5 open in 2 files".
 
-The project leads Today until you end it. Its stacked box ticks every open task in the project and ends the focus, after asking. To end it with the tasks left open, choose **Remove Focus**, from the card's right-click menu, its detail, or the project's menu. It never ends on its own. Right-click the card for **Go to Project** too. Nothing is written to the project's files, and the focus stays through **Settings › Advanced › Reset the panel**.
+The project leads Today until you end it or set another focus that day. Its stacked box ticks every open task in the project and ends the focus, after asking. To end it with the tasks left open, choose **Remove Focus**, from the card's right-click menu, its detail, or the project's menu. It never ends on its own. Right-click the card for **Go to Project** too. Nothing is written to the project's files, and the focus stays through **Settings › Advanced › Reset the panel**.
 
 ### The `#p0`s as the focus
 
@@ -218,7 +218,7 @@ When the day belongs to whatever's urgent, make every open `#p0` the focus, as o
 To focus the `#p0`s:
 
 1. Right-click the `#p0` card on Today, or the ␣⌘ mark in the menu bar while its dot shows.
-2. Choose **Focus** on the card, or **Focus the `#p0`s** on the mark's menu.
+2. Choose **Focus** on the card, or **Focus the `#p0s`** on the mark's menu.
 
 If there's a focus already, choose **Focus Now** or **Focus Next**, as for a task.
 
@@ -226,7 +226,7 @@ The focus card then reads how many there are, such as "3 `#p0` tasks", with the 
 
 ![The focus card for the #p0s, with no box and "1 of 6" for its queue. It reads "1 #p0 task", with #p0 as a chip, then "Next: Feeding reminder fires twice after a time-zone change".](shot:p0-focus "The #p0s as the focus.")
 
-It shows on Today and on All projects. It has no box, since the `#p0`s are ticked one at a time: in their own projects, or in the focus's detail, which lists them by project.
+It shows on Today, the projects board included, and on Tasks with All picked. It has no box, since the `#p0`s are ticked one at a time: in their own projects, or in the focus's detail, which lists them by project.
 
 It keeps up as you work. A new `#p0` joins it, and one you lower or snooze leaves. Ideas and tests tagged `#p0` aren't part of it. Once the last one is ticked, lowered, or snoozed, the focus ends and the card offers what's next.
 
@@ -234,7 +234,7 @@ Nothing is written to your files. To let it go sooner, choose **Remove Focus** o
 
 ### The progress line
 
-Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 / 9", show how far you are through the tasks in view. The focus counts, and finished tasks count until they roll off. Ideas and snoozed items are left out. It hides when there are no tasks in view, or when the filter bar is set to **Ideas**.
+Under the focus card on Tasks, and on Today's **All**, a thin Moss bar and a count, such as "3 / 9", show how far you are through the tasks in view. The focus counts, and finished tasks count until they roll off. Ideas, snoozed items, and tests in a test file are left out. It hides when there are no tasks in view, or when the filter bar is set to **Ideas**.
 
 ## Finishing gently
 
@@ -276,7 +276,7 @@ To turn it on or off, use any of these:
 - **Settings › General › Projects › Quiet**.
 - A keyboard shortcut, set beside that switch (none until you set one).
 
-A project is quiet when it's had no activity past the stale threshold, **Settings › General › Projects › Stale after** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the project you've picked. A site that isn't a project goes by its newest post.
+A project is quiet when it's had no activity past the stale threshold, **Settings › General › Projects › Stale after** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the project you've picked.
 
 Quiet projects fold away rather than vanish:
 
@@ -285,7 +285,7 @@ Quiet projects fold away rather than vanish:
 | The title's project picker | A **Quiet (N)** line at the foot of each folder. Click it to list them in place. |
 | The projects board | A **Quiet (N)** line at the end. Click it to list them in place. |
 | Tasks, with All picked | A **Quiet (N)** line at the end. Click it to show their items in place. |
-| Today | Unchanged |
+| Today | Its lists stay as they are. The draft and copy lines hide. |
 
 ![The projects board with Quiet on. Four active projects are listed, and a "Quiet (1)" line at the end holds the one gone quiet.](shot:quiet "Quiet folds away the projects gone quiet.")
 
@@ -318,7 +318,7 @@ A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug 
 
 Only `#p0` tasks and bugs count toward the dot. A `#p0` idea or test doesn't, and a focus counts only when it's tagged `#p0` too.
 
-Today lists them in a `#p0` card, along with any `#p0` ideas but not tests, under the focus card and the progress line. Each row has its box to tick, and "project · file:line" under it opens the file at that line. The rows stay in their groups too. Quiet leaves the card alone. Right-click the card, or the mark, to make them all the focus (see [The `#p0`s as the focus](#the-p0s-as-the-focus)).
+Today lists them in a `#p0` card, along with any `#p0` ideas but not tests, under the focus card and the progress line. Its rows work as task rows do: tick one by its box or <kbd>Space</kbd>, and click it for its actions. Opened, a row shows "project · file:line", which opens the file at that line. The rows stay in their groups too. Quiet leaves the card alone. Right-click the card, or the mark, to make them all the focus (see [The `#p0`s as the focus](#the-p0s-as-the-focus)).
 
 While Space Command is in the Dock, its icon there carries a badge counting the open `#p0` tasks and bugs. Quiet hides it too.
 

@@ -14,12 +14,14 @@ Space Command's keys, by where they work. The panel's keys work while it has the
 | <kbd>⌘W</kbd> | Close Settings or About, or hide the panel |
 | <kbd>⌘Q</kbd> | Quit Space Command |
 
-With **Show in Dock and app switcher** on, the menu bar has the app's own menus, and these keys:
+With **Settings › Appearance › Menu bar and Dock › Show in Dock and app switcher** on, the menu bar has the app's own menus, and these keys:
 
 | Keys | Does |
 | --- | --- |
 | <kbd>⌘H</kbd> | Hide Space Command |
-| <kbd>⌘F</kbd> | Search, also in **Edit › Find** |
+| <kbd>⌥⌘H</kbd> | Hide other apps |
+| <kbd>⌘1</kbd> to <kbd>⌘4</kbd> | Show a tab, also in **View** |
+| <kbd>⌘F</kbd> | Search, also in **Edit › Find › Find…** |
 | <kbd>⌘?</kbd> | Open these help pages |
 
 ## Your own keyboard shortcuts
@@ -35,7 +37,7 @@ These are unbound until you set them. They work from any app.
 To set one:
 
 1. Open **Settings › General**, or **Settings › Clipboard** for a clean-up.
-2. Click the keyboard shortcut's recorder.
+2. Click **Record Shortcut** beside the setting.
 3. Press the keys. A shortcut needs <kbd>⌘</kbd>, <kbd>⌃</kbd>, or <kbd>⌥</kbd>. <kbd>⌃⌥Space</kbd> is free on most Macs.
 
 | Key | While recording |
@@ -43,7 +45,7 @@ To set one:
 | <kbd>Esc</kbd> | Cancel the recording |
 | <kbd>Delete</kbd> | Clear the shortcut |
 
-A shortcut that another app already holds is turned down with "In use elsewhere".
+A shortcut that another app already holds is turned down with "In use elsewhere". The ⓧ beside a shortcut you've set clears it.
 
 ## In the panel
 
@@ -67,7 +69,7 @@ Click the title at the top of the panel to pick a project. The picker opens with
 | Key | Does |
 | --- | --- |
 | Type | Narrow the list to the projects whose names match |
-| <kbd>↑</kbd> <kbd>↓</kbd> | Move through All, Today, and the projects |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move through All, **All projects**, Today's projects, and the rest |
 | <kbd>Return</kbd> | Pick the one marked |
 | <kbd>Esc</kbd> | Close the picker without changing the pick |
 
@@ -80,7 +82,7 @@ The filter bar, under the header on every tab, holds search and the tab's choice
 | <kbd>⌘F</kbd> | Show the bar | Open search | Close search and hide the bar |
 | <kbd>Esc</kbd> | | Hide the bar | Clear and close search |
 
-From the list, <kbd>⌘F</kbd> or <kbd>Esc</kbd> goes back to search's field first. In a Tasks list, <kbd>Esc</kbd> folds an opened row and clears the selection before it reaches the bar.
+From the list, <kbd>⌘F</kbd> or <kbd>Esc</kbd> goes back to search's field first. In a Tasks list, <kbd>Esc</kbd> folds an opened row and clears the selection before it reaches the bar, and in a focus's detail, it goes back.
 
 You can click too:
 
@@ -109,12 +111,21 @@ With several words, an item must match them all. Case and accents don't matter, 
 | <kbd>Space</kbd> | Complete or reopen it (on an idea, Let Go) |
 | <kbd>0</kbd> to <kbd>4</kbd> | Set its priority, `#p0` to `#p4`. The same number again clears it. |
 | <kbd>F</kbd> | Make it the focus, or take its focus away |
-| <kbd>S</kbd> | Snooze it |
+| <kbd>S</kbd> | Snooze or unsnooze it |
 | <kbd>Return</kbd> | Open it at its line in your editor |
 | <kbd>⌥←</kbd> <kbd>⌥→</kbd> | Peek back and ahead through the focus queue on the card |
 | <kbd>Esc</kbd> | Fold an opened row, or clear the selection. While you peek, return the focus card to the front. |
 
 The selected item gets a Sage ring. The keys don't work on the [projects board](projects.md#the-projects-board), or while search's field has the keyboard. To use them on what search found, click an item or press <kbd>↓</kbd> from the field; search stays open. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
+
+On the Posts tab, <kbd>F</kbd> makes the post in its detail the focus, or takes its focus away.
+
+When you focus something while you already have a focus, Space Command asks **Focus Now** or **Focus Next** under it:
+
+| Key | Does |
+| --- | --- |
+| <kbd>Return</kbd> | Focus Next |
+| <kbd>Esc</kbd> | Cancel |
 
 While you're picking a focus, after **Select your `#focus`**:
 
@@ -140,9 +151,10 @@ Type `#p0` to `#p4` in the text to set its priority as you go.
 | Keys | Does |
 | --- | --- |
 | <kbd>⌘F</kbd> | Search Settings |
+| <kbd>⌘[</kbd> <kbd>⌘]</kbd> | Go back and forward, as ‹ and › do |
 | <kbd>⌘Z</kbd> | Take back the last change to a folder's ignores, follows, or task formats |
 
-In an ignore you're editing in **Settings › Folders**, <kbd>Return</kbd> saves it and <kbd>Esc</kbd> cancels.
+In an ignore you're editing on a folder's page in **Settings › Folders**, <kbd>Return</kbd> saves it and <kbd>Esc</kbd> cancels.
 
 ## The welcome
 

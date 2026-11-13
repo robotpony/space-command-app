@@ -51,7 +51,7 @@ Nothing changes until you copy, which puts plain text, HTML, and rich text on th
 | --- | --- |
 | **Reflow** | Joins hard-wrapped lines, starts each paragraph at the margin, and puts a blank line between paragraphs, headings, lists, quotes, and code blocks. A diagram or other line art is left alone. A list wrapped by a terminal keeps its items, nesting, and order. A terminal copy with bold in it, such as Claude Code's, reflows too |
 | **Unindent** | Takes out indents, in three modes, and tidies the ends (see below) |
-| **Strip prompts** | Drops `$ ` from the start of each line |
+| **Strip prompts** | Drops a `$ `, `% `, or `> ` prompt from the start of each line |
 | **Markdown** | Turns copied rich text into Markdown, links kept |
 | **Plain** | Takes Markdown's marks out |
 | **Smart Quotes** | Curly quotes, dashes, arrows, and ellipses, outside code |
@@ -60,7 +60,7 @@ Nothing changes until you copy, which puts plain text, HTML, and rich text on th
 | **Notion** | Makes Obsidian's links, embeds, and callouts plain, and removes Space Command's tags |
 | **Clean Link** | Takes tracking parameters, such as `utm_source` or `fbclid`, out of a copied link (see [Copied links](#copied-links)) |
 
-Markdown, Plain, and Slack are either-or. Verbatim keeps every space, so it can't be combined with Reflow, Plain, or Smart Quotes.
+Markdown, Plain, and Slack are either-or. Verbatim keeps every space, so it can't be combined with Unindent, Reflow, Plain, Slack, Notion, or Smart Quotes.
 
 ### The Format chip
 
@@ -88,7 +88,7 @@ Every mode also tidies the ends: it takes out blank lines before the first line 
 
 The first two modes keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **Unindent ↳** is suggested, unless the copy starts with a list item or heading.
 
-A copy with anything to take out opens with Unindent on. To change that, open **Settings › Clipboard**, click the ▸ beside **Unindent**, and turn off **On by default**. Unindent is then on only for a copy started mid-line.
+A copy with anything to take out opens with Unindent on. To change that, open **Settings › Clipboard**, click the ▸ beside **Unindent** under **Chips**, and turn off **On by default**. Unindent is then on only for a copy started mid-line.
 
 **Starts at**, under the same ▸, picks the mode it opens in: **Flush** (the default, for messy terminal and editor copies), **Unindent**, or **Unindent ↳**. With Unindent picked, a copy started mid-line still starts at Unindent ↳. Services and keyboard shortcuts use the same setting.
 
@@ -105,7 +105,7 @@ To change how Markdown is written:
 | **Standard** | `## Heading`, `-` bullets, `*` emphasis, inline links |
 | **Bold headings** | A `**Heading**` line |
 | **Stars** | `*` bullets |
-| **Plain links** | Plain heading lines, `_` emphasis, and bare URLs |
+| **Plain links** | Plain heading lines, `_` emphasis, and links as `text (URL)` |
 
 The style is remembered, and every clean-up that writes Markdown uses it.
 
@@ -116,9 +116,9 @@ A short line that's wholly bold, standing on its own, becomes a heading: one lev
 Every clean-up's chip shows, by default. To hide one:
 
 1. Open **Settings › Clipboard**.
-2. Uncheck the clean-up. Point at its name to see what it does.
+2. Under **Chips**, uncheck the clean-up. Point at its name to see what it does.
 
-Its Services menu item and keyboard shortcut stay as set.
+A hidden clean-up isn't applied on the tab either, even when it would be suggested. Its Services menu item and keyboard shortcut stay as set.
 
 ## Copied links
 
@@ -126,7 +126,7 @@ A copy that's a single link (`http`, `https`, or `mailto`) shows the link and it
 
 When a link carries tracking parameters, such as `utm_source`, `fbclid`, or `gclid`, Space Command notices "Link with tracking" and turns on **Clean Link**. **Open** and **Copy** then use the cleaned link. Turn the chip off to use the link as copied.
 
-**Settings › Clipboard** has Clean Link's switch and a keyboard shortcut slot. Click the ▸ beside it to edit the list of parameters it takes out. It's in the Services menu too, as **Space Command: Clean Link**.
+**Settings › Clipboard › Chips** has Clean Link's checkbox and a keyboard shortcut slot. Click the ▸ beside it to edit the list of parameters it takes out. It's in the Services menu too, as **Space Command: Clean Link**.
 
 Links in an opened copy's preview show in Sage. Hover over one and it underlines, and the pointer becomes a hand. Click one to open it in your browser. A click elsewhere on the preview still shows the original.
 
@@ -135,8 +135,8 @@ Links in an opened copy's preview show in Sage. Hover over one and it underlines
 To turn a copy into a task:
 
 1. Click a copy to open it.
-2. Click **Add as Item**. A card opens, such as "New task in TODO.md".
-3. Edit the line.
+2. Click **Add as Item**. A card opens, such as "New task in starter-timer › TODO.md".
+3. Edit the line. It starts as the copy on one line, with Markdown's marks taken out.
 4. Pick **Task** or **Idea**.
 5. To use another file, click the file's name on the card's first line and pick one.
 6. Click **Add Task**, or **Add Idea**, or press <kbd>Return</kbd>.
@@ -170,7 +170,7 @@ To see your references, choose **Saved** in the filter bar. With a project picke
 | Find a reference | Search while **Saved** is chosen. It matches each reference's title and text. |
 | Open `REFERENCE.md` | Click the → beside Saved. |
 
-**Settings › Clipboard › Save copies to** names a different file. It's never read for tasks. **Settings › Clipboard › All copies save to**, beside it, shows which folder All copies saves to, and changes it.
+**Settings › Clipboard › References › Save copies to** names a different file. It's never read for tasks. **All copies save to**, under it, shows which folder All copies saves to, and changes it.
 
 ## Images and files
 
@@ -193,7 +193,7 @@ Half Size and JPEG change only what's written or copied. The size in the tile's 
 
 Files copied in Finder are kept as their paths, as in "first.txt and 1 more". An open file's tile has **Copy for Claude** and **Copy**, and an image file's has a thumbnail, Half Size, JPEG, and **Save to Post…** too. Right-click it for **Reveal in Finder** and **Copy Path**, which copies one path a line. A file that's moved or been deleted since reads "Moved or deleted", and keeps only **Copy Path**.
 
-Images are kept on this Mac only, while their copies are listed, and gone when you quit, as other copies are. One over 20 MB isn't kept, and its tile says "Too large to keep". To keep images out of the list altogether, turn off **Settings › Clipboard › Keep images**.
+Images are kept on this Mac only, while their copies are listed, and gone when you quit, as other copies are. One over 20 MB isn't kept, and its tile says "Too large to keep". To keep images out of the list altogether, turn off **Settings › Clipboard › Copies › Keep images**.
 
 ### Saving an image to a post
 
@@ -209,7 +209,7 @@ To put an image in a draft:
 
 The line under the fields names the file before anything is written, and the Markdown it copies, as in "Saves static/images/rye-week/rye-week-1.png, where the site's posts keep theirs, and copies ![…](/images/rye-week/rye-week-1.png). ⌘Z removes the file." Once saved, the tile reads "✓ in <post>", and the Markdown arrives as your next copy, ready to paste. Press <kbd>⌘Z</kbd> to take the save back.
 
-**Save to Post…** shows in **All copies**, and in a project with a site that has drafts.
+**Save to Post…** shows while a site has a draft to save to: any site in **All copies**, or the picked project's sites.
 
 The image goes where the site's own posts keep theirs, read from its newest posts' image links. With nothing to learn from, each system has its own place:
 
@@ -269,7 +269,7 @@ To answer:
 3. Click **Copy Answers**, or press <kbd>⌘C</kbd>.
 4. Paste into the session.
 
-Copy Answers writes one line per answered question, in the list's own numbering, such as `3. Yes` or `4. B, but keep the hint`, and skips the ones you left. It isn't listed as a new copy. Answers stay with their copy until you remove it.
+Copy Answers writes one line per answered question, in the list's own numbering, such as `3. yes` or `4. B, but keep the hint`, and skips the ones you left. It isn't listed as a new copy. Answers stay with their copy until you remove it.
 
 ### Sending answers to the session
 
@@ -292,7 +292,7 @@ The filter bar, under the header, holds search and the tab's choices. Each choic
 | Choice | Shows |
 | --- | --- |
 | **All** | Every copy for the pick |
-| **Q&A** | Copies with questions (see [Answering questions](#answering-questions)) |
+| **Q&A** | Copies with questions (see [Answering questions](#answering-questions)), and lists to sort (see [Triage lists](triage.md)) |
 | **Links** | Copied links, and paths to files that exist |
 | **Saved** | Your saved references (see [Saving a reference](#saving-a-reference)) |
 
@@ -312,7 +312,7 @@ To keep a map past quitting, click **Save as Reference**. Saving a newer map rep
 
 The Clipboard tab shows the copies of the project picked in the title, or every copy with **All** (see [Picking a project](tasks.md#picking-a-project)). A project with none says so: "No copies from starter-timer."
 
-A copy made while the panel is open belongs to the project picked when it's made, on whichever tab is open. On Posts, a post on its own files it under its site's project. A site that isn't a project files under the project it sits inside. With **All** picked, it goes to **All copies** only.
+A copy made while the panel is open belongs to the project picked when it's made, on whichever tab is open. On Posts, a post's detail files it under its site's project. A site that isn't a project files under the project it sits inside. With **All** picked, it goes to **All copies** only.
 
 **Copy**, on a task's, heading's, project's, or post's right-click menu, files its copy under that item's project, whatever's in view (see [Copying from a menu](tasks.md#copying-from-a-menu)).
 
@@ -363,7 +363,7 @@ When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line,
 
 ## Squashing copies
 
-A copy leaves the Clipboard tab on its own the day after you copy it. Your newest copy, a copy you've opened, questions you haven't answered yet, and a triage list with items still to sort stay. Today's **Draft in progress** line leaves on the same delay, counted from your last edit.
+A copy leaves the Clipboard tab on its own the day after you copy it. Your newest copy, the copy that's open, questions you haven't answered yet, and a triage list with items still to sort stay. Today's **Draft in progress** line leaves on the same delay, counted from your last edit.
 
 To change how long copies stay:
 
@@ -381,6 +381,8 @@ To empty the list in view sooner:
 2. Choose **Squash Clipboard Copies**.
 
 With a project picked, that squashes the project's copies. With All, it squashes every copy.
+
+On Today, the ⋮'s **Squash in Today** (named for the project, with one picked) takes old copies too, along with finished tasks. It keeps the same copies the delay keeps.
 
 To remove one copy, point at it and click the trash at its top right, or right-click it and choose **Remove**. It goes at once, with no question.
 

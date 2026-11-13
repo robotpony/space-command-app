@@ -6,7 +6,7 @@ Projects aren't a tab of their own. The title at the top of the panel picks one,
 
 ## Picking a project
 
-Click the title, then type part of the project's name or find it in the list (see [Picking a project](tasks.md#picking-a-project)). Each row has the project's health dot, its kind, and its activity bars. Press <kbd>⌥⌘1</kbd> to go back to All.
+Click the title, then type part of the project's name or find it in the list (see [Picking a project](tasks.md#picking-a-project)). Under All and **All projects**, **Today** lists up to five of the projects All today lists, in the same order, then each folder's projects follow. Each row has the project's health dot, or a ✓ on the one picked, and its activity bars. Press <kbd>⌥⌘1</kbd> to go back to All.
 
 With All picked, each project's line on Today, Tasks, and Posts reads its name, its status, and its activity bars. On Today and Tasks, the status is its `PLAN.md` phase and progress, such as "2. Drafting · 6 of 9", or when it was last active. On Posts, it's when it was last active. On a narrow panel, the status gives way first, then the name, and the bars stay.
 
@@ -39,7 +39,7 @@ The bars follow the project's age:
 
 A young project's bars start part way along, from the day it began. A light week still shows beside a busy one, and a quiet one is a faint stub. The board still ranks projects by their last four weeks.
 
-A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A name in full has news since you last reviewed it, and the rest are dim.
+A project with no `PLAN.md` that's quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A name in full has news since you last reviewed it, and the rest are dim.
 
 | To | Do this |
 | --- | --- |
@@ -50,11 +50,11 @@ With [Quiet](focus.md#quiet) on, projects with no recent activity fold into a **
 
 ### Suggested projects
 
-Folders that look like projects are suggested under the board, such as "**essays** looks like a project".
+Folders that look like projects are suggested under the board, such as "**essays** looks like a project". To stop the suggestions, clear **Settings › General › Projects › Suggest folders that look like projects**.
 
 To answer a suggestion:
 
-1. Click it. It says why it looks like a project: a `PLAN.md`, numbered chapters, a `project:` note, or a site inside another project.
+1. Click it. It says why it looks like a project: a `PLAN.md`, numbered chapters, a `project:` note, or a Hugo site inside another project.
 2. Click **Treat as Project** to make it a project, or **Not Now** to put it away.
 
 Press <kbd>⌘Z</kbd> to take back a promotion you just made.
@@ -135,15 +135,16 @@ To act on a flag:
 
 | Flag | Opens to | Choices |
 | --- | --- | --- |
-| A doc may be out of date | When it was reviewed, and how many commits came since | **Open**, **Add Task**, **Mark Reviewed** |
-| A setup file is missing, such as a LICENSE | The missing file | **Add Task**, **Ignore** |
-| Quiet | When it last changed | None |
+| "README.md may be out of date" | When it was reviewed, and how many commits came since | **Open README.md**, **Add Task**, **Mark Reviewed** |
+| "No LICENSE" | "Most projects here have one", when they do | **Ignore**, **Add Task** |
 
-- **Mark Reviewed** writes today's date to the doc's `reviewed:` field.
-- **Add Task** writes a task for the fix, such as "Add a LICENSE", to the project's `TODO.md`. The flag then reads "· task in TODO.md".
+- A doc is checked when it's a Markdown file at the top of the project with a `reviewed:` or `updated:` date. It's flagged once the project's latest activity is more than 30 days newer than that date.
+- A Git repo is checked for a README, a LICENSE, a CHANGELOG, and a CLAUDE.md. A vault isn't.
+- **Mark Reviewed** writes today's date to the doc's `reviewed:` field, or its `updated:` field when that's the one it has.
+- **Add Task** writes a task for the fix, such as "Add a LICENSE", to the project's new-tasks file, `TODO.md` unless **Settings › Tasks › New tasks › Add new tasks to** names another. When the file isn't there, it asks before making it. The flag then reads "· task in TODO.md", with **Open TODO.md**. Any open task that names the file counts too.
 - **Ignore** drops that file from the project's checks.
 
-**Settings › General › Projects › Stale after** sets when a project reads as stale. A doc may be out of date once its project's latest activity is 30 days newer than the doc's review date.
+How active the project is, and "Quiet since", show on the card's line rather than as a flag. **Settings › General › Projects › Stale after** sets when a project reads as quiet (30 days, by default).
 
 ### Project Info
 
@@ -173,7 +174,7 @@ With a project picked, Today's **All** shows what's next for it, under the focus
 | Part | Shows | Its link |
 | --- | --- | --- |
 | **Next** | Up to five open tasks, which you can tick | "All 7 tasks →" opens the Tasks tab, on **All** |
-| **Draft in progress** | The draft you changed last, within your stale threshold | "All 3 drafts →" opens the Posts tab, on **All** |
+| **Draft in progress** | The draft you changed last, within **Stale after** | "All 3 drafts →" opens the Posts tab, on **All** |
 | **Latest copy** | The last copy filed under this project | "All 4 copies →" opens the Clipboard tab, on **All** |
 
 The Next card goes by priority, then in the Tasks tab's order, with a plan's other phases after the current one. It leaves out the task on the focus card, along with ideas, snoozed items, and tests from a test file. Bugs count as tasks. The link's count takes in every open task, the one on the focus card included.
@@ -190,7 +191,7 @@ On the Tasks tab, its `PLAN.md` is one Plan section, with each phase's progress 
 
 ### Test folders
 
-A project with open tasks under `tests/` or `fixtures/` gets a one-time card on Tasks, under its own card, such as "3 tasks are in tests/. Ignore test folders?"
+A project with open tasks under `tests/`, `fixtures/`, `examples/`, or `exampleSite/` gets a one-time card on Tasks, under its own card, such as "3 tasks are in tests/. Ignore test folders?"
 
 - **Ignore** adds those folders to the project's ignored paths, in its `.spacecommand.toml`.
 - **Not Now** puts the card away.
@@ -201,8 +202,8 @@ A project with open tasks under `tests/` or `fixtures/` gets a one-time card on 
 
 | Put away | Bring back with |
 | --- | --- |
-| A suggestion you answered Not Now | **Show Again** |
+| A project or blog suggestion you answered Not Now | **Show Again** |
 | A test-folder card, or a tag matching two projects, answered Not Now | **Ask Again** |
 | A hidden health check, or an ignored setup file | **Show Again** |
 | An unlinked tag | **Link Again** |
-| A test site, kept out of projects by "Never treat these as sites" (see [Posts](posts.md)) | **Treat as Project** |
+| A test site, kept out of projects by **Never treat as sites** (see [Posts](posts.md)) | **Treat as Project** |

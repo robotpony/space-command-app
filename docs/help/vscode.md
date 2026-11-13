@@ -40,23 +40,26 @@ Use `cursor` or `codium` in place of `code` for those editors.
 
 ## Commands
 
-In a Markdown file, right-click in the editor, or open the command palette with <kbd>⇧⌘P</kbd> and type "Space Command".
+In a Markdown file, right-click in the editor, or open the command palette with <kbd>⇧⌘P</kbd> and type "Space Command". **Quick Add TODO** is in the command palette only.
 
 | Command | Does |
 | --- | --- |
 | **Mark Done or Reopen** | Ticks a task, or opens it again |
 | **Toggle Focus** | Adds or takes off `#focus` |
 | **Toggle Snooze** | Adds or takes off `#snooze` |
-| **Priority** | Sets `#p0` to `#p4`, or **Remove Priority** takes it off |
+| **Set Priority P0** to **P4** | Sets `#p0` to `#p4`, replacing any it had. On the right-click menu, they're under **Priority** |
+| **Remove Priority** | Takes off `#p0`–`#p4` |
 | **Convert to Tasks** | Turns the lines you've selected into tasks |
 | **Make Task from Idea** | Turns an `#idea` into a task |
 | **Tidy Tags** | Puts a line's tags in order |
 | **Complete All Under Heading** | Ticks every open task under the tagged heading you're in |
+| **Sort Block at Cursor** | Sorts the tasks under the heading you're in (see [Heading progress](#heading-progress)) |
 | **Quick Add TODO** | Starts a new task on a blank line, or adds `#todo` to the end of the line you're on |
 | **Move TODO to Another File…** | Moves the task to the end of a Markdown file you pick |
 | **Open in Space Command** | Shows the line you're on in Space Command |
+| **Show Version** | Shows the extension's version |
 
-Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. One <kbd>⌘Z</kbd> takes it back.
+Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. On a tagged heading, **Toggle Focus** tags the heading itself, and **Mark Done or Reopen** does nothing, suggesting **Complete All Under Heading** instead. One <kbd>⌘Z</kbd> takes it back.
 
 In `TODO.md`, `PLAN.md`, and the other well-known task files, a box with no tag counts as a task. **Mark Done** ticks it and adds no tag, as Space Command does.
 
@@ -86,7 +89,7 @@ To change how the date is written, pick a form in **Space Command › Date Forma
 
 ## Quick actions
 
-Press <kbd>⌘.</kbd> on a task line for a short menu of what would change it: **Mark Done** or **Reopen**, **Focus**, **Snooze**, **P0** to **P4**, **Remove Priority**, and **Make Task from Idea**. Only the actions that would change the line are listed. <kbd>⌥⌘.</kbd> marks the task done straight away.
+Press <kbd>⌘.</kbd> on a task line for a short menu of what would change it: **Mark Done** or **Reopen**, **Focus** or **Remove Focus**, **Snooze** or **Remove Snooze**, **Priority P0** to **Priority P4**, **Remove Priority**, and **Make Task from Idea**. Only the actions that would change the line are listed. <kbd>⌥⌘.</kbd> runs the first straight away, marking the task done or reopening it.
 
 ## Keys
 
@@ -123,6 +126,8 @@ In Markdown files, tags show in Space Command's colours, each on a soft chip, in
 | `#p0` | Terracotta |
 | `#p1` | Clay |
 | `#p2` | Amber |
+| `#p3` | Dim |
+| `#p4` | Faint |
 | `#idea` | Sage |
 | `#triage` | Oak |
 | `#fail` | Terracotta |
@@ -171,7 +176,7 @@ To come back, choose VS Code as your code or Markdown editor in **Settings › O
 
 | It reads | Which means |
 | --- | --- |
-| ● On | At least one editor has it. Point at the dot for which, such as "VS Code, Cursor" |
+| ● On | At least one editor has it. Point at the dot for which, such as "VS Code and Cursor" |
 | ● Update available | One of them has an older version. The dot's tooltip says which |
 | ○ Not installed | None of your editors has it |
 

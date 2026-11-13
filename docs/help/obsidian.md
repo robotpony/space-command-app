@@ -22,7 +22,9 @@ To install it:
 2. Unzip it. You get a `space-command` folder holding `main.js`, `manifest.json`, and `styles.css`.
 3. Move that folder into your vault's `.obsidian/plugins/` folder.
 4. In Obsidian, open **Settings › Community plugins**.
-5. Turn on **␣⌘ Space Command for Obsidian**.
+5. If Obsidian asks, click **Turn on community plugins**.
+6. If the plugin isn't listed under **Installed plugins**, click the reload button beside that heading.
+7. Turn on **␣⌘ Space Command for Obsidian**.
 
 The `.obsidian` folder is hidden in Finder. Press <kbd>⇧⌘.</kbd> to show it.
 
@@ -141,7 +143,7 @@ To change how dates are written:
 
 Space Command's tags come first, each with a short hint, such as "priority" or "snooze". The other tags in your vault follow, most used first.
 
-In Live Preview and Reading view, priority, idea, and snooze tags are coloured as they are in Space Command.
+In Live Preview and Reading view, priority, idea, triage, and snooze tags are coloured as they are in Space Command.
 
 ## Tag commands
 
@@ -149,7 +151,7 @@ Right-click in a note, or use the command palette (<kbd>⌘P</kbd>). Each comman
 
 - The line at the cursor.
 - Every task or idea in a selection.
-- Every item under a tagged heading, when the cursor is on the heading. **Toggle focus** is the exception: it tags the heading itself (see [Focus on a block](#focus-on-a-block)).
+- Every item under a tagged heading, when the cursor is on the heading. **Toggle focus** is the exception: it tags the heading itself (see [Focus on a block](#focus-on-a-block)). **Mark done / reopen** does nothing on a heading, and suggests **Complete all under heading** instead.
 
 <kbd>⌘Z</kbd> takes back the whole command.
 
@@ -270,7 +272,7 @@ To show the task under your cursor in Space Command, do one of these:
 
 Going the other way, when Space Command opens a note in Obsidian, the plugin lands on the item's line and flashes it. It finds the item even if it has moved a few lines since Space Command last read the file.
 
-Without the plugin, Obsidian opens the note at its top. The first time that happens, a card at the top of Tasks or Posts suggests the plugin, with **Not Now** and **Get Plugin**. Either one puts the card away for good, until **Settings › Advanced › Reset the panel** brings it back.
+Without the plugin, or with one too old, Obsidian opens the note at its top. The first time that happens, a card at the top of Tasks or Posts suggests the plugin, with **Not Now** and **Get Plugin**. Either one puts the card away for good, until **Settings › Advanced › Reset the panel** brings it back.
 
 Neither direction writes anything. If you don't use Space Command, turn off **Show Open in Space Command** in the plugin's settings to hide the command and menu item.
 

@@ -4,9 +4,9 @@ The Posts tab lists your writing, drafts first: the posts of every Hugo, [Jekyll
 
 ## Which sites show
 
-A Hugo site that's a project shows its posts straight away, while **Settings › Sites › Show posts for sites** is on (the default, also set in the welcome). Turned off, each site waits on a dashed card until you show it, as a nested site does. Space Command reads a Hugo site's config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`. Jekyll, Hexo, Eleventy, and Astro sites are found by their own config files (see [Finding the site](#finding-the-site)).
+A site that's a project shows its posts straight away, while **Settings › Sites › Show posts for sites** is on (the default, also set in the welcome). Turned off, each site waits on a dashed card until you show it, as a nested site does. Space Command reads a Hugo site's config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`. Jekyll, Hexo, Eleventy, and Astro sites are found by their own config files (see [Finding the site](#finding-the-site)).
 
-A Hugo site inside another project, such as a theme's example site, waits on a dashed card with that project picked on Posts, such as "**exampleSite** is a Hugo site inside fugu".
+A site inside another project, such as a theme's example site, waits on a dashed card with that project picked on Posts, such as "**exampleSite** is a Hugo site inside fugu".
 
 To show a nested site's posts:
 
@@ -55,7 +55,7 @@ Press <kbd>⌘Z</kbd> to take it back, or later choose **Stop Treating as Projec
 
 Pick **All** in the title's picker to see every site and project with writing, or pick one to see only its own (see [Picking a project](tasks.md#picking-a-project)). A project with no posts, notes, or docs says so, as in "No posts in dotfiles."
 
-The filter bar, under the header, picks which posts show. Each choice is an icon, and only the one that's on is named; point at the others for their names:
+The filter bar, under the header, picks which posts show. Each choice is an icon, and only the one that's on is named; point at the others for their names. **Drafts**, **Live**, and **Published** use the marks rows carry (below):
 
 | Choice | Shows |
 | --- | --- |
@@ -65,7 +65,7 @@ The filter bar, under the header, picks which posts show. Each choice is an icon
 | **Live** | Drafts already built into `public/`, ready to deploy |
 | **Published** | Published posts |
 
-The bar shows only their icons, the marks rows carry (below); point at one for its name. Drafts, Live, and Published never overlap. Anything but **All** shows in the title, as in "w42 · Drafts", and it's kept while the bar is hidden. A site with nothing to show says "No drafts.", "No live drafts.", or "No published posts."
+Drafts, Live, and Published never overlap. Anything but **All** shows in the title, as in "w42 · Drafts", and it's kept while the bar is hidden: the ⓧ at the bar's end hides it, and <kbd>⌘F</kbd> brings it back. A site with nothing to show says "No drafts.", "No live drafts.", or "No published posts."
 
 | Pick | Shows |
 | --- | --- |
@@ -80,7 +80,7 @@ Each row's mark shows where the post stands:
 | The Sage ring with its lower half filled | A live draft: its page is built in the site's `public/` folder, ready to deploy |
 | A filled Oak dot | A published post |
 
-In **All**, live drafts have their own heading, **Live drafts**, above **Drafts**; each heading shows only when it has posts. **Live** in the filter bar lists them alone. A live draft's detail reads **Live draft**. A local build you haven't deployed yet counts as live too, and the mark follows `public/` as it changes, so building the site updates it. Each row shows the post's section and date. A Jekyll, Hexo, Eleventy, or Astro site's build folder works the same way (see [Finding the site](#finding-the-site)).
+Live drafts have their own heading, **Live drafts**, above **Drafts**; each heading shows only when it has posts. **Live** in the filter bar lists them alone. A live draft's detail reads **Live draft**. A local build you haven't deployed yet counts as live too, and the mark follows `public/` as it changes, so building the site updates it. Each row shows the post's section and date. A Jekyll, Hexo, Eleventy, or Astro site's build folder works the same way (see [Finding the site](#finding-the-site)).
 
 | To | Do this |
 | --- | --- |
@@ -245,16 +245,16 @@ The line under the field names the whole path inside the site, as in "Makes src/
 | Open a post in your editor | Double-click the post, or click it and click **Edit**. |
 | Publish a draft | Click the draft, then click **Publish**, or right-click it and choose **Publish** (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)). |
 | Unpublish a post | Right-click the post, and choose **Unpublish**. |
-| See a post on your Mac, before it's live | Click the post, then click **Preview** (see [Preview](#preview)). Not on a Markdown blog. |
+| See a post on your Mac, before it's live | Click the post, then click **▶** beside its title, or right-click the post and choose **Preview** (see [Preview](#preview)). Not on a Markdown blog. |
 | See a post's live page | Click the post, then click **View on site**. Not on a Markdown blog. |
 
 On a Hugo site, **Publish** sets `draft: false` in the post's front matter, and **Unpublish** sets `draft: true`. Press <kbd>⌘Z</kbd> to undo either. A blog's posts keep their own form (see [A blog's drafts and dates](#a-blogs-drafts-and-dates)), and Jekyll's and Hexo's drafts move between folders (see [Publishing on these sites](#publishing-on-these-sites)).
 
 **View on site** shows only when Hugo has built the post's page in the site's `public/` folder. Its address is the site's `baseURL` plus the post's path, with `slug:` replacing the last part and `url:` the whole path. A draft that's already built shows it too, and a post not built yet doesn't.
 
-A draft's detail ends with **Focus**, **Edit**, **Preview**, and **Publish**. A published post's ends with **Edit**, **Preview**, and **View on site**, once its page is built.
+A draft's detail ends with **Focus**, **Edit**, and **Publish**. A published post's ends with **Edit**, then **View on site** once its page is built. Preview is the **▶** beside the title.
 
-The right-click menu has **Publish** (or **Unpublish**) and **Focus**, then **Edit**, **Preview**, **View on site** once the page is built, **Open With**, and **Show in Finder**, then **Copy**, which copies the post's title and its live address, or its file's path while it's a draft. The copy is filed under the site on the Clipboard tab.
+The right-click menu has **Publish** (or **Unpublish**) and, on a draft, **Focus** (**Remove Focus** on the focus), then **Edit**, **Preview**, **View on site** once the page is built, **Open With**, and **Show in Finder**, then **Copy**, which copies the post's title and its live address, or its file's path while it's a draft. The copy is filed under the site on the Clipboard tab.
 
 ## Tasks in a post
 
@@ -268,7 +268,7 @@ A draft with open tasks shows a count beside its title, such as "☐ 3". Click t
 | Tick a task off | Click its box. |
 | Open the post at the task | Click the task's words. |
 | Add a task | Click the **+** beside "Tasks · N open", type it, and press <kbd>Return</kbd>. |
-| Choose where it goes | Click where it goes, on the card's first line, such as "What a starter actually is › Top", and pick the top of the post or one of its `##` sections. |
+| Choose where it goes | Click where it goes, on the card's first line, such as "New task in What a starter actually is › Top of the post", and pick the top of the post or one of its `##` sections. |
 | Make the post your focus | Click **Focus**, press <kbd>F</kbd>, or right-click it and choose **Focus**. The button then reads **Focused**, and the post carries a focus chip (see [A file as the focus](focus.md#a-file-as-the-focus)). |
 
 A task added at the top goes after the front matter, any `#focus` line, and the draft note's comment. One added to a section goes at the section's end. The keys are Add Task's: <kbd>Return</kbd> adds it and closes the card, <kbd>⌘Return</kbd> adds it and opens another, and <kbd>Esc</kbd> cancels.
@@ -339,8 +339,6 @@ The post's tasks follow, by section, in the order they're written.
 | Make the post your focus | Click **Focus**, or press <kbd>F</kbd>. |
 | See the post's menu | Right-click the header's title, for **Publish**, **Focus**, **Edit**, **Preview**, **View on site**, **Open With**, and **Show in Finder**. |
 
-**Focus**, **Edit**, and **Publish** (or **View on site**) close the view.
-
 ## A site's header
 
 With one site picked, the card's header is the site's own control row.
@@ -373,9 +371,9 @@ The line under the site's name sums it up: where it's published, its drafts, and
 
 ### Site settings
 
-**Settings › Sites** starts with the settings every site shares, in three groups: **Posts**, **Preview**, and **Sites inside projects**. Then it lists your sites under **Site settings**, one row each. A row shows the site's name and, under it, its system and what it sets for itself, such as "Hugo · own Preview". A site that sets nothing shows its system alone.
+**Settings › Sites** starts with the settings every site shares, in three groups: **Posts**, **Preview**, and **Sites inside projects**. Then it lists your sites under **Site settings**, one row each. A row shows the site's name and, under it, its system, such as "Hugo" or "Markdown blog".
 
-Click a row to open the site's own page. **‹**, before the site's name, goes back to the list, as does clicking **Sites** in the sidebar. To go straight to a site, search Settings for its name (<kbd>⌘F</kbd>) and choose it.
+Click a row to open the site's own page. **‹**, before the site's name, goes back to the list, as do <kbd>⌘[</kbd> and clicking **Sites** in the sidebar. To go straight to a site, search Settings for its name (<kbd>⌘F</kbd>) and choose it.
 
 A site's page starts with a card naming its system (**Hugo**, **Jekyll**, **Hexo**, **Eleventy**, **Astro**, or **Markdown blog**) and its folder, such as "Hugo · ~/projects/crumb-notes.blog". Then it has:
 
@@ -424,7 +422,7 @@ If that file already exists, the field's ring turns Amber, the line under it rea
 
 With `hugo` installed, Space Command runs `hugo new content`, so the site's archetypes fill in as Hugo fills them. It then sets the title as you typed it, and adds `draft: true` if the archetype left it out.
 
-If `hugo new` fails, the line under the field names the cause and ends in **Details**, which opens every error, with **Copy** and **Show Log**. Its output goes to the site's [log](#the-log).
+If `hugo new` fails, the line under the field names the cause and ends in **Details**, which opens every error, with **Copy**, **Add as Task**, and **Show Log**. Its output goes to the site's [log](#the-log).
 
 Without `hugo`, Space Command writes the front matter itself, in the site's YAML or TOML: the title, the date, and `draft: true`, plus the archetype's fields and body lines that hold no `{{ }}`.
 
@@ -449,12 +447,12 @@ Preview runs the site's own server, so you can read a post as it will look, draf
 **▶**, at the right of each site's header, left of **+**, runs it:
 
 1. Click **▶**. It turns Sage, and a pulse in its shape repeats quickly while the server starts. The header doesn't change otherwise.
-2. Once the server is up, the site opens in your browser, and the pulse slows. Started from a post's **Preview**, the post's page opens instead.
+2. Once the server is up, the site opens in your browser, and the pulse slows. Started from a post's detail, the post's page opens instead.
 3. Click **▶** again to open its drop. **Preview server**, beside a pulsing dot, opens the site again.
 
 With the system's Reduce Motion on, ▶ and the dot hold still.
 
-To keep your browser from opening at each start, turn off **Open the site in your browser when Preview starts** in **Settings › Sites**. It's on by default.
+To keep your browser from opening at each start, turn off **Open the site in your browser when Preview starts** in **Settings › Sites › Preview**. It's on by default.
 
 The drop has:
 
@@ -470,7 +468,7 @@ While the server starts, the drop reads "Starting preview server…", and **Stop
 
 Space Command gives each server a port nothing else is using, so it may not be 1313, and a matching address, so the pages' links stay on the copy running on your Mac.
 
-To preview one post, click the post, then click **Preview**, or right-click it and choose **Preview**. **Preview** starts the server if it isn't running, then opens the post.
+To preview one post, click the post, then click **▶** beside its title, or right-click the post and choose **Preview**. **Preview** starts the server if it isn't running, then opens the post, even with the browser setting off.
 
 Servers stop when you quit Space Command, when you choose **Hide Posts** on the site, and when the site's folder is gone. A server you started yourself, in Terminal, isn't seen, so ▶ starts one of its own.
 
@@ -478,7 +476,7 @@ Servers stop when you quit Space Command, when you choose **Hide Posts** on the 
 
 ![A running preview's drop after a change that didn't build. Under the link Preview server, an Amber line reads "The last change didn't build: layouts/index.html, line 45. It's still serving the build before it.", with Show Log under it. At the right, Settings… and Stop.](shot:preview-broken "A change that didn't build.")
 
-On a Hugo site, if a change you make breaks the build while the server is running, an Amber dot shows on **▶**. The server keeps showing the last build that worked. The drop names the error under **Preview server**, with its place, such as "layouts/index.html, line 45", and **Show Log** beside it.
+On a Hugo site, if a change you make breaks the build while the server is running, an Amber dot shows on **▶**. The server keeps showing the last build that worked. The drop names the error under **Preview server**, with its place, such as "layouts/index.html, line 45", and **Show Log** under it.
 
 Fix the file and save it: once a change builds, the dot and the error go by themselves. Jekyll, Hexo, Eleventy, and Astro don't get the dot; their errors are in the log.
 
@@ -500,7 +498,7 @@ Any site that can preview carries its ▶, even with no posts yet or with its po
 
 It's `hugo server -D -F --renderToMemory` by default: `-D` shows drafts, `-F` posts dated in the future, and `--renderToMemory` keeps it out of `public/`.
 
-To change it, such as to add a flag, fill in the **Preview** field on the site's page, under [Site settings](#site-settings). Each site has its own; a blank field shows the default and runs it. Clear the field to put the default back.
+To change it, such as to add a flag, fill in **Command**, under **Preview** on the site's page (see [Site settings](#site-settings)). Each site has its own; a blank field shows the default and runs it. Clear the field to put the default back.
 
 Earlier versions had one Preview command shared by every Hugo site. If you'd changed it, it's copied into each Hugo site that had no command of its own, so nothing you set is lost.
 
@@ -517,7 +515,7 @@ Either way, a `hugo server` command that doesn't set its own port gets a free on
 | **Eleventy** | `npx @11ty/eleventy --serve` |
 | **Astro** | `npx astro dev` |
 
-To change one site's command, fill in **Preview** on its page in **Settings › Sites** (see [Site settings](#site-settings)). Blank runs the system's own command.
+To change one site's command, fill in **Command**, under **Preview** on its page in **Settings › Sites** (see [Site settings](#site-settings)). Blank runs the system's own command.
 
 When the tool isn't found, **▶** turns Terracotta, and its drop says so. **▸** names how to install it:
 
@@ -571,13 +569,13 @@ Hints name what Space Command found. It never changes the site or Hugo, and neve
 | Hugo removed something | What went, in which version, and the version you have. For a front matter field, it lists the pages that use it, since Hugo doesn't say: five, then "and N more". Click a page to open it at that line. **Copy** has them all. |
 | A theme's folder is empty | Which theme. If it's a git submodule, it names the command that fetches it, `git submodule update --init`. |
 
-If your login shell can't run, or takes over ten seconds, the drop says Hugo wasn't found for that reason. **Full error** shows the search.
+If your login shell can't run, or takes over ten seconds, the drop says Hugo wasn't found for that reason. **The search for Hugo**, in place of **Full error**, shows how it looked.
 
 A start that works, from **Try Again** or **▶**, clears the error.
 
 ### Installing hugo
 
-Preview needs Hugo. Until it's found, the site's card says so.
+Preview needs Hugo. Until it's found, **▶** turns Terracotta, and its drop reads "Preview needs Hugo", with the command that installs it and **Copy**.
 
 To install it with Homebrew:
 

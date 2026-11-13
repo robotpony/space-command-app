@@ -8,9 +8,9 @@ Space Command keeps its controls out of the way, so some of what it does is only
 | --- | --- |
 | Show the panel, or bring it forward when it's covered | Click the ␣⌘ mark. |
 | Hide the panel, when it's in front | Click the ␣⌘ mark. |
-| Open the app's menu | Right-click the ␣⌘ mark. |
+| Open the app's menu | Right-click or Control-click the ␣⌘ mark. |
 
-The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**. While its dot shows, it leads with **Focus the `#p0`s**.
+The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**. While its dot shows, it leads with **Focus the `#p0s`**, which asks **Focus Now** or **Focus Next** when you already have a focus, or with **Remove Focus** once they're the focus.
 
 A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides while Quiet is on. Hover over the mark to see how many there are; Today lists them.
 
@@ -31,23 +31,36 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Show tasks or ideas, drafts or published posts, or links or saved references | Click a choice in the filter bar, under the header. |
 | Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet**. |
-| Bring the panel forward from anywhere | Click its Dock icon, choose it with <kbd>⌘Tab</kbd>, or open Space Command again. |
+| Bring the panel forward from anywhere | Open Space Command again. With **Settings › Appearance › Menu bar and Dock › Show in Dock and app switcher** on, click its Dock icon or choose it with <kbd>⌘Tab</kbd> too. |
 | Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected (see [Links to an item](#links-to-an-item)). |
 
 The panel remembers its side and width, and its text grows with the system's text size. Hiding it never quits the app. The project you pick holds on every tab, with its card leading each: Today shows what's next, Tasks its tasks, Posts its site, and Clipboard its copies.
+
+## The Today tab
+
+| To | Do this |
+| --- | --- |
+| Open the draft in progress | Click the **Draft in progress** line. A post opens on Posts, and a note in your editor. |
+| Open your latest copy | Click the **Latest copy** line. It opens on Clipboard. |
+| See the rest of a project's tasks | Click "3 more" at the foot of its group. **Fewer** folds them again. |
 
 ## The Tasks tab
 
 | To | Do this |
 | --- | --- |
-| Show a task's priority strip, Snooze, and Focus | Click the task. |
-| Open an item at its line | Double-click it. |
+| Show a task's priority strip, **Snooze**, and **Focus** | Click the task. On an idea, the choices are **Snooze**, **Let Go**, and **Make a Task**. |
+| Open an item at its line | Double-click it. A finished task opens with one click. |
+| Go to an item tracked in another project | Click it. It shows in Dim. |
 | See the full text of a row cut short with "…" | Click it. Click again, or press <kbd>Esc</kbd>, to fold it. |
 | See every action, with its key | Right-click the item. |
 | Go to a project's tasks | Click the project's name on its group's line. |
-| Go back to all your tasks | Click the title, and choose **All**, or press <kbd>⌥⌘1</kbd>. |
+| Go back to all your tasks | Click the title, and choose **All tasks**, or press <kbd>⌥⌘1</kbd>. |
 | Show a section's file | Click the section's heading. |
 | Open a section's file | Click the → at the end of its line. |
+| Show or fold a phase's tasks, in a plan | Click the phase's line. |
+| Squash a finished phase | Click **Squash…**, where its count was. |
+| Pass or fail a test, in a test file | Click its box: a test not run passes, a passed one fails, and a failed one passes. <kbd>⌥</kbd>-click fails one not run, or clears a failed one. |
+| Start a new round of tests | Hover over the test file's heading, and click ↺. |
 | See the focus on its own | Click the focus card for its detail: its file, its tasks, and **Remove Focus**. Click its title there to open the item. |
 | See what's next in the focus queue | Click › beside "1 of 4" on the focus card, or press <kbd>⌥→</kbd>. <kbd>Esc</kbd> returns to the front. |
 
@@ -55,17 +68,20 @@ The panel remembers its side and width, and its text grows with the system's tex
 
 | Right-click | For |
 | --- | --- |
-| A task, on any list or card | **Complete** or **Reopen**, **Focus**, **Priority**, **Snooze** or **Unsnooze**, **Open**, **Open With**, **Show in Finder**, and **Copy** |
-| An idea | **Snooze** or **Unsnooze**, **Let Go**, **Make a Task**, **Open**, **Open With**, **Show in Finder**, and **Copy** |
-| A section's heading | **Focus Section** and **Focus File** (or **Remove Focus** and **Remove Focus from File** once set), **Copy**, **Add Task Here**, and **Squash Done** when it has finished tasks |
+| A task, on any list or card | **Complete** or **Reopen**, **Focus** (or **Remove Focus**), **Priority**, **Snooze** or **Unsnooze**, **Open**, **Open With**, **Show in Finder**, and **Copy** |
+| An idea | **Make a Task**, **Let Go**, **Priority**, **Snooze** or **Unsnooze**, **Open**, **Open With**, **Show in Finder**, and **Copy** |
+| An item tracked in another project | **Go to** that project, **Open**, **Open With**, **Show in Finder**, and **Copy** |
+| A section's heading | **Focus Section** and **Focus File** (or **Remove Focus** and **Remove Focus from File** once set), **Copy**, **New Round…** on a test file, **Add Task Here**, and **Squash Done** when it has finished tasks |
 | The focus card | **Skip**, when others wait in the queue, then the task's own menu. For a project, file, or section focus, **Go to Project** or **Open**, then **Copy**, then **Remove Focus**. |
 | The "what's next" offer | **Copy** |
+| Today's `#p0` card | **Focus**, which makes every open `#p0` the focus (or **Remove Focus** once set) |
 | A group's line | **Focus Project** (or **Remove Focus** once set), **Go to Project**, **Rename…**, **Copy**, **Add Task Here**, and **Squash Done** when it has finished tasks |
 | A phase in a plan | **Focus Phase** (or **Remove Focus** once set), **Copy**, **Squash Done** when it has finished tasks, and **Squash Phase…** once it's all done |
-| The project's name in the header | **Focus Project** (or **Remove Focus** once set), **Open**, **Open With**, **Show in Finder**, **Project Info**, **Rename…**, and, for a folder you made a project, **Stop Treating as Project** |
-| A post | **Publish** or **Unpublish**, **Focus**, **Edit**, **Preview**, **View on site** once its page is built, **Open With**, **Show in Finder**, and **Copy** |
-| A note or doc, on Posts | **Open**, **Open With**, **Show in Finder**, and **Copy** |
-| A copy, on the Clipboard tab | **Copy**, then **Copy Answers** or **Copy Summary** where they apply, then **Remove** |
+| The project's name in the header | **Focus Project** (or **Remove Focus** once set), **Open** (or **Open in** your editor), **Open With**, **Show in Finder**, **Project Info**, **Rename…**, and, for a folder you made a project, **Stop Treating as Project**. On the tour, **Remove Tour…** in its place. |
+| A site's name, on its card or in the header | **Open** (or **Open in** your editor), **Open With**, **Show in Finder**, **Open** its live site, **Hide Posts**, and, for a folder you made a blog, **Stop Treating as Blog** |
+| A post | **Publish** or **Unpublish**, **Focus** (or **Remove Focus**) on a draft, **Edit**, **Preview** on a site that builds, **View on site** once its page is built, **Open With**, **Show in Finder**, and **Copy** |
+| A note or doc, on Posts | **Open**, **Open With**, **Show in Finder**, and **Copy**, then, for a note in a folder of dated posts, **Treat … as Blog**, naming its folder |
+| A copy, on the Clipboard tab | **Copy**, then **Copy Answers** with Q&A on or **Copy Summary** on a list to sort, **Copy for Claude** on an image or file, **Reveal in Finder** and **Copy Path** on a file, then **Remove** |
 
 ## Projects
 
@@ -89,6 +105,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 | Publish or unpublish a post | Right-click it. |
 | Copy a post's title and link | Right-click it, and choose **Copy**. |
 | Open the live site, in one site | Click the site's name. |
+| Preview a site | Click ▶. Click it again while it runs for its address, **Show Log**, and **Stop**. |
 | Open a post's live page | Click the post, then click **View on site**. |
 | Jump to a year's posts, in one site | Click the year. |
 | Hide a site's posts | Right-click the site's name, on its card or in the header, and choose **Hide Posts**. |
@@ -98,8 +115,9 @@ The panel remembers its side and width, and its text grows with the system's tex
 | To | Do this |
 | --- | --- |
 | See the original of a cleaned-up copy | Click the preview. |
-| Step through Markdown styles | Click the **Markdown** chip while it's on. |
-| Step through Unindent's modes | Click the **Unindent** chip. |
+| Open a link in a copy's preview | Click the link. |
+| Pick a Markdown style, or another format | Click the **Markdown** chip while it's on, and choose from its menu. **Off** turns the format off. |
+| Step through **Unindent**, **Unindent ↳**, and **Flush** | Click the **Unindent** chip while it's on. A click after the last turns it off. |
 | Copy a saved reference again | Choose **Saved** in the filter bar, then click it. |
 | Empty the list in view | Click the ⋮, and choose **Squash Clipboard Copies**. |
 
@@ -109,8 +127,10 @@ The panel remembers its side and width, and its text grows with the system's tex
 | --- | --- |
 | Find a setting | Press <kbd>⌘F</kbd> in Settings and type its name, or a word for it, such as "shortcut" or "dock". Click a match to open its pane. |
 | Add folders | Drop them from the Finder onto **Settings › Folders**. |
-| Edit an ignore | Double-click it in **Settings › Folders**, change it, and press <kbd>Return</kbd>. |
-| Open a folder's `.spacecommand.toml` | Click it in **Settings › Folders**. |
+| See a folder's projects and ignored paths | Click the folder in **Settings › Folders**. ‹ goes back. |
+| Edit an ignore | Double-click it on the folder's page, change it, and press <kbd>Return</kbd>. |
+| Open a folder's `.spacecommand.toml` | Right-click the folder in **Settings › Folders**, and choose **Open .spacecommand.toml**. |
+| Stop watching a folder | Right-click it in **Settings › Folders**, and choose **Stop Watching…**. |
 | Copy the app's version | Click the version in About. |
 | Close About | Press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click outside it. |
 
@@ -124,7 +144,7 @@ About links to the Website, Help, the Changelog, and Privacy. After you follow a
 - **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, promotion, or squashed copy while the panel has the keyboard.
 - **Learn the keys from the menu.** The right-click menu shows each action's key, so <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>0</kbd> to <kbd>4</kbd>, <kbd>F</kbd>, and <kbd>S</kbd> come with use. See [Key commands](keys.md).
 - **Set a keyboard shortcut.** **Settings › General › Panel › Show or hide the panel** puts the panel a keystroke away.
-- **Squash at the end of the day.** **Squash Done** clears finished tasks from the list without touching your files. On Today, the ⋮'s **Squash in Today** clears old clipboard copies as well.
+- **Squash at the end of the day.** **Squash Done**, on a heading's right-click menu or as **Squash Done in** the list's name in the ⋮, clears finished tasks from the list without touching your files. On Today, the ⋮'s **Squash in Today** clears old clipboard copies and the draft line as well.
 
 ## Links to an item
 
