@@ -109,3 +109,4 @@ The native Settings window, About, adding folders, onboarding and updates. Part 
     - Stop Watching… at the page's foot has no group heading, unlike every other group.
     - The search entry "Ignored in" is renamed "Ignored".
     - The welcome's Review in Settings… still lands on the list, not the one folder's page.
+  - **Questions 127–128 answered (the user, 2026-11-12), both as built.** (127) Stop Watching… at the foot of a folder's page stays bare, with no group heading. (128) The welcome's Review in Settings… keeps opening the list of watched folders, even with one folder added.
