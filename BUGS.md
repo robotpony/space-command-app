@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- **While Preview starts, Site info's Live and Preview rows run together, reading as one "Live Preview" label** (0.167.2, the user, 2026-11-13). T number from the coder.
 
 
 ## Fixed
