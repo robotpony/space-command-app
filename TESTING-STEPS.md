@@ -951,15 +951,16 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ### T242. Preview opens the site behind the panel, in front, or not at all
 
-Since 0.168.0. Needs `hugo`. Run `/reset-tests`, then `/debug`, and pick test on Posts. Have your browser open behind the panel.
+Since 0.168.0 (a post's Preview under "Don't open it" since 0.168.1). Needs `hugo`. Run `/reset-tests`, then `/debug`, and pick test on Posts. Have your browser open behind the panel.
 
-1. Open Settings › Sites. Under Preview, "When Preview starts" reads "Open the site in the background", with "Started from a post, its page opens in front." under it.
+1. Open Settings › Sites. Under Preview, "When Preview starts" reads "Open the site in the background", with "Preview on a post always opens its page in front." under it.
 2. Type "background" in Settings search: When Preview starts is found.
 3. On Posts, click `preview-site`'s ▶. Once it's up, the site loads in your browser, but the browser stays behind and the panel keeps the screen.
 4. Stop it. Open the post "A post with a slug" and click its ▶. Once it's up, the browser comes forward on `/blog/posts/renamed/`. Stop it.
 5. Set When Preview starts to "Open the site in front". Start `preview-site`: the browser comes forward on the site. Stop it.
-6. Set it to "Don't open it". Start `preview-site`, then the post's ▶ after stopping it: nothing opens either time. Stop it, and set it back to "Open the site in the background".
-7. If you had turned off the old "Open the site in your browser when Preview starts" before 0.168.0, the choice reads "Don't open it" the first time you open Settings › Sites.
+6. Set it to "Don't open it". Start `preview-site`: it comes up and nothing opens. Stop it.
+7. Still on "Don't open it", open "A post with a slug" and click its ▶: once it's up, the browser comes forward on `/blog/posts/renamed/`. Stop it, and set the choice back to "Open the site in the background".
+8. If you had turned off the old "Open the site in your browser when Preview starts" before 0.168.0, the choice reads "Don't open it" the first time you open Settings › Sites.
 
 ### T241. Site info's Preview row is its own line while Preview starts
 

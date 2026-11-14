@@ -94,7 +94,7 @@ final class Preferences {
     /// Settings › Sites › When Preview starts: once the server is up, the
     /// site opens in the browser behind the panel (the default), in front,
     /// or not at all (docs/design/posts.md, question 208). A post's Preview
-    /// opens its page in front unless it's `.never`.
+    /// always opens its page in front, whatever this says.
     enum PreviewOpening: String, CaseIterable {
         case background, front, never
 

@@ -454,14 +454,16 @@ final class PostsController {
     /// ▶: starts the site's server, then, once it's up, opens the site in
     /// the browser as Settings › Sites › When Preview starts says: behind
     /// the panel, in front, or not at all (113, 208). A post's page
-    /// (`pagePath`), which was asked for, opens in front unless it says
-    /// not at all. Where the deck can ask (`asks`), a site with a preview
-    /// config of its own asks once whether to use it first.
+    /// (`pagePath`) was asked for, so it always opens, in front, whatever
+    /// the setting (the user, question 208). Where the deck can ask
+    /// (`asks`), a site with a preview config of its own asks once whether
+    /// to use it first.
     func startPreview(_ site: HugoSite, asks: Bool = false, pagePath: String = "") {
+        let post = !pagePath.isEmpty
         let opening = Preferences.shared.previewOpening
-        let open: ((URL) -> Void)? = opening == .never ? nil : { server in
+        let open: ((URL) -> Void)? = opening == .never && !post ? nil : { server in
             let config = NSWorkspace.OpenConfiguration()
-            config.activates = opening == .front || !pagePath.isEmpty
+            config.activates = post || opening == .front
             NSWorkspace.shared.open(HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: pagePath),
                                     configuration: config)
         }

@@ -1727,7 +1727,7 @@ private struct HugoSitesSettings: View {
                     ForEach(Preferences.PreviewOpening.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("When Preview starts")
-                    Text("Started from a post, its page opens in front.").font(SettingsType.note)
+                    Text("Preview on a post always opens its page in front.").font(SettingsType.note)
                 }
             }
             Section(settings: "Sites inside projects",

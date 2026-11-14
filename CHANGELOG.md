@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.168.1 — 2026-11-13
+
+### Changed
+
+- Preview on a post always opens its page in front, even when When Preview starts is Don't open it. The setting covers only ▶ on a site.
+
 ## 0.168.0 — 2026-11-13
 
 ### Added
