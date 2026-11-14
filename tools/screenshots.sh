@@ -96,7 +96,7 @@ else
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running --floating"
     "new-post       380x520 --tab posts --scope crumb-notes.blog --show-posts --new-post --floating"
     "post-detail    380x560 --tab posts --show-posts --post-detail What_a_starter_actually_is --floating"
-    "preview-details 380x900 --tab posts --scope crumb-notes.blog --show-posts --preview-state failed --unfold --floating"
+    "preview-details 380x980 --tab posts --scope crumb-notes.blog --show-posts --preview-state failed --unfold --floating"
     "preview-drop   380x560 --tab posts --scope crumb-notes.blog --show-posts --preview-state running --unfold --floating"
     "preview-broken 380x560 --tab posts --scope crumb-notes.blog --show-posts --preview-state broken --unfold --floating"
     "preview-tasks  380x440 --tab tasks --scope crumb-notes.blog --open-project-card --show-posts --preview-state running --floating"

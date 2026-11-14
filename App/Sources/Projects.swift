@@ -561,13 +561,10 @@ private struct ProjectInfoView: View {
         let url = URL(filePath: folder)
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
             row("Folder") {
-                Button((folder as NSString).abbreviatingWithTildeInPath) {
+                // The path is the control, as Site info's are (question 207).
+                PathLink(title: (folder as NSString).abbreviatingWithTildeInPath, help: "Show in Finder") {
                     NSWorkspace.shared.activateFileViewerSelecting([url])
                 }
-                .buttonStyle(.plain)
-                .font(Typeface.code(byMeta: true))
-                .foregroundStyle(Palette.text)
-                .help("Show in Finder")
             }
             if let earlier = info?.project.earlierNames, !earlier.isEmpty {
                 row("Earlier names", context: "Tags and copies with these names still find it, as they do with its folder's name.") {
