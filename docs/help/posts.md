@@ -389,7 +389,7 @@ A site's page starts with a card naming its system (**Hugo**, **Jekyll**, **Hexo
 
 On Eleventy and on a blog, **New posts** reads "Beside the newest post". A blog's page ends with **Stop Treating as Blog**, under **Posts**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
 
-![Settings › Sites. Its card reads "Show your sites' posts on the Posts tab, and preview them as they'll look. Learn more…". Posts, "Which sites list their posts on the Posts tab.", holds Show posts for sites, with "Off, show each site from the Posts tab." Preview, "Seeing a post as it will look, served by the site's own tools.", holds Open the site in your browser when Preview starts. Sites inside projects, "A docs/ site or blog inside a project, as a project of its own.", holds Treat sites inside a project as projects, with Never treat as sites folded under it, reading 6 folders. Site settings lists five sites, each with its kind under its name and a › at its end: crumb-notes.blog (Hugo), sourdough-book/companion (Astro), sourdough-book/site (Jekyll), starter-timer/blog (Hexo), and starter-timer/docs (Eleventy).](shot:settings-sites "Settings › Sites, with a row for each site.")
+![Settings › Sites. Its card reads "Show your sites' posts on the Posts tab, and preview them as they'll look. Learn more…". Posts, "Which sites list their posts on the Posts tab.", holds Show posts for sites, with "Off, show each site from the Posts tab." Preview, "Seeing a post as it will look, served by the site's own tools.", holds When Preview starts, set to Open the site in the background, with "Preview on a post always opens its page in front." under it. Sites inside projects, "A docs/ site or blog inside a project, as a project of its own.", holds Treat sites inside a project as projects, with Never treat as sites folded under it, reading 6 folders. Site settings lists five sites, each with its kind under its name and a › at its end: crumb-notes.blog (Hugo), sourdough-book/companion (Astro), sourdough-book/site (Jekyll), starter-timer/blog (Hexo), and starter-timer/docs (Eleventy).](shot:settings-sites "Settings › Sites, with a row for each site.")
 
 ![crumb-notes.blog's page in Settings › Sites, with ‹ › before its name. Its card reads Hugo · ~/projects/crumb-notes.blog. Under New posts, New posts is set to Match each section with "Single files everywhere" under it, Images is blank, showing /images/<slug>, with "Where Save to Post puts images. Blank: /images/<slug>/." under it, and Draft note reads working_on. Under Preview, with "The command ▶ runs in the site's folder." above it, Command is blank, showing hugo server -D -F --renderToMemory. Under Posts, Recent reads 3 posts.](shot:settings-site "A site's own page.")
 
@@ -447,12 +447,20 @@ Preview runs the site's own server, so you can read a post as it will look, draf
 **▶**, at the right of each site's header, left of **+**, starts it. The button always shows what a click does next:
 
 1. Click **▶**. It becomes a Sage **⏹** that fades quickly while the server starts. Click it now to cancel.
-2. Once the server is up, the site opens in your browser, and the fade slows. Started from a post's detail, the post's page opens instead.
+2. Once the server is up, the site opens in your browser, in the background, so the panel keeps the screen. The fade slows. Started from a post's detail, the post's page opens instead, in front.
 3. Click **⏹** to stop the server. It goes back to **▶**.
 
 With the system's Reduce Motion on, ⏹ holds still. Point at the button for what it does, such as **Stop Preview**.
 
-To keep your browser from opening at each start, turn off **Open the site in your browser when Preview starts** in **Settings › Sites › Preview**. It's on by default.
+**When Preview starts**, in **Settings › Sites › Preview**, sets what your browser does once a site's server is up, started from **▶**:
+
+| Choice | Does |
+| --- | --- |
+| **Open the site in the background** | Your browser loads the site without coming forward (the default) |
+| **Open the site in front** | Your browser comes forward with the site |
+| **Don't open it** | Nothing opens. Open the site from the right-click menu's **Open Site**, or the address in [Site info](#site-info). |
+
+Preview on a post always opens its page in front, whatever the choice.
 
 Right-click **▶** or **⏹**, wherever it shows, for:
 
@@ -465,7 +473,7 @@ Right-click **▶** or **⏹**, wherever it shows, for:
 
 Space Command gives each server a port nothing else is using, so it may not be 1313, and a matching address, so the pages' links stay on the copy running on your Mac.
 
-To preview one post, click the post, then click **▶** beside its title, or right-click the post and choose **Preview**. **Preview** starts the server if it isn't running, then opens the post, even with the browser setting off.
+To preview one post, click the post, then click **▶** beside its title, or right-click the post and choose **Preview**. **Preview** starts the server if it isn't running, then opens the post in front, whatever **When Preview starts** says.
 
 Servers stop when you quit Space Command, when you choose **Hide Posts** on the site, and when the site's folder is gone. A server you started yourself, in Terminal, isn't seen, so ▶ starts one of its own.
 
