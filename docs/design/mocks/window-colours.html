@@ -1,0 +1,182 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window colours</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The user, 2026-11-13: "the main window and about and settings menu --> different colour
+  schemes, notably backgrounds and panel colourings. let's justify colour usage between the
+  two. most noticeable in dark mode."
+  Measured from the help shots (settings-sites-dark/light.png) and App/Sources:
+  - Panel and About: Palette.base / surface / text (warm), About.swift .background(Palette.base).
+  - Settings: Form(.grouped) on the system's windowBackgroundColor, so neutral greys
+    (#1e1e1e pane, #242424 sidebar, #252525 groups in dark; #fff, #f8f8f8, #f7f7f7 in light),
+    yet with the app's stripe across the top, coloured icon tiles and Sage selection.
+  The rule behind it: settings.md:5, "It doesn't use the charcoal palette: it's system UI."
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; margin:20px 0 24px; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.ctl-lbl { font-size:11px; color:var(--ink-dim); margin-right:6px; }
+h2 { margin:34px 0 6px; font-size:17px; }
+.lede { color:var(--ink-dim); max-width:760px; margin:0 0 18px; font-size:13.5px; line-height:1.5; }
+.row { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+.row figure { margin:0; display:grid; gap:10px; min-width:0; }
+.row figcaption { font-size:12px; color:var(--ink-dim); max-width:520px; line-height:1.45; }
+.row figcaption b { color:var(--ink); }
+.rec { display:inline-block; font-size:10.5px; font-weight:700; color:var(--d-sage); border:1px solid currentColor; border-radius:5px; padding:0 5px; margin-left:4px; }
+
+/* System greys, as measured */
+[data-look="dark"]  { --sys-pane:#1e1e1e; --sys-side:#242424; --sys-group:#252525; --sys-text:rgba(255,255,255,.88); --sys-dim:rgba(255,255,255,.55); --sys-sep:rgba(255,255,255,.08); --sys-ctl:#3a3a3a; }
+[data-look="light"] { --sys-pane:#ffffff; --sys-side:#f8f8f8; --sys-group:#f4f4f4; --sys-text:rgba(0,0,0,.86); --sys-dim:rgba(0,0,0,.5); --sys-sep:rgba(0,0,0,.08); --sys-ctl:#e2e2e2; }
+
+.win { border-radius:12px; overflow:hidden; border:1px solid var(--edge); box-shadow:var(--shadow); font-size:12.5px; position:relative; }
+.stripe { height:6px; display:flex; }
+.stripe i { flex:1; } .stripe i.long { flex:14; }
+.lights { position:absolute; top:13px; left:10px; display:flex; gap:6px; }
+.lights i { width:10px; height:10px; border-radius:50%; background:#ff5f57; } .lights i+i { background:#28c840; }
+
+/* Panel */
+.pnl { width:250px; background:var(--base); color:var(--text); padding:30px 10px 12px; display:grid; gap:8px; }
+.pnl .title { font-weight:700; font-size:14px; padding-left:44px; margin-top:-22px; }
+.pnl .card { background:var(--surface); border:1px solid var(--edge); border-radius:10px; padding:9px 10px; display:grid; gap:5px; }
+.pnl .card.raised { background:var(--raised); border-color:var(--raised-edge); }
+.pnl .r { display:flex; gap:7px; align-items:center; }
+.pnl .r .bx { width:10px; height:10px; border:1.5px solid var(--faint); border-radius:3px; flex:none; }
+.pnl .meta { color:var(--dim); font-size:11px; }
+.pnl .leaf { color:var(--leaf); font-weight:600; font-size:11px; }
+
+/* About */
+.abt { width:250px; background:var(--base); color:var(--text); padding:22px 16px 14px; display:grid; gap:7px; justify-items:center; text-align:center; }
+.abt .mark { width:38px; height:38px; border-radius:10px; background:var(--surface); border:1px solid var(--edge); display:grid; place-items:center; font-weight:800; color:var(--sage); }
+.abt .ver { color:var(--dim); font-size:11px; }
+.abt .box { width:100%; background:var(--surface); border:1px solid var(--edge); border-radius:9px; padding:8px; font-family:var(--mono); font-size:10.5px; text-align:left; }
+.abt .links { color:var(--sage); font-size:11px; display:flex; gap:10px; }
+.abt .foot { color:var(--faint); font-size:10px; }
+
+/* Settings */
+.set { width:470px; display:grid; grid-template-columns:140px 1fr; min-height:300px; }
+.set .side { padding:30px 8px 10px; display:grid; gap:2px; align-content:start; }
+.set .item { display:flex; gap:7px; align-items:center; padding:4px 6px; border-radius:6px; }
+.set .tile { width:16px; height:16px; border-radius:4px; flex:none; }
+.set .item.on { color:#fff; }
+.set .pane { padding:14px 14px; display:grid; gap:8px; align-content:start; }
+.set .h { font-weight:700; font-size:14px; }
+.set .sec { font-weight:600; margin-top:6px; }
+.set .sub { font-size:11px; }
+.set .grp { border-radius:9px; display:grid; }
+.set .grp > div { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; gap:10px; }
+.set .grp > div + div { border-top:1px solid var(--sep); }
+.set .sw { width:30px; height:17px; border-radius:9px; position:relative; flex:none; }
+.set .sw::after { content:""; position:absolute; top:2px; right:2px; width:13px; height:13px; border-radius:50%; background:#fff; }
+.set .sw.off::after { right:auto; left:2px; }
+.set .pick { font-size:11px; border-radius:5px; padding:2px 7px; }
+
+/* Settings as it is: system greys */
+.set.sys { --sep:var(--sys-sep); color:var(--sys-text); }
+.set.sys .side { background:var(--sys-side); border-right:1px solid var(--sys-sep); }
+.set.sys .pane { background:var(--sys-pane); }
+.set.sys .grp { background:var(--sys-group); }
+.set.sys .sub, .set.sys .dimt { color:var(--sys-dim); }
+.set.sys .sw { background:var(--sage); } .set.sys .sw.off { background:var(--sys-ctl); }
+.set.sys .pick { background:var(--sys-ctl); }
+.set.sys .item.on { background:var(--sage); }
+
+/* A: the app's surfaces */
+.set.app { --sep:var(--edge); color:var(--text); }
+.set.app .side { background:var(--base); border-right:1px solid var(--edge); }
+.set.app .pane { background:var(--base); }
+.set.app .grp { background:var(--surface); border:1px solid var(--edge); }
+.set.app .sub, .set.app .dimt { color:var(--dim); }
+.set.app .sw { background:var(--sage); } .set.app .sw.off { background:var(--overlay); }
+.set.app .pick { background:var(--overlay); }
+.set.app .item.on { background:var(--sage); }
+
+/* B: fully system: no stripe, monochrome tiles */
+.set.plain .tile { filter:grayscale(1); opacity:.7; }
+
+table.roles { border-collapse:collapse; font-size:12.5px; margin-top:8px; }
+table.roles th, table.roles td { border-bottom:1px solid var(--rule); padding:6px 14px 6px 0; text-align:left; vertical-align:top; }
+table.roles th { font-size:11px; color:var(--ink-dim); font-weight:600; }
+.chip { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:5px; border:1px solid var(--rule); }
+</style>
+
+<div class="wrap">
+<h1>Window colours</h1>
+<p class="lede">The panel and About use the app's warm palette. Settings uses the system's neutral greys, but it still has the app's stripe, coloured tiles and Sage selection. Side by side in dark mode, the two windows look like different apps. Its rule (settings.md, "it's system UI") predates the stripe and tiles, which Settings gained in 0.97.0 and 0.112.3.</p>
+
+<div class="bar-top">
+  <span><span class="ctl-lbl">Look</span><span class="seg" id="look"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></span></span>
+</div>
+
+<h2>Today</h2>
+<p class="lede">The panel's Base is #292520 and its cards are #322d27, both warm. Settings' pane is #1e1e1e and its groups #252525, both neutral and darker. That's why the gap shows most in dark mode: the eye reads the brown against the grey as a mistake. In light mode the gap is smaller, cream (#f6f1ea) against white.</p>
+<div class="row" id="today"></div>
+
+<h2>Options for Settings</h2>
+<p class="lede">The controls (switches, pickers, the sidebar's list, text fields) stay the system's in each option, tinted Sage as they are now. Only the surfaces and text colours change.</p>
+<div class="row" id="opts"></div>
+
+<h2>Roles, one table for every window</h2>
+<p class="lede">With A, every window draws from the same tokens. Accents keep their meanings everywhere: Sage for selection and links, Amber and Terracotta for warnings and errors.</p>
+<table class="roles" id="roles"></table>
+</div>
+
+<script>
+let look = 'dark';
+const stripe = () => `<div class="stripe"><i style="background:#85c54c"></i><i style="background:#f5ae2e"></i><i style="background:#d0633d"></i><i style="background:#ff645a"></i><i class="long" style="background:#1398b9"></i><i style="background:#ff645a"></i><i style="background:#d0633d"></i><i style="background:#f5ae2e"></i><i style="background:#85c54c"></i></div>`;
+const tiles = ['#a8927c','#d0633d','#1398b9','#85c54c','#1398b9','#85c54c','#1398b9','#f5ae2e'];
+const names = ['General','Appearance','Folders','Open In','Integrations','Tasks','Sites','Clipboard'];
+const panel = () => `<div class="win" data-look="${look}">${stripe()}<div class="lights"><i></i><i></i></div><div class="pnl">
+  <div class="title">Tasks</div>
+  <div class="card raised"><span class="leaf">Focus</span><div class="r"><span class="bx"></span>Ship Preview's setting</div></div>
+  <div class="card"><div class="r"><span class="bx"></span>Site info rows</div><div class="r"><span class="bx"></span>Help pass, 0.168</div><span class="meta">PLAN.md · Phase 25</span></div>
+  <div class="card"><div class="r"><span class="bx"></span>Window colours</div><span class="meta">TODO.md</span></div></div></div>`;
+const about = () => `<div class="win" data-look="${look}">${stripe()}<div class="abt">
+  <div class="mark">␣⌘</div><b>Space Command</b><span class="ver">Version 0.168.1</span>
+  <div class="box">Your projects already live in plain text.</div>
+  <div class="links"><span>Help</span><span>Changelog</span><span>Privacy</span></div>
+  <span class="foot">© 2026 Bruce Alderson · Built in Canada 🇨🇦</span></div></div>`;
+const settings = (cls, withStripe = true) => `<div class="win" data-look="${look}">${withStripe ? stripe() : ''}<div class="lights" style="${withStripe ? '' : 'top:8px'}"><i></i><i></i></div><div class="set ${cls}">
+  <div class="side">${names.map((n, i) => `<div class="item${n === 'Sites' ? ' on' : ''}"><span class="tile" style="background:${tiles[i]}"></span>${n}</div>`).join('')}</div>
+  <div class="pane"><span class="h">Sites</span>
+    <span class="sec">Posts</span><span class="sub">Which sites list their posts on the Posts tab.</span>
+    <div class="grp"><div><span>Show posts for sites</span><span class="sw"></span></div></div>
+    <span class="sec">Preview</span>
+    <div class="grp"><div><span>When Preview starts</span><span class="pick">In the background ▾</span></div><div><span class="dimt">Never treat as sites</span><span class="dimt">6 folders</span></div></div>
+  </div></div></div>`;
+function paint() {
+  document.getElementById('today').innerHTML =
+    `<figure><figcaption><b>Panel.</b> Base, Surface cards, Raised for the focus.</figcaption>${panel()}</figure>` +
+    `<figure><figcaption><b>About.</b> Base, Surface for the box. Matches the panel.</figcaption>${about()}</figure>` +
+    `<figure><figcaption><b>Settings.</b> System greys, darker and cooler than Base, under the app's stripe and tiles.</figcaption>${settings('sys')}</figure>`;
+  document.getElementById('opts').innerHTML =
+    `<figure><figcaption><b>A. The app's surfaces.</b><span class="rec">Recommended</span> Base for the window and sidebar, Surface groups with an Edge hairline, Text and Dim for its words. Settings matches the panel and About, and the stripe and tiles no longer look out of place. The controls stay native, so it still works like a Mac settings window.</figcaption>${settings('app')}</figure>` +
+    `<figure><figcaption><b>B. All system.</b> Keep the greys, but drop the stripe and grey out the tiles, so Settings looks like System Settings. This follows the old rule, but Settings then shares nothing with About, its sibling window.</figcaption>${settings('sys plain', false)}</figure>`;
+  const d = look === 'dark';
+  const sw = c => `<span class="chip" style="background:${c}"></span>`;
+  const rows = [
+    ['Window background', 'Base', 'Base', 'System pane', 'Base'],
+    ['Sidebar', '·', '·', 'System sidebar', 'Base, with an Edge line'],
+    ['Cards, groups', 'Surface', 'Surface', 'System group', 'Surface + Edge'],
+    ['The one highlighted card', 'Raised (focus)', '·', '·', '·'],
+    ['Text, secondary text', 'Text, Dim, Faint', 'Text, Dim, Faint', 'System label colours', 'Text, Dim, Faint'],
+    ['Off switch, picker fill', '·', '·', 'System control', 'Overlay'],
+    ['Selection, links, on switch', 'Sage', 'Sage', 'Sage', 'Sage'],
+  ];
+  const hex = {Base: d ? '#292520' : '#f6f1ea', Surface: d ? '#322d27' : '#fffdf9', Raised: d ? '#3d362e' : '#fff7ea', Overlay: d ? '#3c3731' : '#ebe3d8', Sage: d ? '#1398b9' : '#0d7895',
+    'System pane': d ? '#1e1e1e' : '#ffffff', 'System sidebar': d ? '#242424' : '#f8f8f8', 'System group': d ? '#252525' : '#f4f4f4'};
+  const cell = t => { const k = Object.keys(hex).find(k => t.startsWith(k)); return (k ? sw(hex[k]) : '') + t; };
+  document.getElementById('roles').innerHTML = `<tr><th>Role</th><th>Panel</th><th>About</th><th>Settings today</th><th>Settings, A</th></tr>` +
+    rows.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('');
+}
+const el = document.getElementById('look');
+el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); look = b.dataset.v; document.documentElement.dataset.theme = look; paint(); });
+document.documentElement.dataset.theme = look;
+paint();
+</script>
