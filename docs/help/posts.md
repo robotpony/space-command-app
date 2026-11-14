@@ -477,16 +477,16 @@ Servers stop when you quit Space Command, when you choose **Hide Posts** on the 
 | --- | --- |
 | Stopped | An outlined dot and "Not running". Point at it for the command ▶ runs. |
 | Starting | A fading dot and "Starting…" |
-| Running | A dot and the server's address, such as "localhost:1313". Click it to open the site. Point at it for the full address, the command, and when it started, with "Own command" for a site with its own. The address keeps `baseURL`'s path. |
+| Running | A dot and the server's address on your Mac, with its port, such as 1313. Click it to open the site. Point at it for the full address, the command, and when it started, with "Own command" for a site with its own. The address keeps `baseURL`'s path. |
 | Couldn't start | The cause in Terracotta, then its details (see [When it doesn't start](#when-it-doesnt-start)) |
 
-![crumb-notes.blog on Posts with its preview server running. The header's ▶ is now a Sage ⏹, as is the one on the project's line above. In Site info, under Live, the Preview row has a Sage dot and localhost:1313, with a log icon at its right.](shot:preview-drop "A running preview, in Site info.")
+![crumb-notes.blog on Posts with its preview server running. The header's ▶ is now a Sage ⏹, as is the one on the project's line above. In Site info, under Live, the Preview row has a Sage dot and the server's local address on port 1313, with a log icon at its right.](shot:preview-drop "A running preview, in Site info.")
 
 To change the command, click the **⚙** on the **Site info** line (see [The command](#the-command)).
 
 ### A change that doesn't build
 
-![crumb-notes.blog's Site info with its preview server running after a change that didn't build. The header's ⏹ has an Amber dot. Under the Preview row's localhost:1313, an Amber line reads "The last change didn't build: layouts/index.html, line 45. Still serving the build before it."](shot:preview-broken "A change that didn't build.")
+![crumb-notes.blog's Site info with its preview server running after a change that didn't build. The header's ⏹ has an Amber dot. Under the Preview row's local address on port 1313, an Amber line reads "The last change didn't build: layouts/index.html, line 45. Still serving the build before it."](shot:preview-broken "A change that didn't build.")
 
 On a Hugo site, if a change you make breaks the build while the server is running, an Amber dot shows on **⏹**. The server keeps showing the last build that worked. The Preview row names the error under the address, with its place, such as "layouts/index.html, line 45".
 
