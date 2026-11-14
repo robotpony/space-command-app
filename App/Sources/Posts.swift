@@ -1457,19 +1457,23 @@ private struct SiteDetails: View {
                     .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
                     .rotationEffect(.degrees(open ? 0 : -90))
                     .frame(width: 12, height: 12)
-                Text(Self.summary(site))
+                Text("Site info")
                     .font(Typeface.prose())
-                    .foregroundStyle(Palette.dim)
-                    .monospacedDigit()
+                    .foregroundStyle(Palette.text)
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
+            .frame(minHeight: 24)
             .contentShape(.rect)
             .onHover { hovering = $0 }
             .onTapGesture { withAnimation(Motion.open) { open.toggle() } }
             .accessibilityElement(children: .combine)
             .accessibilityHint(open ? "Folds the site's details" : "Shows the site's details")
             .accessibilityAddTraits(.isButton)
+            // Settings › Sites › the site, at the line's right (198).
+            .overlay(alignment: .trailing) {
+                IconButton(symbol: "gearshape", help: "Site Settings") { state.showSiteSettings(site.ref) }
+            }
             if open {
                 rows
                     .padding(.leading, 20)
@@ -1490,51 +1494,36 @@ private struct SiteDetails: View {
         }
     }
 
-    /// Where it's published (or its folder's name), its drafts, and the
-    /// years its posts span.
-    static func summary(_ site: HugoSite) -> String {
-        let drafts = site.drafts.count
-        let years = site.published.compactMap(\.date).map { Calendar.current.component(.year, from: $0) }
-        let span = years.min().map { first in
-            let last = years.max() ?? first
-            return first == last ? "\(first)" : "\(first)–\(last)"
-        }
-        return [site.baseURL?.host() ?? site.name,
-                drafts > 0 ? "\(drafts) \(drafts == 1 ? "draft" : "drafts")" : nil,
-                span].compactMap(\.self).joined(separator: " · ")
-    }
-
     private var rows: some View {
-        let folder = posts.library.folder(of: site.ref)
+        let folder = URL(filePath: posts.library.folder(of: site.ref))
         return Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
+            // Paths and addresses are the controls (200, 202).
             row("Folder") {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(WelcomeView.abbreviated(URL(filePath: folder)))
-                        .font(Typeface.code(byMeta: true))
-                        .foregroundStyle(Palette.faint)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                    LinkButton(title: "Show in Finder", help: "Show \(site.name) in Finder") {
-                        NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: folder)])
-                    }
+                PathLink(title: WelcomeView.abbreviated(folder), help: "Show in Finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([folder])
                 }
             }
             if let config = site.configFile {
                 row("Config") {
-                    LinkButton(title: config, help: "Open \(config)", mono: true) {
-                        posts.opener.open(URL(filePath: folder).appending(path: config),
-                                          root: posts.library.url(of: site.ref.root))
+                    PathLink(title: config, help: "Open \(config)") {
+                        posts.opener.open(folder.appending(path: config), root: posts.library.url(of: site.ref.root))
                     }
                 }
             }
-            row("Content") {
-                Text(site.contentDir + "/")
-                    .font(Typeface.code(byMeta: true))
-                    .foregroundStyle(Palette.text)
+            // Only when it isn't the system's own (201).
+            if let content = Self.ownContent(site) {
+                row("Content") {
+                    PathLink(title: content + "/", help: "Show in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([folder.appending(path: content)])
+                    }
+                }
             }
             if let url = site.baseURL {
                 row("Live") {
-                    LinkButton(title: url.absoluteString, help: "Open \(url.absoluteString)") { NSWorkspace.shared.open(url) }
+                    HStack(spacing: 6) {
+                        Circle().fill(Palette.oak).frame(width: 7, height: 7)
+                        PathLink(title: Self.host(url), help: "Open \(url.absoluteString)", mono: false) { NSWorkspace.shared.open(url) }
+                    }
                 }
             }
             if site.system.builds {
@@ -1548,15 +1537,28 @@ private struct SiteDetails: View {
                 }
                 .id(Self.previewRowID)
             }
-            GridRow {
-                Color.clear.frame(width: 1, height: 1)
-                LinkButton(title: "Site settings…", help: "Open \(site.name)'s settings in Settings › Sites") {
-                    state.showSiteSettings(site.ref)
-                }
-                .padding(.top, 2)
-            }
         }
         .font(Typeface.prose())
+    }
+
+    /// The content folder, when it isn't the system's default: Hugo's
+    /// `content`, Hexo's `source`; the others have none of their own.
+    static func ownContent(_ site: HugoSite) -> String? {
+        let own = site.contentDir.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let standard = switch site.system {
+        case .hugo: "content"
+        case .hexo: "source"
+        default: ""
+        }
+        return own.isEmpty || own == standard ? nil : own
+    }
+
+    /// An address as Live and Preview show it: its host, and its port when
+    /// it has one ("127.0.0.1:1315"), with any path past `/`.
+    static func host(_ url: URL) -> String {
+        let host = (url.host() ?? url.absoluteString) + (url.port.map { ":\($0)" } ?? "")
+        let path = url.path(percentEncoded: false)
+        return path.isEmpty || path == "/" ? host : host + path.replacing(/\/$/, with: "")
     }
 
     private func row(_ label: String, @ViewBuilder value: () -> some View) -> some View {
@@ -1989,11 +1991,11 @@ private struct PlayButton: View {
 }
 
 /// The site card's Preview row (docs/design/posts.md, Preview as start and
-/// stop): stopped, an outlined dot, "Not running" and the command (193);
-/// starting, "Starting…", the command and Show Log; running, a Sage dot,
-/// the address as a link, an Amber line while a later edit's build is
-/// broken, the command, when it started, and Show Log (194); failed, the
-/// cause in Terracotta, its details, then Copy · Add as Task · Show Log.
+/// stop; Site info, line by line, 203): one line, the dot, the address (or
+/// "Not running", or "Starting…"), and Show Log as an icon at its right.
+/// The command, "Own command" and the start time are the address's tooltip.
+/// A broken rebuild adds its Amber line under it; a failed start, the cause
+/// in Terracotta, its details, then Copy · Add as Task.
 private struct PreviewRow: View {
     let site: HugoSite
     let posts: PostsController
@@ -2006,31 +2008,29 @@ private struct PreviewRow: View {
             case nil:
                 line {
                     Circle().strokeBorder(Palette.faint, lineWidth: 1.5).frame(width: 7, height: 7)
-                    Text("Not running").foregroundStyle(Palette.faint)
+                    Text("Not running")
+                        .foregroundStyle(Palette.faint)
+                        .help("Runs " + posts.previewCommand(for: site))
                 }
-                command(posts.previewCommand(for: site), started: nil)
             case .starting?:
                 line {
                     FadingSymbol(name: "circle.fill", size: 7, colour: Palette.sage, period: 1)
                         .frame(width: 7, height: 7)
-                    Text("Starting…").foregroundStyle(Palette.text)
+                    Text("Starting…")
+                        .foregroundStyle(Palette.text)
+                        .help(tooltip(nil))
                 }
-                command(posts.previewRun(of: site)?.command ?? posts.previewCommand(for: site), started: nil)
-                links { logLink }
             case .running(let server)?:
                 let address = HugoServer.pageURL(server: server, baseURL: site.baseURL)
                 line {
                     Circle().fill(Palette.sage).frame(width: 7, height: 7)
-                    LinkButton(title: address.absoluteString, help: "Open \(address.absoluteString)") {
+                    PathLink(title: SiteDetails.host(address), help: tooltip(address), mono: false) {
                         NSWorkspace.shared.open(address)
                     }
                 }
                 if let broken = posts.previewRebuildError(of: site) {
                     BrokenBuild(errors: broken, folder: posts.previewFolder(of: site))
                 }
-                let run = posts.previewRun(of: site)
-                command(run?.command ?? posts.previewCommand(for: site), started: run?.started)
-                links { logLink }
             case .failed(let report)?, .missing(let report)?:
                 line {
                     Circle().fill(Palette.terracotta).frame(width: 7, height: 7)
@@ -2044,50 +2044,41 @@ private struct PreviewRow: View {
                                      posts.open(RootPath(root: site.ref.root, path: path), line: page.line)
                                  }, startsFull: TaggedText.unfolds, inCard: true)
                     .padding(.top, 2)
-                links {
+                HStack(spacing: 14) {
                     LinkButton(title: copied ? "Copied" : "Copy", help: "Copy a report with the site, command, Hugo version and errors") {
                         copy(report)
                     }
                     LinkButton(title: "Add as Task", help: "Open a new task with this line. Nothing is written until you add it.") {
                         withAnimation(Motion.open) { posts.errorTask = (site.ref, report.plainLine) }
                     }
-                    logLink
                 }
+                .padding(.top, 2)
             }
         }
         .font(Typeface.prose())
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The dot, then its words, on one line.
+    /// The dot, then its words, then Show Log at the right.
     private func line(@ViewBuilder _ content: () -> some View) -> some View {
-        HStack(alignment: .center, spacing: 6) { content() }
-    }
-
-    /// The command as run (or as it would run), then "Own command" when the
-    /// site has its own, and when it started.
-    @ViewBuilder private func command(_ text: String, started: Date?) -> some View {
-        Text(text)
-            .font(Typeface.code(byMeta: true))
-            .foregroundStyle(Palette.faint)
-            .textSelection(.enabled)
-            .fixedSize(horizontal: false, vertical: true)
-        if let started {
-            let at = "started at " + started.formatted(date: .omitted, time: .shortened)
-            Text(Preferences.shared.previewCommands[site.ref] != nil ? "Own command · " + at : "S" + at.dropFirst())
-                .font(Typeface.meta())
-                .foregroundStyle(Palette.faint)
-                .monospacedDigit()
+        HStack(alignment: .center, spacing: 6) {
+            content()
+            Spacer(minLength: 0)
+            IconButton(symbol: "doc.text", help: "Show Log", action: showLog)
         }
     }
 
-    /// The row's links, leading, 14 pt apart, as the card's others are.
-    private func links(@ViewBuilder _ content: () -> some View) -> some View {
-        HStack(spacing: 14) { content() }.padding(.top, 2)
-    }
-
-    private var logLink: some View {
-        LinkButton(title: "Show Log", help: "Open the site's log in Console", action: showLog)
+    /// The address's tooltip: what a click opens, the command as run, then
+    /// "Own command" when the site has its own, and when it started.
+    private func tooltip(_ address: URL?) -> String {
+        let run = posts.previewRun(of: site)
+        var lines = address.map { ["Open \($0.absoluteString)", ""] } ?? []
+        lines.append(run?.command ?? posts.previewCommand(for: site))
+        if let started = run?.started {
+            let at = "started at " + started.formatted(date: .omitted, time: .shortened)
+            lines.append(Preferences.shared.previewCommands[site.ref] != nil ? "Own command · " + at : "S" + at.dropFirst())
+        }
+        return lines.joined(separator: "\n")
     }
 
     private func showLog() {

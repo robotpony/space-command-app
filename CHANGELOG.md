@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.167.1 — 2026-11-13
+
+### Changed
+
+- A site's card on Posts opens with "Site info", as a project's card does with "Project info". The ⚙ at its right opens the site's settings, in place of Site settings… at the card's foot.
+- In Site info, the folder's path shows it in Finder and the config's path opens it, with no separate Show in Finder link. Content shows only when the site keeps its posts somewhere other than usual.
+- Live and Preview show just the address, each with a dot, and a click opens it. Preview fits on one line, with Show Log as an icon at its right. Hover the address for the command and when it started.
+- In a post's details and the focus's details, the File path shows the file in Finder, with no separate Show in Finder link.
+
 ## 0.167.0 — 2026-11-13
 
 ### Added

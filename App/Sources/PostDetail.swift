@@ -248,17 +248,9 @@ private struct PostSummaryCard: View {
                 }
             }
             row("File") {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(post.file.path)
-                        .font(Typeface.code(byMeta: true))
-                        .foregroundStyle(Palette.faint)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                    if let url = posts.url(of: post.file) {
-                        LinkButton(title: "Show in Finder", help: "Show \(PostDetail.fileName(post.file)) in Finder") {
-                            NSWorkspace.shared.activateFileViewerSelecting([url])
-                        }
-                    }
+                // The path is the control (question 204).
+                PathLink(title: post.file.path, help: "Show in Finder") {
+                    if let url = posts.url(of: post.file) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                 }
             }
         }
@@ -274,6 +266,57 @@ private struct PostSummaryCard: View {
             value()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+/// A path or address that's its own control (docs/design/posts.md, Site
+/// info, line by line, 200): in Text, a faint underline under the pointer,
+/// and a tooltip naming what a click does. In mono unless it's an address.
+struct PathLink: View {
+    let title: String
+    let help: String
+    var mono = true
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(mono ? Typeface.code(byMeta: true) : Typeface.prose())
+                .foregroundStyle(Palette.text)
+                .underline(hovering, color: Palette.faint)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(help)
+        .accessibilityLabel("\(title). \(help.components(separatedBy: "\n").first ?? help)")
+    }
+}
+
+/// A small icon that does one thing, at the affordance floor: 13 pt in Dim,
+/// a 24 pt hit area, and its name as tooltip and label (Show Log, Site Settings).
+struct IconButton: View {
+    let symbol: String
+    let help: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 13))
+                .foregroundStyle(hovering ? Palette.text : Palette.dim)
+                .frame(width: 24, height: 24)
+                .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -6)
+        .onHover { hovering = $0 }
+        .help(help)
+        .accessibilityLabel(help)
     }
 }
 

@@ -951,23 +951,23 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ### T232. Preview starts and stops, with its details in the site card
 
-Since 0.167.0 (was one ▶ with a drop, 0.164.0). Needs `hugo`. Run `/reset-tests`, then `/debug`, and pick test on Posts.
+Since 0.167.0, its row since 0.167.1 (was one ▶ with a drop, 0.164.0). Needs `hugo`. Run `/reset-tests`, then `/debug`, and pick test on Posts.
 
 1. `preview-site`'s header has a Dim ▶ at its right; its tooltip is Start Preview.
 2. Click it: ▶ becomes ⏹ in Sage, fading about once a second, and nothing else in the header moves.
 3. Once it's up, the site opens in your browser at its `/blog/` address, and ⏹ fades slowly, about every 3 seconds, with no echo. Its tooltip is Stop Preview.
-4. Pick `preview-site` in the title and click the site's details line (▸) under its name: after Live there's a Preview row with a Sage dot, the server's address as a link, the command it ran (with `--port`), and "Started at" with the time, then Show Log.
-5. Click the address: the site opens again.
+4. Pick `preview-site` in the title and click Site info under its name: Folder and Config are plain paths, then Live and Preview, each a dot and an address, with a Show Log icon at Preview's right. The ⚙ at Site info's right opens `preview-site`'s page in Settings › Sites.
+5. Hover Preview's address: its tooltip has the full address, the command it ran (with `--port`), and "Started at" with the time. Click it: the site opens again. Click the Show Log icon: Console opens the site's log.
 6. In `preview-site/layouts/home.html`, delete the closing `}}` of `{{ .Site.Title }}` and save. Within a second or two, an Amber dot shows on ⏹.
 7. The Preview row shows, in Amber under the address, "The last change didn't build: layouts/home.html, line 1. Still serving the build before it."
 8. Put the `}}` back and save: the Amber dot and the Amber line go by themselves.
-9. Click ⏹: the server stops at once, with no confirmation, ▶ is Dim again, and the row reads "Not running" with the command.
+9. Click ⏹: the server stops at once, with no confirmation, ▶ is Dim again, and the row reads "Not running", with the command in its tooltip.
 10. Click ▶, and click ⏹ again while it's still fading quickly: the start is cancelled and ▶ is Dim.
 11. Right-click ▶: Start Preview, a separator, Show Server Details, and Show Log. Start it, then right-click ⏹: Stop Preview, Open Site, a separator, Show Server Details, and Show Log. Try Open Site.
 12. Open the post "A post with a slug", then click its ▶: once it's up, the browser opens `/blog/posts/renamed/`.
 13. On the post's detail, right-click ⏹ › Show Server Details: Posts switches to `preview-site` with its details open and the Preview row lit for a moment. Click ‹: you're back on the post's detail. Stop the server.
 14. On Tasks › All tasks, `preview-site`'s group has the same button. Start it, then right-click › Show Server Details: Posts opens on `preview-site`, the row lit. Click ‹: you're back on All tasks. Stop it there.
-15. Back on Posts with All picked, click `preview-broken`'s ▶: it fails, turns ▶ in Terracotta, and Posts switches to `preview-broken` with its details open by themselves. The Preview row has the cause in Terracotta, how it ended, each error and its place, Full error, and Posts Help, then Copy, Add as Task, and Show Log, leading.
+15. Back on Posts with All picked, click `preview-broken`'s ▶: it fails, turns ▶ in Terracotta, and Posts switches to `preview-broken` with its details open by themselves. The Preview row has the cause in Terracotta with the Show Log icon at its right, how it ended, each error and its place, Full error, and Posts Help, then Copy and Add as Task, leading.
 16. Click Add as Task: the new-task card opens under the header, with the cause as its text. Cancel.
 17. Click the Terracotta ▶: it fails again, and this time nothing switches or opens by itself.
 18. Settings › Sites: turn off "Open the site in your browser when Preview starts". Start `preview-site` again: it comes up and nothing opens. Stop it, and turn the setting back on.

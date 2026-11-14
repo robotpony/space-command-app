@@ -294,17 +294,11 @@ struct FocusDetail: View {
                     .foregroundStyle(Palette.text)
             }
             row("File") {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(isProject ? (folder.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? item.file.path)
-                         : "\(FocusSource.path(item)):\(item.item.lineNumber)")
-                        .font(Typeface.code(byMeta: true))
-                        .foregroundStyle(Palette.faint)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
+                // The path is the control (question 204).
+                PathLink(title: isProject ? (folder.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? item.file.path)
+                         : "\(FocusSource.path(item)):\(item.item.lineNumber)", help: "Show in Finder") {
                     if let url = isProject ? folder.map({ URL(filePath: $0) }) : tasks.url(of: item.file) {
-                        LinkButton(title: "Show in Finder", help: "Show \(url.lastPathComponent) in Finder") {
-                            NSWorkspace.shared.activateFileViewerSelecting([url])
-                        }
+                        NSWorkspace.shared.activateFileViewerSelecting([url])
                     }
                 }
             }
