@@ -1,0 +1,174 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site info</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The user, 2026-11-13, from a screenshot of b❤2c's site card on 0.167.0: justify each
+  metadata line and link against the app's standards. Goal: consistent, less redundant,
+  clearer. Line-by-line audit below the panels. Questions 198–203.
+  Standards it leans on (App/Sources): Project info's Folder row is the path itself as the
+  control (Projects.swift, ProjectInfoView), the project card's fold reads "Project info",
+  → opens a file (Sections.swift, OpenArrow), the site name's right-click already has
+  Open, Open With, Show in Finder and Open <host> (Posts.swift, SiteName).
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; margin:20px 0 24px; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.ctl-lbl { font-size:11px; color:var(--ink-dim); margin-right:6px; }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:16px; flex-basis:100%; }
+.board { flex-wrap:wrap; }
+.board figure { max-width:400px; flex:1 1 360px; }
+.board figcaption { min-height:38px; }
+.board figcaption b { color:var(--ink); }
+.sc { position:relative; min-height:420px; }
+
+.pp { width:24px; height:24px; border-radius:6px; display:grid; place-items:center; padding:0; color:var(--dim); }
+.pp svg { width:12px; height:12px; }
+.pp[data-st="running"] { color:var(--sage); }
+.pp[data-st="running"] svg { width:10px; height:10px; animation:breathe 3s ease-in-out infinite; }
+.pp[data-st="failed"] { color:var(--terracotta); }
+@keyframes breathe { 0%,100% { opacity:1; } 50% { opacity:.55; } }
+.site { background:var(--surface); border-radius:14px; padding:12px 12px 10px; display:grid; gap:6px; }
+.site-h { display:flex; align-items:center; gap:4px; }
+.site-h .name { font-weight:700; font-size:16px; margin-right:auto; }
+.plus { width:24px; height:24px; display:grid; place-items:center; color:var(--dim); font-size:18px; line-height:1; padding:0; }
+.meta-line { display:flex; align-items:center; gap:8px; color:var(--dim); font-size:13px; cursor:pointer; min-height:24px; }
+.meta-line .chev { width:12px; text-align:center; font-size:11px; transition:transform .12s; }
+.meta-line[aria-expanded="true"] .chev { transform:rotate(90deg); }
+.meta-line .grow { margin-right:auto; }
+.kv { display:grid; grid-template-columns:62px minmax(0,1fr); gap:6px 10px; padding:2px 0 2px 20px; font-size:12px; align-items:baseline; }
+.kv dt { color:var(--faint); font-size:11px; }
+.kv dd { margin:0; min-width:0; color:var(--text); display:grid; gap:2px; }
+.kv code { font-family:var(--mono); font-size:11px; overflow-wrap:anywhere; }
+.kv .faint { color:var(--faint); }
+.kv a, .lnk { color:var(--sage); cursor:pointer; }
+.kv .obj { color:var(--text); cursor:pointer; }
+.kv .obj:hover { text-decoration:underline; text-decoration-color:var(--faint); text-underline-offset:3px; }
+.kv .line { display:flex; align-items:center; gap:6px; min-width:0; }
+.kv .line .grow { margin-right:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--sage); flex:none; }
+.dot.off { background:none; border:1.5px solid var(--faint); box-sizing:border-box; }
+.dot.bad { background:var(--terracotta); }
+.dot.live { background:var(--oak); }
+.ico { width:24px; height:24px; margin:-6px 0; display:grid; place-items:center; color:var(--dim); border-radius:6px; flex:none; padding:0; }
+.ico:hover { background:var(--overlay); color:var(--text); }
+.ico svg { width:13px; height:13px; }
+.kv .bad { color:var(--terracotta); }
+.kv .hint { padding:6px 8px; border-radius:8px; background:var(--overlay); display:grid; gap:3px; color:var(--text); }
+.kv pre { margin:0; padding:6px 8px; border-radius:8px; background:var(--overlay); font-family:var(--mono); font-size:10.5px; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--dim); }
+.kv .acts { display:flex; justify-content:flex-start; gap:4px 14px; margin-top:0; font-size:12px; font-weight:500; }
+.kv .acts button { padding:0; color:var(--sage); }
+.kv .gone { text-decoration:line-through; text-decoration-color:var(--terracotta); opacity:.55; }
+.sec { font-size:12px; font-weight:600; color:var(--dim); margin-top:6px; }
+.mini { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:5px 4px; font-size:13px; }
+.mini i { width:13px; height:13px; margin-top:2px; border-radius:50%; border:1.5px solid var(--sage); box-sizing:border-box; }
+.mini small { display:block; font-size:11px; color:var(--faint); }
+.years { display:flex; gap:10px; font-family:var(--mono); font-size:12px; color:var(--dim); padding:0 4px; }
+.tip { position:absolute; z-index:5; left:110px; top:262px; max-width:250px; padding:6px 8px; border-radius:6px; background:var(--raised); border:1px solid var(--raised-edge); box-shadow:var(--raised-shadow); font-size:11px; color:var(--text); }
+.tip code { font-family:var(--mono); font-size:10.5px; overflow-wrap:anywhere; }
+
+.audit { max-width:1100px; margin-top:32px; font-size:12.5px; color:var(--ink-dim); border-collapse:collapse; }
+.audit th, .audit td { text-align:left; vertical-align:top; padding:7px 10px; border-top:1px solid var(--rule); }
+.audit th { color:var(--ink); font-weight:600; font-size:12px; }
+.audit td:first-child { color:var(--ink); font-weight:600; white-space:nowrap; }
+.audit code { font-size:11.5px; }
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); margin-top:28px; }
+.notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Site info</h1>
+    <p class="lede">Round 1 (the user, 2026-11-13): every line of the site card's details, checked against how the rest of the app shows the same thing. Proposed: the fold reads "Site info" as Project info does, the path and addresses are the controls, both addresses read alike, the command and start time move to a tooltip, and Show Log and Settings become icons. Hover the Preview address on the right for its tooltip.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <span><span class="ctl-lbl">Preview</span><span class="seg" id="st"><button aria-pressed="false" data-v="stopped">Stopped</button><button aria-pressed="true" data-v="running">Running</button><button aria-pressed="false" data-v="failed">Couldn’t start</button></span></span>
+    <span class="log" id="log" aria-live="polite"></span>
+  </div>
+  <div class="board" id="board"></div>
+
+  <table class="audit">
+    <tr><th>Line</th><th>Today (0.167.0)</th><th>Elsewhere in the app</th><th>Proposed</th></tr>
+    <tr><td>Fold line</td><td>“bruce-loves-to-cook.ca · 27 drafts · 2021–2026”. The host repeats Live; 27 drafts repeats the Drafts list and the filter bar; the years repeat the year row above the card. It doesn’t say what it opens.</td><td>The project card’s fold reads “Project info” (Projects.swift).</td><td>“Site info”, with Settings as a ⚙ icon at its right (198). On All sites, where the card is a summary, the drafts count stays (199).</td></tr>
+    <tr><td>Folder</td><td>The path in Faint, then a “Show in Finder” link under it: two lines for one thing.</td><td>Project info: the path itself, in Text, is the button, with “Show in Finder” as its tooltip. The site name’s right-click already has Show in Finder.</td><td>The path is the control, as in Project info; the link goes (200).</td></tr>
+    <tr><td>Config</td><td>The file’s path, a Sage link that opens it in your editor.</td><td>Files open from their path or a →.</td><td>Keep, in Text like Folder, so every path reads the same: a path you click (200).</td></tr>
+    <tr><td>Content</td><td>“content/”, plain text, not a control. It’s Hugo’s default for almost every site.</td><td>Project info shows only what differs (“Detected”, “Earlier names” appear only when there are some).</td><td>Shown only when it isn’t the system’s default, then a path you click (201).</td></tr>
+    <tr><td>Live</td><td><code>https://bruce-loves-to-cook.ca/</code>, full URL in Sage.</td><td>In the site’s own scope, its name already opens the live site, and its right-click has Open bruce-loves-to-cook.ca.</td><td>Host only, “bruce-loves-to-cook.ca”, the full URL in its tooltip, with an Oak dot (published) so it pairs with Preview’s (202).</td></tr>
+    <tr><td>Preview</td><td>Dot, <code>http://127.0.0.1:1315/</code>, the command on two lines, “Started at 5:39 PM”, then “Show Log”: five lines.</td><td>The drop (0.164.0) folded the command behind ▸; post detail’s Preview row is one line.</td><td>One line: dot, “127.0.0.1:1315” (same format as Live), and a Log icon at the right. The command, “Own command” and the start time go in the address’s tooltip (203). A failed start keeps its full error block: that’s when the detail earns its space.</td></tr>
+    <tr><td>Site settings…</td><td>A link alone at the card’s foot.</td><td>Project info has no settings link; Settings… was a drop button in 0.164.0.</td><td>The ⚙ on the Site info line (198). It opens Settings › Sites › this site, where the Preview command is set too.</td></tr>
+  </table>
+
+  <section class="notes">
+    <h2>Calls in this mock</h2>
+    <ol>
+      <li><b>Icons meet the affordance floor:</b> 13 px glyphs in Dim, 24×24 hit areas, a tooltip and accessibility label each (“Show Log”, “Site Settings”).</li>
+      <li><b>Every path and address is the control,</b> in Text, underlined faintly on hover, tooltip naming what a click does. Sage is left for actions (Copy, Add as Task in the error block).</li>
+      <li><b>Nothing is lost:</b> the command and start time are in the tooltip, Show in Finder is in the site name’s right-click and the Folder path’s click, Settings is the ⚙.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+let st = 'running', look = 'light', tip = false;
+const STOP = '<svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/></svg>';
+const PLAY = '<svg viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>';
+const LOGI = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="2" y="1.5" width="10" height="11" rx="1.8"/><path d="M4.6 5h4.8M4.6 7.4h4.8M4.6 9.8h2.8"/></svg>';
+const GEAR = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="7" cy="7" r="2"/><path d="M7 1.2v1.6M7 11.2v1.6M1.2 7h1.6M11.2 7h1.6M2.9 2.9l1.1 1.1M10 10l1.1 1.1M2.9 11.1 4 10M10 4l1.1-1.1" stroke-linecap="round"/></svg>';
+const CMD = 'hugo server -D -F --renderToMemory --port 1315 --baseURL http://127.0.0.1:1315/';
+const btn = () => `<button class="pp" data-st="${st}">${st === 'running' ? STOP : PLAY}</button>`;
+const head = () => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">b❤2c <small>▾</small></span></div><div class="years"><span>2026</span><span>2025</span><span>2024</span><span>2023</span><span>2021</span></div>`;
+const foot = () => `<div class="sec">Live drafts</div><div class="mini"><i></i><span>Menu for winter<small>Draft · Nov 9th</small></span></div>`;
+const err = () => `<span class="line"><i class="dot bad"></i><span class="bad grow">Theme “fugu” isn’t checked out</span><button class="ico" title="Show Log" data-note="Show Log opens the site’s log in Console.">${LOGI}</button></span>
+  <span class="faint">2 errors · hugo exited with status 1 · 5:39 PM</span>
+  <span class="hint"><span><code>themes/fugu</code> is empty. It’s a git submodule, and this fetches it:</span><code>git submodule update --init</code></span>
+  <pre>ERROR error building site: render: failed to render pages: … partial "method/is.html" not found</pre>
+  <span class="acts"><button data-note="Copy takes the report.">Copy</button><button data-note="Add as Task opens the edit card.">Add as Task</button></span>`;
+
+function today() {
+  const prev = st === 'stopped' ? `<span class="line"><i class="dot off"></i><span class="faint">Not running</span></span><code class="faint">hugo server -D -F --renderToMemory</code>`
+    : st === 'failed' ? err().replace(/<button class="ico"[^]*?<\/button>/, '') + '<span class="acts"><button>Show Log</button></span>'
+    : `<span class="line"><i class="dot"></i><a>http://127.0.0.1:1315/</a></span><code class="faint">${CMD}</code><span class="faint">Started at 5:39 PM</span><span class="acts"><button>Show Log</button></span>`;
+  return `<div class="sc" data-look="${look}">${head()}<div class="site"><div class="site-h"><span class="name">b❤2c</span>${btn()}<button class="plus">+</button></div>
+    <div class="meta-line" aria-expanded="true"><span class="chev">▸</span>bruce-loves-to-cook.ca · 27 drafts · 2021–2026</div>
+    <dl class="kv"><dt>Folder</dt><dd><code class="faint">~/writing/not-a-chef</code><a>Show in Finder</a></dd>
+    <dt>Config</dt><dd><a><code>config/_default/hugo.toml</code></a></dd><dt>Content</dt><dd><code>content/</code></dd>
+    <dt>Live</dt><dd><a>https://bruce-loves-to-cook.ca/</a></dd><dt>Preview</dt><dd>${prev}</dd><dt></dt><dd><a>Site settings…</a></dd></dl>${foot()}</div></div>`;
+}
+function proposed() {
+  const prev = st === 'stopped'
+    ? `<span class="line"><i class="dot off"></i><span class="faint grow" data-tip>Not running</span><button class="ico" title="Show Log (last run)" data-note="Show Log opens the last run’s log.">${LOGI}</button></span>`
+    : st === 'failed' ? err()
+    : `<span class="line"><i class="dot"></i><code class="obj grow" data-tip data-note="A click opens http://127.0.0.1:1315/ in your browser.">127.0.0.1:1315</code><button class="ico" title="Show Log" data-note="Show Log opens the site’s log in Console.">${LOGI}</button></span>`;
+  return `<div class="sc" data-look="${look}">${head()}<div class="site"><div class="site-h"><span class="name">b❤2c</span>${btn()}<button class="plus">+</button></div>
+    <div class="meta-line" aria-expanded="true"><span class="chev">▸</span><span class="grow">Site info</span><button class="ico" title="Site Settings" data-note="⚙ opens Settings › Sites › b❤2c: its Preview command, posts, and sites settings.">${GEAR}</button></div>
+    <dl class="kv"><dt>Folder</dt><dd><code class="obj" title="Show in Finder" data-note="A click shows the folder in Finder, as Project info’s path does.">~/writing/not-a-chef</code></dd>
+    <dt>Config</dt><dd><code class="obj" title="Open config/_default/hugo.toml" data-note="A click opens the config in your editor.">config/_default/hugo.toml</code></dd>
+    <dt>Live</dt><dd><span class="line"><i class="dot live"></i><code class="obj" title="Open https://bruce-loves-to-cook.ca/" data-note="A click opens https://bruce-loves-to-cook.ca/.">bruce-loves-to-cook.ca</code></span></dd>
+    <dt>Preview</dt><dd>${prev}</dd></dl>${foot()}</div>
+    ${tip ? `<div class="tip">${st === 'running' ? `Open http://127.0.0.1:1315/<br><br><code>${CMD}</code><br>Own command · started at 5:39 PM` : `Runs <code>hugo server -D -F --renderToMemory</code>`}</div>` : ''}</div>`;
+}
+function paint() {
+  document.getElementById('board').innerHTML =
+    `<figure><figcaption><b>Today (0.167.0).</b> Nine lines of details, two of them links to the same kind of thing.</figcaption>${today()}</figure>` +
+    `<figure><figcaption><b>Proposed.</b> Five lines. Click a path or icon to see what it does.</figcaption>${proposed()}</figure>`;
+}
+const board = document.getElementById('board');
+board.addEventListener('mouseover', e => { const t = !!e.target.closest('[data-tip]'); if (t !== tip) { tip = t; paint(); } });
+board.addEventListener('click', e => { const n = e.target.closest('[data-note]'); if (n) document.getElementById('log').textContent = n.dataset.note; });
+function seg(id, set) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); set(b.dataset.v); paint(); });
+}
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+seg('st', v => { st = v; });
+document.documentElement.dataset.theme = look;
+paint();
+</script>
