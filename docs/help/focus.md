@@ -90,7 +90,9 @@ To pick a focus:
 
 ### When you finish the focus
 
-Tick off the focus, or finish a section or file you made the focus by ticking its last task or running its last test, and the card offers what's next, without picking it for you. It suggests another `#focus` in the same project, then the next focus in another project, then the next open task in the same file.
+Tick off the focus, or finish a section you made the focus by ticking its last task or running its last test, and the card offers what's next, without picking it for you. It suggests another `#focus` in the same project, then the next focus in another project, then the next open task in the same file.
+
+A file you made the focus doesn't offer: once its last task is ticked, the card moves straight to your next focus, or back to "What is your focus today?" if you have none. A test file that ends with failed tests still offers to focus them.
 
 ![The card after the focus is ticked off. It offers "Time the folds for a 75 percent dough", the next #focus in the project, with Not Now and Make It the Focus. The progress line under it reads 1 / 7.](shot:focus-offer "After the focus, the card offers the next one.")
 

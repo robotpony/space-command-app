@@ -105,7 +105,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 | Publish or unpublish a post | Right-click it. |
 | Copy a post's title and link | Right-click it, and choose **Copy**. |
 | Open the live site, in one site | Click the site's name. |
-| Preview a site | Click ▶. Click it again while it runs for its address, **Show Log**, and **Stop**. |
+| Preview a site | Click ▶. Click ⏹ to stop it. Right-click either for **Show Server Details**, with its address, and **Show Log**. |
 | Open a post's live page | Click the post, then click **View on site**. |
 | Jump to a year's posts, in one site | Click the year. |
 | Hide a site's posts | Right-click the site's name, on its card or in the header, and choose **Hide Posts**. |

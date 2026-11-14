@@ -349,7 +349,8 @@ With one site picked, the card's header is the site's own control row.
 | Hide the site's posts | Right-click the site's name, and choose **Hide Posts**. |
 | See the site's details | Click the line under the site's name. |
 | Change the site's settings | Open its details, then click **Site settings…**. |
-| Start the site's preview server, or see it and stop it | Click **▶** (see [Preview](#preview)). A blog has none. |
+| Start the site's preview server, or stop it | Click **▶** to start it, and **⏹** to stop it (see [Preview](#preview)). A blog has none. |
+| See the preview server's address and command | Open its details: they end with a **Preview** row (see [The Preview row](#the-preview-row)). |
 | Start a new post | Click **+**, always at the header's right (see [New post](#new-post)). |
 
 Right-clicking the site's name, on its card or in the panel's header, opens the same menu: **Open in** your editor, **Open With**, **Show in Finder**, and **Open** the live site by its host, such as **Open example.com**, then **Hide Posts**. A blog's menu ends with **Stop Treating as Blog**.
@@ -364,10 +365,11 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | **Config** | The site's config file. Click it to open it. Not on a Markdown blog. |
 | **Content** | The content folder |
 | **Live** | The live site's address, from `baseURL` or the system's own setting (see [Finding the site](#finding-the-site)). Click it to open it. Not on a Markdown blog. |
+| **Preview** | The preview server: "Not running" with its command, or its address, command, and **Show Log** while it runs (see [The Preview row](#the-preview-row)). Not on a Markdown blog. |
 
 **Site settings…**, at the end, opens the site's own page in **Settings › Sites**, where **‹**, before its name, goes back to the list. Click the line again to fold the details away.
 
-![The crumb-notes.blog site with its details open, under its focus card. Under the site's header, the line "crumb-notes.example · 1 draft · 2026" has folded out Folder, with Show in Finder, Config (hugo.toml), Content (content/), and Live (https://crumb-notes.example/), then Site settings…. Drafts follow.](shot:site-details "A site's details, folded out.")
+![The crumb-notes.blog site with its details open, under its focus card. Under the site's header, the line "crumb-notes.example · 1 draft · 2026" has folded out Folder, with Show in Finder, Config (hugo.toml), Content (content/), Live (https://crumb-notes.example/), and Preview, with an outlined dot, Not running, and the command hugo server -D -F --renderToMemory, then Site settings…. Drafts follow.](shot:site-details "A site's details, folded out.")
 
 ### Site settings
 
@@ -440,31 +442,26 @@ On Jekyll, Hexo, Eleventy, and Astro, the card is the same, without the section 
 
 Preview runs the site's own server, so you can read a post as it will look, drafts included, before you publish it. On a Hugo site, it's `hugo server`, which renders in memory, so nothing is written to the site's `public/` folder. Jekyll, Hexo, Eleventy, and Astro run their own servers (see [On other sites](#on-other-sites)).
 
-![crumb-notes.blog on Posts with its preview server running. Under the focus card, the project's line, "Active 3 days ago", ends in a Sage ▶ beside its activity bars, and the site's header has the same Sage ▶ beside +. Nothing else in the header changes.](shot:preview "A running preview: ▶ turns Sage.")
+![crumb-notes.blog on Posts with its preview server running. Under the focus card, the project's line, "Active 3 days ago", ends in a Sage ⏹ beside its activity bars, and the site's header has the same Sage ⏹ beside +. Nothing else in the header changes.](shot:preview "A running preview: ▶ becomes ⏹.")
 
-![A running preview's drop, folded out. Beside a Sage dot, the link Preview server. Under it, the site's address on port 1313, the command hugo server -D -F --renderToMemory --port 1313, and Started at 1:25 PM. At the right, Settings…, Show Log, and Stop.](shot:preview-drop "A running preview's drop, folded out.")
+**▶**, at the right of each site's header, left of **+**, starts it. The button always shows what a click does next:
 
-**▶**, at the right of each site's header, left of **+**, runs it:
+1. Click **▶**. It becomes a Sage **⏹** that fades quickly while the server starts. Click it now to cancel.
+2. Once the server is up, the site opens in your browser, and the fade slows. Started from a post's detail, the post's page opens instead.
+3. Click **⏹** to stop the server. It goes back to **▶**.
 
-1. Click **▶**. It turns Sage, and a pulse in its shape repeats quickly while the server starts. The header doesn't change otherwise.
-2. Once the server is up, the site opens in your browser, and the pulse slows. Started from a post's detail, the post's page opens instead.
-3. Click **▶** again to open its drop. **Preview server**, beside a pulsing dot, opens the site again.
-
-With the system's Reduce Motion on, ▶ and the dot hold still.
+With the system's Reduce Motion on, ⏹ holds still. Point at the button for what it does, such as **Stop Preview**.
 
 To keep your browser from opening at each start, turn off **Open the site in your browser when Preview starts** in **Settings › Sites › Preview**. It's on by default.
 
-The drop has:
+Right-click **▶** or **⏹**, wherever it shows, for:
 
-| Part | Does |
+| Item | Does |
 | --- | --- |
-| **Preview server** | Opens the site. The address keeps `baseURL`'s path. |
-| **▸** | Folds out the address, which you can select and copy, the post's page when it was started from a post, the command, and when it started. A site with its own command reads "Own command". |
-| **Settings…** | Opens the site's page in **Settings › Sites**, where its Preview command is set (see [The command](#the-command)) |
+| **Start Preview** or **Stop Preview** | Starts or stops the server, as a click does |
+| **Open Site** | Opens the site again. Only while the server runs. |
+| **Show Server Details** | Opens the site's details on Posts, at its **Preview** row (see [The Preview row](#the-preview-row)). From another tab, it switches to Posts, and **‹** takes you back to where you were. |
 | **Show Log** | Opens the server's [log](#the-log) in Console |
-| **Stop** | Stops the server. **▶** goes back to Dim. |
-
-While the server starts, the drop reads "Starting preview server…", and **Stop** cancels.
 
 Space Command gives each server a port nothing else is using, so it may not be 1313, and a matching address, so the pages' links stay on the copy running on your Mac.
 
@@ -472,25 +469,42 @@ To preview one post, click the post, then click **▶** beside its title, or rig
 
 Servers stop when you quit Space Command, when you choose **Hide Posts** on the site, and when the site's folder is gone. A server you started yourself, in Terminal, isn't seen, so ▶ starts one of its own.
 
+### The Preview row
+
+The site's [details](#the-sites-details) end with a **Preview** row, which shows the server as it is:
+
+| The server | The row shows |
+| --- | --- |
+| Stopped | An outlined dot, "Not running", and the command ▶ runs |
+| Starting | "Starting…", the command, and **Show Log** |
+| Running | A Sage dot and the site's address, which opens the site, then the command, when it started, and **Show Log**. A site with its own command reads "Own command · started at 1:25 PM". The address keeps `baseURL`'s path. |
+| Couldn't start | The cause in Terracotta, then its details (see [When it doesn't start](#when-it-doesnt-start)) |
+
+![crumb-notes.blog's details on Posts with its preview server running. After Live, the Preview row has a Sage dot and the link http://localhost:1313/, then the command hugo server -D -F --renderToMemory --port 1313, "Started at 1:25 PM", and Show Log. The header's ⏹ is Sage.](shot:preview-drop "A running preview, in the site's details.")
+
+The command you can select and copy. To change it, open **Site settings…**, at the end of the details (see [The command](#the-command)).
+
 ### A change that doesn't build
 
-![A running preview's drop after a change that didn't build. Under the link Preview server, an Amber line reads "The last change didn't build: layouts/index.html, line 45. It's still serving the build before it.", with Show Log under it. At the right, Settings… and Stop.](shot:preview-broken "A change that didn't build.")
+![crumb-notes.blog's details with its preview server running after a change that didn't build. The header's ⏹ has an Amber dot. In the Preview row, under the address, an Amber line reads "The last change didn't build: layouts/index.html, line 45. Still serving the build before it.", then the command and Show Log.](shot:preview-broken "A change that didn't build.")
 
-On a Hugo site, if a change you make breaks the build while the server is running, an Amber dot shows on **▶**. The server keeps showing the last build that worked. The drop names the error under **Preview server**, with its place, such as "layouts/index.html, line 45", and **Show Log** under it.
+On a Hugo site, if a change you make breaks the build while the server is running, an Amber dot shows on **⏹**. The server keeps showing the last build that worked. The Preview row names the error under the address, with its place, such as "layouts/index.html, line 45".
 
 Fix the file and save it: once a change builds, the dot and the error go by themselves. Jekyll, Hexo, Eleventy, and Astro don't get the dot; their errors are in the log.
 
 ### On the other tabs
 
-The same **▶**, with its drop, shows on the other tabs for a site that's a project, and one server drives them all, so starting or stopping it shows everywhere at once:
+The same **▶** and **⏹**, with its right-click menu, shows on the other tabs for a site that's a project, and one server drives them all, so starting or stopping it shows everywhere at once:
 
 - In the focus's detail, as a **Preview** row, when the focus is in the site's project (see [The focus on its own](focus.md#the-focus-on-its-own)).
 - On the site's group on Today and All tasks, left of its **+**, whether the server is running or not, so a site's tasks can start its preview. The ▶ shows dimmed while it's stopped.
+
+The server's details are only on Posts: right-click the button and choose **Show Server Details** to go there.
 - In the site's [project card](projects.md#a-projects-card), on its folded line, at the right of the activity bars.
 
 Any site that can preview carries its ▶, even with no posts yet or with its posts hidden on Posts, since a site's tasks may be about its theme before there's any writing. A project with one site inside it, such as a repo's `docs/` site or a theme's `exampleSite`, carries that site's ▶ on its group and card. A project with several sites inside it carries none; each site's ▶ is on Posts. With **Treat sites inside a project as projects** on, a site inside a project is a project of its own, with its own group and ▶ (see [Microsites as projects](#microsites-as-projects)). A Markdown blog never has one.
 
-![The crumb-notes.blog project's card, opened on Tasks, with its preview server running. Its folded line reads "Active 3 days ago", with the activity bars, then a Sage ▶ at the right. Opened, it shows a folded Project info line.](shot:preview-tasks "Preview on a project's card.")
+![The crumb-notes.blog project's card, opened on Tasks, with its preview server running. Its folded line reads "Active 3 days ago", with the activity bars, then a Sage ⏹ at the right. Opened, it shows a folded Project info line.](shot:preview-tasks "Preview on a project's card.")
 
 ### The command
 
@@ -517,7 +531,7 @@ Either way, a `hugo server` command that doesn't set its own port gets a free on
 
 To change one site's command, fill in **Command**, under **Preview** on its page in **Settings › Sites** (see [Site settings](#site-settings)). Blank runs the system's own command.
 
-When the tool isn't found, **▶** turns Terracotta, and its drop says so. **▸** names how to install it:
+When the tool isn't found, **▶** turns Terracotta, and the site's [Preview row](#the-preview-row) says so, with how to install it:
 
 | Missing | Install it with |
 | --- | --- |
@@ -542,17 +556,25 @@ Each start, and each [new post](#new-post) made with `hugo`, adds to `~/Library/
 
 ### When it doesn't start
 
-A failed start turns **▶** Terracotta, with no pulse. The first time a site fails to start, its drop opens by itself; after that, click **▶** to open it. Its first line names the cause, such as "Theme “fugu” isn't checked out".
+A failed start turns **▶** Terracotta. The first time a site fails to start, Posts opens the site's details by itself, at the [Preview row](#the-preview-row); after that, right-click **▶** and choose **Show Server Details**. The row's first line names the cause, such as "Theme “fugu” isn't checked out". Under it are:
 
-| Part | Does |
+- A line with the number of errors and how the server ended, such as "2 errors · hugo exited with status 1".
+- A hint, when Space Command knows more than Hugo said (see below).
+- Each error, with its place, such as "layouts/index.html, line 45".
+- **Full error**, folded, with Hugo's original text.
+- A link that fits the trouble (below).
+
+Then, at the row's end:
+
+| Link | Does |
 | --- | --- |
-| **▸** | Folds out all of it: a hint, when Space Command knows more than Hugo said (see below); each error, with its place, such as "layouts/index.html, line 45"; **Full error**, folded, with Hugo's original text; and a link that fits (below) |
 | **Copy** | Takes a report with the site, command, Hugo version, and errors, ready to paste |
-| **Add as Task** | Opens a new task with the cause, in the site's project. Nothing is written until you add it. Not on the site groups of Today and All tasks |
+| **Add as Task** | Opens a new task with the cause, in the site's project. Nothing is written until you add it. |
 | **Show Log** | Opens the server's [log](#the-log) in Console |
-| **Try Again** | Starts the server again |
 
-**▸** ends with the link that fits the trouble:
+To try again, click **▶**.
+
+The link that fits the trouble:
 
 | The trouble | The link |
 | --- | --- |
@@ -560,7 +582,7 @@ A failed start turns **▶** Terracotta, with no pulse. The first time a site fa
 | The command or a flag is wrong | **Preview Settings…**, which opens the site's page in **Settings › Sites**, to fix its command |
 | The site itself has an error, such as a broken config or template | **Posts Help**, this page |
 
-![A failed start's drop, folded out. Its first line, in Terracotta, reads "Partial method/is.html not found". Under it, "2 errors · hugo exited with status 1", then a hint: "kind in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 7 pages use it:", with the seven pages. Then two errors, each with its place, Front matter and layouts/index.html, line 45, then Full error, open, then Posts Help. At the right, Copy, Add as Task, Show Log, and Try Again.](shot:preview-details "A failed start's drop, folded out.")
+![crumb-notes.blog's details after a failed start, with the header's ▶ in Terracotta. The Preview row's first line, in Terracotta, reads "Partial method/is.html not found". Under it, "2 errors · hugo exited with status 1", then a hint: "kind in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 7 pages use it:", with the seven pages. Then two errors, each with its place, Front matter and layouts/index.html, line 45, then Full error, open, then Posts Help, and Copy, Add as Task, and Show Log.](shot:preview-details "A failed start, in the site's details.")
 
 Hints name what Space Command found. It never changes the site or Hugo, and never runs a command for you.
 
@@ -569,13 +591,13 @@ Hints name what Space Command found. It never changes the site or Hugo, and neve
 | Hugo removed something | What went, in which version, and the version you have. For a front matter field, it lists the pages that use it, since Hugo doesn't say: five, then "and N more". Click a page to open it at that line. **Copy** has them all. |
 | A theme's folder is empty | Which theme. If it's a git submodule, it names the command that fetches it, `git submodule update --init`. |
 
-If your login shell can't run, or takes over ten seconds, the drop says Hugo wasn't found for that reason. **The search for Hugo**, in place of **Full error**, shows how it looked.
+If your login shell can't run, or takes over ten seconds, the Preview row says Hugo wasn't found for that reason. **The search for Hugo**, in place of **Full error**, shows how it looked.
 
-A start that works, from **Try Again** or **▶**, clears the error.
+A start that works clears the error.
 
 ### Installing hugo
 
-Preview needs Hugo. Until it's found, **▶** turns Terracotta, and its drop reads "Preview needs Hugo", with the command that installs it and **Copy**.
+Preview needs Hugo. Until it's found, **▶** turns Terracotta, and the site's Preview row reads "Preview needs Hugo", with the command that installs it and **Copy**.
 
 To install it with Homebrew:
 
