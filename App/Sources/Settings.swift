@@ -246,7 +246,7 @@ final class SettingsWindow {
             let creates = !FileManager.default.fileExists(atPath: Library.configURL(of: root.info.url).path)
             let host = NSHostingView(rootView: AddFormatSheet(root: root, paths: paths, creates: creates, glob: glob,
                                                               add: { _, _, _ in }, cancel: {})
-                .background(Color(nsColor: .windowBackgroundColor)).tint(Palette.sage))
+                .background(Palette.base).modifier(SettingsStyle()))
             host.frame.size = host.fittingSize
             host.layoutSubtreeIfNeeded()
             try? await Task.sleep(for: .milliseconds(300))
@@ -356,13 +356,13 @@ private struct GeneralSettings: View {
                 }
                 Toggle(isOn: $prefs.dockToEdges) {
                     Text("Dock to screen edges")
-                    Text("Drop the panel near an edge to dock it at full height.").font(SettingsType.note)
+                    Text("Drop the panel near an edge to dock it at full height.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 Picker(selection: $prefs.keepInFront) {
                     ForEach(KeepInFront.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("Keep panel in front")
-                    Text("Over other apps' windows.").font(SettingsType.note)
+                    Text("Over other apps' windows.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 Toggle(isOn: $prefs.reopenWhereLeft) {
                     Text("Reopen where you left it")
@@ -381,21 +381,21 @@ private struct GeneralSettings: View {
                         Text("Quiet")
                         InfoButton("Folds projects with no activity past Stale after into Quiet on Today's Projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a #p0 stays out.")
                     }
-                    Text("Folds inactive projects, and hides the extras.").font(SettingsType.note)
+                    Text("Folds inactive projects, and hides the extras.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 // Today's two lines under the focus card, which Quiet hides
                 // (question 145; on Tasks › Today before).
                 Toggle(isOn: $prefs.draftInToday) {
                     Text("Draft in progress")
-                    Text("Your last-changed draft, on Today.").font(SettingsType.note)
+                    Text("Your last-changed draft, on Today.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 Toggle(isOn: $prefs.latestCopyInToday) {
                     Text("Latest copy")
-                    Text("Your newest copy, on Today.").font(SettingsType.note)
+                    Text("Your newest copy, on Today.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 Toggle(isOn: $prefs.suggestProjects) {
                     Text("Suggest folders that look like projects")
-                    Text("Offered on Today. Nothing is added without your say.").font(SettingsType.note)
+                    Text("Offered on Today. Nothing is added without your say.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 Picker("Stale after", selection: $prefs.staleDays) {
                     ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }
@@ -461,13 +461,16 @@ private struct IntegrationsSettings: View {
         Form {
             PaneCard(tab: .integrations)
             Section {
-                // Read-only, the opener's own check; it never installs or
-                // writes to a vault.
-                IntegrationRow(title: "Space Command for Obsidian", status: pluginStatus,
-                               get: "Get Plugin…", pageName: "the Space Command for Obsidian page", page: ObsidianLink.pluginPage)
-                IntegrationRow(title: "Space Command for VS Code", status: VSCodeExtension.status(),
-                               get: "Get Extension…", pageName: "the Space Command for VS Code page", page: VSCodeExtension.page)
-                ClaudeCodeRow()
+                Group {
+                    // Read-only, the opener's own check; it never installs or
+                    // writes to a vault.
+                    IntegrationRow(title: "Space Command for Obsidian", status: pluginStatus,
+                                   get: "Get Plugin…", pageName: "the Space Command for Obsidian page", page: ObsidianLink.pluginPage)
+                    IntegrationRow(title: "Space Command for VS Code", status: VSCodeExtension.status(),
+                                   get: "Get Extension…", pageName: "the Space Command for VS Code page", page: VSCodeExtension.page)
+                    ClaudeCodeRow()
+                }
+                .modifier(SurfaceRows())
             } header: {
                 GroupHeading(title: "Plugins and extensions", explain: "Space Command in the other apps you use: Obsidian, VS Code, and Claude Code.")
             } footer: {
@@ -743,15 +746,15 @@ private struct AppearanceSettings: View {
                          ? "It's back in the menu bar: Hidden needs Show in Dock and app switcher, or a keyboard shortcut."
                          : prefs.hasOtherWayIn
                          ? "Colour draws the ␣ in Sage. Hidden leaves the Dock, ⌘-Tab or your keyboard shortcut to bring the panel."
-                         : "Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a keyboard shortcut.").font(SettingsType.note)
+                         : "Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a keyboard shortcut.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 Toggle(isOn: $prefs.menuBarDot) {
                     Text("Show a dot in the menu bar for #p0 tasks")
-                    Text("Also badges the Dock icon.").font(SettingsType.note)
+                    Text("Also badges the Dock icon.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 Toggle(isOn: $prefs.showInDock) {
                     Text("Show in Dock and app switcher")
-                    Text("Off, Space Command lives in the menu bar only.").font(SettingsType.note)
+                    Text("Off, Space Command lives in the menu bar only.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
             Section(settings: "Dates", explain: "How dates read in lists and cards.") {
@@ -800,7 +803,7 @@ private struct TasksSettings: View {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("Squash done tasks")
-                    Text("Search still finds them.").font(SettingsType.note)
+                    Text("Search still finds them.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
             Section(settings: "New tasks", explain: "Where a task you add from the panel is written.") {
@@ -812,7 +815,7 @@ private struct TasksSettings: View {
                         .frame(width: 180)
                 } label: {
                     Text("Add new tasks to")
-                    Text("In each project's top folder. You're asked before one is made.").font(SettingsType.note)
+                    Text("In each project's top folder. You're asked before one is made.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
             TaskFilesSections(library: library, folderInView: folderInView, openAt: openAt)
@@ -843,30 +846,36 @@ private struct TaskFilesSections: View {
 
     var body: some View {
         Section {
-            ForEach(WellKnownFile.allCases, id: \.self) { file in
-                Toggle(isOn: Binding(get: { !prefs.wellKnownOff.contains(file) },
-                                     set: { on in if on { prefs.wellKnownOff.remove(file) } else { prefs.wellKnownOff.insert(file) } })) {
-                    Text(file.names[0]).font(SettingsType.mono)
-                    Text(wellKnownNote(file)).font(SettingsType.note)
+            Group {
+                ForEach(WellKnownFile.allCases, id: \.self) { file in
+                    Toggle(isOn: Binding(get: { !prefs.wellKnownOff.contains(file) },
+                                         set: { on in if on { prefs.wellKnownOff.remove(file) } else { prefs.wellKnownOff.insert(file) } })) {
+                        Text(file.names[0]).font(SettingsType.mono)
+                        Text(wellKnownNote(file)).font(SettingsType.note).foregroundStyle(.secondary)
+                    }
+                    .accessibilityLabel("Read \(file.names[0]) as \(file.shape)")
                 }
-                .accessibilityLabel("Read \(file.names[0]) as \(file.shape)")
             }
+            .modifier(SurfaceRows())
         } header: {
             GroupHeading(title: "Well-known files", explain: "Read by name in any folder, ignoring case.")
         }
         Section {
-            if entries.isEmpty {
-                Text(hasConfig ? "No formats of its own." : "No .spacecommand.toml yet. + adds one.")
-                    .foregroundStyle(.secondary)
-            } else {
-                CappedList(maxHeight: 220) {
-                    ForEach(entries.indices, id: \.self) { index in
-                        formatRow(entries[index], selected: selection == index)
-                            .contentShape(Rectangle())
-                            .onTapGesture { selection = index }
+            Group {
+                if entries.isEmpty {
+                    Text(hasConfig ? "No formats of its own." : "No .spacecommand.toml yet. + adds one.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    CappedList(maxHeight: 220) {
+                        ForEach(entries.indices, id: \.self) { index in
+                            formatRow(entries[index], selected: selection == index)
+                                .contentShape(Rectangle())
+                                .onTapGesture { selection = index }
+                        }
                     }
                 }
             }
+            .modifier(SurfaceRows())
         } header: { Group {
             VStack(alignment: .leading, spacing: SettingsType.scaled(3)) {
             HStack {
@@ -1057,6 +1066,7 @@ private struct AddFormatSheet: View {
         }
         .padding(20)
         .frame(width: 440)
+        .presentationBackground(Palette.base)
     }
 
     /// "Matches a.txt, b.txt, c.txt, …": the names, no count (question 174).
@@ -1132,43 +1142,46 @@ private struct FoldersSettings: View {
         Form {
             PaneCard(tab: .folders)
             Section {
-                if library.nothingGranted {
-                    Text("No folders yet. Click + or drop a folder here.")
-                        .foregroundStyle(.secondary)
-                }
-                if library.waiting, library.roots.isEmpty {
-                    Text(LaunchWait.reading(library.granted))
-                        .foregroundStyle(.secondary)
-                }
-                if !library.roots.isEmpty || !library.adding.isEmpty {
-                    CappedList(maxHeight: SettingsType.scaled(320)) {
-                        ForEach(library.roots) { root in
-                            FolderRow(root: root, name: library.name(of: root)) { nav.open(.folders, folder: root.id) }
-                                .contextMenu {
-                                    if root.info.hasConfig {
-                                        Button("Open .spacecommand.toml") { NSWorkspace.shared.open(Library.configURL(of: root.info.url)) }
+                Group {
+                    if library.nothingGranted {
+                        Text("No folders yet. Click + or drop a folder here.")
+                            .foregroundStyle(.secondary)
+                    }
+                    if library.waiting, library.roots.isEmpty {
+                        Text(LaunchWait.reading(library.granted))
+                            .foregroundStyle(.secondary)
+                    }
+                    if !library.roots.isEmpty || !library.adding.isEmpty {
+                        CappedList(maxHeight: SettingsType.scaled(320)) {
+                            ForEach(library.roots) { root in
+                                FolderRow(root: root, name: library.name(of: root)) { nav.open(.folders, folder: root.id) }
+                                    .contextMenu {
+                                        if root.info.hasConfig {
+                                            Button("Open .spacecommand.toml") { NSWorkspace.shared.open(Library.configURL(of: root.info.url)) }
+                                        }
+                                        Button("Stop Watching…") { stopping = root }
                                     }
-                                    Button("Stop Watching…") { stopping = root }
+                                // A link not followed yet, offered under the folder
+                                // that holds it, as a submodule is offered an ignore.
+                                ForEach(root.info.links.filter(\.isOffered), id: \.path) { link in
+                                    LinkOffer(link: link, root: root) { follow(link, in: root) }
                                 }
-                            // A link not followed yet, offered under the folder
-                            // that holds it, as a submodule is offered an ignore.
-                            ForEach(root.info.links.filter(\.isOffered), id: \.path) { link in
-                                LinkOffer(link: link, root: root) { follow(link, in: root) }
                             }
-                        }
-                        ForEach(library.adding, id: \.self) { url in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(url.lastPathComponent)
-                                    Text(abbreviated(url)).font(SettingsType.captionMono).foregroundStyle(.secondary)
-                                    Text("Scanning…").font(SettingsType.caption).foregroundStyle(.secondary)
+                            ForEach(library.adding, id: \.self) { url in
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(url.lastPathComponent)
+                                        Text(abbreviated(url)).font(SettingsType.captionMono).foregroundStyle(.secondary)
+                                        Text("Scanning…").font(SettingsType.caption).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    ProgressView().controlSize(.small)
                                 }
-                                Spacer()
-                                ProgressView().controlSize(.small)
                             }
                         }
                     }
                 }
+                .modifier(SurfaceRows())
             } header: {
                 GroupHeading(title: "Watched folders", explain: "Space Command reads these, and every folder inside them.")
             } footer: { Group {
@@ -1203,12 +1216,15 @@ private struct FoldersSettings: View {
             IgnoresSection(root: root, library: library)
                 .id(root.id)
             Section {
-                LabeledContent {
-                    Button(followedLink(root) == nil ? "Stop Watching…" : "Stop Following…") { stopping = root }
-                } label: {
-                    Text(followedLink(root) == nil ? "Stop watching this folder" : "Stop following this link")
-                    Text("Nothing in the folder changes.").font(SettingsType.note)
+                Group {
+                    LabeledContent {
+                        Button(followedLink(root) == nil ? "Stop Watching…" : "Stop Following…") { stopping = root }
+                    } label: {
+                        Text(followedLink(root) == nil ? "Stop watching this folder" : "Stop following this link")
+                        Text("Nothing in the folder changes.").font(SettingsType.note).foregroundStyle(.secondary)
+                    }
                 }
+                .modifier(SurfaceRows())
             }
         }
         .formStyle(.grouped)
@@ -1384,27 +1400,30 @@ private struct ProjectsSection: View {
             .filter { project in !leaving.contains { project.ref.path == $0 || project.ref.path.hasPrefix($0 + "/") } }
             .sorted { $0.ref.path.localizedStandardCompare($1.ref.path) == .orderedAscending }
         Section {
-            #if DEBUG
-            let _ = openRenameFixture(projects)
-            #endif
-            if projects.isEmpty {
-                Text("No projects inside this folder.")
-                    .foregroundStyle(.secondary)
-            } else {
-                CappedList(maxHeight: SettingsType.scaled(300)) {
-                    ForEach(Self.rows(projects)) { row in
-                        switch row {
-                        case .project(let project):
-                            projectRow(project)
-                        case .group(let path, let members):
-                            groupRow(path, members)
-                            if open.contains(path) || unfold {
-                                ForEach(members, id: \.ref) { projectRow($0, under: path) }
+            Group {
+                #if DEBUG
+                let _ = openRenameFixture(projects)
+                #endif
+                if projects.isEmpty {
+                    Text("No projects inside this folder.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    CappedList(maxHeight: SettingsType.scaled(300)) {
+                        ForEach(Self.rows(projects)) { row in
+                            switch row {
+                            case .project(let project):
+                                projectRow(project)
+                            case .group(let path, let members):
+                                groupRow(path, members)
+                                if open.contains(path) || unfold {
+                                    ForEach(members, id: \.ref) { projectRow($0, under: path) }
+                                }
                             }
                         }
                     }
                 }
             }
+            .modifier(SurfaceRows())
         } header: {
             VStack(alignment: .leading, spacing: SettingsType.scaled(3)) {
                 HStack {
@@ -1417,7 +1436,7 @@ private struct ProjectsSection: View {
             .font(SettingsType.header)
         } footer: {
             if let refusal {
-                Text(refusal).foregroundStyle(.red).font(SettingsType.note)
+                Text(refusal).foregroundStyle(.red).font(SettingsType.note).foregroundStyle(.secondary)
             }
         }
     }
@@ -1528,7 +1547,7 @@ private struct ProjectsSection: View {
         .overlay(alignment: .leading) {
             if group != nil {
                 // The guide line from the folder row above.
-                Rectangle().fill(.separator).frame(width: 1).padding(.leading, SettingsType.scaled(10))
+                Rectangle().fill(Palette.edge).frame(width: 1).padding(.leading, SettingsType.scaled(10))
             }
         }
         .padding(.vertical, 1)
@@ -1620,7 +1639,7 @@ private struct RowIcon: View {
                 .font(.system(size: SettingsType.scaled(13)))
                 .foregroundStyle(hovering ? .primary : .secondary)
                 .frame(width: SettingsType.scaled(24), height: SettingsType.scaled(24))
-                .background(hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: SettingsType.scaled(5)))
+                .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: SettingsType.scaled(5)))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -1644,7 +1663,7 @@ private struct QuietButton: View {
             Text(title)
                 .padding(.horizontal, SettingsType.scaled(10))
                 .padding(.vertical, SettingsType.scaled(3))
-                .overlay(RoundedRectangle(cornerRadius: SettingsType.scaled(6)).strokeBorder(.separator))
+                .overlay(RoundedRectangle(cornerRadius: SettingsType.scaled(6)).strokeBorder(Palette.edge))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -1719,7 +1738,7 @@ private struct HugoSitesSettings: View {
             Section(settings: "Posts", explain: "Which sites list their posts on the Posts tab.") {
                 Toggle(isOn: $prefs.postsForSites) {
                     Text("Show posts for sites")
-                    Text("Off, show each site from the Posts tab.").font(SettingsType.note)
+                    Text("Off, show each site from the Posts tab.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
             Section(settings: "Preview", explain: "Seeing a post as it will look, served by the site's own tools.") {
@@ -1727,7 +1746,7 @@ private struct HugoSitesSettings: View {
                     ForEach(Preferences.PreviewOpening.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("When Preview starts")
-                    Text("Preview on a post always opens its page in front.").font(SettingsType.note)
+                    Text("Preview on a post always opens its page in front.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
             Section(settings: "Sites inside projects",
@@ -1809,7 +1828,7 @@ private struct SiteSection: View {
                     NewPostLayoutPicker(site: site)
                 } label: {
                     Text("New posts")
-                    Text(HugoNewPost.summary(PostsController.sections(of: site), layout: layout)).font(SettingsType.note)
+                    Text(HugoNewPost.summary(PostsController.sections(of: site), layout: layout)).font(SettingsType.note).foregroundStyle(.secondary)
                 }
             } else if site.system.staticKind != nil || site.system == .astro {
                 LabeledContent("New posts") {
@@ -1826,7 +1845,7 @@ private struct SiteSection: View {
                 SiteImagesField(site: site, library: library)
             } label: {
                 Text("Images")
-                Text(SiteImagesField.note(site, library: library)).font(SettingsType.note)
+                Text(SiteImagesField.note(site, library: library)).font(SettingsType.note).foregroundStyle(.secondary)
             }
             if site.system.builds {
                 LabeledContent("Draft note") {
@@ -1858,7 +1877,7 @@ private struct SiteSection: View {
                         Button("Stop Treating as Blog") { library.treatAsBlog(site.ref, false) }
                     } label: {
                         Text("A folder of Markdown posts")
-                        Text("You made it a blog. Its posts go back to being notes.").font(SettingsType.note)
+                        Text("You made it a blog. Its posts go back to being notes.").font(SettingsType.note).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -2083,30 +2102,33 @@ private struct IgnoresSection: View {
         let projects = Set((library.snapshot?.projects ?? []).filter { $0.ref.root == root.id }.map(\.ref.path))
         let submodules = root.info.submodules.filter { !projects.contains($0) && !ignores.contains(IgnoreRules.entry(forFolder: $0)) }
         Section {
-            if ignores.isEmpty && newPattern == nil {
-                Text("Nothing ignored here yet.")
-                    .foregroundStyle(.secondary)
-            }
-            if !ignores.isEmpty || newPattern != nil {
-                CappedList(maxHeight: SettingsType.scaled(180)) {
-                    ForEach(ignores, id: \.self) { entry in
-                        if editing == entry {
-                            field(prompt: entry) { commitEdit(of: entry) }
-                        } else {
-                            Text(entry)
-                                .font(SettingsType.mono)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .selectableRow(entry == selection)
-                                .contentShape(Rectangle())
-                                .onTapGesture(count: 2) { startEditing(entry) }
-                                .onTapGesture { selection = entry }
+            Group {
+                if ignores.isEmpty && newPattern == nil {
+                    Text("Nothing ignored here yet.")
+                        .foregroundStyle(.secondary)
+                }
+                if !ignores.isEmpty || newPattern != nil {
+                    CappedList(maxHeight: SettingsType.scaled(180)) {
+                        ForEach(ignores, id: \.self) { entry in
+                            if editing == entry {
+                                field(prompt: entry) { commitEdit(of: entry) }
+                            } else {
+                                Text(entry)
+                                    .font(SettingsType.mono)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .selectableRow(entry == selection)
+                                    .contentShape(Rectangle())
+                                    .onTapGesture(count: 2) { startEditing(entry) }
+                                    .onTapGesture { selection = entry }
+                            }
                         }
-                    }
-                    if newPattern != nil {
-                        field(prompt: "build/ or *.bak", commit: commitNew)
+                        if newPattern != nil {
+                            field(prompt: "build/ or *.bak", commit: commitNew)
+                        }
                     }
                 }
             }
+            .modifier(SurfaceRows())
         } header: {
             VStack(alignment: .leading, spacing: SettingsType.scaled(3)) {
                 HStack {
@@ -2368,32 +2390,35 @@ private struct FolderCard: View {
 
     var body: some View {
         Section {
-            HStack(alignment: .top, spacing: SettingsType.scaled(12)) {
-                PaneIcon(tab: .folders, size: 32)
-                VStack(alignment: .leading, spacing: SettingsType.scaled(2)) {
-                    if renaming {
-                        renameField
-                    } else {
-                        Text(library.name(of: root)).font(SettingsType.header)
+            Group {
+                HStack(alignment: .top, spacing: SettingsType.scaled(12)) {
+                    PaneIcon(tab: .folders, size: 32)
+                    VStack(alignment: .leading, spacing: SettingsType.scaled(2)) {
+                        if renaming {
+                            renameField
+                        } else {
+                            Text(library.name(of: root)).font(SettingsType.header)
+                        }
+                        Text(abbreviated(root.info.url))
+                            .font(SettingsType.note.monospaced())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        FolderStatus(root: root, kind: kind)
+                            .font(SettingsType.note)
                     }
-                    Text(abbreviated(root.info.url))
-                        .font(SettingsType.note.monospaced())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    FolderStatus(root: root, kind: kind)
-                        .font(SettingsType.note)
-                }
-                Spacer(minLength: 0)
-                if !renaming {
-                    Button("Rename…") {
-                        draft = library.name(of: root)
-                        renaming = true
+                    Spacer(minLength: 0)
+                    if !renaming {
+                        Button("Rename…") {
+                            draft = library.name(of: root)
+                            renaming = true
+                        }
+                        .help("Give this folder a name of your own; the folder stays as it is")
                     }
-                    .help("Give this folder a name of your own; the folder stays as it is")
                 }
+                .padding(.vertical, SettingsType.scaled(2))
             }
-            .padding(.vertical, SettingsType.scaled(2))
+            .modifier(SurfaceRows())
         }
     }
 
@@ -2464,60 +2489,66 @@ private struct OpenInSettings: View {
         Form {
             PaneCard(tab: .openIn)
             Section {
-                Picker(selection: codeEditor) {
-                    ForEach(Editor.codeEditors.filter(installed.contains), id: \.self) {
-                        Text($0.name).tag(EditorSetting.editor($0))
-                    }
-                    Divider()
-                    Text("System default").tag(EditorSetting.system)
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("Code editor")
-                        if prefs.codeEditor == nil {
-                            Text("Detected")
-                                .font(SettingsType.caption)
-                                .foregroundStyle(Palette.sage)
-                                .help("Picked from the editors installed. Choose one to keep it.")
+                Group {
+                    Picker(selection: codeEditor) {
+                        ForEach(Editor.codeEditors.filter(installed.contains), id: \.self) {
+                            Text($0.name).tag(EditorSetting.editor($0))
+                        }
+                        Divider()
+                        Text("System default").tag(EditorSetting.system)
+                    } label: {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("Code editor")
+                            if prefs.codeEditor == nil {
+                                Text("Detected")
+                                    .font(SettingsType.caption)
+                                    .foregroundStyle(Palette.sage)
+                                    .help("Picked from the editors installed. Choose one to keep it.")
+                            }
                         }
                     }
+                    Picker("Markdown editor", selection: $prefs.markdownEditor) {
+                        Text("Same as code editor").tag(Editor?.none)
+                        Divider()
+                        ForEach(markdownChoices, id: \.self) { Text($0.name).tag(Editor?.some($0)) }
+                    }
+                    if installed.contains(.obsidian) {
+                        Toggle("Vault Markdown opens in Obsidian", isOn: $prefs.vaultMarkdownInObsidian)
+                    }
                 }
-                Picker("Markdown editor", selection: $prefs.markdownEditor) {
-                    Text("Same as code editor").tag(Editor?.none)
-                    Divider()
-                    ForEach(markdownChoices, id: \.self) { Text($0.name).tag(Editor?.some($0)) }
-                }
-                if installed.contains(.obsidian) {
-                    Toggle("Vault Markdown opens in Obsidian", isOn: $prefs.vaultMarkdownInObsidian)
-                }
+                .modifier(SurfaceRows())
             } header: {
                 GroupHeading(title: "Editors",
                              explain: "The editor a click opens. A project that names its own uses it first.")
             }
             Section {
-                let names = projectNames
-                if overridden(names).isEmpty {
-                    Text("No projects with their own editor yet.").foregroundStyle(.secondary)
-                } else {
-                    CappedList(maxHeight: 160) {
-                        ForEach(overridden(names), id: \.self) { folder in
-                            HStack {
-                                Text(names[folder] ?? (folder as NSString).lastPathComponent)
-                                    .font(SettingsType.mono)
-                                    .foregroundStyle(names[folder] == nil ? .secondary : .primary)
-                                    .help((folder as NSString).abbreviatingWithTildeInPath)
-                                Spacer()
-                                Picker("Editor", selection: editor(for: folder)) {
-                                    ForEach(overrideChoices, id: \.self) { Text($0.name).tag($0) }
+                Group {
+                    let names = projectNames
+                    if overridden(names).isEmpty {
+                        Text("No projects with their own editor yet.").foregroundStyle(.secondary)
+                    } else {
+                        CappedList(maxHeight: 160) {
+                            ForEach(overridden(names), id: \.self) { folder in
+                                HStack {
+                                    Text(names[folder] ?? (folder as NSString).lastPathComponent)
+                                        .font(SettingsType.mono)
+                                        .foregroundStyle(names[folder] == nil ? .secondary : .primary)
+                                        .help((folder as NSString).abbreviatingWithTildeInPath)
+                                    Spacer()
+                                    Picker("Editor", selection: editor(for: folder)) {
+                                        ForEach(overrideChoices, id: \.self) { Text($0.name).tag($0) }
+                                    }
+                                    .labelsHidden()
+                                    .fixedSize()
                                 }
-                                .labelsHidden()
-                                .fixedSize()
+                                .selectableRow(folder == selection)
+                                .contentShape(Rectangle())
+                                .onTapGesture { selection = folder }
                             }
-                            .selectableRow(folder == selection)
-                            .contentShape(Rectangle())
-                            .onTapGesture { selection = folder }
                         }
                     }
                 }
+                .modifier(SurfaceRows())
             } header: {
                 GroupHeading(title: "Projects with their own editor",
                              explain: "Projects that open in an editor of their own.")
@@ -2627,11 +2658,14 @@ private struct HiddenSection: View {
     var body: some View {
         let hidden = library.snapshot?.hidden ?? HiddenItems()
         Section {
-            if hidden.isEmpty {
-                Text("Nothing hidden.").foregroundStyle(.secondary)
-            } else {
-                CappedList(maxHeight: 220) { entries(hidden) }
+            Group {
+                if hidden.isEmpty {
+                    Text("Nothing hidden.").foregroundStyle(.secondary)
+                } else {
+                    CappedList(maxHeight: 220) { entries(hidden) }
+                }
             }
+            .modifier(SurfaceRows())
         } header: {
             GroupHeading(title: "Hidden", explain: "Suggestions, health checks and tag links you put away, and sites kept inside their project.")
         }
@@ -2724,26 +2758,29 @@ private struct AdvancedSettings: View {
         Form {
             PaneCard(tab: .advanced)
             Section {
-                CappedList(maxHeight: 160) {
-                    ForEach(prefs.globalIgnores, id: \.self) { pattern in
-                        HStack {
-                            Text(pattern).font(SettingsType.mono)
-                            if pattern == ".*" { Text("Dot folders").foregroundStyle(.secondary) }
-                            Spacer()
+                Group {
+                    CappedList(maxHeight: 160) {
+                        ForEach(prefs.globalIgnores, id: \.self) { pattern in
+                            HStack {
+                                Text(pattern).font(SettingsType.mono)
+                                if pattern == ".*" { Text("Dot folders").foregroundStyle(.secondary) }
+                                Spacer()
+                            }
+                            .selectableRow(pattern == selection)
+                            .contentShape(Rectangle())
+                            .onTapGesture { selection = pattern }
                         }
-                        .selectableRow(pattern == selection)
-                        .contentShape(Rectangle())
-                        .onTapGesture { selection = pattern }
+                    }
+                    if newIgnore != nil {
+                        TextField("Folder name or pattern", text: Binding(get: { newIgnore ?? "" }, set: { newIgnore = $0 }))
+                            .font(SettingsType.mono)
+                            .labelsHidden()
+                            .focused($editing)
+                            .onSubmit(commitIgnore)
+                            .onExitCommand { newIgnore = nil }
                     }
                 }
-                if newIgnore != nil {
-                    TextField("Folder name or pattern", text: Binding(get: { newIgnore ?? "" }, set: { newIgnore = $0 }))
-                        .font(SettingsType.mono)
-                        .labelsHidden()
-                        .focused($editing)
-                        .onSubmit(commitIgnore)
-                        .onExitCommand { newIgnore = nil }
-                }
+                .modifier(SurfaceRows())
             } header: {
                 GroupHeading(title: "Ignored in every folder", explain: "Folders and files Space Command never reads in any watched folder, or anything inside them.")
             } footer: { Group {
@@ -2764,13 +2801,13 @@ private struct AdvancedSettings: View {
                     }
                 } label: {
                     Text("Read every folder again")
-                    Text("Your settings and history stay.").font(SettingsType.note)
+                    Text("Your settings and history stay.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 LabeledContent {
                     Button("Reset…") { confirmingReset = true }
                 } label: {
                     Text("Reset the panel")
-                    Text("As on first launch. Folders and settings stay.").font(SettingsType.note)
+                    Text("As on first launch. Folders and settings stay.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
         }

@@ -42,11 +42,36 @@ enum SettingsType {
     static var sidebarWidth: CGFloat { scaled(216) }
 }
 
-extension Section where Parent == GroupHeading, Content: View, Footer == EmptyView {
+extension Section where Parent == GroupHeading, Footer == EmptyView {
     /// A Settings section with a heading, and a line of explanation under
-    /// it when it needs one, in Settings' type.
-    init(settings title: String, explain: String? = nil, @ViewBuilder content: () -> Content) {
-        self.init(content: content, header: { GroupHeading(title: title, explain: explain) })
+    /// it when it needs one, in Settings' type, its rows on Surface.
+    init<Rows: View>(settings title: String, explain: String? = nil, @ViewBuilder content: () -> Rows)
+    where Content == ModifiedContent<Group<Rows>, SurfaceRows> {
+        let rows = content()
+        self.init(content: { Group { rows }.modifier(SurfaceRows()) },
+                  header: { GroupHeading(title: title, explain: explain) })
+    }
+}
+
+/// A grouped Form's rows on the palette's Surface, as the panel's cards
+/// are (docs/design/settings.md › Window colours, A). The Form draws its
+/// sections' fill itself, a grey you can't set, so each row lays Surface
+/// under itself, out past its cell's insets: the section clips it to its
+/// rounded shape. On a Group of a section's rows, never on the Section,
+/// whose header and footer would take it too. The Form draws each row,
+/// then the separator under it, then the next row: so a row's fill goes
+/// up only by the 10 pt inset, to its cell's top, short of the separator
+/// above it, and down past its cell, under the separator below it and
+/// the next row's fill.
+struct SurfaceRows: ViewModifier {
+    func body(content: Content) -> some View {
+        content.background {
+            Palette.surface
+                .padding(.horizontal, -1000)
+                .padding(.top, -10)
+                .padding(.bottom, -16)
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -182,14 +207,19 @@ final class SettingsNav {
     }
 }
 
-/// Settings' type, controls and tint, for the sidebar and every pane.
-private struct SettingsStyle: ViewModifier {
+/// Settings' type, controls, tint and colours, for the sidebar, every
+/// pane and its sheets: the palette's words (Text, then Dim for
+/// `.secondary`, Faint for `.tertiary`), and no grey behind a form, so
+/// the pane's Base shows (docs/design/settings.md › Window colours, A).
+struct SettingsStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .font(SettingsType.body)
             .controlSize(.large)
             .toggleStyle(SettingsSwitch())
             .tint(Palette.sage)
+            .foregroundStyle(Palette.text, Palette.dim, Palette.faint)
+            .scrollContentBackground(.hidden)
     }
 }
 
@@ -218,7 +248,7 @@ struct SettingsPane: View {
         }
         .frame(minWidth: SettingsType.formWidth, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // Its own, so a snapshot (which leaves out the window's) matches.
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Palette.base)
         .modifier(SettingsStyle())
     }
 }
@@ -232,15 +262,15 @@ private struct BackForward: View {
         let side = SettingsType.scaled(26)
         HStack(spacing: 0) {
             arrow("chevron.left", help: "Back (⌘[)", enabled: nav.canGoBack, action: nav.back)
-            Rectangle().fill(Color(nsColor: .separatorColor)).frame(width: 1, height: side * 0.6)
+            Rectangle().fill(Palette.edge).frame(width: 1, height: side * 0.6)
             arrow("chevron.right", help: "Forward (⌘])", enabled: nav.canGoForward, action: nav.forward)
         }
         // Just under a capsule's radius: a Capsule's stroke drew spurs at
         // its ends in Settings' snapshots.
         .background {
             let shape = RoundedRectangle(cornerRadius: side / 2 - 1)
-            shape.fill(Color(nsColor: .controlBackgroundColor))
-            shape.strokeBorder(Color(nsColor: .separatorColor))
+            shape.fill(Palette.surface)
+            shape.strokeBorder(Palette.edge)
         }
         .fixedSize()
     }
@@ -253,7 +283,7 @@ private struct BackForward: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(enabled ? Color.primary : Color.secondary.opacity(0.45))
+        .foregroundStyle(enabled ? Palette.text : Palette.faint)
         .disabled(!enabled)
         .help(help)
         .accessibilityLabel(symbol == "chevron.left" ? "Back" : "Forward")
@@ -304,27 +334,30 @@ struct PaneCard: View {
 
     var body: some View {
         Section {
-            HStack(alignment: .top, spacing: SettingsType.scaled(12)) {
-                PaneIcon(tab: tab, size: 32)
-                VStack(alignment: .leading, spacing: SettingsType.scaled(2)) {
-                    Text(title ?? tab.title).font(SettingsType.header)
-                    if detail != nil {
-                        // A site's kind and folder, on one line.
-                        Text(text)
-                            .font(SettingsType.note)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    } else {
-                        Text(text)
-                            .font(SettingsType.note)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+            Group {
+                HStack(alignment: .top, spacing: SettingsType.scaled(12)) {
+                    PaneIcon(tab: tab, size: 32)
+                    VStack(alignment: .leading, spacing: SettingsType.scaled(2)) {
+                        Text(title ?? tab.title).font(SettingsType.header)
+                        if detail != nil {
+                            // A site's kind and folder, on one line.
+                            Text(text)
+                                .font(SettingsType.note)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        } else {
+                            Text(text)
+                                .font(SettingsType.note)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .padding(.vertical, SettingsType.scaled(2))
             }
-            .padding(.vertical, SettingsType.scaled(2))
+            .modifier(SurfaceRows())
         }
     }
 
@@ -393,7 +426,7 @@ struct SettingsSidebar: View {
             }
             .padding(.horizontal, SettingsType.scaled(8))
             .padding(.vertical, SettingsType.scaled(6))
-            .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: SettingsType.scaled(8)))
+            .background(Palette.overlay, in: RoundedRectangle(cornerRadius: SettingsType.scaled(8)))
             .padding(.bottom, SettingsType.scaled(10))
             ForEach(SettingsTab.shown.filter { !SettingsTab.pinned.contains($0) }, id: \.self) { tab in
                 PaneRow(tab: tab, nav: nav)
@@ -402,7 +435,7 @@ struct SettingsSidebar: View {
             // the list above keeps to everyday panes (docs/design/settings.md,
             // Advanced and Licence pinned).
             Spacer(minLength: SettingsType.scaled(16))
-            Rectangle().fill(.separator).frame(height: 1)
+            Rectangle().fill(Palette.edge).frame(height: 1)
                 .padding(.horizontal, SettingsType.scaled(6))
                 .padding(.bottom, SettingsType.scaled(6))
             ForEach(SettingsTab.shown.filter(SettingsTab.pinned.contains), id: \.self) { tab in
@@ -413,9 +446,9 @@ struct SettingsSidebar: View {
         .padding(.top, -SettingsType.scaled(6))
         .frame(width: SettingsType.sidebarWidth)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(.background.secondary)
+        .background(Palette.base)
         .overlay(alignment: .trailing) {
-            Rectangle().fill(.separator).frame(width: 1)
+            Rectangle().fill(Palette.edge).frame(width: 1)
         }
         .modifier(SettingsStyle())
         .background {
@@ -440,7 +473,7 @@ private struct PaneRow: View {
             HStack(spacing: SettingsType.scaled(10)) {
                 PaneIcon(tab: tab, selected: selected)
                 Text(tab.title)
-                    .foregroundStyle(selected ? .white : .primary)
+                    .foregroundStyle(selected ? .white : Palette.text)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, SettingsType.scaled(6))
@@ -489,34 +522,40 @@ struct SettingsSearchResults: View {
         Form {
             if hits.isEmpty {
                 Section {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("No settings match “\(query)”.")
-                        Text("Try a word from a setting's name, like shortcut, dock or ignore.")
-                            .font(SettingsType.note)
-                            .foregroundStyle(.secondary)
+                    Group {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("No settings match “\(query)”.")
+                            Text("Try a word from a setting's name, like shortcut, dock or ignore.")
+                                .font(SettingsType.note)
+                                .foregroundStyle(.secondary)
+                        }
                     }
+                    .modifier(SurfaceRows())
                 }
             } else {
                 Section {
-                    ForEach(hits, id: \.entry) { hit in
-                        Button {
-                            nav.open(hit.tab, site: hit.entry.site)
-                            nav.unfold = hit.entry.unfolds
-                        } label: {
-                            HStack(spacing: SettingsType.scaled(10)) {
-                                PaneIcon(tab: hit.tab, size: 22)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(Self.marked(hit.entry.name, query))
-                                    Text(hit.entry.group.isEmpty ? hit.tab.title : "\(hit.tab.title) › \(hit.entry.group)")
-                                        .font(SettingsType.note)
-                                        .foregroundStyle(.secondary)
+                    Group {
+                        ForEach(hits, id: \.entry) { hit in
+                            Button {
+                                nav.open(hit.tab, site: hit.entry.site)
+                                nav.unfold = hit.entry.unfolds
+                            } label: {
+                                HStack(spacing: SettingsType.scaled(10)) {
+                                    PaneIcon(tab: hit.tab, size: 22)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(Self.marked(hit.entry.name, query))
+                                        Text(hit.entry.group.isEmpty ? hit.tab.title : "\(hit.tab.title) › \(hit.entry.group)")
+                                            .font(SettingsType.note)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer(minLength: 0)
                                 }
-                                Spacer(minLength: 0)
+                                .contentShape(.rect)
                             }
-                            .contentShape(.rect)
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
+                    .modifier(SurfaceRows())
                 } header: {
                     Text(hits.count == 1 ? "1 setting" : "\(hits.count) settings").font(SettingsType.header)
                 }

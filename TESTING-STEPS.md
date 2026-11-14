@@ -263,6 +263,19 @@ Since 0.166.0. `/debug`, your own folders, with `~/writing/not-a-chef` watched (
 8. Since 0.166.7: a folder with no projects inside it reads "No projects inside this folder." under Projects, and a folder that isn't a project itself shows no kind on its card.
 9. Since 0.166.8: watch a folder that's a Jekyll, Hexo, Eleventy or Astro site at its top (one of `~/projects/test`'s `*-real` starters): its card reads "Jekyll site" and so on, never "Site inside a project", even when it's a git repo.
 
+### T243. Settings in the panel's colours, dark and light
+
+Since 0.168.2. `/debug`, your own folders. Open the panel beside Settings to compare.
+
+1. In dark mode, open Settings. The window, sidebar and pane are the panel's warm dark brown, not grey, with a faint hairline between the sidebar and the pane.
+2. Each group's rows sit on a slightly lighter warm card, like the panel's cards, with a separator between rows. No grey band shows at a group's top, bottom or sides.
+3. Labels are the panel's text colour, each row's note and each group's line under its heading are dimmer, and links are Sage.
+4. Switches, pickers, fields and buttons look and work as before, tinted Sage, and the selected pane in the sidebar is Sage.
+5. Search: the field is a warm fill, and its matches sit on a warm card.
+6. Settings › Tasks: click + under Your formats. The sheet is on the same warm background.
+7. Switch to light mode (Settings › Appearance › Theme, or the Mac's) and check steps 1 to 6 again: cream window, near-white cards.
+8. Click through every pane, Licence and Updates too, and a site's and a folder's own page: none is left grey.
+
 ### T233. Settings in System Settings' style: ‹ ›, header cards and group headings
 
 Since 0.165.0. `/debug`, your own folders, with at least two sites, and Settings › Sites › Treat sites inside a project as projects on.

@@ -362,7 +362,7 @@ struct ClipboardSettings: View {
                     Text("Keep copies while the panel is closed")
                     Text(prefs.keepCopiesClosed && NSPasteboard.general.accessBehavior != .alwaysAllow
                          ? "Needs Allow in Paste from Other Apps: without it, macOS would ask on every copy. Until then, copies show only while the panel is open."
-                         : "Copies made with the panel hidden are listed when you open it. Needs Allow in Paste from Other Apps.").font(SettingsType.note)
+                         : "Copies made with the panel hidden are listed when you open it. Needs Allow in Paste from Other Apps.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 if prefs.keepCopiesClosed, NSPasteboard.general.accessBehavior != .alwaysAllow {
                     HStack {
@@ -373,7 +373,7 @@ struct ClipboardSettings: View {
                 }
                 Toggle(isOn: $prefs.keepImages) {
                     Text("Keep images")
-                    Text("Screenshots and Finder files too, up to 20 MB, on this Mac only.").font(SettingsType.note)
+                    Text("Screenshots and Finder files too, up to 20 MB, on this Mac only.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 Picker(selection: $prefs.squashCopies) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
@@ -382,14 +382,17 @@ struct ClipboardSettings: View {
                         Text("Squash clipboard copies")
                         InfoButton("Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay. Today's Draft in progress line goes on the same delay, counted from your last edit.")
                     }
-                    Text("Your newest, open, and unanswered copies stay.").font(SettingsType.note)
+                    Text("Your newest, open, and unanswered copies stay.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
             Section {
-                ForEach(ClipTransform.allCases, id: \.self) { transform in
-                    chipRow(transform)
-                    if open.contains(transform) { options(transform) }
+                Group {
+                    ForEach(ClipTransform.allCases, id: \.self) { transform in
+                        chipRow(transform)
+                        if open.contains(transform) { options(transform) }
+                    }
                 }
+                .modifier(SurfaceRows())
             } header: {
                 GroupHeading(title: "Chips", explain: "The tools on a copy's tile.")
             } footer: {
@@ -406,7 +409,7 @@ struct ClipboardSettings: View {
                         .frame(width: 180)
                 } label: {
                     Text("Save copies to")
-                    Text("In each project's top folder. You're asked before it's made.").font(SettingsType.note)
+                    Text("In each project's top folder. You're asked before it's made.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 allCopiesFolder
             }
@@ -429,7 +432,7 @@ struct ClipboardSettings: View {
                     .truncationMode(.head)
             } label: {
                 Text("All copies save to")
-                Text("For copies that aren't in a project.").font(SettingsType.note)
+                Text("For copies that aren't in a project.").font(SettingsType.note).foregroundStyle(.secondary)
             }
         } else if roots.count > 1 {
             Picker(selection: Binding(get: { prefs.referencesFolder.flatMap { id in roots.contains { $0.id == id } ? id : nil } },
@@ -440,7 +443,7 @@ struct ClipboardSettings: View {
                 }
             } label: {
                 Text("All copies save to")
-                Text("For copies that aren't in a project.").font(SettingsType.note)
+                Text("For copies that aren't in a project.").font(SettingsType.note).foregroundStyle(.secondary)
             }
         }
     }
@@ -488,7 +491,7 @@ struct ClipboardSettings: View {
         case .unindent:
             Toggle(isOn: $prefs.unindentByDefault) {
                 Text("On by default")
-                Text("For copies with an indent or stray spaces.").font(SettingsType.note)
+                Text("For copies with an indent or stray spaces.").font(SettingsType.note).foregroundStyle(.secondary)
             }
             .padding(.leading, 32)
             Picker(selection: $prefs.unindentMode) {
@@ -501,7 +504,7 @@ struct ClipboardSettings: View {
                     Text("Starts at")
                     InfoButton("Flush takes every line to the margin. Unindent takes out the indent all lines share, and Unindent ↳ the one the lines after the first share. Click the chip to step through them.")
                 }
-                Text("Click the chip to step through the others.").font(SettingsType.note)
+                Text("Click the chip to step through the others.").font(SettingsType.note).foregroundStyle(.secondary)
             }
             .padding(.leading, 32)
         case .cleanLink:

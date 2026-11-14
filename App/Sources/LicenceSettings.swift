@@ -32,7 +32,7 @@ struct LicenceSettings: View {
                             EmptyView()
                         } label: {
                             Text("This beta needs a beta key")
-                            Text("Until then, nothing in your files changes.").font(SettingsType.note)
+                            Text("Until then, nothing in your files changes.").font(SettingsType.note).foregroundStyle(.secondary)
                         }
                     }
                 } else if BuildInfo.isAlpha {
@@ -69,7 +69,7 @@ struct LicenceSettings: View {
                     .help("Open \(url.host() ?? url.absoluteString)")
             } label: {
                 Text(title)
-                Text(note).font(SettingsType.note)
+                Text(note).font(SettingsType.note).foregroundStyle(.secondary)
             }
         }
     }
@@ -90,7 +90,7 @@ struct LicenceSettings: View {
                 }
             } label: {
                 Text("Add the licence for \(offered.name)?")
-                Text("\(LicenceStore.edition(offered)) · \(offered.email)").font(SettingsType.note)
+                Text("\(LicenceStore.edition(offered)) · \(offered.email)").font(SettingsType.note).foregroundStyle(.secondary)
             }
         }
     }
@@ -102,7 +102,7 @@ struct LicenceSettings: View {
                     EmptyView()
                 } label: {
                     Text("Licensed to \(licence.name)")
-                    Text("\(LicenceStore.edition(licence)) · \(licence.email) · \(Self.date(licence.issued, utc: true))").font(SettingsType.note)
+                    Text("\(LicenceStore.edition(licence)) · \(licence.email) · \(Self.date(licence.issued, utc: true))").font(SettingsType.note).foregroundStyle(.secondary)
                 }
                 LabeledContent("Licence key") {
                     Button("Copy Key") { copy(licence) }

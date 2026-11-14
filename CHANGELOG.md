@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.168.2 — 2026-11-13
+
+### Changed
+
+- Settings takes the panel's colours, in dark and light: the same warm background, its groups on cards like the panel's, and the panel's text colours. Its switches, menus and fields are the Mac's own, as before.
+
 ## 0.168.1 — 2026-11-13
 
 ### Changed

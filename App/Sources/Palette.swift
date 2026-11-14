@@ -3,7 +3,9 @@ import SwiftUI
 
 /// The app's palette as tokens, each with a dark and a light value
 /// (docs/design/README.md, Palette and Colour roles). Accents carry meaning,
-/// never decoration. Settings doesn't use these: it's system UI.
+/// never decoration. Settings takes its surfaces and words from these too,
+/// while its controls stay the system's (docs/design/settings.md › Window
+/// colours).
 enum Palette {
     // Surfaces and text
     static let base = tone(dark: 0x292520, light: 0xf6f1ea)
