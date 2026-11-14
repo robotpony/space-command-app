@@ -8,11 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- **While Preview starts, Site info's Live and Preview rows run together, reading as one "Live Preview" label** (0.167.2, the user, 2026-11-13). T number from the coder.
 
 
 ## Fixed
 
+- 2026-11-13 (0.168.0, 2639aba6): Site info's Live and Preview rows no longer run together while Preview starts. T241.
 - 2026-11-12 (0.165.3, db3c0fd2): a filter on Tasks no longer changes Today, its p0 card, a picked project or the picker's Today list; each tab keeps its own. T237.
 - 2026-11-12 (no app change): Let Go in All tasks · Ideas works as designed; a let-go idea stays struck in its view until roll-off, as a finished task does (the user: the p0 card hiding rows at once, fixed in 0.165.2, was the difference). T235.
 - 2026-11-12 (0.165.2, 024b1204): one completion sequence for every tick (box, then strike, then hold; a row leaving its view fades), on the p0 card, the focus details and a post's tasks too; Let Go's hold in All tasks · Ideas works as designed (entry above). T235.
