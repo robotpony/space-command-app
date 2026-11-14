@@ -1676,7 +1676,8 @@ private struct HugoSitesSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Show posts for sites", group: "Posts", also: "blog posts hugo jekyll hexo eleventy astro"),
-        SettingsEntry("Open the site in your browser when Preview starts", group: "Preview", also: "preview hugo server browser open page"),
+        SettingsEntry("When Preview starts", group: "Preview",
+                      also: "preview hugo server browser open page site background in front don't open it"),
         SettingsEntry("Treat sites inside a project as projects", group: "Sites inside projects", also: "microsite docs hugo jekyll hexo eleventy astro blog"),
         SettingsEntry("Never treat as sites", group: "Sites inside projects", also: "never treat these as sites not sites fixtures exampleSite hugo",
                       unfolds: NotSitesFold.key),
@@ -1722,9 +1723,11 @@ private struct HugoSitesSettings: View {
                 }
             }
             Section(settings: "Preview", explain: "Seeing a post as it will look, served by the site's own tools.") {
-                Toggle(isOn: $prefs.openPreviewInBrowser) {
-                    Text("Open the site in your browser when Preview starts")
-                    Text("Started from a post, its page opens.").font(SettingsType.note)
+                Picker(selection: $prefs.previewOpening) {
+                    ForEach(Preferences.PreviewOpening.allCases, id: \.self) { Text($0.title) }
+                } label: {
+                    Text("When Preview starts")
+                    Text("Started from a post, its page opens in front.").font(SettingsType.note)
                 }
             }
             Section(settings: "Sites inside projects",

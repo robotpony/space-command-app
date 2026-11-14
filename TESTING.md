@@ -98,6 +98,8 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T242. Preview opens the site behind the panel, in front, or not at all #p0
+- [ ] T241. Site info's Preview row is its own line while Preview starts #p0
 - [ ] T232. Preview starts and stops, with its details in the site card #p0
 - [ ] T229. ▶ on every site's group and project card, stopped or running #p0
 - [x] T228. A Preview command you set before 0.163.3 moves to each Hugo site

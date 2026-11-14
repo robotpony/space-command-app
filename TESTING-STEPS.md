@@ -949,13 +949,34 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T242. Preview opens the site behind the panel, in front, or not at all
+
+Since 0.168.0. Needs `hugo`. Run `/reset-tests`, then `/debug`, and pick test on Posts. Have your browser open behind the panel.
+
+1. Open Settings › Sites. Under Preview, "When Preview starts" reads "Open the site in the background", with "Started from a post, its page opens in front." under it.
+2. Type "background" in Settings search: When Preview starts is found.
+3. On Posts, click `preview-site`'s ▶. Once it's up, the site loads in your browser, but the browser stays behind and the panel keeps the screen.
+4. Stop it. Open the post "A post with a slug" and click its ▶. Once it's up, the browser comes forward on `/blog/posts/renamed/`. Stop it.
+5. Set When Preview starts to "Open the site in front". Start `preview-site`: the browser comes forward on the site. Stop it.
+6. Set it to "Don't open it". Start `preview-site`, then the post's ▶ after stopping it: nothing opens either time. Stop it, and set it back to "Open the site in the background".
+7. If you had turned off the old "Open the site in your browser when Preview starts" before 0.168.0, the choice reads "Don't open it" the first time you open Settings › Sites.
+
+### T241. Site info's Preview row is its own line while Preview starts
+
+Since 0.168.0. Needs `hugo`. Run `/reset-tests`, then `/debug`, and pick `preview-site` on Posts.
+
+1. Click Site info under its name: Folder, Config, Live and Preview each read as a line of their own, evenly spaced.
+2. Click ▶ and watch the Preview row while it reads "Starting…": its label stays level with "Starting…", the gap from Live to Preview matches Config to Live, and "Live" and "Preview" never read as one label.
+3. Once it's running, then after you stop it ("Not running"), the spacing stays the same.
+4. Start `preview-broken` and open its Site info: the Preview row's label is level with the cause in Terracotta, its own line under Live.
+
 ### T232. Preview starts and stops, with its details in the site card
 
 Since 0.167.0, its row since 0.167.1 (was one ▶ with a drop, 0.164.0). Needs `hugo`. Run `/reset-tests`, then `/debug`, and pick test on Posts.
 
 1. `preview-site`'s header has a Dim ▶ at its right; its tooltip is Start Preview.
 2. Click it: ▶ becomes ⏹ in Sage, fading about once a second, and nothing else in the header moves.
-3. Once it's up, the site opens in your browser at its `/blog/` address, and ⏹ fades slowly, about every 3 seconds, with no echo. Its tooltip is Stop Preview.
+3. Once it's up, the site opens in your browser at its `/blog/` address, behind the panel (since 0.168.0), and ⏹ fades slowly, about every 3 seconds, with no echo. Its tooltip is Stop Preview.
 4. Pick `preview-site` in the title and click Site info under its name: Folder and Config are plain paths, then Live and Preview, each a dot and an address, with a Show Log icon at Preview's right. The ⚙ at Site info's right opens `preview-site`'s page in Settings › Sites.
 5. Hover Preview's address: its tooltip has the full address, the command it ran (with `--port`), and "Started at" with the time. Click it: the site opens again. Click the Show Log icon: Console opens the site's log.
 6. In `preview-site/layouts/home.html`, delete the closing `}}` of `{{ .Site.Title }}` and save. Within a second or two, an Amber dot shows on ⏹.
@@ -970,7 +991,7 @@ Since 0.167.0, its row since 0.167.1 (was one ▶ with a drop, 0.164.0). Needs `
 15. Back on Posts with All picked, click `preview-broken`'s ▶: it fails, turns ▶ in Terracotta, and Posts switches to `preview-broken` with its details open by themselves. The Preview row has the cause in Terracotta with the Show Log icon at its right, how it ended, each error and its place, Full error, and Posts Help, then Copy and Add as Task, leading.
 16. Click Add as Task: the new-task card opens under the header, with the cause as its text. Cancel.
 17. Click the Terracotta ▶: it fails again, and this time nothing switches or opens by itself.
-18. Settings › Sites: turn off "Open the site in your browser when Preview starts". Start `preview-site` again: it comes up and nothing opens. Stop it, and turn the setting back on.
+18. Settings › Sites: set When Preview starts to "Don't open it". Start `preview-site` again: it comes up and nothing opens. Stop it, and set it back to "Open the site in the background".
 
 ### T227. Settings › Sites lists sites, each with its own page
 

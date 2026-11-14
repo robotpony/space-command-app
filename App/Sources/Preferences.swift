@@ -91,11 +91,24 @@ final class Preferences {
         didSet { defaults.set(postsForSites, forKey: Key.postsForSites) }
     }
 
-    /// Settings › Sites: once Preview's server is up, the site opens in the
-    /// browser, or the post's page when started from a post. On by default
-    /// (docs/design/posts.md, Preview's running server as one control, 113).
-    var openPreviewInBrowser: Bool {
-        didSet { defaults.set(openPreviewInBrowser, forKey: Key.openPreviewInBrowser) }
+    /// Settings › Sites › When Preview starts: once the server is up, the
+    /// site opens in the browser behind the panel (the default), in front,
+    /// or not at all (docs/design/posts.md, question 208). A post's Preview
+    /// opens its page in front unless it's `.never`.
+    enum PreviewOpening: String, CaseIterable {
+        case background, front, never
+
+        var title: String {
+            switch self {
+            case .background: "Open the site in the background"
+            case .front: "Open the site in front"
+            case .never: "Don't open it"
+            }
+        }
+    }
+
+    var previewOpening: PreviewOpening {
+        didSet { defaults.set(previewOpening.rawValue, forKey: Key.previewOpening) }
     }
 
     /// Settings › General: folders that look like projects are suggested on
@@ -442,7 +455,9 @@ final class Preferences {
         static let wellKnownOff = "wellKnownOff"
         static let micrositesAreProjects = "micrositesAreProjects"
         static let postsForSites = "postsForSites"
+        /// Before 0.168.0, a switch: off reads as `.never`.
         static let openPreviewInBrowser = "openPreviewInBrowser"
+        static let previewOpening = "previewOpening"
         static let suggestProjects = "suggestProjects"
         static let notSites = "notSites"
         static let previewCommand = "previewCommand"
@@ -503,7 +518,8 @@ final class Preferences {
         wellKnownOff = Set((defaults.stringArray(forKey: Key.wellKnownOff) ?? []).compactMap(WellKnownFile.init(rawValue:)))
         micrositesAreProjects = defaults.object(forKey: Key.micrositesAreProjects) as? Bool ?? true
         postsForSites = defaults.object(forKey: Key.postsForSites) as? Bool ?? true
-        openPreviewInBrowser = defaults.object(forKey: Key.openPreviewInBrowser) as? Bool ?? true
+        previewOpening = defaults.string(forKey: Key.previewOpening).flatMap(PreviewOpening.init(rawValue:))
+            ?? (defaults.object(forKey: Key.openPreviewInBrowser) as? Bool == false ? .never : .background)
         suggestProjects = defaults.object(forKey: Key.suggestProjects) as? Bool ?? true
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
         sharedHugoPreview = defaults.string(forKey: Key.previewCommand)

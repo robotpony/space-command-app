@@ -452,13 +452,19 @@ final class PostsController {
     }
 
     /// ▶: starts the site's server, then, once it's up, opens the site in
-    /// the browser, or the page at `pagePath` (a post's), unless Settings ›
-    /// Sites says not to (113). Where the deck can ask (`asks`), a site with
-    /// a preview config of its own asks once whether to use it first.
+    /// the browser as Settings › Sites › When Preview starts says: behind
+    /// the panel, in front, or not at all (113, 208). A post's page
+    /// (`pagePath`), which was asked for, opens in front unless it says
+    /// not at all. Where the deck can ask (`asks`), a site with a preview
+    /// config of its own asks once whether to use it first.
     func startPreview(_ site: HugoSite, asks: Bool = false, pagePath: String = "") {
-        let open: ((URL) -> Void)? = Preferences.shared.openPreviewInBrowser ? { server in
-            NSWorkspace.shared.open(HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: pagePath))
-        } : nil
+        let opening = Preferences.shared.previewOpening
+        let open: ((URL) -> Void)? = opening == .never ? nil : { server in
+            let config = NSWorkspace.OpenConfiguration()
+            config.activates = opening == .front || !pagePath.isEmpty
+            NSWorkspace.shared.open(HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: pagePath),
+                                    configuration: config)
+        }
         starting(site, asks: asks) { [self] in serve(site, then: open) }
     }
 
@@ -2014,8 +2020,11 @@ private struct PreviewRow: View {
                 }
             case .starting?:
                 line {
-                    FadingSymbol(name: "circle.fill", size: 7, colour: Palette.sage, period: 1)
-                        .frame(width: 7, height: 7)
+                    // Over a clear dot, so the line's baseline is the
+                    // other states' (an NSView's reads as its top, which
+                    // pulled Preview's label up to Live's).
+                    Circle().fill(.clear).frame(width: 7, height: 7)
+                        .overlay { FadingSymbol(name: "circle.fill", size: 7, colour: Palette.sage, period: 1) }
                     Text("Starting…")
                         .foregroundStyle(Palette.text)
                         .help(tooltip(nil))

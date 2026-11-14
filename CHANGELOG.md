@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.168.0 — 2026-11-13
+
+### Added
+
+- Settings › Sites › Preview has a choice, When Preview starts: Open the site in the background (the default), Open the site in front, or Don't open it. In the background, your browser loads the site without coming forward, so the panel keeps the screen. If you had turned off the old checkbox, it reads Don't open it.
+
+### Changed
+
+- A post's Preview still brings its page to the front, as you asked to see it, unless When Preview starts is Don't open it.
+
+### Fixed
+
+- In Site info, while Preview starts, its row sits on a line of its own, rather than running into Live's.
+
 ## 0.167.1 — 2026-11-13
 
 ### Changed
