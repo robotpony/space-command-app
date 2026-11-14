@@ -28,7 +28,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 - [ ] T234. Watched folders open their own pages #p0
 - [ ] T238. A watched folder's name, and a submodule offered once #p0
-- [ ] T233. Settings in System Settings' style: ‹ ›, header cards and group headings #p0
+- [x] T233. Settings in System Settings' style: ‹ ›, header cards and group headings #p0
 - [x] T226. The stoplights show in dark mode
 - [ ] T220. A click on the open tab does nothing
 - [x] T197. The panel waits at launch rather than asking for folders
@@ -51,25 +51,25 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [x] T237. A filter on Tasks leaves Today alone
 - [x] T236. The p0 card's rows are task rows
 - [x] T235. Every tick fills the box, then strikes, then holds
-- [ ] T231. A test fixture's comments don't head a group #p0
+- [x] T231. A test fixture's comments don't head a group #p0
 - [x] T192. How search feels while you type
-- [ ] T186. Rename a project
-- [ ] T184. A project's card leads every tab
-- [ ] T183. Today with a project picked shows what's next
-- [ ] T174. Every filter bar names only the choice that is on
-- [ ] T170. A file being edited rises in its project and on Today
-- [ ] T169. Controls name themselves on hover
-- [ ] T160. The title's separator, and long names when narrow
-- [ ] T134. Today's draft and latest-copy lines
-- [ ] T131. All projects in the picker, All titles, and Today's search
+- [x] T186. Rename a project
+- [x] T184. A project's card leads every tab
+- [x] T183. Today with a project picked shows what's next
+- [x] T174. Every filter bar names only the choice that is on
+- [x] T170. A file being edited rises in its project and on Today
+- [x] T169. Controls name themselves on hover
+- [x] T160. The title's separator, and long names when narrow
+- [x] T134. Today's draft and latest-copy lines
+- [x] T131. All projects in the picker, All titles, and Today's search
 - [x] T199. The picker's Today follows All today
 - [x] T198. The picker's activity bars line up on the right
-- [ ] T130. Four tabs, and the project picker
-- [ ] T125. Hiding the filter bar
-- [ ] T118. Activity bars follow a project's age
-- [ ] T95. Project info folds out in the project card
-- [ ] T25. Today caps rows per project, with N more
-- [ ] T7. Quiet Mode
+- [x] T130. Four tabs, and the project picker
+- [x] T125. Hiding the filter bar
+- [x] T118. Activity bars follow a project's age
+- [x] T95. Project info folds out in the project card
+- [x] T25. Today caps rows per project, with N more
+- [x] T7. Quiet Mode
 
 ### Focus
 
