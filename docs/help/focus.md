@@ -35,11 +35,11 @@ A card you're peeking at goes quiet, with a dashed edge, and its task is tinted 
 Click the focus card to see the focus on its own, as a post's detail shows a post. The header reads "<project> · Focus", such as "starter-timer · Focus". Under it:
 
 - **The card in full**, with its box and all of its text. A task shows the section it's in, such as "In “Release”".
-- **Its details**, folded to one line, such as "release-notes.md · 0 of 4 done" with a bar. Click the line to fold out **Project**, **File** (with **Show in Finder**), **Tasks**, **Since** (for a focus set from the panel), and **Preview** for a site's focus.
+- **Its details**, folded to one line, such as "release-notes.md · 0 of 4 done" with a bar. Click the line to fold out **Project**, **File** (click its path to show it in the Finder), **Tasks**, **Since** (for a focus set from the panel), and **Preview** for a site's focus.
 - **Its tasks**, each with its box, so you can work through them here.
 - **Remove Focus**, at the foot.
 
-![The detail headed "start… · Focus". The card in full reads "The download page", beside two stacked boxes, with all of its prose. Its details are folded out: Project starter-timer, File release-notes.md with Show in Finder, and Tasks 0 of 4 done with a bar. Its four tasks follow.](shot:focus-detail "The focus on its own.")
+![The detail headed "start… · Focus". The card in full reads "The download page", beside two stacked boxes, with all of its prose. Its details are folded out: Project starter-timer, File release-notes.md:3, and Tasks 0 of 4 done with a bar. Its four tasks follow.](shot:focus-detail "The focus on its own.")
 
 To open the focus in your editor, at its line:
 

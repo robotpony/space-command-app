@@ -106,7 +106,7 @@ To read notes from another field, such as `status`:
 2. Click the site's row, under **Site settings**.
 3. Enter the field's name in **Draft note**.
 
-**Site settings…**, in the site's [details](#a-sites-header), opens the same page.
+The **⚙** at the right of a site's **Site info** line opens the same page (see [Site info](#site-info)).
 
 ## Notes and docs
 
@@ -327,7 +327,7 @@ The card leads, with the title in full on its first line and Preview's deck at i
 | **Words** | The prose's word count, and its `##` sections |
 | The front matter | The post's other fields, such as tags, categories, and slug |
 | **Site** | **View on site**, once Hugo has built the page |
-| **File** | The post's path, with **Show in Finder** |
+| **File** | The post's path. Click it to show the file in the Finder. |
 
 The post's tasks follow, by section, in the order they're written.
 
@@ -347,29 +347,29 @@ With one site picked, the card's header is the site's own control row.
 | --- | --- |
 | Open the live site, from its `baseURL` | Click the site's name. |
 | Hide the site's posts | Right-click the site's name, and choose **Hide Posts**. |
-| See the site's details | Click the line under the site's name. |
-| Change the site's settings | Open its details, then click **Site settings…**. |
+| See the site's details | Click **Site info**, under the site's name. |
+| Change the site's settings | Click the **⚙** at the right of **Site info**. |
 | Start the site's preview server, or stop it | Click **▶** to start it, and **⏹** to stop it (see [Preview](#preview)). A blog has none. |
-| See the preview server's address and command | Open its details: they end with a **Preview** row (see [The Preview row](#the-preview-row)). |
+| See the preview server's address | Open **Site info**: it ends with a **Preview** row (see [The Preview row](#the-preview-row)). |
 | Start a new post | Click **+**, always at the header's right (see [New post](#new-post)). |
 
 Right-clicking the site's name, on its card or in the panel's header, opens the same menu: **Open in** your editor, **Open With**, **Show in Finder**, and **Open** the live site by its host, such as **Open example.com**, then **Hide Posts**. A blog's menu ends with **Stop Treating as Blog**.
 
-### The site's details
+### Site info
 
-The line under the site's name sums it up: where it's published, its drafts, and the years its posts span, such as "crumb-notes.example · 1 draft · 2026". Click it to fold out the details:
+**Site info**, under the site's name, folds out the site's details. Click it again to fold them away.
 
 | Label | Shows |
 | --- | --- |
-| **Folder** | The site's folder. **Show in Finder** shows it there. |
+| **Folder** | The site's folder. Click its path to show it in the Finder. |
 | **Config** | The site's config file. Click it to open it. Not on a Markdown blog. |
-| **Content** | The content folder |
-| **Live** | The live site's address, from `baseURL` or the system's own setting (see [Finding the site](#finding-the-site)). Click it to open it. Not on a Markdown blog. |
-| **Preview** | The preview server: "Not running" with its command, or its address, command, and **Show Log** while it runs (see [The Preview row](#the-preview-row)). Not on a Markdown blog. |
+| **Content** | The content folder, only when the site keeps its posts somewhere other than its system's usual place. Click it to show it in the Finder. |
+| **Live** | The live site's host, from `baseURL` or the system's own setting (see [Finding the site](#finding-the-site)), beside a dot. Click it to open the site; point at it for the full address. Not on a Markdown blog. |
+| **Preview** | The preview server's address, or "Not running", with **Show Log** at its right (see [The Preview row](#the-preview-row)). Not on a Markdown blog. |
 
-**Site settings…**, at the end, opens the site's own page in **Settings › Sites**, where **‹**, before its name, goes back to the list. Click the line again to fold the details away.
+The **⚙** at the right of the **Site info** line opens the site's own page in **Settings › Sites**, where **‹**, before its name, goes back to the list.
 
-![The crumb-notes.blog site with its details open, under its focus card. Under the site's header, the line "crumb-notes.example · 1 draft · 2026" has folded out Folder, with Show in Finder, Config (hugo.toml), Content (content/), Live (https://crumb-notes.example/), and Preview, with an outlined dot, Not running, and the command hugo server -D -F --renderToMemory, then Site settings…. Drafts follow.](shot:site-details "A site's details, folded out.")
+![The crumb-notes.blog site with Site info open, under its focus card. Beside Site info, a ⚙ at the right. Under it, Folder ~/projects/crumb-notes.blog, Config hugo.toml, Live with a green dot and crumb-notes.example, and Preview with an outlined dot and Not running, with a log icon at its right. Drafts follow.](shot:site-details "Site info, folded out.")
 
 ### Site settings
 
@@ -460,7 +460,7 @@ Right-click **▶** or **⏹**, wherever it shows, for:
 | --- | --- |
 | **Start Preview** or **Stop Preview** | Starts or stops the server, as a click does |
 | **Open Site** | Opens the site again. Only while the server runs. |
-| **Show Server Details** | Opens the site's details on Posts, at its **Preview** row (see [The Preview row](#the-preview-row)). From another tab, it switches to Posts, and **‹** takes you back to where you were. |
+| **Show Server Details** | Opens the site's **Site info** on Posts, at its **Preview** row (see [The Preview row](#the-preview-row)). From another tab, it switches to Posts, and **‹** takes you back to where you were. |
 | **Show Log** | Opens the server's [log](#the-log) in Console |
 
 Space Command gives each server a port nothing else is using, so it may not be 1313, and a matching address, so the pages' links stay on the copy running on your Mac.
@@ -471,22 +471,22 @@ Servers stop when you quit Space Command, when you choose **Hide Posts** on the 
 
 ### The Preview row
 
-The site's [details](#the-sites-details) end with a **Preview** row, which shows the server as it is:
+[Site info](#site-info) ends with a **Preview** row, one line that shows the server as it is, with **Show Log** as an icon at its right:
 
 | The server | The row shows |
 | --- | --- |
-| Stopped | An outlined dot, "Not running", and the command ▶ runs |
-| Starting | "Starting…", the command, and **Show Log** |
-| Running | A Sage dot and the site's address, which opens the site, then the command, when it started, and **Show Log**. A site with its own command reads "Own command · started at 1:25 PM". The address keeps `baseURL`'s path. |
+| Stopped | An outlined dot and "Not running". Point at it for the command ▶ runs. |
+| Starting | A fading dot and "Starting…" |
+| Running | A dot and the server's address, such as "localhost:1313". Click it to open the site. Point at it for the full address, the command, and when it started, with "Own command" for a site with its own. The address keeps `baseURL`'s path. |
 | Couldn't start | The cause in Terracotta, then its details (see [When it doesn't start](#when-it-doesnt-start)) |
 
-![crumb-notes.blog's details on Posts with its preview server running. After Live, the Preview row has a Sage dot and the link http://localhost:1313/, then the command hugo server -D -F --renderToMemory --port 1313, "Started at 1:25 PM", and Show Log. The header's ⏹ is Sage.](shot:preview-drop "A running preview, in the site's details.")
+![crumb-notes.blog on Posts with its preview server running. The header's ▶ is now a Sage ⏹, as is the one on the project's line above. In Site info, under Live, the Preview row has a Sage dot and localhost:1313, with a log icon at its right.](shot:preview-drop "A running preview, in Site info.")
 
-The command you can select and copy. To change it, open **Site settings…**, at the end of the details (see [The command](#the-command)).
+To change the command, click the **⚙** on the **Site info** line (see [The command](#the-command)).
 
 ### A change that doesn't build
 
-![crumb-notes.blog's details with its preview server running after a change that didn't build. The header's ⏹ has an Amber dot. In the Preview row, under the address, an Amber line reads "The last change didn't build: layouts/index.html, line 45. Still serving the build before it.", then the command and Show Log.](shot:preview-broken "A change that didn't build.")
+![crumb-notes.blog's Site info with its preview server running after a change that didn't build. The header's ⏹ has an Amber dot. Under the Preview row's localhost:1313, an Amber line reads "The last change didn't build: layouts/index.html, line 45. Still serving the build before it."](shot:preview-broken "A change that didn't build.")
 
 On a Hugo site, if a change you make breaks the build while the server is running, an Amber dot shows on **⏹**. The server keeps showing the last build that worked. The Preview row names the error under the address, with its place, such as "layouts/index.html, line 45".
 
@@ -556,7 +556,7 @@ Each start, and each [new post](#new-post) made with `hugo`, adds to `~/Library/
 
 ### When it doesn't start
 
-A failed start turns **▶** Terracotta. The first time a site fails to start, Posts opens the site's details by itself, at the [Preview row](#the-preview-row); after that, right-click **▶** and choose **Show Server Details**. The row's first line names the cause, such as "Theme “fugu” isn't checked out". Under it are:
+A failed start turns **▶** Terracotta. The first time a site fails to start, Posts opens its **Site info** by itself, at the [Preview row](#the-preview-row); after that, right-click **▶** and choose **Show Server Details**. The row's first line names the cause, such as "Theme “fugu” isn't checked out", with **Show Log** at its right. Under it are:
 
 - A line with the number of errors and how the server ended, such as "2 errors · hugo exited with status 1".
 - A hint, when Space Command knows more than Hugo said (see below).
@@ -570,7 +570,6 @@ Then, at the row's end:
 | --- | --- |
 | **Copy** | Takes a report with the site, command, Hugo version, and errors, ready to paste |
 | **Add as Task** | Opens a new task with the cause, in the site's project. Nothing is written until you add it. |
-| **Show Log** | Opens the server's [log](#the-log) in Console |
 
 To try again, click **▶**.
 
@@ -582,7 +581,7 @@ The link that fits the trouble:
 | The command or a flag is wrong | **Preview Settings…**, which opens the site's page in **Settings › Sites**, to fix its command |
 | The site itself has an error, such as a broken config or template | **Posts Help**, this page |
 
-![crumb-notes.blog's details after a failed start, with the header's ▶ in Terracotta. The Preview row's first line, in Terracotta, reads "Partial method/is.html not found". Under it, "2 errors · hugo exited with status 1", then a hint: "kind in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 7 pages use it:", with the seven pages. Then two errors, each with its place, Front matter and layouts/index.html, line 45, then Full error, open, then Posts Help, and Copy, Add as Task, and Show Log.](shot:preview-details "A failed start, in the site's details.")
+![crumb-notes.blog's Site info after a failed start, with the header's ▶ in Terracotta. The Preview row's first line, in Terracotta, reads "Partial method/is.html not found", with a log icon at its right. Under it, "2 errors · hugo exited with status 1", then a hint: "kind in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 7 pages use it:", with the seven pages. Then two errors, each with its place, Front matter and layouts/index.html, line 45, then Full error, open, and Posts Help.](shot:preview-details "A failed start, in Site info.")
 
 Hints name what Space Command found. It never changes the site or Hugo, and never runs a command for you.
 
