@@ -6,7 +6,7 @@ import SwiftUI
 /// The new-post row's one line when `hugo new` couldn't run: the cause, then
 /// Details, which opens the popover (docs/design/posts.md, Room for the
 /// error). It's one line however long the error. Preview's own errors are in
-/// its drop (`PreviewDrop`).
+/// the Preview row of the site's card on Posts.
 struct HugoErrorLine: View {
     let report: HugoReport
     let site: HugoSite
@@ -55,9 +55,9 @@ struct HugoErrorLine: View {
 
 /// A failed start's details: the heading with Copy, how it ended, the hint,
 /// every error with its place, the original text, then what to do next. In
-/// Preview's drop (`inDrop`), only what ▸ folds out: how it ended, the hint,
-/// the errors, the original text and the way out, the drop having the line
-/// and the buttons.
+/// the site card's Preview row (`inCard`): how it ended, the hint, the
+/// errors, the original text and the way out, the row having the line and
+/// the buttons.
 struct HugoErrorDetails: View {
     let report: HugoReport
     let close: () -> Void
@@ -67,7 +67,7 @@ struct HugoErrorDetails: View {
     let openPage: (HugoReport.Page) -> Void
     /// Starts with Full error open: `--unfold`, for `--snapshot`.
     var startsFull = false
-    var inDrop = false
+    var inCard = false
     @State private var full: Bool?
 
     private var clock: String {
@@ -75,7 +75,7 @@ struct HugoErrorDetails: View {
     }
 
     var body: some View {
-        if inDrop {
+        if inCard {
             VStack(alignment: .leading, spacing: 7) {
                 Text(report.meta(clock: clock))
                     .font(Typeface.meta())
@@ -375,28 +375,3 @@ extension PostsController {
         url(of: file).map { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) } ?? false
     }
 }
-
-#if DEBUG
-/// `--snapshot <png> --preview-details`: Preview's drop on the first shown
-/// site with a server starting, running or failed, drawn on its own, its
-/// chrome approximated; `--unfold` opens its details (and Full error).
-@MainActor
-func previewDropImage(site: HugoSite, posts: PostsController) -> NSBitmapImageRep? {
-    var image: NSBitmapImageRep?
-    let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-    NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
-        let drop = PreviewDrop(site: site, posts: posts, close: {}, addTask: { _ in }, tryAgain: {}, settings: {},
-                               startsFolded: CommandLine.arguments.contains("--unfold"))
-            .environment(\.drawnOffscreen, true)
-            .background(Palette.raised)
-            .clipShape(.rect(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.primary.opacity(0.15), lineWidth: 0.5))
-            .padding(1)
-            .environment(\.colorScheme, dark ? .dark : .light)
-        let renderer = ImageRenderer(content: drop)
-        renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
-        image = renderer.cgImage.map { NSBitmapImageRep(cgImage: $0) }
-    }
-    return image
-}
-#endif

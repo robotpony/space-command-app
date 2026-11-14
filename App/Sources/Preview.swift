@@ -42,9 +42,9 @@ final class HugoPreview {
     /// folder: it's still serving the build before it (112). It goes once a
     /// later change builds.
     private(set) var rebuildErrors: [String: [String]] = [:]
-    /// Sites whose drop opens by itself, on their first failed start (116):
-    /// the deck that takes it removes it.
-    var opensDrop: Set<String> = []
+    /// Sites whose server details open by themselves, on their first failed
+    /// start (189): the deck that takes it removes it.
+    var opensDetails: Set<String> = []
     @ObservationIgnored private var failedBefore: Set<String> = []
     @ObservationIgnored private var servers: [String: Process] = [:]
     /// What to open once a starting server is up: Preview on a post.
@@ -355,9 +355,9 @@ final class HugoPreview {
         }
     }
 
-    /// A start that failed: the drop opens by itself the first time (116).
+    /// A start that failed: the site's server details open by themselves the first time (189).
     private func failed(_ folder: String) {
-        if failedBefore.insert(folder).inserted { opensDrop.insert(folder) }
+        if failedBefore.insert(folder).inserted { opensDetails.insert(folder) }
     }
 
     private func up(_ folder: String, _ process: Process, at address: URL) {

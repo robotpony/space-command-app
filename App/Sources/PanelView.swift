@@ -173,6 +173,7 @@ final class PanelState {
         didSet {
             guard tab != oldValue else { return }
             focusDetail = nil
+            serverReturn = nil
             UserDefaults.app.set(tab.rawValue, forKey: Self.tabKey)
             endSearch()
             leaveView()
@@ -241,6 +242,63 @@ final class PanelState {
 
     func openFocusDetail(_ project: String) {
         withAnimation(.easeOut(duration: 0.15)) { focusDetail = project }
+    }
+
+    /// Show Server Details asked for a site's Preview row: its card opens
+    /// with the row lit for a moment (docs/design/posts.md, Preview as
+    /// start and stop, 191). Taken once by the card that shows it.
+    struct ServerDetailsAsk: Equatable {
+        let site: RootPath
+        let id: Int
+    }
+    private(set) var serverDetailsAsk: ServerDetailsAsk?
+    /// Where ‹ goes back to after Show Server Details switched to Posts
+    /// from elsewhere: the view as it was, and its title.
+    private struct ServerReturn {
+        let tab: Tab
+        let picked: RootPath?
+        let legacyPick: (kind: Tab.Kind, name: String)?
+        let postsDetail: String?
+        let focusDetail: String?
+        let todayShow: TodayShow
+        let title: String
+    }
+    private var serverReturn: ServerReturn?
+
+    /// Right-click › Show Server Details on ▶ or ⏹, or a first failed start:
+    /// the site's card on Posts, in its own scope, folded open with its
+    /// Preview row lit. From anywhere else it switches there, and ‹ comes back.
+    func showServerDetails(site name: String, ref: RootPath) {
+        let here = tab == .posts && focusDetail == nil && postsDetailInView == nil && scope(of: .posts) == name
+        if !here {
+            let back = ServerReturn(tab: tab, picked: picked, legacyPick: legacyPick, postsDetail: postsDetail,
+                                    focusDetail: focusDetail, todayShow: todayShow, title: title)
+            endSearch()
+            tab = .posts
+            setScope(name)
+            serverReturn = back
+        }
+        serverDetailsAsk = ServerDetailsAsk(site: ref, id: (serverDetailsAsk?.id ?? 0) + 1)
+    }
+
+    /// The site's card takes the ask: true once.
+    func takeServerDetails(_ site: RootPath) -> Bool {
+        guard serverDetailsAsk?.site == site else { return false }
+        serverDetailsAsk = nil
+        return true
+    }
+
+    private func comeBack(_ back: ServerReturn) {
+        serverReturn = nil
+        tab = back.tab
+        legacyPick = back.legacyPick
+        postsDetail = back.postsDetail
+        todayShow = back.todayShow
+        withAnimation(.easeOut(duration: 0.15)) {
+            picked = back.picked
+            focusDetail = back.focusDetail
+        }
+        leaveView()
     }
 
     /// Esc, or the header's ‹. False when no focus's detail was open.
@@ -386,6 +444,7 @@ final class PanelState {
         legacyPick = nil
         postsDetail = nil
         focusDetail = nil
+        serverReturn = nil
         filters = Set(Filter.allCases)
         fileChoice = nil
         postsShow = .both
@@ -480,6 +539,7 @@ final class PanelState {
     /// Picks a project, or All with nil: the same on every tab.
     func pick(_ ref: RootPath?) {
         legacyPick = nil
+        serverReturn = nil
         // A click on the board picks that project and shows its Today, and
         // All (its row, or ⌥⌘1) leaves the board for All today (question 138).
         // The board's search is of projects, so like a tab's it ends there.
@@ -561,11 +621,13 @@ final class PanelState {
     var backScope: String? {
         // A focus's detail goes back to the tab as it was.
         if focusDetail != nil { return tab == .today ? Tab.today.allTitle : pickName ?? tab.allTitle }
+        if tab == .posts, let serverReturn { return serverReturn.title }
         return tab == .posts ? postsBack(scope) : nil
     }
 
     func goBack() {
         if closeFocusDetail() { return }
+        if tab == .posts, let serverReturn { return comeBack(serverReturn) }
         if let backScope { setScope(backScope) }
     }
 
@@ -574,6 +636,7 @@ final class PanelState {
     /// project's or site's name picks it.
     func setScope(_ name: String) {
         focusDetail = nil
+        serverReturn = nil
         if name == Self.allProjects {
             tab = .today
             pick(nil)

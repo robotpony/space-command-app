@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.167.0 — 2026-11-13
+
+### Added
+
+- Right-click Preview's ▶ or ⏹ for Start or Stop Preview, Open Site, Show Server Details, and Show Log. Show Server Details opens the site's card on Posts from anywhere it shows, and ‹ takes you back.
+
+### Changed
+
+- Preview's button shows what it does next. ▶ starts the server. While it starts, it's ⏹ in Sage, fading quickly, and a click cancels. Once it's running, ⏹ fades slowly, and a click stops it. If it couldn't start, ▶ turns Terracotta, and a click tries again.
+- A running server's details are in the site's card on Posts, as a Preview row after Live. It shows the address as a link, the command, when it started, and Show Log. If it isn't running, it says "Not running" with the command. If it couldn't start, it shows the cause, each error, and Copy, Add as Task, and Show Log.
+- The first time Preview can't start, Posts opens the site's card by itself.
+
+### Removed
+
+- The drop that opened from a running Preview's ▶. Its details are in the site's card.
+
 ## 0.166.9 — 2026-11-13
 
 ### Fixed

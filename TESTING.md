@@ -98,7 +98,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
-- [ ] T232. Preview is one ▶, with a drop for its details #p0
+- [ ] T232. Preview starts and stops, with its details in the site card #p0
 - [ ] T229. ▶ on every site's group and project card, stopped or running #p0
 - [x] T228. A Preview command you set before 0.163.3 moves to each Hugo site
 - [x] T227. Settings › Sites lists sites, each with its own page

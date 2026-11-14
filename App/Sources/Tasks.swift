@@ -3305,7 +3305,7 @@ struct TaskGroupLines: View {
                 // tasks (questions 99–102); in its own scope the project
                 // card's folded line carries it (question 100).
                 if projectScope != nil, let posts, let site = posts.previewSite(of: group.project) {
-                    PreviewDeck(site: site, posts: posts, addsTasks: false)
+                    PreviewDeck(site: site, posts: posts)
                 }
                 if target != nil {
                     AddTaskButton(group: group.title, open: tasks.adding == group.id) {

@@ -949,17 +949,6 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [panel, state, posts] in
             defer { done() }
-            #if DEBUG
-            if CommandLine.arguments.contains("--preview-details") {
-                if let site = posts.firstPreviewSite() {
-                    try? previewDropImage(site: site, posts: posts)?.representation(using: .png, properties: [:])?
-                        .write(to: URL(fileURLWithPath: path))
-                } else {
-                    FileHandle.standardError.write(Data("--preview-details: no shown site with a preview running, starting or failed\n".utf8))
-                }
-                return
-            }
-            #endif
             if scopeMenu {
                 try? scopeMenuImage(state: state)?.representation(using: .png, properties: [:])?
                     .write(to: URL(fileURLWithPath: path))
