@@ -581,7 +581,7 @@ The link that fits the trouble:
 | The command or a flag is wrong | **Preview Settings…**, which opens the site's page in **Settings › Sites**, to fix its command |
 | The site itself has an error, such as a broken config or template | **Posts Help**, this page |
 
-![crumb-notes.blog's Site info after a failed start, with the header's ▶ in Terracotta. The Preview row's first line, in Terracotta, reads "Partial method/is.html not found", with a log icon at its right. Under it, "2 errors · hugo exited with status 1", then a hint: "kind in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 7 pages use it:", with the seven pages. Then two errors, each with its place, Front matter and layouts/index.html, line 45, then Full error, open, and Posts Help.](shot:preview-details "A failed start, in Site info.")
+![crumb-notes.blog's Site info after a failed start, with the header's ▶ in Terracotta. The Preview row's first line, in Terracotta, reads "Partial method/is.html not found", with a log icon at its right. Under it, "2 errors · hugo exited with status 1", then a hint: "kind in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 7 pages use it:", with the seven pages. Then two errors, each with its place, Front matter and layouts/index.html, line 45, then Full error, open, and Posts Help. Copy and Add as Task are at the end.](shot:preview-details "A failed start, in Site info.")
 
 Hints name what Space Command found. It never changes the site or Hugo, and never runs a command for you.
 
