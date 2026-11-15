@@ -260,7 +260,7 @@ Q&A changes nothing in the copy. It shows each question with its number, and chi
 | "yes/no", or asked with Is, Should, Can, Will and the like | **Yes** · **No** |
 | A short choice at the end, "tabs or spaces?" | One chip per option, in its own words |
 
-A recommended option ("(B, recommended)", "I recommend A") starts picked, with a Sage outline, so you can see it was the suggestion. Pick another, or click it to clear it. A question with no clear shape gets an answer field instead.
+A recommended option ("(B, recommended)", "(A) Keep it (recommended)", "I recommend A") starts picked, with a Sage outline, so you can see it was the suggestion. Pick another, or click it to clear it. A question with no clear shape gets an answer field instead.
 
 To answer:
 
