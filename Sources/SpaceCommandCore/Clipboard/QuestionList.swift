@@ -175,13 +175,17 @@ public struct QuestionList: Equatable, Sendable {
         if unique.count >= 2, unique.first == "A" {
             let options = ["A", "B", "C", "D"].prefix { unique.contains($0) }
             // "(B, recommended)", "I recommend B" or "Recommended: B", or
-            // the option named nearest "recommended".
+            // the option named nearest "recommended". When the letters lead
+            // their options, after the question ("…? (A) no, it only costs
+            // steps (recommended) (B) yes"), it's the letter before it.
             var recommended = firstMatch(#"\(([A-D]),\s*recommended\)"#, in: text)
                 ?? firstMatch(#"\b([A-D])\s+\([^)]*\brecommended\b[^)]*\)"#, in: text)
                 ?? firstMatch(#"[Rr]ecommend(?:ed)?:?\s+\(?([A-D])\b"#, in: text)
             if recommended == nil, let range = text.range(of: "recommended", options: .caseInsensitive) {
                 let at = text.distance(from: text.startIndex, to: range.lowerBound)
-                recommended = letters.min { abs($0.at - at) < abs($1.at - at) }?.letter
+                let leading = letters.first.map { text.prefix($0.at).contains("?") } ?? false
+                recommended = (leading ? letters.last { $0.at < at }?.letter : nil)
+                    ?? letters.min { abs($0.at - at) < abs($1.at - at) }?.letter
             }
             return (Array(options), recommended.flatMap { options.contains($0) ? $0 : nil })
         }

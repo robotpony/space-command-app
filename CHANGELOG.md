@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.168.3 — 2026-11-14
+
+### Fixed
+
+- In a copied list of questions, an option written as "(A) do this (recommended) (B) do that" now shows A as recommended, not B.
+
 ## 0.168.2 — 2026-11-13
 
 ### Changed

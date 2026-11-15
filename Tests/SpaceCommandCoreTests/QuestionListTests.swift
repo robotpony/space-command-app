@@ -256,6 +256,13 @@ struct QuestionListTests {
             "Go with A (headed groups), B (an Appearance tab, recommended), or C (a More options fold)?")
         #expect(choices == ["A", "B", "C"])
         #expect(recommended == "B")
+        // Letters leading their options after the question: "(recommended)"
+        // belongs to the option it ends, not the letter after it.
+        #expect(QuestionList.shape("Should only some go into each turn's stock? (A) leave it until the prizes are designed "
+                                   + "(recommended) (B) each extra card has a chance to be left out (C) only the jokers") == (["A", "B", "C"], "A"))
+        #expect(QuestionList.shape("Should a set with no combo also clear its cards? (A) no, it only costs steps "
+                                   + "(recommended) (B) yes, it clears") == (["A", "B"], "A"))
+        #expect(QuestionList.shape("Which? (A) keep it (B) drop it (recommended)").1 == "B")
         // Commas and "or" inside parentheses never split named options.
         #expect(QuestionList.shape("Which: tabs (the default, for now) or spaces?").0 == ["Tabs (the default, for now)", "Spaces"])
         #expect(QuestionList.shape("Which: tabs (as the default, for now and later) or spaces?").0 == [])
