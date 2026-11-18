@@ -43,7 +43,7 @@ Store every secret in the signer's secrets file on the host (outside the web roo
 
 ## Step 3: Checkout, webhooks and the signer
 
-The buy page opens Paddle's overlay; a small PHP script signs one key per order from Paddle's records, with no database.
+The buy page opens Paddle's overlay; a small PHP script signs one key per order from Paddle's records; its only store is a small SQLite file for beta signups and team orders (`proposal.md` › 9a, 12a).
 
 **Host the signer** (decided 2026-10-20: PHP on its own vhost):
 

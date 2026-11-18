@@ -19,7 +19,7 @@ Without a key, the demo is the full app for one project of your choosing, and li
 1. Buying and adding a licence works the way people expect from other indie Mac apps.
 2. The app never needs the network to know it's licensed. "Nothing leaves this Mac" stays true.
 3. The demo is useful on its own, and shows plainly what a licence adds.
-4. Selling stays cheap and small to run for one person in Canada: no tax filing abroad, no new server or service to look after (one PHP script on the existing host), no database.
+4. Selling stays cheap and small to run for one person in Canada: no tax filing abroad, no new server or service to look after (one PHP script on the existing host), and no store of its own beyond one small SQLite file on that host (beta signups and a record per team order, sections 9a and 12a; restated 2026-11-18, the user). Any key can still be signed again from the merchant's records.
 5. The App Store stays possible: the store build drops licensing without other changes.
 
 ## 3. Not goals
@@ -51,7 +51,7 @@ From `PLAN.md` Phase 18 (now 19 and 22), `docs/architecture.md` (principle 6, Di
   space-command.ca/buy/  ->  merchant checkout  ->  "order completed" webhook
                                                               |
                                                            signer
-                                                    (private key, no database)
+                                                    (private key, small SQLite)
                                                               |
                        thank-you page  <------ key ------>  email
                               |                               |
