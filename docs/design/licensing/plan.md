@@ -40,10 +40,10 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 - [x] The revoked list: a file in the repo, compiled into each release
 - [x] Settings › Licence: Demo, Licensed and Beta states, as in `docs/design/mocks/licence.html`
 - [x] `spacecommand://licence?key=…` opens Settings › Licence with the key filled and a confirmation
-- [ ] The demo limit: one followed project (the user, 2026-10-28) in Today, Tasks, Ideas, Posts and the scope menu; the board's "more projects" line; Follow Instead; the unfollowed-project view. Needed for the free beta, since a keyless beta build is the demo (the user, 2026-11-18)
+- [x] The demo limit: one followed project (the user, 2026-10-28) in Today, Tasks, Ideas, Posts and the scope menu; the board's "more projects" line; Follow Instead; the unfollowed-project view. Needed for the free beta, since a keyless beta build is the demo (the user, 2026-11-18) (0.169.0, 200b9d6e)
 - [x] About's licence line
 - [x] Debug flags: `--licence <key>` and `--settings licence`, so `--snapshot` can draw each state
-- [ ] Debug flag: `--demo`
+- [x] Debug flag: `--demo` (0.169.0, 200b9d6e)
 - [ ] Help: a Licence page in `docs/help/` (through the content session)
 - [x] Hand tests in `TESTING.md` (T51–)
 - [ ] A case in `tools/test-folder.sh` with more than one project
@@ -75,15 +75,16 @@ The order: settle Keychain access, then `keygen`, then the app changes and `sign
 - [ ] `sc-licence signups` (list, `send <id>` issuing a beta key from the signup and writing the ledger, `decline <id>`, `done <id>`), with the Keychain's admin token
 - [ ] Discuss Keychain access with Bruce before going on (the user, 2026-10-28: "reading from a key chain needs consideration"). The built tool is parked on the `licence-signups` branch (ecbf5658), not on main. To settle:
   - Whether `sc-licence signups` may read the signer's admin token (`ca.space-command.signer`) through `security` on each run, or should keep it some other way (asked each time, a file, or no token on the Mac).
-  - Whether `sc-licence keygen` makes the signing key pair now (`ca.space-command.licence` / `key-1`, its public key into `LicenceKeys.published`), who runs it, and how it's backed up; `signups send` and every beta key wait on it.
+  - ~~Whether `sc-licence keygen` makes the signing key pair now, who runs it, and how it's backed up.~~ Done 2026-11-18 (the user): the licence agent ran `keygen`, key pair 1's private key is in the login Keychain (`ca.space-command.licence` / `key-1`), its public key in `LicenceKeys.published` (7e2e3902), and Bruce backs it up with `export` into his password manager.
+  - Recommended to Bruce (2026-11-18): the admin token stays in the login Keychain for terminal use; automatic sending on the host, if wanted later, signs with its own key pair 2, so a host leak retires only the keys it signed. Awaiting his answer.
   - Until then: signups stay paused (`signer/deploy.sh pause`), and only `signer/deploy.sh token` touches the Keychain, with Bruce's go-ahead.
 - [x] The build date in `Info.plist`, the 30-day count, the day-27 banner, read-only after day 30
 - [x] A beta build needs a beta key; without one it's read-only, with a banner asking for one (reversed 2026-11-18, below)
-- [ ] Beta builds run 90 days (`BuildInfo.betaDays`), warning 7 days before (question 40; an alpha keeps 3) (the coder)
-- [ ] A keyless beta build is the demo, writable, following one project; `.needsBetaKey` and its banner go; the demo's Buy… reads Get a Beta Key… and opens the signup form (the coder; proposal §13)
-- [ ] A beta key ends at `issued + 365 days` or at 2.0, whichever comes first (questions 37, 38), then the build goes back to the demo; Settings › Licence shows the key's end and the build's (the coder; proposal §13, §14)
-- [ ] Any valid key follows every project in a beta build (question 39) (the coder)
-- [ ] Tests: the demo in a keyless beta, a beta key's last day and the day after, a comp key in a beta; hand tests for the same
+- [x] Beta builds run 90 days (`BuildInfo.betaDays`), warning 7 days before (question 40; an alpha keeps 3) (the coder) (0.169.0, 200b9d6e)
+- [x] A keyless beta build is the demo, writable, following one project; `.needsBetaKey` and its banner go; the demo's Buy… reads Get a Beta Key… and opens the signup form (the coder; proposal §13) (0.169.0, 200b9d6e)
+- [x] A beta key ends at `issued + 365 days` or at 2.0, whichever comes first (questions 37, 38), then the build goes back to the demo; Settings › Licence shows the key's end and the build's (the coder; proposal §13, §14) (0.169.0, 200b9d6e)
+- [x] Any valid key follows every project in a beta build (question 39) (the coder) (0.169.0, 200b9d6e)
+- [x] Tests: the demo in a keyless beta, a beta key's last day and the day after, a comp key in a beta; hand tests for the same (0.169.0, 200b9d6e)
 - [x] `tools/release.sh` (the coder): a clean Release build, notarized and stapled, zipped, and signed into the appcast with the app build's Sparkle tools (`.build/xcode/SourcePackages/artifacts/sparkle/Sparkle/bin/`)
 - [ ] Sparkle's `beta` channel in `https://space-command.ca/appcast.xml`: the app and `tools/release.sh` use the address, and the file appears with the first release
 - [ ] `sc-licence signups` merged to main from `licence-signups`, then signups reopened (`signer/deploy.sh open`), only once `keygen` has run (proposal §12a)
