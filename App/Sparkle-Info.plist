@@ -18,8 +18,7 @@
 	<!-- The public half of the `space-command` EdDSA key (docs/architecture.md, Spike findings). -->
 	<key>SUPublicEDKey</key>
 	<string>Crt55RblGnXPetKWpBeT2D6TFL9r552Ey13SxjEZwZQ=</string>
-	<key>SUEnableAutomaticChecks</key>
-	<false/>
+	<!-- No SUEnableAutomaticChecks: Sparkle asks on the second launch whether to check on its own (docs/architecture.md, Update checks are opt-in). -->
 	<!-- The clipboard transforms, on selected text (App/Sources/ClipboardTools.swift). -->
 	<key>NSServices</key>
 	<array>

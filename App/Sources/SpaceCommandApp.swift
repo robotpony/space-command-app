@@ -141,7 +141,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         SingleCopy.answer { [unowned self] in panel.show() }
-        updates.start()
+        // Sparkle keeps its state in the app's own defaults, even on a
+        // --store run, so an offscreen run never starts it, and its first-run
+        // ask can't come up behind a snapshot.
+        if !Self.offscreenRun { updates.start() }
         offerWelcome()
         adoptSharedPreview()
         // Reopen where you left it: shown or hidden, floating or docked, and

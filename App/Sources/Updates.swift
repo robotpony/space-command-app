@@ -17,7 +17,8 @@ final class Updates {
         // A beta checks on its own, so the next beta is offered before this
         // one's last days (question 68), until the tester turns it off in
         // Settings, which Sparkle keeps in the app's defaults. A release
-        // keeps Info.plist's setting.
+        // has none in Info.plist, so Sparkle asks the user on the second
+        // launch (docs/architecture.md, Update checks are opt-in).
         if BuildInfo.isBeta, UserDefaults.standard.object(forKey: "SUEnableAutomaticChecks") == nil {
             controller?.updater.automaticallyChecksForUpdates = true
         }

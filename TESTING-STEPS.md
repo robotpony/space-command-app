@@ -263,6 +263,18 @@ Since 0.166.0. `/debug`, your own folders, with `~/writing/not-a-chef` watched (
 8. Since 0.166.7: a folder with no projects inside it reads "No projects inside this folder." under Projects, and a folder that isn't a project itself shows no kind on its card.
 9. Since 0.166.8: watch a folder that's a Jekyll, Hexo, Eleventy or Astro site at its top (one of `~/projects/test`'s `*-real` starters): its card reads "Jekyll site" and so on, never "Site inside a project", even when it's a git repo.
 
+### T244. A fresh install asks about update checks on its second launch
+
+Since 0.168.6. Use `/debug-release`, a Release build that isn't a beta (a beta turns checks on without asking, T55). Its update settings are your own copy's, so note them first and put them back after.
+
+1. Run `defaults read ca.space-command.SpaceCommand | grep '^ *SU'` and note what it lists.
+2. Quit Space Command, then run `defaults delete ca.space-command.SpaceCommand SUEnableAutomaticChecks` and `defaults delete ca.space-command.SpaceCommand SUHasLaunchedBefore` (either may say it doesn't exist).
+3. Run `/debug-release`. No update question comes up on this first launch.
+4. Quit it and run `/debug-release` again. Sparkle asks whether Space Command should check for updates automatically.
+5. Choose Don't Check. Settings › Licence and Updates › "Check for updates automatically" is unticked. Quit it and run `/debug-release` again: no question.
+6. Repeat steps 2 to 4 and choose Check Automatically: the box is ticked.
+7. Quit it, put your values from step 1 back with `defaults write ca.space-command.SpaceCommand <key> -bool YES` (or `NO`, or `defaults delete …` for one that wasn't there), and run `/debug`.
+
 ### T243. Settings in the panel's colours, dark and light
 
 Since 0.168.2 (the separators in step 2 since 0.168.4, the outline since 0.168.5). `/debug`, your own folders. Open the panel beside Settings to compare.

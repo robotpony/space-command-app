@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.168.6 — 2026-11-18
+
+### Changed
+
+- On its second launch, Space Command asks whether to check for updates automatically, rather than leaving automatic checks off until you turn them on in Settings › Licence and Updates. Betas still check on their own.
+
 ## 0.168.5 — 2026-11-17
 
 ### Changed
