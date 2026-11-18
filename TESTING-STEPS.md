@@ -1990,7 +1990,7 @@ Since 0.169.0 (until then a keyless beta was read-only). Run `/reset-tests`, the
 
 1. Run `rm -f /tmp/sc-licence.licence.txt`, then `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 0 --show-panel`. No banner under the focus card. Today's board lists one project, then "N more projects, followed with a beta key".
 2. Tick a task in that project: it's written. Revert it with git if you like.
-3. Open Settings › Licence: "Demo", "Follows one project. A beta key follows all of them.", "This build runs until <90 days from today>", and Get a Beta Key…, which opens the beta signup form. About's line reads "Demo · follows one project".
+3. Open Settings › Licence: "Demo", "Follows one project. A beta key follows all of them.", "This build runs until <90 days from today>", and Get a Beta Key…, which opens space-command.ca/beta/ (since 0.169.1). About's line reads "Demo · follows one project".
 4. Paste the personal key from T51: "Personal · Ada Lovelace" shows, and Add Key wakes. Don't add it yet.
 5. Paste the beta key from T51 and click Add Key: "Beta key · Ada Lovelace", "Your beta key runs until Oct 21, 2027" and "This build runs until …". The board lists every project at once, with no "more projects" line.
 6. Quit, then run step 1's command with `--licence <comp key>` added: the board lists every project, and Settings › Licence reads "Licensed to Ada Lovelace", "Complimentary · …", with "This build runs until …" under it.
@@ -2004,8 +2004,8 @@ Since 0.169.0. Quit Space Command first, so only the test copy runs. Run `/reset
 2. Click that line: it opens on the other projects by name, each with Follow Instead, then Buy a Licence… in Sage. Switch tabs and come back: it's closed again.
 3. Open it and click Follow Instead on another project: the board shows that one in place of the first, and the first joins the list. Tasks, Posts and the scope menu show only the new one, plus loose items outside any project.
 4. Quit and run step 1's command again: it still follows the project you picked.
-5. In Terminal, run `open "spacecommand://reveal?path=<the full path of a PLAN.md or TODO.md in a project the demo doesn't follow>"`: the panel opens on All tasks, led by a card with that project's name and health, "Not followed in the demo…", Follow Instead and Buy a Licence…. Click Follow Instead: the panel follows it and lands on the link's file. Not Now, on another run, puts the card away.
-6. Settings › Folders still lists every project; nothing in your files changed (`git status` in `~/projects/test`).
+5. In Terminal, run `open "spacecommand://reveal?path=<the full path of a PLAN.md or TODO.md in a project the demo doesn't follow>"`: the panel opens on All tasks, led by a card with that project's name and health, "Not followed in the demo…", Follow Instead and Buy a Licence…. Click Follow Instead: the panel follows it and lands on the link's file. On another run, Not Now puts the card away, and so does picking another project from the Tasks tab's scope menu (since 0.169.1).
+6. Settings › Folders still lists every project, and Settings › Sites every site (since 0.169.1); nothing in your files changed (`git status` in `~/projects/test`).
 7. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
 
 ### T51. Licensing: Settings › Licence and the licence link

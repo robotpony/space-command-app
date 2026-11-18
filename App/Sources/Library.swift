@@ -56,11 +56,13 @@ final class Library {
     }
 
     /// A project the demo doesn't follow, reached by a Reveal link: Tasks
-    /// leads with its name, health and Follow Instead until that or Not Now.
-    /// `retry` follows the link again once it's followed.
+    /// leads with its name, health and Follow Instead until that, Not Now,
+    /// or another scope. `retry` follows the link again once it's followed.
     struct Unfollowed {
         var project: ProjectInfo
         var health: ProjectHealth?
+        /// The Tasks scope it opened on, All tasks.
+        var scope = PanelState.allTasks
         var retry: () -> Void
     }
     var unfollowed: Unfollowed?

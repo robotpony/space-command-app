@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.169.1 — 2026-11-18
+
+### Changed
+
+- In the demo, Settings › Sites lists every site, as Settings › Folders lists every folder.
+- The "Not followed in the demo" card from a Reveal link goes when you change project on the Tasks tab.
+- Get a Beta Key… opens space-command.ca/beta/.
+
 ## 0.169.0 — 2026-11-18
 
 ### Added

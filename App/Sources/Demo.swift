@@ -9,7 +9,7 @@ import SwiftUI
 enum DemoLinks {
     static let buy = URL(string: "https://space-command.ca/buy/")!
     /// The beta signup form, where a free beta key is asked for.
-    static let betaSignup = URL(string: "https://space-command.ca/pricing/#beta")!
+    static let betaSignup = URL(string: "https://space-command.ca/beta/")!
 
     static var wayOut: (title: String, url: URL) {
         BuildInfo.isBeta ? ("Get a Beta Key…", betaSignup) : ("Buy a Licence…", buy)
