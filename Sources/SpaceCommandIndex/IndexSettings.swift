@@ -19,7 +19,7 @@ public struct IndexSettings: Sendable, Equatable {
     /// Settings › Tasks › Save references to: each project's saved
     /// clipboard items. Never read for tasks, like a changelog.
     public var referenceFile: String
-    /// Settings › Hugo Sites › Treat Hugo sites inside a project as
+    /// Settings › Sites › Treat sites inside a project as
     /// projects: a Hugo site inside a project (a `docs/` site) is a project
     /// of its own, without the suggestion. Off here; the app's switch is on
     /// by default (question 141).

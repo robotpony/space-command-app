@@ -402,7 +402,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         set { state.showSiteSettings = newValue }
     }
 
-    /// Every detected site with posts, for Settings › Hugo Sites.
+    /// Every detected site with posts, for Settings › Sites.
     var sites: [HugoSite] { posts.sites.filter { !$0.posts.isEmpty } }
 
     var isShown: Bool { panel.isVisible }

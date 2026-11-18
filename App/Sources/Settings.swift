@@ -1684,7 +1684,7 @@ private struct Updating: View {
     }
 }
 
-// MARK: Hugo Sites
+// MARK: Sites
 
 /// Settings › Sites (Hugo Sites until plain Markdown blogs, question 156):
 /// whether a Hugo site inside a project becomes a

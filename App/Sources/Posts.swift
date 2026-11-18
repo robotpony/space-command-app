@@ -535,7 +535,7 @@ final class PostsController {
     }
 
     /// Use It writes `--config <main>,<preview>` as the site's own command,
-    /// shown in Settings › Hugo Sites; Not Now keeps everyone's. Either way
+    /// shown in Settings › Sites; Not Now keeps everyone's. Either way
     /// it's not asked again, and the server starts.
     func answerPreviewConfig(use: Bool, for site: HugoSite) {
         guard let asking = previewAsking, asking.site == site.ref else { return }

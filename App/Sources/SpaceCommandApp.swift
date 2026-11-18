@@ -263,7 +263,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if CommandLine.arguments.contains("--add-format") {
                 settings.snapshotAddFormat(to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
             } else {
-                // After the first scan, so Hugo Sites lists its sites.
+                // After the first scan, so Settings › Sites lists its sites.
                 waitForFirstScan { [settings] in
                     settings.snapshot(tab, to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
                 }

@@ -59,7 +59,7 @@ final class Preferences {
         didSet { defaults.set(wellKnownOff.map(\.rawValue).sorted(), forKey: Key.wellKnownOff); indexSettingsChanged() }
     }
 
-    /// Each site's own Preview command, from Settings › Hugo Sites, where
+    /// Each site's own Preview command, from Settings › Sites, where
     /// it isn't the one for every site (docs/design/posts.md, Preview and a
     /// site's preview config).
     var previewCommands: [RootPath: String] {
@@ -84,7 +84,7 @@ final class Preferences {
         didSet { defaults.set(try? JSONEncoder().encode(newPostLayouts), forKey: Key.newPostLayouts) }
     }
 
-    /// Settings › Hugo Sites: a project's Hugo site shows its posts until
+    /// Settings › Sites: a project's Hugo site shows its posts until
     /// it's hidden. Off, each one waits to be shown from the Posts tab.
     /// The welcome sets it before the first scan.
     var postsForSites: Bool {
@@ -117,7 +117,7 @@ final class Preferences {
         didSet { defaults.set(suggestProjects, forKey: Key.suggestProjects) }
     }
 
-    /// Settings › Hugo Sites: a Hugo site inside a project is a project
+    /// Settings › Sites: a Hugo site inside a project is a project
     /// too. On by default (question 141).
     var micrositesAreProjects: Bool {
         didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
@@ -140,7 +140,7 @@ final class Preferences {
         defaults.removeObject(forKey: Key.previewCommand)
     }
 
-    /// Settings › Hugo Sites › Never treat these as Hugo sites: folders whose Hugo sites are fixtures.
+    /// Settings › Sites › Never treat as sites: folders whose Hugo sites are fixtures.
     var notSites: [String] {
         didSet { defaults.set(notSites, forKey: Key.notSites); indexSettingsChanged() }
     }
