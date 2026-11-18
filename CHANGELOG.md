@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.168.5 — 2026-11-17
+
+### Changed
+
+- Each group in Settings has a fine outline round it, as the panel's cards do.
+
 ## 0.168.4 — 2026-11-17
 
 ### Fixed

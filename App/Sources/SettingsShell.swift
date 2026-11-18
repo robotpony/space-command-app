@@ -65,12 +65,98 @@ extension Section where Parent == GroupHeading, Footer == EmptyView {
 /// the next row's fill.
 struct SurfaceRows: ViewModifier {
     func body(content: Content) -> some View {
-        content.background {
-            Palette.surface
-                .padding(.horizontal, -1000)
-                .padding(.top, -10)
-                .padding(.bottom, -16)
-                .allowsHitTesting(false)
+        content
+            .background {
+                Palette.surface
+                    .padding(.horizontal, -1000)
+                    .padding(.top, -10)
+                    .padding(.bottom, -16)
+                    .allowsHitTesting(false)
+            }
+            // In a background of its own: state on the row itself makes
+            // a grouped form read the section's rows as one.
+            .background { GroupRowProbe() }
+    }
+}
+
+/// Where each Surface row sits in its pane, so GroupOutlines can draw the
+/// Edge hairline round each group (docs/design/settings.md › Window
+/// colours, A). A grouped form draws its sections' shape itself and won't
+/// outline them, so the outline is drawn over the form, from its rows.
+@MainActor @Observable final class GroupRows {
+    var frames: [UUID: CGRect] = [:]
+}
+
+private struct GroupRowsKey: EnvironmentKey {
+    static let defaultValue: GroupRows? = nil
+}
+
+extension EnvironmentValues {
+    var groupRows: GroupRows? {
+        get { self[GroupRowsKey.self] }
+        set { self[GroupRowsKey.self] = newValue }
+    }
+}
+
+private struct GroupRowProbe: View {
+    @State private var id = UUID()
+    @Environment(\.groupRows) private var rows
+
+    var body: some View {
+        Color.clear
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GroupOutlines.space)) } action: {
+                rows?.frames[id] = $0
+            }
+            .onDisappear { rows?.frames[id] = nil }
+    }
+}
+
+/// The Edge hairline round each group of a pane's form. A grouped form
+/// keeps every row, scrolled out of view or not, so a group's rows give its
+/// whole shape. Rows of one group are 21 pt apart (the form's 10 pt inset
+/// above and below, and the separator); groups at least 30 pt, so a gap
+/// under 25 pt joins two rows. The outline sits on the form's own edge,
+/// 10 pt outside its rows' leading edge and as far in from the trailing
+/// edge, with its corner.
+struct GroupOutlines: ViewModifier {
+    static let space = "settings-form"
+    @State private var rows = GroupRows()
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.groupRows, rows)
+            .coordinateSpace(.named(Self.space))
+            .overlay { Outlines(rows: rows).clipped().allowsHitTesting(false) }
+    }
+
+    private struct Outlines: View {
+        let rows: GroupRows
+
+        var body: some View {
+            GeometryReader { pane in
+                // A row can be narrower than its group (a line of text), so
+                // the width is the pane's: the form's margins match.
+                let width = pane.size.width
+                ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                    let inset = group.minX - 10
+                    RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(Palette.edge, lineWidth: 1)
+                        .frame(width: max(0, width - 2 * inset), height: group.height + 20)
+                        .offset(x: inset, y: group.minY - 10)
+                }
+            }
+        }
+
+        private var groups: [CGRect] {
+            var groups: [CGRect] = []
+            for frame in rows.frames.values.sorted(by: { $0.minY < $1.minY }) where frame.height > 0 {
+                if let last = groups.last, frame.minY - last.maxY < 25 {
+                    groups[groups.count - 1] = last.union(frame)
+                } else {
+                    groups.append(frame)
+                }
+            }
+            return groups
         }
     }
 }
@@ -248,6 +334,7 @@ struct SettingsPane: View {
             .padding(.horizontal, SettingsType.scaled(20))
             .padding(.top, SettingsType.scaled(12))
             content
+                .modifier(GroupOutlines())
         }
         .frame(minWidth: SettingsType.formWidth, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // Its own, so a snapshot (which leaves out the window's) matches.
