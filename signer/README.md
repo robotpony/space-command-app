@@ -8,6 +8,8 @@ The signer's PHP, on its own DreamHost vhost (proposal: `docs/design/licensing/p
 
 Deploy with `signer/deploy.sh` (committed files only; `dry-run` shows what would change). It makes the secrets on the first run. `signer/deploy.sh token` copies the admin token into the login Keychain (`ca.space-command.signer`); it's the only step that touches the Keychain, so it's run only with Bruce's go-ahead.
 
+The key email reads two optional entries in the host's `secrets.php`, edited there by hand: `beta_download_url` (the beta page) and `discord_url` (the testers' invite). Each line is left out of the email while its entry is empty or missing. A `secrets.php` made before 2026-11-18 has no `discord_url`; add it.
+
 `signer/deploy.sh pause` closes beta signups (a flag file, `~/keys-signer/paused`): `POST /beta/signup` answers 503 with `Retry-After: 86400` and "Beta signups are paused. They open again soon.", storing nothing and sending no notice. `signer/deploy.sh open` removes the flag. The admin calls work either way.
 
 ## Beta signups

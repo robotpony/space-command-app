@@ -13,6 +13,7 @@ $secrets = [
     'admin_token' => bin2hex(random_bytes(24)),
     'mail_from' => 'support@space-command.ca',
     'beta_download_url' => '',
+    'discord_url' => '',
 ];
 file_put_contents($path, "<?php\n// Made by make-secrets.php. Never in git.\nreturn " . var_export($secrets, true) . ";\n");
 echo "made keys-signer/secrets.php\n";

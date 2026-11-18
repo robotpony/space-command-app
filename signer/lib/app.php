@@ -197,8 +197,17 @@ function send_key(int $id): never {
         array_push($lines, 'Download the beta: ' . $s['beta_download_url'], '');
     }
     array_push($lines,
-        'Each beta build runs for 30 days, and offers you the next one before it ends.',
-        'Reply to this email with anything you notice. This is the only email you’ll get from the signup.',
+        'Your key lasts a year from today, or until Space Command 2.0 comes out, whichever is first. Without it, the beta still works on one project.',
+        'Each beta build runs for 90 days, and offers you the next one before it ends.',
+        '',
+        'Found a bug, or have an idea? Write to ' . $s['mail_from'] . ' (or just reply to this email).',
+    );
+    if (!empty($s['discord_url'])) {
+        array_push($lines, 'Testers also talk on Discord: ' . $s['discord_url']);
+    }
+    array_push($lines,
+        '',
+        'This is the only email you’ll get from the signup.',
         '',
         '— Bruce');
 
