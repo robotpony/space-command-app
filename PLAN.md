@@ -30,6 +30,7 @@ Decisions only the user can make, each blocking the step named:
 
 - Keychain access for `sc-licence` (step 4; `docs/design/licensing/plan.md` step 6).
 - Whether the beta waits for every hand test, or starts once the Posts, Preview, Focus and Today areas pass and the rest run beside it (step 6).
+- Where `sc-licence signups` keeps the signer's admin token (the licence agent recommends the login Keychain), which blocks merging it.
 - Whether each beta signup is still reviewed by hand in the open beta (`docs/design/licensing/proposal.md` question 41; 37–40 answered 2026-11-18, adaaec8c).
 - Whether the lawyer sees `LICENSE`'s beta changes before the beta or at Phase 22.
 
@@ -80,12 +81,13 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 - [x] The demo limit in the app, one project without a key, for beta builds (moved from Phase 22; the library's `DemoLimit` exists; `docs/design/licensing/plan.md` step 4) (0.169.0)
 - [x] A keyless beta build is the demo, writable: the beta-key refusal and its banner go, and Get a Beta Key… opens the signup form (proposal §13) (0.169.0)
 - [x] A beta key lasts a year from its own issue date or until 2.0, whichever comes first (the user, 2026-11-18, questions 37–38): every 1.x build takes it until issued + 365 days, then the demo, and a 2.0 build takes none; Settings › Licence shows the key's end and the build's (0.169.0; proposal §13)
-- [ ] The key email says a late joiner's key ends at 2.0, with the tester note (below)
+- [x] The key email says a late joiner's key ends at 2.0, with the tester note (3b22c071)
 - [x] Beta builds run 90 days and warn 7 days before, from day 83; an alpha keeps 3 (question 40) (0.169.0)
 - [x] Any valid key unlocks a beta build, comp now and paid later (question 39) (0.169.0)
 - [ ] Set up the Discord server for testers (replacing the Slack channel, the user, 2026-11-18)
 - [ ] `sc-licence signups`, parked on the `licence-signups` branch, and reopening beta signups, both after the Keychain answer (`docs/design/licensing/plan.md` step 6)
-- [ ] The beta page with the open download, and the tester note in the key email (how to install, report by email or Discord): content session. /pricing/ takes signups only and shows the paid prices, and the key email's download link is unset
+- [ ] The beta page at /beta/ (the user, 2026-11-18), with the open download, the signup form moved from /pricing/#beta, and the Discord invite: content session. Get a Beta Key… points there, and the key email's tester note is written (3b22c071, not deployed; the host's `beta_download_url` and `discord_url` are set by hand)
+- [ ] Demo follow-ups (the user, 2026-11-18): Settings › Sites lists every site in the demo, as Folders does, and the Reveal card's "Not followed in the demo" clears on a scope change
 - [ ] The beta's words: /pricing/ as a free beta, the privacy page's signup form at its new place and a line naming Discord, joined by choice, `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), and the name check (Phase 21) before the page goes up
 - [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`), keys issued with `sc-licence issue --edition beta`, and the tester note sent
 
