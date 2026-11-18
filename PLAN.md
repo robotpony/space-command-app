@@ -30,7 +30,7 @@ Decisions only the user can make, each blocking the step named:
 
 - Keychain access for `sc-licence` (step 4; `docs/design/licensing/plan.md` step 6).
 - Whether the beta waits for every hand test, or starts once the Posts, Preview, Focus and Today areas pass and the rest run beside it (step 6).
-- The free beta's details, with the licence agent (`docs/design/licensing/proposal.md` questions 37–41): whether "1 year or until v2" means whichever is first or later, the year from each key's issue or the beta's start, any valid key unlocking a beta, a 7-day warning, and hand review of each signup (Phase 19).
+- Whether each beta signup is still reviewed by hand in the open beta (`docs/design/licensing/proposal.md` question 41; 37–40 answered 2026-11-18, adaaec8c).
 - Whether the lawyer sees `LICENSE`'s beta changes before the beta or at Phase 22.
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
@@ -79,9 +79,9 @@ Delayed until there's a release candidate (the user, 2026-11-03). A candidate ne
 - [x] Licensing design updated for the free beta (8a0564a2; `docs/design/licensing/proposal.md` §12a, §13, §16, questions 37–41). The order: the Keychain answer, then keygen, then the app changes and `sc-licence signups` on main, then the form reopens and the beta page goes up.
 - [ ] The demo limit in the app, one project without a key, for beta builds (moved from Phase 22; the library's `DemoLimit` exists; `docs/design/licensing/plan.md` step 4)
 - [ ] A keyless beta build is the demo, writable: the beta-key refusal and its banner go, and Get a Beta Key… opens the signup form (proposal §13)
-- [ ] Beta keys end at issued + 365 days (or as questions 37–38 settle), then the demo; Settings › Licence shows the key's end and the build's (proposal §13)
-- [ ] Beta builds run 90 days, warning 3 days before (7 if question 40 says so)
-- [ ] Any valid key follows every project in a beta build, if question 39 says so
+- [ ] A beta key lasts a year from its own issue date or until 2.0, whichever comes first (the user, 2026-11-18, questions 37–38): every 1.x build takes it until issued + 365 days, then the demo, and a 2.0 build takes none; Settings › Licence shows the key's end and the build's, and the key email says a late joiner's key ends at 2.0 (proposal §13)
+- [ ] Beta builds run 90 days and warn 7 days before, from day 83; an alpha keeps 3 (question 40)
+- [ ] Any valid key unlocks a beta build, comp now and paid later (question 39)
 - [ ] Set up the Discord server for testers (replacing the Slack channel, the user, 2026-11-18)
 - [ ] `sc-licence signups`, parked on the `licence-signups` branch, and reopening beta signups, both after the Keychain answer (`docs/design/licensing/plan.md` step 6)
 - [ ] The beta page with the open download, and the tester note in the key email (how to install, report by email or Discord): content session. /pricing/ takes signups only and shows the paid prices, and the key email's download link is unset
