@@ -201,3 +201,45 @@ func bytes(of key: String) throws -> [UInt8] {
         #expect(DemoLimit.followed(byActivity: [], picked: ["gone"]).isEmpty)
     }
 }
+
+@Suite struct KeyTermTests {
+    var pacific: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Vancouver")!
+        return calendar
+    }
+
+    /// Noon, Vancouver time, on that day.
+    func noon(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        pacific.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
+    }
+
+    @Test func aBetaKeyRunsAYearFromItsIssueDay() throws {
+        let licence = try reader.read(try key(.beta)).get()
+        // Issued 2025-10-21, so its last day is 2026-10-21.
+        let last = try #require(KeyTerm.lastDay(of: licence))
+        #expect(Calendar.utc.dateComponents([.year, .month, .day], from: last) == DateComponents(year: 2026, month: 10, day: 21))
+        #expect(KeyTerm.runs(licence, on: noon(2025, 10, 21), major: 0, calendar: pacific))
+        #expect(KeyTerm.runs(licence, on: noon(2026, 10, 21), major: 1, calendar: pacific))
+        // Late on its last day in Vancouver, already the next day in UTC: still its last day.
+        let lateLastDay = pacific.date(from: DateComponents(year: 2026, month: 10, day: 21, hour: 23, minute: 30))!
+        #expect(KeyTerm.runs(licence, on: lateLastDay, major: 0, calendar: pacific))
+        #expect(!KeyTerm.runs(licence, on: noon(2026, 10, 22), major: 0, calendar: pacific))
+    }
+
+    @Test func aBetaKeyStopsAtTwoPointOh() throws {
+        let licence = try reader.read(try key(.beta)).get()
+        #expect(!KeyTerm.runs(licence, on: noon(2025, 10, 22), major: 2, calendar: pacific))
+    }
+
+    @Test(arguments: [Edition.personal, .team, .comp]) func otherKeysNeverEnd(_ edition: Edition) throws {
+        let licence = try reader.read(try key(edition, seats: edition == .team ? 10 : 1)).get()
+        #expect(KeyTerm.lastDay(of: licence) == nil)
+        #expect(KeyTerm.runs(licence, on: noon(2040, 1, 1), major: 3, calendar: pacific))
+    }
+
+    @Test func majorVersions() {
+        #expect(KeyTerm.major(of: "0.168.6") == 0)
+        #expect(KeyTerm.major(of: "2.0.0") == 2)
+    }
+}

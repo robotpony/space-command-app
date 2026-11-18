@@ -77,11 +77,11 @@ Delayed until there's a release candidate (the user, 2026-11-03). A candidate ne
 - [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/plan.md`; in full with `git show 897c2ffd:PLAN.md`): `SpaceCommandLicence` and `sc-licence`; the app side, with Settings › Licence, beta expiry and the read-only banner; alpha expiry; `tools/release.sh`, into the `beta` channel; beta signups on keys.space-command.ca and /pricing/ (2026-10-28, paused the same day); and the feed's address, `https://space-command.ca/appcast.xml`, in the app and the script, with the EdDSA key backed up (the file appears with the first release).
 - [ ] Settle Keychain access with the user, then the user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed; until then `LicenceKeys.published` is empty and `tools/release.sh` refuses (`docs/design/licensing/plan.md` step 6; the licence agent walks through it)
 - [x] Licensing design updated for the free beta (8a0564a2; `docs/design/licensing/proposal.md` §12a, §13, §16, questions 37–41). The order: the Keychain answer, then keygen, then the app changes and `sc-licence signups` on main, then the form reopens and the beta page goes up.
-- [ ] The demo limit in the app, one project without a key, for beta builds (moved from Phase 22; the library's `DemoLimit` exists; `docs/design/licensing/plan.md` step 4)
-- [ ] A keyless beta build is the demo, writable: the beta-key refusal and its banner go, and Get a Beta Key… opens the signup form (proposal §13)
+- [x] The demo limit in the app, one project without a key, for beta builds (moved from Phase 22; the library's `DemoLimit` exists; `docs/design/licensing/plan.md` step 4) (0.169.0)
+- [x] A keyless beta build is the demo, writable: the beta-key refusal and its banner go, and Get a Beta Key… opens the signup form (proposal §13) (0.169.0)
 - [ ] A beta key lasts a year from its own issue date or until 2.0, whichever comes first (the user, 2026-11-18, questions 37–38): every 1.x build takes it until issued + 365 days, then the demo, and a 2.0 build takes none; Settings › Licence shows the key's end and the build's, and the key email says a late joiner's key ends at 2.0 (proposal §13)
-- [ ] Beta builds run 90 days and warn 7 days before, from day 83; an alpha keeps 3 (question 40)
-- [ ] Any valid key unlocks a beta build, comp now and paid later (question 39)
+- [x] Beta builds run 90 days and warn 7 days before, from day 83; an alpha keeps 3 (question 40) (0.169.0)
+- [x] Any valid key unlocks a beta build, comp now and paid later (question 39) (0.169.0)
 - [ ] Set up the Discord server for testers (replacing the Slack channel, the user, 2026-11-18)
 - [ ] `sc-licence signups`, parked on the `licence-signups` branch, and reopening beta signups, both after the Keychain answer (`docs/design/licensing/plan.md` step 6)
 - [ ] The beta page with the open download, and the tester note in the key email (how to install, report by email or Discord): content session. /pricing/ takes signups only and shows the paid prices, and the key email's download link is unset

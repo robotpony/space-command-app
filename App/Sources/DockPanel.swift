@@ -752,6 +752,17 @@ final class DockPanel: NSObject, NSWindowDelegate {
         let item: IndexedItem? = line.flatMap { line in items.first { $0.item.lineNumber == line } }
         let refs: [RootPath] = snapshot.projects.map(\.ref)
         let project = item?.project ?? IndexSnapshot.deepest(refs, containing: RootPath(root: found.root, path: found.path))
+        // In the demo, a file in a project it doesn't follow: All tasks,
+        // led by that project's name, health and Follow Instead (proposal §12).
+        if library.demo != nil, let full = library.full,
+           let ref = IndexSnapshot.deepest(full.projects.map(\.ref), containing: RootPath(root: found.root, path: found.path)),
+           !refs.contains(ref), let info = full.project(ref) {
+            library.unfollowed = Library.Unfollowed(project: info, health: full.health[ref]) { [weak self] in
+                self?.reveal(link, showing: false)
+            }
+            state.setScope(PanelState.allTasks)
+            return
+        }
         if let item, let project {
             tasks.goTo(item, in: project)
         } else if let project, let name = tasks.scopeName(.project(project)) {

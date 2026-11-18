@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import Observation
+import SpaceCommandCore
 import SwiftUI
 #if LICENSING
 import SpaceCommandLicence
@@ -27,8 +28,9 @@ enum BuildInfo {
         guard !isBeta else { return false }
         #if DEBUG
         if debugAlphaDays != nil { return true }
-        // --test-keys stands for licensing being on: the demo, not an alpha.
-        if CommandLine.arguments.contains("--test-keys") { return false }
+        // --test-keys stands for licensing being on: the demo, not an alpha,
+        // and so does --demo.
+        if CommandLine.arguments.contains("--test-keys") || CommandLine.arguments.contains("--demo") { return false }
         #endif
         #if LICENSING
         return LicenceKeys.published.isEmpty
@@ -56,11 +58,14 @@ enum BuildInfo {
         return built?.contentModificationDate.map(calendar.startOfDay(for:))
     }()
 
-    /// A beta runs for 30 days from its build day, through the 30th, and an
-    /// alpha for 14; the banner warns from three days before the last.
-    static let betaDays = 30
+    /// A beta runs for 90 days from its build day, through the 90th, and an
+    /// alpha for 14. The banner warns a beta's last week, from day 83, and
+    /// an alpha's last three days (question 40, the user, 2026-11-18).
+    static let betaDays = 90
     static let alphaDays = 14
-    static let warningDays = 3
+    static let betaWarningDays = 7
+    static let alphaWarningDays = 3
+    static var warningDays: Int { isBeta ? betaWarningDays : alphaWarningDays }
 
     /// The beta's or alpha's last day, or nil for a build that's neither.
     static var lastDay: Date? {
@@ -105,8 +110,6 @@ final class LicenceStore {
 
     enum Access: Equatable {
         case full
-        /// A beta build without a beta key: read-only, asking for one.
-        case needsBetaKey
         /// The beta's last few days: still writable, with a warning.
         case betaEnding(lastDay: Date)
         /// Past the beta's last day: read-only, offering the update.
@@ -134,10 +137,9 @@ final class LicenceStore {
             case .running: .full
             }
         }
+        // A beta ends on its own day, key or not; without a key that runs
+        // it's the demo meanwhile (`followsOneProject`), never read-only.
         guard BuildInfo.isBeta else { return .full }
-        #if LICENSING
-        guard licence?.edition == .beta else { return .needsBetaKey }
-        #endif
         guard let lastDay = BuildInfo.lastDay else { return .full }
         return switch Self.stage(of: date, lastDay: lastDay) {
         case .ended: .betaEnded
@@ -163,12 +165,29 @@ final class LicenceStore {
     /// each write, so a beta that ends while the app runs stops writing then.
     var readOnlyReason: String? {
         switch access(on: .now) {
-        case .needsBetaKey: "This beta needs a beta key to make changes."
         case .betaEnded: "This beta has ended. Update to make changes."
         case .alphaEnded: "This alpha has ended. Update to make changes."
         case .full, .betaEnding, .alphaEnding: nil
         }
     }
+
+    /// The demo: one followed project, until a key that runs today
+    /// (`docs/design/licensing/proposal.md` › The demo, › Beta builds). A
+    /// beta key that's past its year, or a beta key in a 2.0 build, is the
+    /// demo again, as a removed licence is. Never in an alpha, which no key
+    /// can follow all of, nor in the store build.
+    func followsOneProject(on date: Date = .now) -> Bool {
+        #if LICENSING
+        guard !BuildInfo.isAlpha else { return false }
+        guard let licence else { return true }
+        return !KeyTerm.runs(licence, on: date, major: KeyTerm.major(of: SpaceCommandCore.version))
+        #else
+        return false
+        #endif
+    }
+
+    /// After a key is added or removed: the panel's lists follow at once.
+    @ObservationIgnored var onChange: () -> Void = {}
 
     #if LICENSING
     private(set) var licence: Licence?
@@ -201,11 +220,15 @@ final class LicenceStore {
             file = Library.storeURL.deletingPathExtension().appendingPathExtension("licence.txt")
         }
         given = args.firstIndex(of: "--licence").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+        // --demo: the demo for the run, whatever key is saved; nothing saved.
+        let demo = args.contains("--demo") && given == nil
+        #else
+        let demo = false
         #endif
         self.reader = reader
         self.file = file
-        self.saves = given == nil
-        let text = given ?? (try? String(contentsOf: file, encoding: .utf8))
+        self.saves = given == nil && !demo
+        let text = demo ? nil : given ?? (try? String(contentsOf: file, encoding: .utf8))
         // A key that no longer checks out (revoked by this release, say)
         // is left in the file, so a later release that takes it can.
         licence = text.flatMap { try? reader.read($0).get() }
@@ -217,8 +240,11 @@ final class LicenceStore {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         switch reader.read(text) {
         case .success(let licence):
-            return BuildInfo.isBeta && licence.edition != .beta
-                ? "That's a licence, not a beta key. This beta needs the beta key from your invitation." : nil
+            // Any key that runs today follows every project, in a beta too
+            // (question 39); a beta key past its year, or in a 2.0 build, doesn't.
+            guard !KeyTerm.runs(licence, on: .now, major: KeyTerm.major(of: SpaceCommandCore.version)) else { return nil }
+            return KeyTerm.lastDay(of: licence).map { "That beta key ended on \(LicenceSettings.date($0, utc: true)). Get a new one from the beta page." }
+                ?? "Beta keys run until Space Command 2.0, so this one doesn't work here."
         case .failure(.notFound): return "There's no Space Command key in that. It starts with SPACECOMMAND-1-."
         case .failure(.otherProduct): return "That's a key for another app."
         case .failure(.changed):
@@ -249,6 +275,7 @@ final class LicenceStore {
         self.licence = licence
         offered = nil
         draft = ""
+        onChange()
         return true
     }
 
@@ -256,6 +283,7 @@ final class LicenceStore {
     func remove() {
         if saves { try? FileManager.default.removeItem(at: file) }
         licence = nil
+        onChange()
     }
 
     /// `spacecommand://licence?key=…`: fills the field, and offers the key
@@ -282,9 +310,9 @@ final class LicenceStore {
 
 // MARK: The beta banner
 
-/// One line under the focus card, in a beta's or alpha's last days, after
-/// it ends, or while a beta waits for a beta key (`docs/design/licensing/proposal.md` › Beta
-/// builds). Nothing in a build that isn't a beta.
+/// One line under the focus card, in a beta's or alpha's last days, or
+/// after it ends (`docs/design/licensing/proposal.md` › Beta builds).
+/// Nothing in a build that's neither.
 struct BetaBanner: View {
     private let store = LicenceStore.shared
     /// Hourly, so a beta that ends while the panel is open says so.
@@ -297,8 +325,6 @@ struct BetaBanner: View {
                 switch store.access(on: now) {
                 case .full:
                     EmptyView()
-                case .needsBetaKey:
-                    line("This beta needs a beta key.", action: "Add Key…", ended: true, store.showSettings)
                 case .betaEnding(let lastDay):
                     line("This beta ends \(Self.day(lastDay, from: now)). Update to keep going.",
                          action: "Check for Updates", ended: false, store.checkForUpdates)
@@ -342,14 +368,16 @@ struct BetaBanner: View {
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(tint.opacity(0.35)))
     }
 
-    /// "today", "tomorrow", or the weekday: the last day is never more than
-    /// three days off.
+    /// "today", "tomorrow", the weekday, or "next" and the weekday a week
+    /// off: a beta warns seven days ahead, when the weekday is today's.
     static func day(_ day: Date, from now: Date) -> String {
         let calendar = Calendar.current
-        if calendar.isDate(day, inSameDayAs: now) { return "today" }
-        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(day, inSameDayAs: tomorrow) {
-            return "tomorrow"
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: day)).day ?? 0
+        switch days {
+        case ...0: return "today"
+        case 1: return "tomorrow"
+        case 2...6: return day.formatted(.dateTime.weekday(.wide))
+        default: return "next " + day.formatted(.dateTime.weekday(.wide))
         }
-        return day.formatted(.dateTime.weekday(.wide))
     }
 }

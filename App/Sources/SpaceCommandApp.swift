@@ -86,9 +86,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
         prefs.onPanelLevelChange = { [unowned self] in panel.updateLevel() }
         prefs.onDockingChange = { [unowned self] in panel.dockingChanged() }
-        // A beta without its key, or one that's ended, writes nothing.
+        // A beta or alpha that's ended writes nothing; without a key that
+        // runs today, the panel follows one project (the demo).
         let licence = LicenceStore.shared
         library.readOnly = { licence.readOnlyReason }
+        library.followsOneProject = { licence.followsOneProject() }
+        licence.onChange = { [library] in library.licenceChanged() }
         Tour.shared.library = library
         licence.showSettings = { [unowned self] in settings.show(.licence) }
         licence.checkForUpdates = { [updates] in updates.checkNow() }

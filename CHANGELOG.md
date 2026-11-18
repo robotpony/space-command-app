@@ -2,6 +2,23 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.169.0 — 2026-11-18
+
+### Added
+
+- The demo, once licensing is on: without a key, Space Command follows one project, your most active, plus every folder's loose items. Today's board names the rest under "N more projects", each with Follow Instead to follow it in place of the first. A Reveal link into one of them offers the same.
+
+### Changed
+
+- A beta build without a key is the demo, rather than read-only, and its Settings › Licence offers Get a Beta Key….
+- Any key works in a beta build, not only a beta key.
+- A beta key runs a year from the day it was issued, then Space Command goes back to the demo, with nothing deleted. Settings › Licence shows the key's last day and the build's.
+- Beta builds run 90 days rather than 30, and warn a week before they end.
+
+### Removed
+
+- The "This beta needs a beta key" banner.
+
 ## 0.168.6 — 2026-11-18
 
 ### Changed

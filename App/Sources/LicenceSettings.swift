@@ -22,25 +22,21 @@ struct LicenceSettings: View {
             PaneCard(tab: .licence)
             if let offered = store.offered {
                 confirmation(offered)
-            } else if let licence = store.licence, !BuildInfo.isBeta || licence.edition == .beta {
+            } else if let licence = store.licence, !store.followsOneProject() || BuildInfo.isAlpha {
                 // A beta key in an alpha shows as it would in a beta.
-                if BuildInfo.isBeta || licence.edition == .beta { beta(licence) } else { licensed(licence) }
+                if licence.edition == .beta { beta(licence) } else { licensed(licence) }
             } else {
-                if BuildInfo.isBeta {
-                    Section(settings: "Beta", explain: "The beta key this copy runs on.") {
-                        LabeledContent {
-                            EmptyView()
-                        } label: {
-                            Text("This beta needs a beta key")
-                            Text("Until then, nothing in your files changes.").font(SettingsType.note).foregroundStyle(.secondary)
-                        }
-                    }
-                } else if BuildInfo.isAlpha {
+                if BuildInfo.isAlpha {
                     state("Alpha", note: BuildInfo.lastDay.map {
                         "An early build, for testing. It runs until \(Self.date($0)), then asks for an update."
                     } ?? "An early build, for testing.", action: "What's New…", opening: Self.changelog)
+                } else if BuildInfo.isBeta {
+                    // Until selling starts, a beta's way out of the demo is a free beta key (proposal §12).
+                    state("Demo", note: endedKey ?? "Follows one project. A beta key follows all of them.",
+                          build: buildLine, action: "Get a Beta Key…", opening: Self.betaSignup)
                 } else {
-                    state("Demo", note: "Follows one project. A licence follows all of them.", action: "Buy…", opening: Self.buy)
+                    state("Demo", note: endedKey ?? "Follows one project. A licence follows all of them.",
+                          action: "Buy…", opening: Self.buy)
                 }
                 keyField
             }
@@ -57,12 +53,28 @@ struct LicenceSettings: View {
     }
 
     static let changelog = URL(string: "https://space-command.ca/changelog/")!
-    static let buy = URL(string: "https://space-command.ca/buy/")!
+    static let buy = DemoLinks.buy
+    static let betaSignup = DemoLinks.betaSignup
+
+    /// "Your beta key ended on <date>.", for a beta key past its year, kept
+    /// so a new one can replace it.
+    private var endedKey: String? {
+        guard let licence = store.licence, let lastDay = KeyTerm.lastDay(of: licence) else { return nil }
+        return "Your beta key ended on \(Self.date(lastDay, utc: true)). Get a new one to follow every project again."
+    }
+
+    /// A beta build's own end, whatever its key: "This build runs until <date>".
+    private var buildLine: String? {
+        guard BuildInfo.isBeta, let lastDay = BuildInfo.lastDay else { return nil }
+        return Calendar.current.startOfDay(for: .now) > lastDay
+            ? "This build ended on \(Self.date(lastDay)). Update to make changes."
+            : "This build runs until \(Self.date(lastDay))"
+    }
     static let findMyKey = URL(string: "https://space-command.ca/find-my-key.html")!
 
     /// The app's state without a key: a title, a Dim note, and a button at
     /// the trailing edge, as the mock's Demo row (`mocks/licence.html`).
-    private func state(_ title: String, note: String, action: String, opening url: URL) -> some View {
+    private func state(_ title: String, note: String, build: String? = nil, action: String, opening url: URL) -> some View {
         Section(settings: "Licence", explain: "Who this copy of Space Command is licensed to.") {
             LabeledContent {
                 Button(action) { NSWorkspace.shared.open(url) }
@@ -70,6 +82,7 @@ struct LicenceSettings: View {
             } label: {
                 Text(title)
                 Text(note).font(SettingsType.note).foregroundStyle(.secondary)
+                if let build { Text(build).font(SettingsType.note).foregroundStyle(.secondary) }
             }
         }
     }
@@ -103,6 +116,7 @@ struct LicenceSettings: View {
                 } label: {
                     Text("Licensed to \(licence.name)")
                     Text("\(LicenceStore.edition(licence)) · \(licence.email) · \(Self.date(licence.issued, utc: true))").font(SettingsType.note).foregroundStyle(.secondary)
+                    if let buildLine { Text(buildLine).font(SettingsType.note).foregroundStyle(.secondary) }
                 }
                 LabeledContent("Licence key") {
                     Button("Copy Key") { copy(licence) }
@@ -124,11 +138,10 @@ struct LicenceSettings: View {
                 EmptyView()
             } label: {
                 Text("Beta key · \(licence.name)")
-                if let lastDay = BuildInfo.lastDay {
-                    Text(Calendar.current.startOfDay(for: .now) > lastDay
-                         ? "This beta ended on \(Self.date(lastDay))"
-                         : "This beta runs until \(Self.date(lastDay))")
+                if let keyDay = KeyTerm.lastDay(of: licence) {
+                    Text("Your beta key runs until \(Self.date(keyDay, utc: true))").font(SettingsType.note).foregroundStyle(.secondary)
                 }
+                if let buildLine { Text(buildLine).font(SettingsType.note).foregroundStyle(.secondary) }
             }
         }
     }
@@ -138,9 +151,9 @@ struct LicenceSettings: View {
     private var keyField: some View {
         let problem = saveFailed ? "Couldn't save the key. Try again." : store.problem(with: store.draft)
         let addable = store.addable(store.draft)
-        return Section(settings: BuildInfo.isBeta ? "Beta key" : "Licence key", explain: "Your key, to copy and keep somewhere safe.") {
+        return Section(settings: "Licence key", explain: "Your key, to copy and keep somewhere safe.") {
             TextField("Licence key", text: $store.draft,
-                      prompt: Text(BuildInfo.isBeta ? "Paste your beta key, or the whole email"
+                      prompt: Text(BuildInfo.isBeta ? "Paste your beta key or licence key, or the whole email"
                                                     : "Paste your licence key, or the whole email"),
                       axis: .vertical)
                 .labelsHidden()
@@ -187,12 +200,13 @@ struct LicenceSettings: View {
 }
 
 /// About's line under the version: who it's licensed to, a beta's key,
-/// "Alpha", or the demo's line, a Sage link to Settings › Licence.
+/// "Alpha", or the demo's line, a Sage link to Settings › Licence, in a
+/// beta build too.
 struct AboutLicenceLine: View {
     private let store = LicenceStore.shared
 
     var body: some View {
-        if let licence = store.licence {
+        if let licence = store.licence, !store.followsOneProject() || BuildInfo.isAlpha {
             Text(licence.edition == .beta ? "Beta key · \(licence.name)" : "Licensed to \(licence.name)")
                 .font(Typeface.ui(12))
                 .foregroundStyle(Palette.dim)
@@ -200,7 +214,7 @@ struct AboutLicenceLine: View {
             Text("Alpha")
                 .font(Typeface.ui(12))
                 .foregroundStyle(Palette.dim)
-        } else if !BuildInfo.isBeta {
+        } else {
             Button("Demo · follows one project") { store.showSettings() }
                 .help("Open Settings › Licence")
                 .buttonStyle(.plain)

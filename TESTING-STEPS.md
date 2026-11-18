@@ -1972,29 +1972,41 @@ Since 0.94.0. Needs `tools/config.toml`. It builds and signs with Developer ID, 
 1. Run `tools/release.sh dry-run`. It refuses if HEAD isn't pushed, and warns that `LicenceKeys.published` is empty until `sc-licence keygen`'s public key is committed.
 2. Check that it ends with "Dry run complete", and that `.build/release/archives/` holds `Space-Command-<version>.zip`, its `.md` notes, and `appcast.xml` with a `<sparkle:channel>beta</sparkle:channel>` item.
 3. Check that the rsync lines at the end list only the zip (into `releases/`) and `appcast.xml`.
-4. Unzip the zip and run the app inside: it shows the "needs a beta key" banner (no key works until the real public key ships).
+4. Unzip the zip and run the app inside: it's the demo, following one project, with Get a Beta Key… in Settings › Licence (since 0.169.0; no key works until the real public key ships).
 
 ### T53. Licensing: a beta's last days, and after it ends
 
-Since 0.94.0. Quit Space Command first, so only the test copy runs. Uses the beta key from T51.
+Since 0.94.0 (90 days and the week's warning since 0.169.0). Quit Space Command first, so only the test copy runs. Uses the beta key from T51.
 
-1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 28 --licence <beta key> --show-panel`. Under the focus card: "This beta ends <the day after tomorrow's weekday>. Update to keep going." in amber, with Check for Updates. Ticking still works.
-2. Quit it, then run the same with `--beta 30`: "This beta ends today."
-3. Quit it, then run it with `--beta 31`: "This beta has ended. Update to make changes." in red. A tick is refused in place with the same words. Settings › Licence says "This beta ended on …".
+1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 83 --licence <beta key> --show-panel`. Under the focus card: "This beta ends next <today's weekday>. Update to keep going." in amber, with Check for Updates. Ticking still works.
+2. Quit it, then run the same with `--beta 88`: "This beta ends <the day after tomorrow's weekday>." Then with `--beta 90`: "This beta ends today."
+3. Quit it, then run it with `--beta 91`: "This beta has ended. Update to make changes." in red. A tick is refused in place with the same words. Settings › Licence says "This build ended on …", under the key's own "Your beta key runs until …".
 4. Click Check for Updates: Sparkle checks (there's no feed yet, so it says it couldn't, or that you're up to date). Note what it says.
 5. Quit it, run `rm /tmp/sc-licence.*`, then `/debug`.
 
-### T52. Licensing: a beta without a key is read-only
+### T52. Licensing: a beta without a key is the demo
 
-Since 0.94.0. Run `/reset-tests`, then `/debug`, then quit that copy, so only the test copy runs.
+Since 0.169.0 (until then a keyless beta was read-only). Run `/reset-tests`, then `/debug`, then quit that copy, so only the test copy runs. Uses the keys from T51, and a test comp key for Ada Lovelace, `SPACECOMMAND-1-U0MBAQQAAQAAUQsPY29tcC0yMDI2MTAyMS0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb21756An-UEAckvFknAI95GeO5qwt-bQSyba8mwLfABbd7DoMugCxNZNPqyMfF84OLcgFn0JwKYD3xMh-oLzDacB`.
 
-1. Run `rm -f /tmp/sc-licence.licence.txt`, then `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 0 --show-panel`. Under the focus card, on every tab: "This beta needs a beta key." with Add Key….
-2. Tick a task, add a task with +, and press ⌘Z: each is refused in place with "This beta needs a beta key to make changes.", and `git status` in `~/projects/test` shows nothing changed.
-3. Click Add Key…: Settings › Licence says "This beta needs a beta key", over a Beta key field.
-4. Paste the personal key from T51: "That's a licence, not a beta key…", and Add Key stays greyed.
-5. Paste the beta key from T51 and click Add Key: the tab shows "Beta key · Ada Lovelace", "This beta runs until …" (30 days from today) and Check for Updates. The banner goes from the panel at once.
-6. Tick a task: it's written. Revert it in `~/projects/test` with git if you like.
+1. Run `rm -f /tmp/sc-licence.licence.txt`, then `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 0 --show-panel`. No banner under the focus card. Today's board lists one project, then "N more projects, followed with a beta key".
+2. Tick a task in that project: it's written. Revert it with git if you like.
+3. Open Settings › Licence: "Demo", "Follows one project. A beta key follows all of them.", "This build runs until <90 days from today>", and Get a Beta Key…, which opens the beta signup form. About's line reads "Demo · follows one project".
+4. Paste the personal key from T51: "Personal · Ada Lovelace" shows, and Add Key wakes. Don't add it yet.
+5. Paste the beta key from T51 and click Add Key: "Beta key · Ada Lovelace", "Your beta key runs until Oct 21, 2027" and "This build runs until …". The board lists every project at once, with no "more projects" line.
+6. Quit, then run step 1's command with `--licence <comp key>` added: the board lists every project, and Settings › Licence reads "Licensed to Ada Lovelace", "Complimentary · …", with "This build runs until …" under it.
 7. Quit the test copy, run `rm /tmp/sc-licence.*`, then `/debug`.
+
+### T245. Licensing: the demo follows one project
+
+Since 0.169.0. Quit Space Command first, so only the test copy runs. Run `/reset-tests` first. `--demo` runs as the demo, whatever key is saved.
+
+1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-demo.sqlite --grant ~/projects/test --demo --show-panel`. Today's board lists one project, your most active in `~/projects/test`, then "N more projects, followed with a licence" in Dim.
+2. Click that line: it opens on the other projects by name, each with Follow Instead, then Buy a Licence… in Sage. Switch tabs and come back: it's closed again.
+3. Open it and click Follow Instead on another project: the board shows that one in place of the first, and the first joins the list. Tasks, Posts and the scope menu show only the new one, plus loose items outside any project.
+4. Quit and run step 1's command again: it still follows the project you picked.
+5. In Terminal, run `open "spacecommand://reveal?path=<the full path of a PLAN.md or TODO.md in a project the demo doesn't follow>"`: the panel opens on All tasks, led by a card with that project's name and health, "Not followed in the demo…", Follow Instead and Buy a Licence…. Click Follow Instead: the panel follows it and lands on the link's file. Not Now, on another run, puts the card away.
+6. Settings › Folders still lists every project; nothing in your files changed (`git status` in `~/projects/test`).
+7. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
 
 ### T51. Licensing: Settings › Licence and the licence link
 

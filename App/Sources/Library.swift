@@ -40,8 +40,30 @@ final class Library {
     var nothingGranted: Bool { roots.isEmpty && adding.isEmpty && !catchingUp }
     /// The folder the launch read is opening, with its place in the count.
     var opening: ScanProgress.Opening? { index?.progress.currentOpening }
-    /// Everything the index knows, refreshed after each scan and each write.
+    /// What the panel shows, refreshed after each scan and each write: the
+    /// index's whole snapshot, or in the demo, its one followed project with
+    /// every folder's loose items (`IndexSnapshot.demo(following:)`).
     private(set) var snapshot: IndexSnapshot?
+    /// Everything the index knows, for Settings, which the demo never limits.
+    private(set) var full: IndexSnapshot?
+    /// The demo's followed project and the rest, by name, for the board's
+    /// "more projects" line; nil with a key that follows every project.
+    private(set) var demo: Demo?
+
+    struct Demo: Equatable {
+        var followed: RootPath?
+        var others: [ProjectInfo]
+    }
+
+    /// A project the demo doesn't follow, reached by a Reveal link: Tasks
+    /// leads with its name, health and Follow Instead until that or Not Now.
+    /// `retry` follows the link again once it's followed.
+    struct Unfollowed {
+        var project: ProjectInfo
+        var health: ProjectHealth?
+        var retry: () -> Void
+    }
+    var unfollowed: Unfollowed?
     /// Counts the refreshes, so a view can tell when a write has been read
     /// back.
     @ObservationIgnored private(set) var refreshes = 0
@@ -84,6 +106,8 @@ final class Library {
     /// Why nothing may be written, when the app is read-only (a beta
     /// without its key, or one that's ended): every write is refused with it.
     @ObservationIgnored var readOnly: () -> String? = { nil }
+    /// Whether the panel follows one project (the demo), asked at each refresh.
+    @ObservationIgnored var followsOneProject: () -> Bool = { false }
 
     private var index: IndexService?
     /// App-side changes ⌘Z takes back (Squash Done, a promotion or stopping
@@ -771,12 +795,50 @@ final class Library {
                         projects: snapshot.projects.count { $0.ref.root == info.id && !(isVault && $0.ref.path.isEmpty) },
                         isVault: isVault)
         })
-        self.snapshot = snapshot
+        full = snapshot
+        applyDemo()
         refreshes += 1
         reads += 1
-        onRefresh(snapshot)
+        onRefresh(self.snapshot ?? snapshot)
         if early { return }
         interrupted = (try? await index.interruptedWrites()) ?? []
+    }
+
+    /// Narrows the panel's snapshot to the demo's project, or widens it
+    /// again, from the full one. The pick is kept app-side: the most active
+    /// project until the user picks with Follow Instead, and a picked
+    /// project whose folder is away for now comes back with it.
+    func applyDemo() {
+        guard let full else { return }
+        guard followsOneProject() else {
+            snapshot = full
+            demo = nil
+            unfollowed = nil
+            return
+        }
+        let candidates = full.demoCandidates.map(\.ref)
+        let saved = Preferences.shared.demoFollowed
+        let followed = saved.first(where: candidates.contains) ?? candidates.first
+        if saved.isEmpty, let followed { Preferences.shared.demoFollowed = [followed] }
+        let following: Set<RootPath> = followed.map { [$0] } ?? []
+        demo = Demo(followed: followed, others: full.demoUnfollowed(following))
+        snapshot = full.demo(following: following)
+    }
+
+    /// Follow Instead: the demo follows `project` in place of the one it did.
+    func follow(_ project: RootPath) {
+        Preferences.shared.demoFollowed = [project]
+        let retry = unfollowed?.project.ref == project ? unfollowed?.retry : nil
+        unfollowed = nil
+        applyDemo()
+        retry?()
+        if let snapshot { onRefresh(snapshot) }
+    }
+
+    /// A key added or removed: the lists widen or narrow at once.
+    func licenceChanged() {
+        applyDemo()
+        if let snapshot { onRefresh(snapshot) }
     }
 
     /// Why nothing may be written now: a read-only beta, or the launch

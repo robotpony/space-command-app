@@ -915,6 +915,10 @@ struct ProjectBoard: View {
                                     }
                                 }
                             }
+                            // The demo names the projects it leaves out, never hides them.
+                            if let demo = tasks.library.demo, !demo.others.isEmpty, state.query.isEmpty {
+                                DemoMore(demo: demo, library: tasks.library)
+                            }
                         }
                         .padding(.vertical, 4)
                         .background(Palette.surface, in: .rect(cornerRadius: 12))

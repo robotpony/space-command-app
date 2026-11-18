@@ -203,7 +203,8 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [ ] T67. Licensing: Alpha, Demo, and ignores a line each
 - [ ] T55. Licensing: a beta checks for updates on its own
 - [ ] T54. Licensing: the release script's dry run
+- [ ] T245. Licensing: the demo follows one project
 - [ ] T53. Licensing: a beta's last days, and after it ends
-- [ ] T52. Licensing: a beta without a key is read-only
+- [ ] T52. Licensing: a beta without a key is the demo
 - [ ] T51. Licensing: Settings › Licence and the licence link
 - [ ] T12. The usage log counts (Debug only)

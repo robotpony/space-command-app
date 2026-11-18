@@ -2934,8 +2934,12 @@ struct TasksView: View {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        // A beta's last days, its end, or its missing key, first under focus.
+                        // A beta's or alpha's last days, or its end, first under focus.
                         BetaBanner()
+                        // A Reveal link into a project the demo doesn't follow.
+                        if search.isEmpty, let unfollowed = tasks.library.unfollowed {
+                            UnfollowedCard(unfollowed: unfollowed, library: tasks.library)
+                        }
                         // The tour finished: onboarding's last word, leading Tasks
                         // on All or the tour's project.
                         if search.isEmpty, Tour.shared.cardBelongs(in: scope), let snapshot = tasks.library.snapshot,

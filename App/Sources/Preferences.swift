@@ -153,6 +153,13 @@ final class Preferences {
         }
     }
 
+    /// The project the demo follows (`docs/design/licensing/proposal.md` ›
+    /// The demo): the most active at first, then the user's Follow Instead.
+    /// Kept through Settings › Advanced › Reset, as a licence is.
+    var demoFollowed: [RootPath] {
+        didSet { defaults.set(try? JSONEncoder().encode(demoFollowed), forKey: Key.demoFollowed) }
+    }
+
     /// Nested repos called yours (true) or someone else's (false) in their ⓘ.
     var ownership: [RootPath: Bool] {
         didSet {
@@ -467,6 +474,7 @@ final class Preferences {
         static let newPostLayouts = "newPostLayouts"
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
+        static let demoFollowed = "demoFollowed"
         static let keepInFront = "keepInFront"
         static let dockToEdges = "dockToEdges"
         static let reopenWhereLeft = "panel.reopenWhereLeft"
@@ -540,6 +548,8 @@ final class Preferences {
         reopenWhereLeft = defaults.bool(forKey: Key.reopenWhereLeft)
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
+        demoFollowed = defaults.data(forKey: Key.demoFollowed)
+            .flatMap { try? JSONDecoder().decode([RootPath].self, from: $0) } ?? []
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
         quietMode = defaults.bool(forKey: Key.quietMode)
         #if DEBUG
