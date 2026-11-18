@@ -268,7 +268,7 @@ The three candidates, all in the mock:
 
 **Built and live (the user, 2026-10-28; signups paused the same day with `signer/deploy.sh pause`, `plan.md` step 6):** the beta form on space-command.ca/pricing/ posts to `https://keys.space-command.ca/beta/signup`, the first piece of the signer (`signer/`, deployed by `signer/deploy.sh`). Its README has the details.
 
-- **What's asked:** name and email (required), what they keep in plain text, how many projects, where they write, and an optional "Anything else?". It answers with a redirect to `/pricing/?beta=thanks|check|error#beta`.
+- **What's asked:** name and email (required), what they keep in plain text, how many projects, where they write, and an optional "Anything else?". It answers with a redirect to `/beta/?beta=thanks|check|error#beta` (`/pricing/` until 2026-11-18, when the form moved to the beta page, https://space-command.ca/beta/).
 - **Spam, with no CAPTCHA or cookies** (the user): a hidden `website` trap and a form sent back within 3 s are thanked and dropped; a missing `t` (the page's script didn't run) asks again; more than 3 signups an hour from one IP, counted by a keyed hash dropped after a day, is an error; and Bruce reviews every signup before a key goes out.
 - **Where it's kept:** SQLite in `~/keys-signer/data`, outside the web root, on the site's own host only. A repeat address is thanked and stored once.
 - **Sending a key:** Bruce issues it with `sc-licence` and sends it through the signer, which emails it with PHP's `mail()` from support@space-command.ca and deletes the signup in the same step, never before the send succeeds. That's the only email the signup brings.

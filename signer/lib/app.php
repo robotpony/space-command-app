@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 const SIGNER_ROOT = __DIR__ . '/..';
-const PAGE = 'https://space-command.ca/pricing/';
+const PAGE = 'https://space-command.ca/beta/';
 
 // Bruce's spam measures (2026-10-28), with no CAPTCHA and no cookies.
 const MIN_FILL_MS = 3000;          // a form sent back sooner is a bot

@@ -14,7 +14,7 @@ The key email reads two optional entries in the host's `secrets.php`, edited the
 
 ## Beta signups
 
-`POST /beta/signup` takes the form on space-command.ca/pricing/ (name, email, `keeps[]`, `projects`, `editors[]`, `use`, the `website` trap and `t`, the page's open time in ms) and redirects to `/pricing/?beta=thanks|check|error#beta`.
+`POST /beta/signup` takes the form on space-command.ca/beta/ (on /pricing/ until 2026-11-18; name, email, `keeps[]`, `projects`, `editors[]`, `use`, the `website` trap and `t`, the page's open time in ms) and redirects to `/beta/?beta=thanks|check|error#beta`, so the page needs `id="beta"` on the form's section.
 
 - The trap filled, or the form sent back within 3 s: thanks, nothing stored.
 - `t` missing, a name or email missing, or an email that doesn't parse: check.
