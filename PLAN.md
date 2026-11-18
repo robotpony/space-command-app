@@ -7,7 +7,7 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Next (updated 2026-11-18):** Phases 24 and 25 have nothing decided left to build, the Settings pass is done (0.166.0–0.166.8, then the panel's colours in 0.168.2–0.168.5), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. Keychain access and `sc-licence keygen` (question 95), planned for 2026-11-09, haven't happened yet: `LicenceKeys.published` is still empty.
+- **Next (updated 2026-11-18):** Phases 24 and 25 have nothing decided left to build, the Settings pass is done (0.166.0–0.166.8, then the panel's colours in 0.168.2–0.168.5), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. The free beta is decided and its app side built (0.169.0), and keygen has run (2026-11-18), so the beta waits on the playtest, `sc-licence signups`, Discord, the beta page and its words (Phase 19).
 
 ## Path to release
 
@@ -70,16 +70,17 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 
 A keyed beta for a few testers, before any merchant is set up (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. The licence agent leads the key steps, the content session the page.
 
-Delayed until there's a release candidate (the user, 2026-11-03). A candidate needs one thing settled first: `tools/release.sh` refuses while `LicenceKeys.published` is empty, and it only publishes to the `beta` channel.
+Delayed until there's a release candidate (the user, 2026-11-03). `tools/release.sh` publishes only to the `beta` channel; since keygen (7e2e3902, 2026-11-18) it no longer refuses.
 
 **A free beta, to gauge interest (decided 2026-11-18, the user; `docs/architecture.md` › A free beta).** Anyone can download it. Without a key it follows one project; a beta key, free by request with an email address, follows all of them and comes with how to report bugs. A beta key lasts 1 year or until 2.0, and each beta build runs 90 days. Testers talk on Discord and by email. Selling (Phase 22) waits for after the beta.
 
 - [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/plan.md`; in full with `git show 897c2ffd:PLAN.md`): `SpaceCommandLicence` and `sc-licence`; the app side, with Settings › Licence, beta expiry and the read-only banner; alpha expiry; `tools/release.sh`, into the `beta` channel; beta signups on keys.space-command.ca and /pricing/ (2026-10-28, paused the same day); and the feed's address, `https://space-command.ca/appcast.xml`, in the app and the script, with the EdDSA key backed up (the file appears with the first release).
-- [ ] Settle Keychain access with the user, then the user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed; until then `LicenceKeys.published` is empty and `tools/release.sh` refuses (`docs/design/licensing/plan.md` step 6; the licence agent walks through it)
+- [x] Keychain access settled and `sc-licence keygen` run (the user, 2026-11-18; 7e2e3902): key pair 1's public key is in `LicenceKeys.published`, its private key in the login Keychain, backed up by the user with `export`. Direct builds are betas or the demo, no longer alphas.
 - [x] Licensing design updated for the free beta (8a0564a2; `docs/design/licensing/proposal.md` §12a, §13, §16, questions 37–41). The order: the Keychain answer, then keygen, then the app changes and `sc-licence signups` on main, then the form reopens and the beta page goes up.
 - [x] The demo limit in the app, one project without a key, for beta builds (moved from Phase 22; the library's `DemoLimit` exists; `docs/design/licensing/plan.md` step 4) (0.169.0)
 - [x] A keyless beta build is the demo, writable: the beta-key refusal and its banner go, and Get a Beta Key… opens the signup form (proposal §13) (0.169.0)
-- [ ] A beta key lasts a year from its own issue date or until 2.0, whichever comes first (the user, 2026-11-18, questions 37–38): every 1.x build takes it until issued + 365 days, then the demo, and a 2.0 build takes none; Settings › Licence shows the key's end and the build's, and the key email says a late joiner's key ends at 2.0 (proposal §13)
+- [x] A beta key lasts a year from its own issue date or until 2.0, whichever comes first (the user, 2026-11-18, questions 37–38): every 1.x build takes it until issued + 365 days, then the demo, and a 2.0 build takes none; Settings › Licence shows the key's end and the build's (0.169.0; proposal §13)
+- [ ] The key email says a late joiner's key ends at 2.0, with the tester note (below)
 - [x] Beta builds run 90 days and warn 7 days before, from day 83; an alpha keeps 3 (question 40) (0.169.0)
 - [x] Any valid key unlocks a beta build, comp now and paid later (question 39) (0.169.0)
 - [ ] Set up the Discord server for testers (replacing the Slack channel, the user, 2026-11-18)
