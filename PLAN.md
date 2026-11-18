@@ -13,7 +13,7 @@ Functionality first. Build the major components underneath, then a first usable 
 
 Where things stand on 2026-11-18, at 0.168.5: every feature planned for 1.0 is built. What's left is checking, deciding and shipping, and nothing on the list below needs new design.
 
-The long pole is the hand tests. `TESTING.md` has 108 open tests outside its Later group, and 59 passed; Reading and writing files, and Today, Tasks and Projects passed in full on 2026-11-13. The count grows as each build adds its tests. At that pace the checklist takes two to three more weeks of steady ticking; at a test a day it takes months. Triage shortens it: many open tests predate 0.150.0 (Projects as a filter) and 0.155.0 (the Settings cut), and some check behaviour that has since been redrawn, so retiring or merging those comes before running them.
+The long pole is the hand tests. `TESTING.md` has 109 open tests outside its Later group, and 59 passed; Reading and writing files, and Today, Tasks and Projects passed in full on 2026-11-13. The count grows as each build adds its tests. At that pace the checklist takes two to three more weeks of steady ticking; at a test a day it takes months. Triage shortens it: many open tests predate 0.150.0 (Projects as a filter) and 0.155.0 (the Settings cut), and some check behaviour that has since been redrawn, so retiring or merging those comes before running them.
 
 The order, each step finishing before the next:
 
