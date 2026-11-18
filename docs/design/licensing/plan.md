@@ -40,7 +40,7 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 - [x] The revoked list: a file in the repo, compiled into each release
 - [x] Settings › Licence: Demo, Licensed and Beta states, as in `docs/design/mocks/licence.html`
 - [x] `spacecommand://licence?key=…` opens Settings › Licence with the key filled and a confirmation
-- [ ] The demo limit: one followed project (the user, 2026-10-28) in Today, Tasks, Ideas, Posts and the scope menu; the board's "more projects" line; Follow Instead; the unfollowed-project view
+- [ ] The demo limit: one followed project (the user, 2026-10-28) in Today, Tasks, Ideas, Posts and the scope menu; the board's "more projects" line; Follow Instead; the unfollowed-project view. Needed for the free beta, since a keyless beta build is the demo (the user, 2026-11-18)
 - [x] About's licence line
 - [x] Debug flags: `--licence <key>` and `--settings licence`, so `--snapshot` can draw each state
 - [ ] Debug flag: `--demo`
@@ -67,7 +67,9 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 
 ## 6. Beta builds
 
-Moved ahead of step 5 (2026-10-21): the first beta needs steps 2, 3, the Licensed and Beta parts of 4, and this step. The demo limit and selling can follow.
+Moved ahead of step 5 (2026-10-21). Since the free beta (the user, 2026-11-18; proposal §13), the first beta needs steps 2 and 3, all of step 4's demo limit, and this step; only selling (step 5) follows.
+
+The order: settle Keychain access, then `keygen`, then the app changes and `signups` on main, then reopen the form and put the beta page up.
 
 - [x] Beta signups on keys.space-command.ca (the user, 2026-10-28; proposal §12a): the form endpoint, SQLite outside the web root, the trap, the time check and the IP rate limit, and admin calls to list, send, decline and mark done; `signer/deploy.sh`
 - [ ] `sc-licence signups` (list, `send <id>` issuing a beta key from the signup and writing the ledger, `decline <id>`, `done <id>`), with the Keychain's admin token
@@ -76,10 +78,19 @@ Moved ahead of step 5 (2026-10-21): the first beta needs steps 2, 3, the License
   - Whether `sc-licence keygen` makes the signing key pair now (`ca.space-command.licence` / `key-1`, its public key into `LicenceKeys.published`), who runs it, and how it's backed up; `signups send` and every beta key wait on it.
   - Until then: signups stay paused (`signer/deploy.sh pause`), and only `signer/deploy.sh token` touches the Keychain, with Bruce's go-ahead.
 - [x] The build date in `Info.plist`, the 30-day count, the day-27 banner, read-only after day 30
-- [x] A beta build needs a beta key; without one it's read-only, with a banner asking for one
+- [x] A beta build needs a beta key; without one it's read-only, with a banner asking for one (reversed 2026-11-18, below)
+- [ ] Beta builds run 90 days (`BuildInfo.betaDays`), warning 3 days before, or 7 if question 40 says so (the coder)
+- [ ] A keyless beta build is the demo, writable, following one project; `.needsBetaKey` and its banner go; the demo's Buy… reads Get a Beta Key… and opens the signup form (the coder; proposal §13)
+- [ ] A beta key ends at `issued + 365 days`, or as questions 37 and 38 settle, then the build goes back to the demo; Settings › Licence shows the key's end and the build's (the coder; proposal §13, §14)
+- [ ] Any valid key follows every project in a beta build, if question 39 says so (the coder)
+- [ ] Tests: the demo in a keyless beta, a beta key's last day and the day after, a comp key in a beta; hand tests for the same
 - [x] `tools/release.sh` (the coder): a clean Release build, notarized and stapled, zipped, and signed into the appcast with the app build's Sparkle tools (`.build/xcode/SourcePackages/artifacts/sparkle/Sparkle/bin/`)
 - [ ] Sparkle's `beta` channel in `https://space-command.ca/appcast.xml`: the app and `tools/release.sh` use the address, and the file appears with the first release
-- [ ] The unlisted beta page and a note for testers (the content session): email and Slack for reports. /pricing/ takes signups only; it has no download, and the key email's `beta_download_url` is unset
+- [ ] `sc-licence signups` merged to main from `licence-signups`, then signups reopened (`signer/deploy.sh open`), only once `keygen` has run (proposal §12a)
+- [ ] The key email's tester note: how to install, Discord's invite, support@space-command.ca for bugs, the key's end and the build's 90 days; `beta_download_url` set to the beta page
+- [ ] The beta page with the open download and the signup form (the content session); /pricing/ says it's a free beta
+- [ ] The privacy page (the form's new place, Discord named) and `LICENSE` (a beta key's end, "except a beta key" beside 1.x, a beta clause) (proposal §16)
+- [ ] Set up the Discord server for testers (Bruce)
 
 ## 7. Review (Phase 21)
 
