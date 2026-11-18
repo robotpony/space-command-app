@@ -19,18 +19,18 @@ The order, each step finishing before the next:
 
 1. Triage the open hand tests: retire what's superseded, merge near-duplicates, keep one per behaviour (the coder, with the user's say on each retirement).
 2. Run the rest, area by area, Posts and Preview first; fix what fails (Phase 18).
-3. Decide the licensing shape for the first public build (decision needed, below). It sets whether steps 6 and 8 happen at all.
-4. Generate the signing key (`sc-licence keygen`, Phase 19). `tools/release.sh` refuses without it, whichever licensing shape is picked, so this is on the path even for a free build.
+3. ~~Decide the licensing shape for the first public build.~~ Decided 2026-11-18 (the user): a free beta to gauge interest, with selling after it (Phase 19, below).
+4. Generate the signing key (`sc-licence keygen`, Phase 19). `tools/release.sh` refuses without it, and the free beta's keys are signed with it.
 5. One pass of motion and accessibility together, then the performance checks and the usage log's removal (Phases 17 and 20).
-6. The keyed beta, if licensing stays: a few testers for 30 days (Phase 19).
-7. The review: code, security, inferences, name check, release readiness (Phase 21).
-8. Selling, if licensing stays (Phase 22), then the launch site, download link and README for users (Phase 23).
+6. The free beta: an open download, limited to one project without a key, with free beta keys by request (Phase 19).
+7. The review: code, security, inferences, name check, release readiness (Phase 21). The name check and a security pass on what faces outward (Sparkle, the signer, the key check) come before the beta; the rest before 1.0.
+8. Selling, after the beta (Phase 22), then the launch site, download link and README for users (Phase 23).
 
 Decisions only the user can make, each blocking the step named:
 
-- Licensing for the first public build (step 3): a keyed beta then paid 1.0 as planned, a free beta without keys (the release script would need a path that doesn't require them), or something else. Undecided since 2026-11-03.
 - Keychain access for `sc-licence` (step 4; `docs/design/licensing/plan.md` step 6).
 - Whether the beta waits for every hand test, or starts once the Posts, Preview, Focus and Today areas pass and the rest run beside it (step 6).
+- What a beta key covers once 1.0 ships: "1 year or until v2" (the user, 2026-11-18), so whether it's whichever comes first or whichever is later, and whether the year counts from each key's issue or from the beta's start (Phase 19).
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
@@ -69,13 +69,19 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 
 A keyed beta for a few testers, before any merchant is set up (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. The licence agent leads the key steps, the content session the page.
 
-Delayed until there's a release candidate (the user, 2026-11-03): whether and how to license is still undecided, so this phase and Phase 22 wait, and the tests in `TESTING.md`'s Later group that need them. A candidate needs one thing settled first: `tools/release.sh` refuses while `LicenceKeys.published` is empty, and it only publishes to the `beta` channel.
+Delayed until there's a release candidate (the user, 2026-11-03). A candidate needs one thing settled first: `tools/release.sh` refuses while `LicenceKeys.published` is empty, and it only publishes to the `beta` channel.
+
+**A free beta, to gauge interest (decided 2026-11-18, the user; `docs/architecture.md` › A free beta).** Anyone can download it. Without a key it follows one project; a beta key, free by request with an email address, follows all of them and comes with how to report bugs. A beta key lasts 1 year or until 2.0, and each beta build runs 90 days. Testers talk on Discord and by email. Selling (Phase 22) waits for after the beta.
 
 - [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/plan.md`; in full with `git show 897c2ffd:PLAN.md`): `SpaceCommandLicence` and `sc-licence`; the app side, with Settings › Licence, beta expiry and the read-only banner; alpha expiry; `tools/release.sh`, into the `beta` channel; beta signups on keys.space-command.ca and /pricing/ (2026-10-28, paused the same day); and the feed's address, `https://space-command.ca/appcast.xml`, in the app and the script, with the EdDSA key backed up (the file appears with the first release).
 - [ ] Settle Keychain access with the user, then the user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed; until then `LicenceKeys.published` is empty and `tools/release.sh` refuses (`docs/design/licensing/plan.md` step 6; the licence agent walks through it)
-- [ ] Name the Slack channel on warpedvisions.slack.com (`#space-command-beta` proposed)
+- [ ] The licence agent updates `docs/design/licensing/` for the free beta: no key means one project rather than read-only (replacing question 10), a beta key's year, 90-day builds, signups by request
+- [ ] The demo limit in the app, one project without a key, for beta builds (moved from Phase 22; the library's `DemoLimit` exists)
+- [ ] Beta keys last 1 year or until 2.0, from the issue date already in the key, shown in Settings › Licence; beta builds run 90 days rather than 30
+- [ ] Set up the Discord server for testers (replacing the Slack channel, the user, 2026-11-18)
 - [ ] `sc-licence signups`, parked on the `licence-signups` branch, and reopening beta signups, both after the Keychain answer (`docs/design/licensing/plan.md` step 6)
-- [ ] Where testers download from, and a tester note (how to install, report by email or Slack): content session. /pricing/ takes signups only, and the key email's download link is unset, so this is still needed
+- [ ] The beta page with the open download, and the tester note in the key email (how to install, report by email or Discord): content session. /pricing/ takes signups only and shows the paid prices, and the key email's download link is unset
+- [ ] The beta's words: /pricing/ as a free beta, the privacy page's line on the key ledger, a beta clause in `LICENSE` (free, no warranty), and the name check (Phase 21) before the page goes up
 - [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`), keys issued with `sc-licence issue --edition beta`, and the tester note sent
 
 ## Phase 20 · Before 1.0
@@ -101,10 +107,9 @@ What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only s
 
 ## Phase 22 · Paid launch
 
-The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings, working the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (Principles in `docs/architecture.md`). The design and build order live in `docs/design/licensing/` (`proposal.md`, `plan.md`, and its `README.md`), owned by the "space-command license agent" session, which builds the licence library too (question 2). The user approved the approach and plan on 2026-10-19. A keyed beta comes first (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. keys.space-command.ca is live for beta signups only; Paddle and the signer's selling side (`plan.md` step 5) wait.
+The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings, working the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (Principles in `docs/architecture.md`). The design and build order live in `docs/design/licensing/` (`proposal.md`, `plan.md`, and its `README.md`), owned by the "space-command license agent" session, which builds the licence library too (question 2). The user approved the approach and plan on 2026-10-19. A keyed beta comes first (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. keys.space-command.ca is live for beta signups only; Paddle and the signer's selling side (`plan.md` step 5) wait. After the free beta (the user, 2026-11-18): only the demo limit, moved to Phase 19, comes before it.
 
 - [x] Done (squashed): the demo's limit decided, one project (the user, 2026-10-28; `mocks/licence.html` B), and Updates moved into Settings › Licence and Updates (0.136.3, 307a13e8; `docs/design/settings.md` › Updates).
-- [ ] The demo limit in the app: only the library's `DemoLimit` exists so far (`docs/design/licensing/plan.md` step 4)
 - [ ] Answer the licensing proposal's open questions (`docs/design/licensing/proposal.md`)
 - [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
 - [ ] Pricing details, within the direction (one-time, $10 for one person and $50 for a team, decided 2026-10-16): the currency, what a key covers (major versions, number of Macs), a team's size, and whether education or kid pricing happens
