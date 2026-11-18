@@ -156,7 +156,7 @@ Each `1 + n` field is a length byte followed by that many bytes, so names and em
 
 **At the signer.** The webhook signs one key per address: edition `team`, seats the team's size, Name the team's name, Email that person's address, and the order ID shared by all. It refuses more addresses than seats. Each person gets one email with their own key and link, saying who added them ("Bruce Alderson added you to Warped Visions's Space Command licence"). The thank-you page shows the buyer's own key, if they took a seat, and "Keys sent to 4 people".
 
-**Still no database.** The addresses live only in the order's `customData` at Paddle, so the signer can sign any team key again from the order, as now.
+**Still no database.** The addresses live only in the order's `customData` at Paddle, so the signer can sign any team key again from the order, as now. (Superseded the same day: a small SQLite record per team order, below.)
 
 **The key format doesn't change.** Format 1 already carries everything: Name holds the team's name and Email the person's, so Settings › Licence reads "Licensed to Warped Visions" with "Team of 10 · ann@example.com", as the mock already shows. Beta keys already issued are untouched.
 
@@ -184,7 +184,7 @@ Each `1 + n` field is a length byte followed by that many bytes, so names and em
 - **If the key pair is ever replaced,** personal orders and checkout addresses are re-signed and emailed from Paddle's records, and the buyer gets an Add People link to re-send to anyone added later.
 - **Count alone isn't quite enough.** With only a count, typing an existing member's address again would use a second seat, and support couldn't confirm who is on an order. The fingerprints fix both without storing an address.
 
-**The privacy page** gains: "For a team licence, I keep the order number, how many keys it has, and a scrambled fingerprint of each address it was sent to, never the address itself, so the buyer can add people and re-send keys. Paddle keeps the addresses typed at checkout with the order. Records are kept after a refund, marked refunded. Ask, and I'll remove your address's fingerprint." Removing it means that key can't be re-sent; a new one comes through support (the user, 2026-10-28, question 29). The page also says hand-issued beta and comp keys are kept in Bruce's own ledger, with the name and email they were issued to (question 30). ( how long a refunded record is kept is for the lawyer's review in Phase 22.)
+**The privacy page** gains: "For a team licence, I keep the order number, how many keys it has, and a scrambled fingerprint of each address it was sent to, never the address itself, so the buyer can add people and re-send keys. Paddle keeps the addresses typed at checkout with the order. Records are kept after a refund, marked refunded. Ask, and I'll remove your address's fingerprint." Removing it means that key can't be re-sent; a new one comes through support (the user, 2026-10-28, question 29). The page also says hand-issued beta and comp keys are kept in Bruce's own ledger, with the name and email they were issued to (question 30). (How long a refunded record is kept is for the lawyer's review in Phase 22.)
 
 **Hand-issued keys: `sc-licence`'s ledger** (the user, 2026-10-28: "handy for auditing"). Every `sc-licence issue` writes a row to a SQLite ledger on Bruce's Mac, in Application Support beside nothing else and never in git: order ID, edition, seats, name, email, key ID and date. `sc-licence list [--email …] [--edition …]` reads it back, for auditing and for revoking a beta or comp key by its order ID. Beta keys stay one tester per order, with `sc-licence`'s made-up `beta-<day>-<hex>` IDs; a group of testers under one shared `--order` would work the same way as a Paddle team, if it's ever wanted (the user, 2026-10-28: "one per order for now").
 
@@ -224,7 +224,7 @@ What it does:
 3. **Email:** sends the key through an email service (Postmark or Resend), since a merchant's receipt can't carry our key.
 4. **Find My Key:** given an email address, it asks the merchant's API for that address's orders, re-signs each key, and emails them there. It never shows a key on the page.
 
-There's no database: the merchant's records are the only store, and any order's key can be signed again from them. The script's signer (libsodium's `sodium_crypto_sign_detached`) follows RFC 8032, whose Ed25519 signatures are deterministic, so the thank-you page, the email and Find My Key all give the same key for an order. `sc-licence` signs with CryptoKit, whose signatures are randomized, so it gives a different (equally valid) key for the same order on each run. Nothing depends on keys matching: revocation goes by order ID.
+There's no database: the merchant's records are the only store, and any order's key can be signed again from them. (Since 2026-10-28 the signer also keeps SQLite for beta signups, section 12a, and a record per team order, section 9a.) The script's signer (libsodium's `sodium_crypto_sign_detached`) follows RFC 8032, whose Ed25519 signatures are deterministic, so the thank-you page, the email and Find My Key all give the same key for an order. `sc-licence` signs with CryptoKit, whose signatures are randomized, so it gives a different (equally valid) key for the same order on each run. Nothing depends on keys matching: revocation goes by order ID.
 
 **The keys.** `sc-licence keygen` makes the key pair. The private key goes into the signer's secrets and into Bruce's login Keychain, for `sc-licence issue`, and never into git. On the host, the secrets (the private key, the merchant's API key and webhook secret, the email service's key) live in one file outside the web root, readable only by the vhost's user, or in environment variables set in the vhost's config. A shared host is a little more exposed than a serverless secret store, which makes the rotation below matter more. The public key is compiled into the app, under its key ID.
 
@@ -263,7 +263,7 @@ The three candidates, all in the mock:
 
 ## 12a. Beta signups
 
-**Built and live (the user, 2026-10-28):** the beta form on space-command.ca/pricing/ posts to `https://keys.space-command.ca/beta/signup`, the first piece of the signer (`signer/`, deployed by `signer/deploy.sh`). Its README has the details.
+**Built and live (the user, 2026-10-28; signups paused the same day with `signer/deploy.sh pause`, `plan.md` step 6):** the beta form on space-command.ca/pricing/ posts to `https://keys.space-command.ca/beta/signup`, the first piece of the signer (`signer/`, deployed by `signer/deploy.sh`). Its README has the details.
 
 - **What's asked:** name and email (required), what they keep in plain text, how many projects, where they write, and an optional "Anything else?". It answers with a redirect to `/pricing/?beta=thanks|check|error#beta`.
 - **Spam, with no CAPTCHA or cookies** (the user): a hidden `website` trap and a form sent back within 3 s are thanked and dropped; a missing `t` (the page's script didn't run) asks again; more than 3 signups an hour from one IP, counted by a keyed hash dropped after a day, is an error; and Bruce reviews every signup before a key goes out.
@@ -372,7 +372,7 @@ public struct LicenceIssuer {        // sc-licence and the tests only
 }
 
 public struct DemoLimit: Sendable {
-    public static let projects = 5
+    public static let projects = 1
     /// The projects the demo follows: the user's picks first, then the most active, up to one.
     public static func followed(byActivity: [String], picked: [String]) -> [String]
 }
@@ -418,7 +418,7 @@ Phase 21's security review covers the key check, the signer, the buy page and Fi
 
 ## 18. Testing
 
-- **Library:** valid keys of each edition; one changed byte in each field and in the signature; another product; format 2; an unknown key ID; a revoked order; a name with accents and emoji; a key with line breaks and spaces inside; a whole email; and the demo limit's picks (stable as activity changes, never more than five).
+- **Library:** valid keys of each edition; one changed byte in each field and in the signature; another product; format 2; an unknown key ID; a revoked order; a name with accents and emoji; a key with line breaks and spaces inside; a whole email; and the demo limit's picks (stable as activity changes, never more than one; five until 2026-10-28).
 - **Shared vectors:** the Swift and PHP sides both pass `vectors.json`.
 - **App:** hand tests in `TESTING.md` for adding, removing, the link, the demo's line and Follow Instead; `tools/test-folder.sh` gets a folder with more than one project.
 - **End to end:** a real purchase, the email, the link, a refund, and the order on the next release's revoked list.
@@ -447,7 +447,7 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 ## 22. Open questions
 
 1. Should Paddle be the merchant, or should we compare Lemon Squeezy and FastSpring further?
-2. Should the demo follow five projects (B), or limit to one folder (A) or to Tasks only (C)?
+2. ~~Should the demo follow five projects (B), or limit to one folder (A) or to Tasks only (C)?~~ Decided 2026-10-28 (the user): B, following one project (section 12).
 3. ~~If the demo follows a set number of projects, is five the right number, or three?~~ Decided 2026-10-28 (the user): one.
 4. Should the app stay fully offline, with revocation shipped in each release, rather than having any online check?
 5. Should a key be the long signed text plus its link, rather than a short code that needs a server to check?

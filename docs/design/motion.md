@@ -9,7 +9,7 @@ Drafted 2026-10-16. Every row is now decided and built (0.101.0); they weren't m
 - Motion shows a change of state: something appeared, moved, finished, or was refused. Nothing moves to decorate.
 - System animations only (SwiftUI's default and snappy springs), short (around 0.2s). No custom curves to tune per view.
 - The app doesn't move things the user didn't cause, with one exception on trial: items that arrive from a file change accordion in, so you see what it noticed. Revert if it's too much.
-- Looping animations only where something is running: the live dot and pulsing ▶ of a running preview server (0.164.0), and the launch wait's "Catching up" line (0.156.2).
+- Looping animations only where something is running: Preview's ⏹, which fades quickly while a server starts and slowly while it runs (0.167.0; a pulsing ▶ in 0.164.0), and the launch wait's "Catching up" line (0.156.2).
 - Reduce Motion: movement becomes a crossfade or an instant change, the pulse becomes a still halo, and smooth scrolling jumps.
 - **Show fewer animations (decided 2026-10-19, question 66).** A switch in Settings › Appearance, beside Appearance, off by default. On, the app uses its Reduce Motion fallbacks even when the system's Reduce Motion is off: the same fallbacks, not a third set. The system setting still turns them on by itself. Why: some people want a calmer panel without changing every app on the Mac. Superseded 2026-11-05 (question 143; `settings.md` › The review): the switch is cut, and the panel follows the system's Reduce Motion only.
   As built (0.69.0): `Preferences.reducesMotion` is the system setting or the switch, read at the three existing Reduce Motion checks (the panel's slide, search's transition, Posts' year jumps). Rows and cards that open check it too since 0.83.3.
@@ -24,7 +24,7 @@ Drafted 2026-10-16. Every row is now decided and built (0.101.0); they weren't m
 | ⌘Z | the same change, reversed; no toast | decided |
 | Item leaving a view | fades out | decided (mock) |
 | Idea → task | the ring morphs into a box | decided (mock) |
-| Preview server | the Sage dot pulses, faster while starting | decided (mock) |
+| Preview server | the Sage dot pulses, faster while starting; since 0.167.0 the ⏹ fades instead, quickly while starting, slowly while running, and holds still under Reduce Motion | built (0.91.0, 0.167.0) |
 | Panel and popover appearing | system popover animation; the dockable panel slides in from the edge it's docked to (Reduce Motion: fades in place) | decided |
 | Switching tabs | instant | decided |
 | Changing scope | the list crossfades, about 0.15 s | decided |
