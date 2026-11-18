@@ -79,10 +79,10 @@ The order: settle Keychain access, then `keygen`, then the app changes and `sign
   - Until then: signups stay paused (`signer/deploy.sh pause`), and only `signer/deploy.sh token` touches the Keychain, with Bruce's go-ahead.
 - [x] The build date in `Info.plist`, the 30-day count, the day-27 banner, read-only after day 30
 - [x] A beta build needs a beta key; without one it's read-only, with a banner asking for one (reversed 2026-11-18, below)
-- [ ] Beta builds run 90 days (`BuildInfo.betaDays`), warning 3 days before, or 7 if question 40 says so (the coder)
+- [ ] Beta builds run 90 days (`BuildInfo.betaDays`), warning 7 days before (question 40; an alpha keeps 3) (the coder)
 - [ ] A keyless beta build is the demo, writable, following one project; `.needsBetaKey` and its banner go; the demo's Buy… reads Get a Beta Key… and opens the signup form (the coder; proposal §13)
-- [ ] A beta key ends at `issued + 365 days`, or as questions 37 and 38 settle, then the build goes back to the demo; Settings › Licence shows the key's end and the build's (the coder; proposal §13, §14)
-- [ ] Any valid key follows every project in a beta build, if question 39 says so (the coder)
+- [ ] A beta key ends at `issued + 365 days` or at 2.0, whichever comes first (questions 37, 38), then the build goes back to the demo; Settings › Licence shows the key's end and the build's (the coder; proposal §13, §14)
+- [ ] Any valid key follows every project in a beta build (question 39) (the coder)
 - [ ] Tests: the demo in a keyless beta, a beta key's last day and the day after, a comp key in a beta; hand tests for the same
 - [x] `tools/release.sh` (the coder): a clean Release build, notarized and stapled, zipped, and signed into the appcast with the app build's Sparkle tools (`.build/xcode/SourcePackages/artifacts/sparkle/Sparkle/bin/`)
 - [ ] Sparkle's `beta` channel in `https://space-command.ca/appcast.xml`: the app and `tools/release.sh` use the address, and the file appears with the first release

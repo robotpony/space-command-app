@@ -5,7 +5,7 @@ How Space Command is sold, how a licence key is made and checked, what the demo 
 - **Status:** proposed 2026-10-19, since partly decided and partly built; `plan.md` says what's built. Nothing here is decided unless it says so. The open choices are the numbered questions at the end, and some have been overtaken without being struck: `pricing.html` sets USD and teams of up to 10, and `LICENSE` names Paddle, though no decision on Paddle is recorded.
 - **Decided 2026-10-20 (the user):** the signer is a PHP script on its own vhost on the existing host, not a serverless function, since the host's vhost tool is easier to reach (section 11).
 - **Decided 2026-10-21 (the user):** a keyed beta ships before any merchant is set up. Phase 18 restarts at `plan.md` step 2; beta keys are issued by hand with `sc-licence`, and selling (step 5) waits. (Partly superseded 2026-11-18, below: the read-only keyless beta, the unlisted page and Slack.)
-- **Decided 2026-11-18 (the user): a free beta, to gauge interest.** The first public build is a free beta, and selling (`plan.md` step 5, Phase 22) waits until after it. Anyone can download it from the beta page. Without a key, a beta build runs as the demo, following one project (replacing question 10's read-only build). A beta key is free by request through the signup form: the tester gives an email address and gets the key, plus how to report bugs. A beta key lasts "1 year or until v2" (open: questions 37 and 38). Each beta build runs 90 days, not 30. Testers talk on Discord and by email at support@space-command.ca. Sections 12, 12a, 13 and 16 say what changes.
+- **Decided 2026-11-18 (the user): a free beta, to gauge interest.** The first public build is a free beta, and selling (`plan.md` step 5, Phase 22) waits until after it. Anyone can download it from the beta page. Without a key, a beta build runs as the demo, following one project (replacing question 10's read-only build). A beta key is free by request through the signup form: the tester gives an email address and gets the key, plus how to report bugs. A beta key lasts a year from its issue date, or until 2.0 ships, whichever comes first (questions 37 and 38, decided the same day). Each beta build runs 90 days, not 30. Testers talk on Discord and by email at support@space-command.ca. Sections 12, 12a, 13 and 16 say what changes.
 - **Mock:** [`../mocks/licence.html`](../mocks/licence.html). Open it with `tools/preview-mocks.sh licence.html`.
 - **Build order:** [`plan.md`](plan.md).
 
@@ -279,7 +279,7 @@ The three candidates, all in the mock:
 **Reopened for the free beta** (the user, 2026-11-18: "request a key, provide email address, get details for bug reporting"). The form becomes the way to get a free beta key, rather than a waiting list, and moves from /pricing/ to the beta page beside the download. What changes:
 
 - **Order:** the form reopens (`signer/deploy.sh open`) only once `sc-licence keygen` has run and `sc-licence signups` is on main, since every key it promises is signed with that key pair and sent through that tool (`plan.md` step 6).
-- **The key email** gains the tester note: how to install, Discord's invite link, support@space-command.ca for bugs, the beta key's end (question 37) and the build's 90 days. Its `beta_download_url` is set to the beta page.
+- **The key email** gains the tester note: how to install, Discord's invite link, support@space-command.ca for bugs, the beta key's end (a year from its issue, or 2.0, whichever comes first) and the build's 90 days. Its `beta_download_url` is set to the beta page.
 - **Review stays by hand.** Bruce still looks at each signup before its key goes out, so spam never gets a key. Question 41 asks whether that holds at volume.
 - **The fields** stay as they are. The name is still needed, since the key carries it. The survey questions stay optional, and tell Bruce who's interested, which is the beta's point.
 - **The page's thanks** says a key comes by email once Bruce has looked, usually within a day or two (Bruce to confirm the promise), and that the download works meanwhile, as the demo.
@@ -289,13 +289,13 @@ The three candidates, all in the mock:
 Built first, before selling (decided 2026-10-21), and reshaped for the free beta (the user, 2026-11-18):
 
 - The build date is stamped into `Info.plist` at build time, and a beta runs for 90 days from it (30 until 2026-11-18). Counting from the build, not from first launch, means reinstalling doesn't reset it. This holds with or without a key: every beta build ends, so testers stay on a recent one.
-- From day 87, the panel shows a banner under the focus card (focus always comes first): "This beta ends Thursday. Update to keep going.", with Check for Updates. Question 40 asks whether 3 days' warning is enough for a 90-day build.
+- From day 83, the panel shows a banner under the focus card (focus always comes first): "This beta ends Thursday. Update to keep going.", with Check for Updates. The warning starts 7 days before the end, not 3 (the user, 2026-11-18, question 40); an alpha keeps its 3.
 - After day 90, the beta is read-only. Everything shows, and every write is refused in place, as in [`../writes.md`](../writes.md): "This beta has ended. Update to make changes."
 - **Without a beta key, a beta build is the demo** (the user, 2026-11-18, replacing question 10's read-only build and its "This beta needs a beta key" banner). It follows one project and writes as normal, as in section 12. Its Settings › Licence reads "Demo", with "Follows one project. A beta key follows all of them." and Get a Beta Key…, which opens the signup form.
 - **With a beta key** (edition `beta`), it follows every project until the key's end. The key is free, sent by Bruce from a signup (section 12a).
 - **When a beta key ends,** the build goes back to the demo with the same followed project, as a removed licence does. Nothing is deleted or locked. Settings › Licence says "Your beta key ended on <date>." with Get a Beta Key…, so a tester can ask for another.
-- **Other keys in a beta build.** Until selling, the only other keys are comp keys. Recommended: any valid key follows every project in a beta build (comp, and later personal and team), so a paying user can try a beta. That retires today's "That's a licence, not a beta key" message (question 39).
-- **The beta key's end.** The key already carries its issue date (section 9, `Issued`), so no format change is needed: the app works out the end from it. "1 year or until v2" is open (questions 37 and 38). Whichever way, the 1-year part is `issued + 365 days`, and the "until v2" part needs nothing in the key, since a 2.0 build simply stops taking beta keys, as section 8 already lets 2.0 decide for every key.
+- **Other keys in a beta build.** Decided (the user, 2026-11-18, question 39): any valid key follows every project in a beta build (comp now, personal and team once selling starts), so a paying user can try a beta. That retires today's "That's a licence, not a beta key" message.
+- **The beta key's end.** The key already carries its issue date (section 9, `Issued`), so no format change is needed: the app works out the end from it. Decided (the user, 2026-11-18, questions 37 and 38): a year from each key's own issue date, or until 2.0 ships, whichever comes first. Every 1.x build, beta or release, takes a beta key until `issued + 365 days`; a 2.0 build doesn't take beta keys at all, so the "until v2" part needs nothing in the key, as section 8 already lets 2.0 decide for every key. A tester who joins shortly before 2.0 gets only until 2.0, and the key email says so plainly.
 - **Alpha builds stop at the first beta.** An alpha is a build with licensing compiled in but no published key (`LicenceKeys.published` empty), so it can't run as the demo. Once `sc-licence keygen` has run and its public key is committed, every direct build, `/debug` builds included, is a beta or the demo, and the alpha's 14 days, banner and "Alpha" state go unused. `tools/release.sh` already refuses without a published key, so no public build is ever an alpha. The alpha code can stay until 1.0 for the gap before keygen, then go.
 - Betas ride Sparkle's `beta` channel (`sparkle:channel="beta"`) in the one appcast, `https://space-command.ca/appcast.xml`, and keep the normal `0.x.y` versions. Sparkle offers the next beta well before day 87.
 - Testers download from the beta page on space-command.ca, open to anyone (the user, 2026-11-18; it was to be unlisted), and report by email at support@space-command.ca or on Discord (replacing warpedvisions.slack.com).
@@ -304,10 +304,10 @@ Built first, before selling (decided 2026-10-21), and reshaped for the free beta
 
 | Now | For the free beta |
 |---|---|
-| `BuildInfo.betaDays = 30` | 90 |
+| `BuildInfo.betaDays = 30`, `warningDays = 3` | 90 days, warning 7 days before; an alpha keeps 3 |
 | `.needsBetaKey`: a keyless beta is read-only, with "This beta needs a beta key" | Gone: a keyless beta is the demo, writable, one project |
-| `problem(with:)` refuses a non-beta key in a beta build | Any valid key is taken (question 39) |
-| A beta key never ends | Ends at `issued + 365 days` (or as questions 37 and 38 settle), then the demo |
+| `problem(with:)` refuses a non-beta key in a beta build | Any valid key is taken (question 39, decided) |
+| A beta key never ends | Ends at `issued + 365 days`, then the demo; 2.0 builds take no beta keys |
 | The demo limit isn't built | Built, for beta builds first (`plan.md` step 4) |
 | Settings › Licence's Beta state: "This beta runs until <date>" | Also the key's end: "Beta key until <date> · This build runs until <date>" |
 
@@ -433,7 +433,7 @@ public struct DemoLimit: Sendable {
 **For the free beta** (2026-11-18), before the beta page goes up:
 
 - **The privacy page** already covers the signup form and the ledger (`#beta`). It changes in two places. The form now lives on the beta page, not /pricing/. And "The email with your key is the only one you get" stays true only if Discord's invite goes in that same email; Discord is its own service with its own privacy policy, joined by the tester's choice, so the page names it and says nothing is shared with it.
-- **`LICENSE`** already has no warranty (§4) and a limited run for beta builds (§1). It needs three changes. §1's "Beta and Comp: as Personal" gets the beta key's end ("A beta key is free, and lasts until <question 37's answer>"). §1's "A key covers every 1.x release" needs "except a beta key" beside it, since a beta key ends sooner. And a short beta clause: beta builds are free, may have bugs that harm files, so keep backups, and may change or stop at any time. Whether this needs the lawyer before the beta, or waits for Phase 22's review, is Bruce's call.
+- **`LICENSE`** already has no warranty (§4) and a limited run for beta builds (§1). It needs three changes. §1's "Beta and Comp: as Personal" gets the beta key's end ("A beta key is free, and lasts a year from when it's issued, or until 2.0, whichever comes first"). §1's "A key covers every 1.x release" needs "except a beta key" beside it, since a beta key ends sooner. And a short beta clause: beta builds are free, may have bugs that harm files, so keep backups, and may change or stop at any time. Whether this needs the lawyer before the beta, or waits for Phase 22's review, is Bruce's call.
 - **/pricing/** says the app is in a free beta, links the beta page, and shows the paid prices as "after the beta", or hides them (the content session's call, with Bruce).
 
 ## 17. Security
@@ -491,7 +491,7 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 7. Should a team licence cover up to 10 people, or 5?
 8. ~~Should a key cover every 1.x release, with 2.0's terms decided then?~~ Decided 2026-10-28 (the user): yes, and `LICENSE` §1 says so.
 9. Should the Clipboard tab offer Add Licence when you copy a key?
-10. ~~Should a beta build with a paid key, or no key, run as the demo until a beta key is added?~~ Decided 2026-10-21: no, it's read-only with a banner asking for a beta key. Reversed 2026-11-18 (the user): a keyless beta build is the demo (section 13); a paid key is question 39.
+10. ~~Should a beta build with a paid key, or no key, run as the demo until a beta key is added?~~ Decided 2026-10-21: no, it's read-only with a banner asking for a beta key. Reversed 2026-11-18 (the user): a keyless beta build is the demo (section 13); a paid key is question 39 (any valid key, decided the same day).
 11. Should education or student pricing wait until after launch?
 12. May this session build `SpaceCommandLicence` and `sc-licence` itself, or should the coder session build them?
 13. ~~Should the buyer type the team's addresses on the buy page before checkout, so every key is signed and emailed at once, with no stored state?~~ Decided 2026-10-28 (the user): yes, with a small record for adding later (questions 20–25).
@@ -518,8 +518,8 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 34. ~~Should Add People say it on the page, beside the address, with the support address?~~ Decided 2026-10-28 (the user, as question 54): yes.
 35. ~~Should a single licence get a small record of its own (order ID, refunded mark, send times), made at its first re-send, so its re-sends can be counted?~~ Decided 2026-10-28 (the user, as question 55): yes.
 36. ~~Should the counts stay on the host only, not mirrored at Paddle, since losing them only resets the limits?~~ Decided 2026-10-28 (the user, as question 56): yes, host only.
-37. A beta key lasts "1 year or until v2" (the user, 2026-11-18). Is that whichever comes first or whichever is later? Recommended: whichever is later. A key then always runs at least a year, even past 2.0, and every 1.x release takes it until 2.0 ships. With "first", a tester who joins a month before 2.0 gets a month.
-38. Does the year count from each key's issue date, or from the beta's start? Recommended: from each key's issue date. It's already in the key, so no list of dates ships in the app, and a late tester isn't short-changed. Counting from the beta's start would need one date compiled into every build.
-39. Should any valid key (comp now, personal and team once selling starts) follow every project in a beta build, rather than a beta key only? Recommended: yes. A beta key gives nothing a licence doesn't, so refusing a paid key in a beta only gets in a buyer's way.
-40. Should a 90-day beta build warn more than 3 days before it ends? Recommended: 7 days. Three days of warning is a tenth of a 30-day build but only a thirtieth of a 90-day one, and a tester away for a week would miss it. Sparkle offers the newer build well before either.
+37. ~~A beta key lasts "1 year or until v2" (the user, 2026-11-18). Is that whichever comes first or whichever is later?~~ Decided 2026-11-18 (the user): whichever comes first, against the recommendation (later). A tester who joins shortly before 2.0 gets only until 2.0.
+38. ~~Does the year count from each key's issue date, or from the beta's start?~~ Decided 2026-11-18 (the user): from each key's issue date, already in the key.
+39. ~~Should any valid key (comp now, personal and team once selling starts) follow every project in a beta build, rather than a beta key only?~~ Decided 2026-11-18 (the user): yes.
+40. ~~Should a 90-day beta build warn more than 3 days before it ends?~~ Decided 2026-11-18 (the user): 7 days.
 41. Should Bruce keep reviewing each signup by hand before its key goes out, now that the form is open to anyone? Recommended: yes, for the beta. Reviewing keeps spam from getting keys and shows who's interested. If signups pass about 20 a day, the form could send keys on its own after the spam checks.
