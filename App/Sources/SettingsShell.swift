@@ -209,8 +209,11 @@ final class SettingsNav {
 
 /// Settings' type, controls, tint and colours, for the sidebar, every
 /// pane and its sheets: the palette's words (Text, then Dim for
-/// `.secondary`, Faint for `.tertiary`), and no grey behind a form, so
-/// the pane's Base shows (docs/design/settings.md › Window colours, A).
+/// `.secondary`), and no grey behind a form, so the pane's Base shows
+/// (docs/design/settings.md › Window colours, A). The third level is
+/// Edge, not Faint: a grouped form draws its row separators in it, and
+/// ignores `.listRowSeparatorTint` (0.168.4). `.tertiary` text inside a
+/// row keeps the form's own grey either way.
 struct SettingsStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
@@ -218,7 +221,7 @@ struct SettingsStyle: ViewModifier {
             .controlSize(.large)
             .toggleStyle(SettingsSwitch())
             .tint(Palette.sage)
-            .foregroundStyle(Palette.text, Palette.dim, Palette.faint)
+            .foregroundStyle(Palette.text, Palette.dim, Palette.edge)
             .scrollContentBackground(.hidden)
     }
 }

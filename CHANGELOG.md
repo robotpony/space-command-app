@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.168.4 — 2026-11-17
+
+### Fixed
+
+- The lines between rows in Settings are faint again, rather than dark and heavy, in dark and light.
+
 ## 0.168.3 — 2026-11-14
 
 ### Fixed

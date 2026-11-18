@@ -265,10 +265,10 @@ Since 0.166.0. `/debug`, your own folders, with `~/writing/not-a-chef` watched (
 
 ### T243. Settings in the panel's colours, dark and light
 
-Since 0.168.2. `/debug`, your own folders. Open the panel beside Settings to compare.
+Since 0.168.2 (the separators in step 2 since 0.168.4). `/debug`, your own folders. Open the panel beside Settings to compare.
 
 1. In dark mode, open Settings. The window, sidebar and pane are the panel's warm dark brown, not grey, with a faint hairline between the sidebar and the pane.
-2. Each group's rows sit on a slightly lighter warm card, like the panel's cards, with a separator between rows. No grey band shows at a group's top, bottom or sides.
+2. Each group's rows sit on a slightly lighter warm card, like the panel's cards, with a barely-there separator between rows (Settings › Open In › Editors has three), never a dark line. No grey band shows at a group's top, bottom or sides.
 3. Labels are the panel's text colour, each row's note and each group's line under its heading are dimmer, and links are Sage.
 4. Switches, pickers, fields and buttons look and work as before, tinted Sage, and the selected pane in the sidebar is Sage.
 5. Search: the field is a warm fill, and its matches sit on a warm card.
