@@ -92,6 +92,9 @@ target = "static/find-my-key.html"
 [[module.mounts]]
 source = "../docs/design/mocks/pricing.html"
 target = "static/pricing/index.html"
+[[module.mounts]]
+source = "../docs/design/mocks/beta.html"
+target = "static/beta/index.html"
 
 # Icons, shots, the shared-link image and the host's settings.
 [[module.mounts]]
