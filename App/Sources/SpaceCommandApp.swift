@@ -169,12 +169,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 library.debugTreatAsBlog(URL(filePath: args[at + 1]))
             }
         }
-        // The usage log (Debug only, removed before 1.0): `--usage` prints it.
-        if CommandLine.arguments.contains("--usage") {
-            UsageLog.print()
-            exit(0)
-        }
-        UsageLog.start()
         // --mark-png <png>: the menu bar mark's looks, with and without the
         // dot, on a light and a dark bar, at 4×, then quits.
         if let flag = args.firstIndex(of: "--mark-png"), flag + 1 < args.count {

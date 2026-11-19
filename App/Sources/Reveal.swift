@@ -81,9 +81,6 @@ struct ChoiceRow: View {
     @ViewBuilder private var buttons: some View {
         ForEach(choices) { choice in
             Button {
-                #if DEBUG
-                UsageLog.count("choice", choice.title)
-                #endif
                 choice.action()
             } label: {
                 Text(choice.title)

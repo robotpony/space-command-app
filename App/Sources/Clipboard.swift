@@ -1012,9 +1012,6 @@ final class ClipboardController {
         if offered.count > 1 {
             for format in offered {
                 let item = ClosureMenuItem(title: format.title) { [weak self] in
-                    #if DEBUG
-                    UsageLog.count("chip", "Format › " + format.title)
-                    #endif
                     self?.setFormat(format, on: entry)
                 }
                 item.state = entry.on.contains(format) ? .on : .off
@@ -1026,9 +1023,6 @@ final class ClipboardController {
             menu.addItem(.sectionHeader(title: "Markdown Style"))
             for style in MarkdownStyle.allCases {
                 let item = ClosureMenuItem(title: style.title) { [weak self] in
-                    #if DEBUG
-                    UsageLog.count("chip", "Markdown style › " + style.title)
-                    #endif
                     self?.markdownStyle = style
                     self?.showsOriginal.remove(entry.id)
                 }
@@ -1038,9 +1032,6 @@ final class ClipboardController {
         }
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Off") { [weak self] in
-            #if DEBUG
-            UsageLog.count("chip", "Format › Off")
-            #endif
             self?.formatOff(entry)
         })
         return menu
@@ -1888,9 +1879,6 @@ private struct ClipRow: View {
 
     private var qaChip: some View {
         Chip(title: "Q&A", on: entry.qa) {
-            #if DEBUG
-            UsageLog.count("chip", "Q&A" + (entry.qa ? " (off)" : " (on)"))
-            #endif
             clipboard.toggleQA(entry)
         }
     }
@@ -1911,18 +1899,12 @@ private struct ClipRow: View {
                         let current = formats.first(where: entry.on.contains)
                         Chip(title: (current ?? transform).title, on: current != nil,
                              menu: current == nil ? nil : { clipboard.formatMenu(entry, offered: formats) }) {
-                            #if DEBUG
-                            UsageLog.count("chip", transform.title + " (on)")
-                            #endif
                             clipboard.toggle(transform, on: entry)
                         }
                     } else {
                         // Unindent names its mode, and a click while on steps to the next.
                         Chip(title: transform == .unindent && entry.on.contains(.unindent) ? entry.unindent.title : transform.title,
                              on: entry.on.contains(transform)) {
-                            #if DEBUG
-                            UsageLog.count("chip", transform.title + (entry.on.contains(transform) ? " (step or off)" : " (on)"))
-                            #endif
                             clipboard.toggle(transform, on: entry)
                         }
                     }

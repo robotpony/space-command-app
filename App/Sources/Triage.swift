@@ -13,9 +13,6 @@ struct TriageChips: View {
     var body: some View {
         ForEach(TriageChoice.allCases, id: \.self) { choice in
             TriageChip(choice: choice, on: picked == choice, recommended: recommended == choice && picked == nil) {
-                #if DEBUG
-                UsageLog.count("chip", "Triage " + choice.title + (picked == choice ? " (off)" : ""))
-                #endif
                 pick(choice)
             }
         }

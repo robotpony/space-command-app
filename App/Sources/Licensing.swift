@@ -215,7 +215,7 @@ final class LicenceStore {
             reader = LicenceReader(publicKeys: [1: Data(base64Encoded: "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=")!],
                                    revoked: LicenceKeys.revoked)
         }
-        // A test run keeps its licence beside its index, as it does usage.json.
+        // A test run keeps its licence beside its index.
         if args.contains("--store") {
             file = Library.storeURL.deletingPathExtension().appendingPathExtension("licence.txt")
         }
