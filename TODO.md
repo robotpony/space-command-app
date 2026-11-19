@@ -1,5 +1,5 @@
 - [x] Add a LICENSE #todone @bruce #p0
-- [ ] Set up Google Search Console and Bing Webmaster Tools for space-command.ca: verify the domain with a DNS TXT record, then submit the sitemap (PLAN Phase 23) #todo 
+- [x] Set up Google Search Console and Bing Webmaster Tools for space-command.ca: verify the domain with a DNS TXT record, then submit the sitemap (PLAN Phase 23) #todone 
 
 
 ## Release items

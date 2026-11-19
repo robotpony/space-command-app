@@ -27,9 +27,9 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 ### First run and the panel
 
 - [ ] T244. A fresh install asks about update checks on its second launch
-- [ ] T234. Watched folders open their own pages #p0
-- [ ] T238. A watched folder's name, and a submodule offered once #p0
-- [ ] T243. Settings in the panel's colours, dark and light #p0
+- [x] T234. Watched folders open their own pages #p0
+- [x] T238. A watched folder's name, and a submodule offered once #p0
+- [x] T243. Settings in the panel's colours, dark and light #p0
 - [x] T233. Settings in System Settings' style: ‹ ›, header cards and group headings #p0
 - [x] T226. The stoplights show in dark mode
 - [ ] T220. A click on the open tab does nothing
@@ -75,8 +75,8 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Focus
 
-- [ ] T240. A focused file's last task moves the card on, with no offer #p0
-- [ ] T230. A project's focus detail draws its tasks as Tasks does #p0
+- [x] T240. A focused file's last task moves the card on, with no offer #p0
+- [x] T230. A project's focus detail draws its tasks as Tasks does #p0
 - [ ] T223. The header's focus flashes going inside
 - [ ] T222. The focus folds into the header inside it
 - [x] T205. Copy on the focus card, whatever the focus
@@ -100,10 +100,10 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
-- [ ] T242. Preview opens the site behind the panel, in front, or not at all #p0
-- [ ] T241. Site info's Preview row is its own line while Preview starts #p0
-- [ ] T232. Preview starts and stops, with its details in the site card #p0
-- [ ] T229. ▶ on every site's group and project card, stopped or running #p0
+- [x] T242. Preview opens the site behind the panel, in front, or not at all #p0
+- [x] T241. Site info's Preview row is its own line while Preview starts #p0
+- [x] T232. Preview starts and stops, with its details in the site card #p0
+- [x] T229. ▶ on every site's group and project card, stopped or running #p0
 - [x] T228. A Preview command you set before 0.163.3 moves to each Hugo site
 - [x] T227. Settings › Sites lists sites, each with its own page
 - [ ] T225. Preview on each real starter blog
@@ -186,7 +186,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 - [ ] T188. The focus file
 - [x] T190. Install the Claude Code plugin from its zip
-- [ ] T239. Integrations show a dot and a word #p0
+- [x] T239. Integrations show a dot and a word #p0
 - [ ] T175. Claude sessions see your edits from the panel
 - [ ] T21. Opening in Obsidian without the plugin
 - [ ] T15. The Obsidian links
