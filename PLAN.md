@@ -6,7 +6,7 @@ Functionality first. Build the major components underneath, then a first usable 
 - **First light (phase 7):** a wide, rough slice through the engine and the shell on real folders, to test assumptions end to end before the tabs are finished.
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
-- **To launch (phases 17–23):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
+- **To launch (phases 17–23):** in order of work: wrap-up, playtest, before 1.0, beta, review, paid launch, launch site (Phase 20 moved ahead of Phase 19 on 2026-11-18, the user; both kept their numbers, as Phase 11 did). Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
 - **Next (updated 2026-11-18):** Phases 24 and 25 have nothing decided left to build, the Settings pass is done (0.166.0–0.166.8, then the panel's colours in 0.168.2–0.168.5), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. The free beta is decided and its app side built (0.169.0), and keygen has run (2026-11-18), so the beta waits on the playtest, `sc-licence signups`, Discord, the beta page and its words (Phase 19).
 
 ## Path to release
@@ -38,11 +38,9 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 
 ## Between the beta and 1.0
 
-What's left once the free beta is out, from `TODO.md` (brought up to date 2026-11-18). Each line points to its phase, where the items live; the beta's own work is Phase 19, and the name check and the outward-facing security pass come before it (Path to release, step 7).
+What's left once the free beta is out, from `TODO.md` (brought up to date 2026-11-18). Each line points to its phase, where the items live; the beta's own work is Phase 19, and the name check and the outward-facing security pass come before it (Path to release, step 7), as do Phase 17's motion review and all of Phase 20 (step 5).
 
-- Phase 17: the motion review in the running app with the user (T70), last.
 - Phase 18: the long playtest on real roots, and `BUGS.md` › Open empty at the end, with T230 and T241 passed.
-- Phase 20: the usage log removed, the Debug lag compared with Release, UI timing under `xctrace`, and the accessibility pass.
 - Phase 21: the whole-app code and security review, every inference visible and overridable, and release readiness.
 - Phase 22: selling, if the beta shows the interest: the proposal's open questions, merchant research, pricing details, the buy page, per-email team keys, the key tests, and a BC lawyer's review of `LICENSE` and the terms.
 - Phase 23: the full site, the teaser for four tabs, the download link for 1.0, a README for users, `/changelog/` by release, lighter screenshots, and links in.
@@ -77,6 +75,18 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 
 - [x] Done (squashed): Local testing; Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`; the Writer under real editors saving at once (f5b83d2; T113 passed 2026-10-29), the help pass to 0.150.0 (0a4a6f80, deploy-2026-11-05), and VS Code updates on demand with `tools/vscode-update.sh` (T155 passed 2026-11-05; df9f21e2); `BUGS.md` › Open is empty at the phase's end
 
+## Phase 20 · Before 1.0
+
+What the beta and the 1.0 build need: fewer settings, no Debug-only scaffolding, and speed and accessibility checked. Done before the beta since 2026-11-18 (the user), so testers get the checked build.
+
+- [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), search under a second a keystroke (question 60), and Settings rationalized in 0.155.0–0.155.1 (T191; `docs/design/settings.md` › The review).
+- [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review)
+- [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
+  - [x] Done (squashed): search at scale, off the main thread and accepted for 1.0 at 19–65 ms a keystroke on 4,000 items, in 0.155.2–0.155.5 (T192; `docs/design/tasks.md` › Search at scale, timed; rerun with `tools/search-bench.sh`)
+  - [ ] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release.
+  - [ ] UI timing: signposts around the list build, search filtering and the completion hold, and a scripted run under `xctrace` on the demo world, with budgets set from the first runs.
+- [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
+
 ## Phase 19 · Beta
 
 A keyed beta for a few testers, before any merchant is set up (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. The licence agent leads the key steps, the content session the page.
@@ -101,18 +111,6 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 - [x] Demo follow-ups (the user, 2026-11-18; 0.169.1, Get a Beta Key… opening /beta/ too): Settings › Sites lists every site in the demo, as Folders does, and the Reveal card's "Not followed in the demo" clears on a scope change
 - [ ] The beta's words (/pricing/ and privacy done in 9772b249): `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), and the name check (Phase 21) before the page goes up
 - [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`), keys issued with `sc-licence issue --edition beta`, and the tester note sent
-
-## Phase 20 · Before 1.0
-
-What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only scaffolding, and speed and accessibility checked.
-
-- [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), search under a second a keystroke (question 60), and Settings rationalized in 0.155.0–0.155.1 (T191; `docs/design/settings.md` › The review).
-- [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review)
-- [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
-  - [x] Done (squashed): search at scale, off the main thread and accepted for 1.0 at 19–65 ms a keystroke on 4,000 items, in 0.155.2–0.155.5 (T192; `docs/design/tasks.md` › Search at scale, timed; rerun with `tools/search-bench.sh`)
-  - [ ] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release.
-  - [ ] UI timing: signposts around the list build, search filtering and the completion hold, and a scripted run under `xctrace` on the demo world, with budgets set from the first runs.
-- [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 
 ## Phase 21 · Review
 
