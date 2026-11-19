@@ -23,6 +23,7 @@ copyright = "© 2026 Bruce Alderson"
 footer = [
   '<a href="/">space-command.ca</a>',
   '<a href="/help/">Help</a>',
+  '<a href="/beta/">Beta</a>',
   'No cookies, no tracking. <a href="/privacy.html">Privacy policy</a>',
 ]
 
