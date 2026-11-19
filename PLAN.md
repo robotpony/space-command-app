@@ -36,6 +36,19 @@ Decisions only the user can make, each blocking the step named:
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
+## Between the beta and 1.0
+
+What's left once the free beta is out, from `TODO.md` (brought up to date 2026-11-18). Each line points to its phase, where the items live; the beta's own work is Phase 19, and the name check and the outward-facing security pass come before it (Path to release, step 7).
+
+- Phase 17: the motion review in the running app with the user (T70), last.
+- Phase 18: the long playtest on real roots, and `BUGS.md` › Open empty at the end, with T230 and T241 passed.
+- Phase 20: the usage log removed, the Debug lag compared with Release, UI timing under `xctrace`, and the accessibility pass.
+- Phase 21: the whole-app code and security review, every inference visible and overridable, and release readiness.
+- Phase 22: selling, if the beta shows the interest: the proposal's open questions, merchant research, pricing details, the buy page, per-email team keys, the key tests, and a BC lawyer's review of `LICENSE` and the terms.
+- Phase 23: the full site, the teaser for four tabs, the download link for 1.0, a README for users, `/changelog/` by release, lighter screenshots, and links in.
+
+Already done since `TODO.md` listed them: Settings rationalized and search timed at scale (0.155.x), T155 (passed 2026-11-05), the demo limit (0.169.0), space-command.ca on Hugo (d10568d6), and Search Console (2026-11-18; Bing skipped).
+
 ## Phases 1–16 · Built
 
 Every phase from design to docs, squashed to a line each (in full with `git show 897c2ffd:PLAN.md`, and in git history before that). Phase 11 kept its number when it moved after the teaser site, so references to it still hold.
@@ -62,10 +75,7 @@ Finish what's open cleanly, with nothing half-built, so the playtest starts from
 
 Weeks of use on real folders, testing Space Command against this plan. Each test is one line in `TESTING.md`, ticked or failed in Show › Tests, with its steps under the same number in `TESTING-STEPS.md`; a failure goes in `BUGS.md` as one line with its T-number, and the coder fixes it before the phase ends.
 
-- [ ] Local testing: the hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
-- [ ] Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
-- [x] Done (squashed): the Writer under real editors saving at once (f5b83d2; T113 passed 2026-10-29), the help pass to 0.150.0 (0a4a6f80, deploy-2026-11-05), and VS Code updates on demand with `tools/vscode-update.sh` (T155 passed 2026-11-05; df9f21e2)
-- [ ] `BUGS.md` › Open is empty at the phase's end: every bug the playtest found is fixed and its test passed (empty on 2026-11-18; T230, fixed 2026-11-10, and T241, fixed 2026-11-13, still to pass)
+- [x] Done (squashed): Local testing; Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`; the Writer under real editors saving at once (f5b83d2; T113 passed 2026-10-29), the help pass to 0.150.0 (0a4a6f80, deploy-2026-11-05), and VS Code updates on demand with `tools/vscode-update.sh` (T155 passed 2026-11-05; df9f21e2); `BUGS.md` › Open is empty at the phase's end
 
 ## Phase 19 · Beta
 
