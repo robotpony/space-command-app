@@ -282,7 +282,7 @@ The three candidates, all in the mock:
 - **The key email** gains the tester note: how to install, Discord's invite link, support@space-command.ca for bugs, the beta key's end (a year from its issue, or 2.0, whichever comes first) and the build's 90 days. Its `beta_download_url` is set to the beta page.
 - **Review stays by hand.** Bruce still looks at each signup before its key goes out, so spam never gets a key. Question 41 asks whether that holds at volume.
 - **The fields** stay as they are. The name is still needed, since the key carries it. The survey questions stay optional, and tell Bruce who's interested, which is the beta's point.
-- **The page's thanks** says a key comes by email once Bruce has looked, usually within a day or two (Bruce to confirm the promise), and that the download works meanwhile, as the demo.
+- **The page's thanks** says a key comes by email once Bruce has looked, usually within a day or two (confirmed by the user, 2026-11-18), and that the download works meanwhile, as the demo.
 
 ## 13. Beta builds
 
