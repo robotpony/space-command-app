@@ -4,7 +4,9 @@ Reads `xctrace export` of the OSSignpostIntervals table and prints, per
 interval name, the count, median, 95th percentile and longest, in ms, with
 its budget when one is set. Exits 1 when a budget is over.
 
-    python3 -I tools/ui_timing.py <export.xml>… [--budget "List build=16" …]
+    python3 -I tools/ui_timing.py <export.xml>… [--pid n …] [--budget "List build=16" …]
+
+With --pid, only those processes' signposts count (the trace records them all).
 """
 import sys
 import xml.etree.ElementTree as ET
@@ -24,6 +26,9 @@ def rows(path):
             elif "id" in el.attrib:
                 seen[el.attrib["id"]] = el
             fields.setdefault(el.tag, el.text or "")
+            if el.tag == "process":
+                # "Space Command (15243)": the start process's pid.
+                fields.setdefault("pid", el.attrib.get("fmt", "").rsplit("(", 1)[-1].rstrip(")"))
         yield fields
 
 
@@ -36,17 +41,21 @@ def main(argv):
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
-    paths, budgets = [], {}
+    paths, budgets, pids = [], {}, set()
     args = iter(argv)
     for arg in args:
         if arg == "--budget":
             name, ms = next(args).rsplit("=", 1)
             budgets[name] = float(ms)
+        elif arg == "--pid":
+            pids.add(next(args))
         else:
             paths.append(arg)
     times = {}
     for fields in (f for path in paths for f in rows(path)):
         if fields.get("subsystem") != SUBSYSTEM or not fields.get("duration"):
+            continue
+        if pids and fields.get("pid") not in pids:
             continue
         times.setdefault(fields["signpost-name"], []).append(int(fields["duration"]) / 1e6)
     if not times:
