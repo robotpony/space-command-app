@@ -109,7 +109,7 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 - [x] The beta page written (9772b249, not deployed): /beta/ with the download card and Discord invite as disabled placeholders and the signup form moved from /pricing/ (checked against the signer's redirect and fields); /pricing/ free during the beta, with the planned prices marked as for after it; the privacy page names Discord
 - [ ] Go live: the first release's download URL and the Discord invite on /beta/, the host's `beta_download_url` and `discord_url` set by hand, then /beta/ and the signer (3b22c071's tester note, 30658b02's redirect) deployed together, and a link to /beta/ from the teaser (the help footer's is in, 1a93887d)
 - [x] Demo follow-ups (the user, 2026-11-18; 0.169.1, Get a Beta Key… opening /beta/ too): Settings › Sites lists every site in the demo, as Folders does, and the Reveal card's "Not followed in the demo" clears on a scope change
-- [ ] The beta's words (/pricing/ and privacy done in 9772b249): `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), and the name check (Phase 21) before the page goes up
+- [ ] The beta's words (/pricing/ and privacy done in 9772b249): `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), before the page goes up
 - [ ] A Developer ID Application certificate for team `7J49PFSP65` in the login Keychain, its `.p12` backed up (the user, from 2026-11-20): Release builds, `/debug-release` and `tools/release.sh` all sign with it, and this Mac has none (Xcode › Settings › Accounts › Manage Certificates…, Account Holder only)
 - [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`), keys issued with `sc-licence issue --edition beta`, and the tester note sent
 
@@ -119,7 +119,7 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
 - [x] Done (squashed): the doc pass on what the app reads (question 6): the privacy page and the teaser's "Nothing leaves your Mac" line cover "Keep copies while the panel is closed" (b1d242e, deploy-2026-10-21-3)
-- [ ] Name check before 1.0 or an App Store listing: search USPTO and CIPO for live "space command" marks in classes 9 and 42 (`docs/design/site.md` › Name check)
+- [x] Name check before 1.0 or an App Store listing: USPTO and CIPO searched for live "space command" marks in classes 9 and 42, and the name is clear (done weeks before 2026-11-19, the user; `docs/design/site.md` › Name check)
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
 ## Phase 22 · Paid launch
@@ -128,7 +128,8 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 - [x] Done (squashed): the demo's limit decided, one project (the user, 2026-10-28; `mocks/licence.html` B), and Updates moved into Settings › Licence and Updates (0.136.3, 307a13e8; `docs/design/settings.md` › Updates).
 - [ ] Answer the licensing proposal's open questions (`docs/design/licensing/proposal.md`)
-- [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
+- [x] Research: how indie Mac apps sell direct today, merchants of record (Paddle, Lemon Squeezy, FastSpring) against Stripe with its tax add-on, for a Canadian seller. Paddle is picked (the user, recorded 2026-11-19; `docs/design/licensing/paddle-setup.md`).
+- [ ] Open source instead of selling: the user is weighing it as the alternative to Paddle, undecided (2026-11-19; `docs/architecture.md` › Platform)
 - [ ] Pricing details, within the direction (one-time, $10 for one person and $50 for a team, decided 2026-10-16): the currency, what a key covers (major versions, number of Macs), a team's size, and whether education or kid pricing happens
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, Find My Key (`docs/architecture.md` › Platform)
 - [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
