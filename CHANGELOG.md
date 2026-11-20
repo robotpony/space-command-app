@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.169.4 — 2026-11-19
+
+### Fixed
+
+- With Reduce Motion on, nothing slides when search or the filter bar opens, a squash notice appears, a copy is removed on Clipboard, or a ticked row moves to its new place: the list changes at once and what appears fades in.
+
 ## 0.169.1 — 2026-11-18
 
 ### Changed

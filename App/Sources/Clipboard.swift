@@ -1693,7 +1693,7 @@ private struct ClipRow: View {
         .background(open ? Palette.text.opacity(0.04) : .clear, in: .rect(cornerRadius: 8))
         .overlay(alignment: .topTrailing) {
             if showsTrash {
-                RemoveButton { withAnimation(.snappy(duration: 0.2)) { clipboard.remove(entry) } }
+                RemoveButton { withAnimation(Motion.open) { clipboard.remove(entry) } }
                     .padding(.top, 4)
                     .padding(.trailing, 4)
             }
@@ -1730,7 +1730,7 @@ private struct ClipRow: View {
                 }
             }
             Divider()
-            Button("Remove") { withAnimation(.snappy(duration: 0.2)) { clipboard.remove(entry) } }
+            Button("Remove") { withAnimation(Motion.open) { clipboard.remove(entry) } }
         }
     }
 

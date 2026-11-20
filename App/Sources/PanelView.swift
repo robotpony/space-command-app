@@ -759,7 +759,7 @@ struct PanelView: View {
             // The filter bar), unless hidden.
             if state.barShown {
                 FilterBar(state: state)
-                    .transition(.opacity)
+                    .transition(reduceMotion ? .opacity.animation(Motion.fade) : .opacity)
             }
             // Last launch's lists, until the index has caught up (T197).
             let library = tasks.library
@@ -817,8 +817,9 @@ struct PanelView: View {
             // What search found is marked wherever it shows.
             .environment(\.search, SearchQuery(state.query))
         }
-        .animation(.snappy(duration: 0.2), value: state.searching)
-        .animation(.snappy(duration: 0.2), value: state.barShown)
+        // Under Reduce Motion the list below moves at once, and the bar fades.
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: state.searching)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: state.barShown)
         .animation(.easeOut(duration: 0.4), value: tasks.library.catchingUp)
         .padding(EdgeInsets(top: 14, leading: 12, bottom: 0, trailing: 12))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -1920,12 +1920,16 @@ Since 0.75.6. Run `/debug` and test on your own copy.
 6. Turn on Settings › General › Show fewer animations, and repeat steps 1 to 4: nothing slides, the items fade in, and they fold away at once.
 7. Turn Show fewer animations back off.
 
-### T10. Motion: Show fewer animations
+### T10. Motion: Reduce Motion
 
-Since 0.69.0.
+Since 0.69.0; the system's setting only since 0.155.0 (Show fewer animations went); the places below since 0.169.4.
 
-1. Turn it on in Settings › General › Appearance.
-2. Tick an item and switch tabs: motion should cut or fade rather than slide.
+1. Turn on Reduce Motion in System Settings › Accessibility › Display.
+2. Open search with ⌘F, then close it: the list below moves at once and the bar fades, with no slide.
+3. Tick a row that moves (one in a project's `PLAN.md` that goes to Done, say): it holds, fades out, and fades in at its new place, the rows around closing the gap at once.
+4. Squash done items so the squash notice shows: it fades in, with nothing sliding down.
+5. Remove a copy on Clipboard with its trash: the rows below close up at once.
+6. Turn Reduce Motion off and repeat: each moves as before.
 
 ### T5. Motion: the pause after a completion
 

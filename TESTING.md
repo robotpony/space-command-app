@@ -197,7 +197,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [ ] T70. Motion: rows fade, open and close up
 - [ ] T30. Motion: rows open with a spring
 - [ ] T19. Motion: a plan phase opens and folds as one block
-- [ ] T10. Motion: Show fewer animations
+- [ ] T10. Motion: Reduce Motion
 - [ ] T5. Motion: the pause after a completion
 - [ ] T119. Accessibility: the panel at a larger system text size
 - [ ] T67. Licensing: Alpha, Demo, and ignores a line each

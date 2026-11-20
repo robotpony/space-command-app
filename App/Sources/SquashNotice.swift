@@ -63,7 +63,7 @@ final class SquashNotices {
         notice.parts.append(part)
         notice.held = nil
         notice.ends = panelShown() ? Date().addingTimeInterval(Self.minute) : nil
-        withAnimation(.snappy(duration: 0.2)) { notices[kind] = notice }
+        withAnimation(Motion.open) { notices[kind] = notice }
         tick()
     }
 
@@ -127,7 +127,7 @@ final class SquashNotices {
 
     func dismiss(_ kind: Kind) {
         guard notices[kind] != nil else { return }
-        withAnimation(.snappy(duration: 0.2)) { notices[kind] = nil }
+        withAnimation(Motion.open) { notices[kind] = nil }
     }
 
     /// Undo: its squashes come back, newest first, and the notice goes.
@@ -198,7 +198,7 @@ struct SquashNoticeLine: View {
                 .frame(minHeight: 24)
                 .contentShape(.rect)
                 .onHover { notices.hold(kind, $0) }
-                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity.animation(Motion.fade) : .move(edge: .top).combined(with: .opacity))
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Squashed \(Self.what(notice, kind: kind))")
             }

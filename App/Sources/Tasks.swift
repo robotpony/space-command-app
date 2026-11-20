@@ -2417,8 +2417,9 @@ final class TasksController {
             withAnimation(.easeOut(duration: 0.2)) { self.hold?.phase = .leaving }
             try? await Task.sleep(for: .milliseconds(200))
             guard self.hold?.id == id else { return }
-            // The live list, the item still unseen, while the rows move.
-            withAnimation(.snappy) { self.hold?.phase = .arriving }
+            // The live list, the item still unseen, while the rows move
+            // (at once under Reduce Motion; the fades stay).
+            withAnimation(Motion.reduced ? nil : .snappy) { self.hold?.phase = .arriving }
             try? await Task.sleep(for: .milliseconds(250))
             guard self.hold?.id == id else { return }
             withAnimation(.easeIn(duration: 0.2)) { self.hold = nil }
