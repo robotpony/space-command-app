@@ -14,8 +14,12 @@ enum Palette {
     /// The top card under focus: its own background (docs/design/README.md).
     static let raised = tone(dark: 0x3d362e, light: 0xfff7ea)
     static let text = tone(dark: 0xe5c7a9, light: 0x2f2a24)
-    static let dim = tone(dark: 0xa8927c, light: 0x7a6b5c)
-    static let faint = tone(dark: 0x6f6255, light: 0xb3a594)
+    /// Under Increase Contrast, Dim takes Text's values and Faint takes
+    /// Dim's (Phase 20, the user, 2026-11-19).
+    static let dim = tone(dark: 0xa8927c, light: 0x7a6b5c, contrast: (dark: 0xe5c7a9, light: 0x2f2a24))
+    /// At least 3:1 on every surface (the user, 2026-11-19; it was 0x6f6255
+    /// and 0xb3a594, about 2:1).
+    static let faint = tone(dark: 0x907e6c, light: 0x8c8173, contrast: (dark: 0xa8927c, light: 0x7a6b5c))
     /// Hairline borders on cards and dividers.
     static let edge = tone(dark: 0xffebd2, light: 0x3c2814, darkAlpha: 0.07, lightAlpha: 0.09)
     static let raisedEdge = tone(dark: 0xffebd2, light: 0xa06e28, darkAlpha: 0.13, lightAlpha: 0.22)
@@ -45,10 +49,21 @@ enum Palette {
     /// (window backgrounds, the menu bar dot).
     static func ns(_ color: Color) -> NSColor { NSColor(color) }
 
-    private static func tone(dark: UInt32, light: UInt32, darkAlpha: CGFloat = 1, lightAlpha: CGFloat = 1) -> Color {
+    /// Increase Contrast, read from the appearance or the system setting;
+    /// `--increase-contrast` (Debug) stands in for it, for `--snapshot`.
+    nonisolated(unsafe) static var forcesContrast = false
+
+    private static func tone(dark: UInt32, light: UInt32, darkAlpha: CGFloat = 1, lightAlpha: CGFloat = 1,
+                             contrast: (dark: UInt32, light: UInt32)? = nil) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                ? rgb(dark, darkAlpha) : rgb(light, lightAlpha)
+            let match = appearance.bestMatch(from: [.accessibilityHighContrastDarkAqua, .accessibilityHighContrastAqua,
+                                                    .darkAqua, .aqua])
+            let isDark = match == .darkAqua || match == .accessibilityHighContrastDarkAqua
+            let high = forcesContrast || match == .accessibilityHighContrastAqua
+                || match == .accessibilityHighContrastDarkAqua
+                || NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+            if high, let contrast { return rgb(isDark ? contrast.dark : contrast.light, 1) }
+            return isDark ? rgb(dark, darkAlpha) : rgb(light, lightAlpha)
         })
     }
 

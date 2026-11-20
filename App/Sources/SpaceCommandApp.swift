@@ -192,6 +192,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let flag = args.firstIndex(of: "--licence-link"), flag + 1 < args.count, let url = URL(string: args[flag + 1]) {
             _ = LicenceStore.shared.open(url)
         }
+        // `--increase-contrast`: draws as Increase Contrast does, for `--snapshot`.
+        if args.contains("--increase-contrast") { Palette.forcesContrast = true }
         #endif
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         if CommandLine.arguments.contains("--light") { NSApp.appearance = NSAppearance(named: .aqua) }

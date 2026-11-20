@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.169.5 — 2026-11-19
+
+### Changed
+
+- Grey text, such as hints, a project's status and done rows, is darker and easier to read, in light and dark.
+- With Increase Contrast on in System Settings › Accessibility, grey text is darker still and section headings match task text.
+
 ## 0.169.4 — 2026-11-19
 
 ### Fixed

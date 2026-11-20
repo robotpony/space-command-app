@@ -263,6 +263,15 @@ Since 0.166.0. `/debug`, your own folders, with `~/writing/not-a-chef` watched (
 8. Since 0.166.7: a folder with no projects inside it reads "No projects inside this folder." under Projects, and a folder that isn't a project itself shows no kind on its card.
 9. Since 0.166.8: watch a folder that's a Jekyll, Hexo, Eleventy or Astro site at its top (one of `~/projects/test`'s `*-real` starters): its card reads "Jekyll site" and so on, never "Site inside a project", even when it's a git repo.
 
+### T246. Faint text is readable, and darker under Increase Contrast
+
+Since 0.169.5. `/debug`, your own folders, the panel in light mode first.
+
+1. On Today, the grey hint lines ("Little is new yet…"), a project's status beside its name, and done rows read easily without leaning in, and still look lighter than the task text.
+2. Turn on System Settings › Accessibility › Display › Increase Contrast with the panel open. Within a second, those grey lines darken, and the section headings ("Chapter 3 · Starters") turn as dark as task text, with no relaunch.
+3. Switch Settings › Appearance to Dark, then Light, with Increase Contrast still on: both stay darkened.
+4. Turn Increase Contrast off: the lines go back to step 1's greys, again with no relaunch.
+
 ### T244. A fresh install asks about update checks on its second launch
 
 Since 0.168.6. Use `/debug-release`, a Release build that isn't a beta (a beta turns checks on without asking, T55). Its update settings are your own copy's, so note them first and put them back after.
