@@ -102,7 +102,9 @@ final class TasksController {
 
     /// A completion, or its undo, held in place for a moment before its row
     /// moves (docs/design/motion.md, Completing an item that moves).
-    private(set) var hold: Hold?
+    private(set) var hold: Hold? {
+        didSet { Timing.holdChanged(to: hold?.id) }
+    }
 
     struct Hold {
         enum Phase { case holding, leaving, arriving }
@@ -495,12 +497,12 @@ final class TasksController {
 
     nonisolated static func build(_ r: SearchRequest, _ snapshot: IndexSnapshot, now: Date) -> Built {
         let start = CFAbsoluteTimeGetCurrent()
-        let list = TaskList.build(snapshot, scope: r.scope, tasks: r.tasks, ideas: r.ideas, search: r.search, keep: r.finished,
+        let list = Timing.measure(r.search.isEmpty ? "List build" : "Search build", "\(r.scope)") { TaskList.build(snapshot, scope: r.scope, tasks: r.tasks, ideas: r.ideas, search: r.search, keep: r.finished,
                                   budget: .today, opened: r.opened, foldOpen: r.foldOpen, heldBefore: r.heldBefore,
                                   setToday: r.setToday, carried: r.carried, queue: r.queue, skipped: r.skipped,
                                   finished: r.offered, fromRow: r.fromRow, ended: r.ended, notNow: r.notNow,
                                   clearFinished: r.clearFinished, rolledBack: r.rolledBack, phaseStates: r.phaseStates,
-                                  files: r.files, kept: r.kept, editing: r.editing, now: now)
+                                  files: r.files, kept: r.kept, editing: r.editing, now: now) }
         let picked = r.pick.map { pick in
             TaskList.build(snapshot, scope: .all, search: r.search, keep: r.finished, clearFinished: r.clearFinished,
                            rolledBack: r.rolledBack, kept: r.kept, pick: pick, within: r.project, now: now)
