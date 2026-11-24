@@ -205,6 +205,8 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [ ] T55. Licensing: a beta checks for updates on its own
 - [ ] T54. Licensing: the release script's dry run
 - [ ] T245. Licensing: the demo follows one project
+- [ ] T247. Licensing: the demo's card and chip
+- [ ] T248. Licensing: the demo keeps its project when a folder is added again
 - [ ] T53. Licensing: a beta's last days, and after it ends
 - [ ] T52. Licensing: a beta without a key is the demo
 - [ ] T51. Licensing: Settings › Licence and the licence link

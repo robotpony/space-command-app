@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.170.0 — 2026-11-23
+
+### Added
+
+- Without a key, a card under the focus card on Today, Projects, Tasks and Posts names the one project the demo follows, with Choose Another… and the way to get a key. ✕ hides it until tomorrow.
+- A small Demo chip after the title, on every tab. Press it to bring the card back; on Clipboard, it opens Today with the card.
+- When the project the demo follows isn't there any more, the card and chip turn Amber and say which project it follows for now, until you choose.
+
+### Fixed
+
+- The demo keeps following the project you chose when its folder is removed and added again in Settings › Folders.
+
 ## 0.169.6 — 2026-11-23
 
 ### Fixed

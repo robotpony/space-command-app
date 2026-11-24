@@ -886,6 +886,8 @@ struct ProjectBoard: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                // The demo's card, or a beta's last days (proposal §12).
+                if state.query.isEmpty { DemoBanner(library: tasks.library) }
                 if let snapshot = tasks.library.snapshot {
                     let all = rows(snapshot)
                     // Quiet Mode: quiet projects wait in a row at the end;

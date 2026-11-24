@@ -66,4 +66,44 @@ import SpaceCommandCore
         let app = RootPath(root: root, path: "app")
         #expect(snapshot.demoUnfollowed([app]).map(\.ref.path) == ["site"])
     }
+
+    @Test func aPickIsFoundByIDThenByFolder() async throws {
+        let (snapshot, root, tree) = try await world()
+        let folder = IndexSnapshot.folderPath(tree.url)
+        // Nothing saved: the most active, kept with its folder and name.
+        let fresh = snapshot.demoMatch(nil)
+        #expect(fresh.followed?.path == "app")
+        #expect(fresh.pick == DemoPick(RootPath(root: root, path: "app"), folder: folder, name: "app"))
+        #expect(fresh.fellBackFrom == nil)
+        // The same ID.
+        let site = RootPath(root: root, path: "site")
+        #expect(snapshot.demoMatch(DemoPick(site, folder: folder, name: "site")).followed == site)
+        // Granted again under a new ID: matched by the folder's path, and the pick takes the new ID.
+        let regranted = snapshot.demoMatch(DemoPick(RootPath(root: "OLD-ID", path: "site"), folder: folder, name: "site"))
+        #expect(regranted.followed == site)
+        #expect(regranted.pick?.root == root)
+        #expect(regranted.fellBackFrom == nil)
+        // Kept before folders were, its folder no longer granted: the one project at that path.
+        let legacy = snapshot.demoMatch(DemoPick(RootPath(root: "OLD-ID", path: "site"), folder: nil, name: nil))
+        #expect(legacy.followed == site)
+        #expect(legacy.pick?.folder == folder)
+    }
+
+    @Test func aPickThatsGoneFallsBackAndIsKept() async throws {
+        let (snapshot, _, _) = try await world()
+        let gone = DemoPick(RootPath(root: "OLD-ID", path: "sourdough"), folder: "/nowhere", name: "sourdough-book")
+        let match = snapshot.demoMatch(gone)
+        #expect(match.followed?.path == "app")
+        #expect(match.fellBackFrom == gone)
+        // Kept as it was, so it comes back with its folder.
+        #expect(match.pick == gone)
+        #expect(gone.title == "sourdough-book")
+        #expect(DemoPick(RootPath(root: "X", path: "a/b"), folder: nil, name: nil).title == "b")
+    }
+
+    @Test func aPickKeptBeforeFoldersDecodes() throws {
+        let old = Data(#"[{"root":"318FCA6A","path":"warped-space-command"}]"#.utf8)
+        let picks = try JSONDecoder().decode([DemoPick].self, from: old)
+        #expect(picks == [DemoPick(RootPath(root: "318FCA6A", path: "warped-space-command"), folder: nil, name: nil)])
+    }
 }

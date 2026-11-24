@@ -753,7 +753,8 @@ struct PanelView: View {
         #endif
         let folded = tasks.insideFocus(state: state, posts: posts)
         VStack(alignment: .leading, spacing: 12) {
-            PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode, folded: folded)
+            PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode, folded: folded,
+                        demo: tasks.library.demo)
                 .zIndex(1)
             // Search and the tab's filters, on every tab (docs/design/panel.md,
             // The filter bar), unless hidden.
@@ -865,6 +866,8 @@ private struct PanelHeader: View {
     var clipboardDot = false
     /// Inside the focus: the title takes the folded card's place.
     var folded = false
+    /// The demo, for the Demo chip after the title (proposal §12).
+    var demo: Library.Demo?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -882,6 +885,13 @@ private struct PanelHeader: View {
             // The title takes the room it needs before the empty space does.
             ScopeTitle(state: state, folded: folded)
                 .layoutPriority(1)
+            if let demo {
+                DemoChip(fellBack: demo.fellBackFrom != nil) {
+                    // On Clipboard, which has no card, it opens Today with it.
+                    if state.tab == .clipboard { state.tab = .today }
+                }
+                .padding(.leading, -2)
+            }
             Color.clear
                 .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 28)
                 .overlay(PanelDragSpace())

@@ -67,3 +67,76 @@ extension IndexSnapshot {
         ref.path.isEmpty && vaults.contains(ref)
     }
 }
+
+/// The project the demo was told to follow, kept app-side. Beside its ID it
+/// keeps its folder's path and its name, so a folder granted again under a
+/// new ID keeps the choice, and a choice that's gone can still be named.
+/// Decodes the bare `{"root", "path"}` kept before 0.170.0.
+public struct DemoPick: Codable, Hashable, Sendable {
+    public var root: RootID
+    public var path: String
+    /// The granted folder's path on disk, standardized.
+    public var folder: String?
+    /// The project's name when it was picked.
+    public var name: String?
+
+    public init(_ ref: RootPath, folder: String?, name: String?) {
+        root = ref.root
+        path = ref.path
+        self.folder = folder
+        self.name = name
+    }
+
+    public var ref: RootPath { RootPath(root: root, path: path) }
+
+    /// The name to show for it: its own, or its folder's last part.
+    public var title: String {
+        name ?? (path.isEmpty ? folder.map { URL(filePath: $0).lastPathComponent } : path.split(separator: "/").last.map(String.init))
+            ?? "The chosen project"
+    }
+}
+
+/// What the demo follows, matched from the saved pick.
+public struct DemoMatch: Equatable, Sendable {
+    /// The project followed: the pick, found, or the most active meanwhile.
+    public var followed: RootPath?
+    /// The pick as it should be kept: its ID, folder and name brought up to
+    /// date when found, unchanged when not (so it comes back with its folder).
+    public var pick: DemoPick?
+    /// The pick, when it isn't here and the demo follows another for now.
+    public var fellBackFrom: DemoPick?
+}
+
+extension IndexSnapshot {
+    /// The folder's path as a pick keeps it.
+    public static func folderPath(_ url: URL) -> String { url.standardizedFileURL.path(percentEncoded: false) }
+
+    /// The demo's project from `saved`: the same ID first; then the same
+    /// folder's path, under the ID it's granted as now; then, for a pick
+    /// kept before folders were (no `folder`), whose own folder isn't
+    /// granted any more, the one candidate at the same path inside its
+    /// folder. Failing those, the most active, as a fallback that says so.
+    /// With nothing saved, the most active becomes the pick.
+    public func demoMatch(_ saved: DemoPick?) -> DemoMatch {
+        let candidates = demoCandidates
+        func picked(_ project: ProjectInfo) -> DemoPick {
+            DemoPick(project.ref, folder: roots.first { $0.id == project.ref.root }.map { Self.folderPath($0.url) },
+                     name: project.project.name)
+        }
+        guard let saved else {
+            let first = candidates.first
+            return DemoMatch(followed: first?.ref, pick: first.map(picked))
+        }
+        var found = candidates.first { $0.ref == saved.ref }
+        if found == nil, let folder = saved.folder,
+           let root = roots.first(where: { Self.folderPath($0.url) == folder }) {
+            found = candidates.first { $0.ref == RootPath(root: root.id, path: saved.path) }
+        }
+        if found == nil, saved.folder == nil, !saved.path.isEmpty, !roots.contains(where: { $0.id == saved.root }) {
+            let same = candidates.filter { $0.ref.path == saved.path }
+            if same.count == 1 { found = same[0] }
+        }
+        if let found { return DemoMatch(followed: found.ref, pick: picked(found)) }
+        return DemoMatch(followed: candidates.first?.ref, pick: saved, fellBackFrom: candidates.isEmpty ? nil : saved)
+    }
+}

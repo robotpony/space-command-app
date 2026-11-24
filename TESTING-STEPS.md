@@ -2021,6 +2021,29 @@ Since 0.169.0. Quit Space Command first, so only the test copy runs. Run `/reset
 6. Settings › Folders still lists every project, and Settings › Sites every site (since 0.169.1); nothing in your files changed (`git status` in `~/projects/test`).
 7. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
 
+### T247. Licensing: the demo's card and chip
+
+Since 0.170.0. Quit Space Command first, so only the test copy runs. Run `/reset-tests` first.
+
+1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-demo.sqlite --grant ~/projects/test --demo --show-panel`. Today, under the focus card: a Sage card, "The demo follows one project, <name>, and your loose notes. N more are listed on All projects.", with Choose Another…, Buy a Licence… and ✕. A Sage "Demo" chip sits after the title's ▾.
+2. Switch to Projects, Tasks and Posts: the same card under the focus card (or the filter bar) on each. Clipboard has no card, only the chip.
+3. Click Choose Another… and pick another project: the card names it, and the lists follow it.
+4. Click ✕: the card goes, the chip stays. Switch tabs: it stays hidden. Click the chip: the card comes back.
+5. Hide it again, go to Clipboard and click the chip: Today opens with the card.
+6. Hide it, quit, and run step 1's command again: still hidden today.
+7. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
+
+### T248. Licensing: the demo keeps its project when a folder is added again
+
+Since 0.170.0. Quit Space Command first, so only the test copy runs. Run `/reset-tests` first.
+
+1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-demo.sqlite --grant ~/projects/test --demo --show-panel`. With Choose Another… on the card, pick a project that isn't the first in the list.
+2. In Settings › Folders, remove `~/projects/test`, then add it again. The card still names the project you picked, in Sage, and Today shows its tasks.
+3. In Settings › Folders, ignore that project's folder. The card and the Demo chip turn Amber: "<name> isn't here any more. The demo follows <another> for now.", with Choose Another… and no ✕.
+4. Un-ignore it: the card goes back to Sage, following your pick again.
+5. Ignore it again, then pick a project with Choose Another…: the card turns Sage with ✕.
+6. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
+
 ### T51. Licensing: Settings › Licence and the licence link
 
 Since 0.94.0. Run `/reset-tests`, then `/debug`, then quit that copy, so only the test copy runs. These runs use a test index and the licence library's test keys (`--test-keys`), so your own folders and settings are left alone. The keys below are test keys for "Ada Lovelace": a personal one, `SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4`, and a beta one, `SPACECOMMAND-1-U0MBAQMAAQAAUQsPYmV0YS0yMDI2MTAyMS0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb20TOhPCGrc9Hp1Z7b84RkLpOSEmzV2EpCOf2Faw2rwc0BgYAHRHAYSKIelStb2v2R-rEqm_Fng4HRVdeWrrXGQE`.

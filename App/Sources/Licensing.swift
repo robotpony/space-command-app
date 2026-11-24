@@ -319,6 +319,12 @@ struct BetaBanner: View {
     @State private var now = Date.now
     private let hourly = Timer.publish(every: 3600, on: .main, in: .common).autoconnect()
 
+    /// True when the banner has something to say: the demo's card gives
+    /// way to it in a beta's last week (proposal §12).
+    static func shows(on date: Date = .now) -> Bool {
+        (BuildInfo.isBeta || BuildInfo.isAlpha) && LicenceStore.shared.access(on: date) != .full
+    }
+
     var body: some View {
         if BuildInfo.isBeta || BuildInfo.isAlpha {
             Group {

@@ -53,6 +53,9 @@ final class Library {
     struct Demo: Equatable {
         var followed: RootPath?
         var others: [ProjectInfo]
+        /// The chosen project's name, when it isn't here and the demo
+        /// follows `followed` for now (the card turns Amber).
+        var fellBackFrom: String?
     }
 
     /// A project the demo doesn't follow, reached by a Reveal link: Tasks
@@ -818,18 +821,19 @@ final class Library {
             unfollowed = nil
             return
         }
-        let candidates = full.demoCandidates.map(\.ref)
-        let saved = Preferences.shared.demoFollowed
-        let followed = saved.first(where: candidates.contains) ?? candidates.first
-        if saved.isEmpty, let followed { Preferences.shared.demoFollowed = [followed] }
-        let following: Set<RootPath> = followed.map { [$0] } ?? []
-        demo = Demo(followed: followed, others: full.demoUnfollowed(following))
+        // Matched by ID, then by the folder's path, so a folder granted
+        // again keeps the choice; a choice that's gone is kept, not replaced.
+        let match = full.demoMatch(Preferences.shared.demoFollowed.first)
+        if let pick = match.pick, Preferences.shared.demoFollowed != [pick] { Preferences.shared.demoFollowed = [pick] }
+        let following: Set<RootPath> = match.followed.map { [$0] } ?? []
+        demo = Demo(followed: match.followed, others: full.demoUnfollowed(following), fellBackFrom: match.fellBackFrom?.title)
         snapshot = full.demo(following: following)
     }
 
     /// Follow Instead: the demo follows `project` in place of the one it did.
     func follow(_ project: RootPath) {
-        Preferences.shared.demoFollowed = [project]
+        let folder = roots.first { $0.id == project.root }.map { IndexSnapshot.folderPath($0.info.url) }
+        Preferences.shared.demoFollowed = [DemoPick(project, folder: folder, name: full?.project(project)?.project.name)]
         let retry = unfollowed?.project.ref == project ? unfollowed?.retry : nil
         unfollowed = nil
         applyDemo()
