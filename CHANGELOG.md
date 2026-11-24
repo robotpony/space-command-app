@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.169.6 — 2026-11-23
+
+### Fixed
+
+- In the demo, a folder's page in Settings › Folders lists every project inside it, not only the one the demo follows. Renaming checks every project's name, and a folder's card names its own project and site.
+
 ## 0.169.5 — 2026-11-19
 
 ### Changed
