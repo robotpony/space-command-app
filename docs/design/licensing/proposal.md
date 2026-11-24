@@ -248,13 +248,15 @@ The three candidates, all in the mock:
 | Hides or locks anything | No | No | Locks two tabs |
 | Fits principle 6 | Best | Fits, but hardly limits | Reads as a lock |
 
-**Where the limit shows.** It shows in places you'd look anyway, never as a pop-up, a badge or a count-down:
+**Where the limit shows.** It shows in places you'd look anyway, never as a pop-up or a count-down (a badge was ruled out too, until the banner below):
 
 - **All projects:** after the one followed, one Dim line, "33 more projects, followed with a licence". Click it for the names, each with Follow Instead, then Buy a Licence… in Sage. It closes again on the next visit, like the Since line.
 - **A project you don't follow yet** (reached from a Reveal link or a search) shows its name and health, then "Not followed in the demo", with Follow Instead… and Buy a Licence….
 - **The scope menu** lists only the followed project, since it's for moving between what you follow.
 - **Today, Tasks, Ideas and Posts** show the followed project and the loose items, and say nothing about the rest.
 - **Settings › Licence and About** each say it in one line.
+- **A banner and the title** (the user, 2026-11-23, questions 42–45; `mocks/demo-banner.html` round 2). A `/debug` run on real folders showed a near-empty Today with no word why, so section 12's quiet places weren't enough. Every tab's scope title reads "(demo)" after its name, in Dim ("Today (demo)", "All tasks (demo)"), Clipboard's too, so it reads the same everywhere. Under the focus card (or the filter bar) on Today, Projects, Tasks and Posts, never Clipboard, a Sage card says "The demo follows one project, <name>, and your loose notes. N more are listed on All projects.", with Choose Another… and the key's action (Get a Beta Key… in a beta, Buy a Licence… once selling). ✕ hides it until the next day; the title still says "(demo)". In a beta's last week the beta's line takes its spot.
+- **When the demo falls back** (same day): if the chosen project isn't there (removed, ignored, or its folder granted again under a new ID), the demo follows the most active one meanwhile, and the card turns Amber: "<chosen> isn't here any more. The demo follows <fallback> for now.", with Choose Another… and no ✕ until you pick. The choice should also be matched by the folder's path, so a re-granted folder keeps it (`BUGS.md`).
 
 **Adding a licence** brings the other projects into Today and the board in place, with the usual arrival motion. The followed project stays where it was.
 
@@ -523,3 +525,7 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 39. ~~Should any valid key (comp now, personal and team once selling starts) follow every project in a beta build, rather than a beta key only?~~ Decided 2026-11-18 (the user): yes.
 40. ~~Should a 90-day beta build warn more than 3 days before it ends?~~ Decided 2026-11-18 (the user): 7 days.
 41. Should Bruce keep reviewing each signup by hand before its key goes out, now that the form is open to anyone? Recommended: yes, for the beta. Reviewing keeps spam from getting keys and shows who's interested. If signups pass about 20 a day, the form could send keys on its own after the spam checks.
+42. ~~Which form for a demo banner: a line under the focus card, a word in the header, or a card?~~ Decided 2026-11-23 (the user, round 2 of `mocks/demo-banner.html`): the card's format, the line's Sage, and "(demo)" in the scope title rather than a word beside it.
+43. ~~Does ✕ hide the card until tomorrow, or for good?~~ Decided 2026-11-23 (the user): until tomorrow.
+44. ~~When the demo falls back, Amber, following the fallback, with no ✕ until you pick?~~ Decided 2026-11-23 (the user): yes.
+45. ~~Does Clipboard's title say "(demo)" too, though nothing there is limited?~~ Decided 2026-11-23 (the user): yes.

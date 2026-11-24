@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **The demo forgets its chosen project when a folder's ID changes**, and quietly follows another (0.169.6, the user, 2026-11-23)
 
 
 ## Fixed
