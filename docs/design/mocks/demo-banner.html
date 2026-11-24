@@ -11,6 +11,8 @@
   and About (licensing/proposal.md › 12). Round 1 drew three forms of a banner, at 380 pt, on Today and Tasks.
   Round 2 (the user, same day): "the format of C is good, but colour of A. 'Demo' should be in the project drop list
   name (e.g., 'Today (demo)')". So one form: C's card in A's Sage (Amber when it falls back), and the scope title says it.
+  Round 3 (the user, same day): "C with B (so when the banner/card isn't displayed, pressing the demo (chicklet)": B's
+  Demo chip by the scope title in place of "(demo)", and pressing it brings the card back after ✕ hid it.
   Styles come from sketch.css.
 -->
 <link rel="stylesheet" href="sketch.css">
@@ -84,7 +86,7 @@ a.act, button.act { font:inherit; color:var(--sage); font-weight:600; padding:0;
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Demo Banner</h1>
-    <p class="lede">Round 2, decided: one form, C’s card in A’s colour, and the scope title says “(demo)”. Round 1 drew three. Without a key, Space Command follows one project. Today the panel says so only on All projects, so on Today or Tasks a short list looks like a broken app. A banner names the project the demo follows and what a key adds. In a beta build the action reads Get a Beta Key…; once selling starts, Buy a Licence…. The lower two draw the case that started this: the project you chose has gone (or its folder moved), so the demo follows another.</p>
+    <p class="lede">Round 3: C’s card in A’s colour, with B’s Demo chip by the scope title; pressing the chip brings the card back after ✕. Round 2 had “(demo)” in the title; round 1 drew three forms. Without a key, Space Command follows one project. Today the panel says so only on All projects, so on Today or Tasks a short list looks like a broken app. A banner names the project the demo follows and what a key adds. In a beta build the action reads Get a Beta Key…; once selling starts, Buy a Licence…. The last two draw the case that started this: the project you chose has gone (or its folder moved), so the demo follows another.</p>
   </header>
 
   <div class="bar-top">
@@ -95,20 +97,20 @@ a.act, button.act { font:inherit; color:var(--sage); font-weight:600; padding:0;
   <div class="cols" id="cols"></div>
 
   <section class="notes">
-    <h2>Round 2, as drawn</h2>
+    <h2>Round 3, as drawn</h2>
     <ul>
       <li><b>The card.</b> C’s two lines and its actions, Choose Another… and the key’s, tinted Sage as A was. ✕ hides it until tomorrow (or the next launch).</li>
-      <li><b>The scope title.</b> Reads “Today (demo)”, “All tasks (demo)”, “sourdough-book (demo)”: the title that opens the scope menu, with “(demo)” in Dim. It stays when the card is hidden, so the demo is always named somewhere.</li>
+      <li><b>The chip.</b> A small Sage “Demo” after the scope title’s ▾, on every tab, Clipboard’s too. It stays when the card is hidden, so the demo is always named somewhere. Pressing it brings the card back (on Clipboard, it opens Today with the card). With the card showing, it does nothing more; ✕ is how the card goes.</li>
       <li><b>Fell back.</b> The card turns Amber, says the chosen project isn’t here, and has no ✕ until you pick. Following the fallback meanwhile keeps the panel useful.</li>
       <li>Shown only in the demo: a direct build with no key, or a key that’s ended. Never in the store build, an alpha, or with a key that runs.</li>
-      <li>On Today, Projects, Tasks and Posts. Not on Clipboard, which the demo doesn’t limit, though its title says “(demo)” too.</li>
+      <li>On Today, Projects, Tasks and Posts. Not on Clipboard, which the demo doesn’t limit, though the chip shows there too.</li>
       <li>In a beta’s last week its “This beta ends…” line takes the card’s spot; the card waits until the beta is updated.</li>
-      <li>Adding a key removes the card and the “(demo)” in place.</li>
+      <li>Adding a key removes the card and the chip in place.</li>
     </ul>
     <h2>Round 1</h2>
-    <p>A (a line under the focus card, Sage, always on), B (a “Demo” word by the scope title, with a pop-over) and C (a card, hidden for the day with ✕). The user took C’s format, A’s colour, and moved “Demo” into the title.</p>
+    <p>A (a line under the focus card, Sage, always on), B (a “Demo” word by the scope title, with a pop-over) and C (a card, hidden for the day with ✕). Round 2 took C’s format and A’s colour, with “(demo)” in the title; round 3 put B’s chip there instead, as the way back to the card.</p>
     <h2>Decided</h2>
-    <p>2026-11-23 (the user), as <code>licensing/proposal.md</code>’s questions 42–45: this form (42); ✕ hides the card until tomorrow (43); falling back is Amber, follows the fallback meanwhile, and has no ✕ until you pick (44); Clipboard’s title says “(demo)” too (45).</p>
+    <p>2026-11-23 (the user), as <code>licensing/proposal.md</code>’s questions 42–45: this form (42); ✕ hides the card until tomorrow (43); falling back is Amber, follows the fallback meanwhile, and has no ✕ until you pick (44); Clipboard shows it too (45). Round 3, the same day: B’s chip replaces “(demo)”, and pressing it brings the card back.</p>
   </section>
 </div>
 
@@ -160,7 +162,7 @@ function chip(w) {
   const body = moved
     ? `<span><b>${w.was}</b> isn’t here any more, so the demo follows <b>${w.project}</b>.</span>`
     : `<span>The demo follows <b>${w.project}</b> and your loose notes. A key follows all ${MORE + 1} projects.</span>`;
-  return `<span class="demo-chip${moved ? ' moved' : ''}" data-chip>Demo<span class="pop">${body}<span class="acts"><button class="act">Choose Another…</button><button class="act">${key()}</button></span></span></span>`;
+  return `<span class="demo-chip${moved ? ' moved' : ''}" data-chip title="Show what the demo follows">Demo</span>`;
 }
 
 function makePanel(v) {
@@ -168,8 +170,8 @@ function makePanel(v) {
   const el = document.createElement('div');
   el.className = 'sc'; el.dataset.look = opt.look;
   const tabs = ['today', 'projects', 'tasks', 'posts', 'clipboard'];
-  const title = (opt.tab === 'today' ? 'Today' : 'All tasks') + DEMO;
-  const head = `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">${title}<small>▾</small>${v === 'B' ? chip(w) : ''}</span><span class="tabs">${tabs.map(t => `<button aria-pressed="${t === opt.tab}">${ICON[t]}</button>`).join('')}</span><button class="cog">${ICON.more}</button></div>`;
+  const title = opt.tab === 'today' ? 'Today' : 'All tasks';
+  const head = `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">${title}<small>▾</small>${chip(w)}</span><span class="tabs">${tabs.map(t => `<button aria-pressed="${t === opt.tab}">${ICON[t]}</button>`).join('')}</span><button class="cog">${ICON.more}</button></div>`;
   const bar = opt.tab === 'tasks' ? `<div class="bar2"><button>${ICON.search}</button><span class="rule"></span><button aria-pressed="true"><span>All</span></button></div>` : '';
   const focus = w.focus
     ? `<div class="focus"><span class="k">Focus</span><span class="t">${w.focus[0]}</span><span class="src"><span>${w.focus[1]}</span></span></div>`
@@ -178,16 +180,18 @@ function makePanel(v) {
   const rows = opt.tab === 'today' ? w.rows.slice(0, 3) : w.rows;
   const list = `<div class="list">${group(w.project, rows, `${w.rows.length} open`)}${group('Loose notes', LOOSE, `${LOOSE.length} open`)}</div>`;
   el.innerHTML = head + bar + focus + banner(v, w) + list;
+  if (opt.hidden) el.querySelector('.note').hidden = true;
   el.addEventListener('click', e => {
     const x = e.target.closest('[data-x]'); if (x) { x.closest('.note').hidden = true; return; }
-    const c = e.target.closest('[data-chip]'); if (c && !e.target.closest('.pop')) c.classList.toggle('open');
+    if (e.target.closest('[data-chip]')) { const n = el.querySelector('.note'); if (n) { n.hidden = false; n.animate([{ opacity:0, transform:'translateY(-3px)' }, { opacity:1, transform:'none' }], 250); } }
     if (e.target.closest('a.act')) e.preventDefault();
   });
   return el;
 }
 
 const LAYOUTS = [
-  { tab:'today', state:'chosen', title:'Today', notes:['Sage card; ✕ hides it until tomorrow.', 'The title reads “Today (demo)”.'] },
+  { tab:'today', state:'chosen', title:'Today', notes:['Sage card; ✕ hides it until tomorrow.', 'The Demo chip sits after the title.'] },
+  { tab:'today', state:'chosen', hidden:true, title:'Today · after ✕', notes:['The card is hidden; the chip stays.', 'Press Demo to bring the card back.'] },
   { tab:'tasks', state:'chosen', title:'Tasks', notes:['The same card, under the focus card and filter bar.'] },
   { tab:'today', state:'moved', title:'Today · fell back', notes:['The chosen project has gone.', 'Amber, no ✕ until you pick.'] },
   { tab:'tasks', state:'moved', title:'Tasks · fell back', notes:['The same, on Tasks.'] },
@@ -196,7 +200,7 @@ function renderAll() {
   const cols = document.getElementById('cols');
   cols.innerHTML = '';
   for (const l of LAYOUTS) {
-    opt.tab = l.tab; opt.state = l.state;
+    opt.tab = l.tab; opt.state = l.state; opt.hidden = !!l.hidden;
     const col = document.createElement('section');
     col.className = 'col';
     col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
