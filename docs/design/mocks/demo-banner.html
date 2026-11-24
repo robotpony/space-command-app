@@ -1,0 +1,220 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Banner</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-11-23). The user: "a banner is needed when unlicensed (or just a demo banner). provide mocks first."
+  It came from a /debug run on real folders that showed almost no tasks: licensing went on on 2026-11-18, so a keyless
+  direct build is the demo, and the demo's saved project (kept by folder ID) no longer matched, so it fell back to
+  another project without a word. Today the demo says so only on All projects ("33 more projects…"), Settings › Licence
+  and About (licensing/proposal.md › 12). This page draws three forms of a banner, at 380 pt, on Today and Tasks.
+  Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1300px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin:18px 0 22px; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:inline-flex; gap:8px; align-items:center; }
+.look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.look button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:110px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header .rec { color:var(--l-sage); font-weight:600; }
+.col > header ul { margin:0; padding-left:18px; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; min-height:470px; }
+
+.lights { display:flex; gap:6px; margin-right:2px; }
+.lights i { width:10px; height:10px; border-radius:50%; background:#ec6a5e; }
+.lights i + i { background:#61c554; }
+svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.bar2 { display:flex; align-items:center; gap:2px; padding:2px; background:var(--overlay); border-radius:9px; margin:0 4px; font-size:12px; font-weight:500; color:var(--dim); }
+.bar2 button { display:flex; align-items:center; justify-content:center; gap:4px; height:28px; min-width:24px; padding:0 5px; border-radius:7px; flex:none; }
+.bar2 button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+.bar2 .rule { width:1px; height:14px; background:var(--faint); opacity:.45; margin:0 2px; flex:none; }
+
+.list { display:grid; gap:8px; }
+.list .row { display:flex; gap:9px; align-items:center; padding:5px 12px; font-size:13px; }
+.list .bx { width:13px; height:13px; border:1.5px solid var(--faint); border-radius:3px; flex:none; box-sizing:border-box; }
+.list .head2 { display:flex; align-items:center; gap:8px; padding:9px 12px 4px; }
+.list .head2 .name { font-weight:600; font-size:13px; }
+.list .head2 .meta { margin-left:auto; font-size:11px; color:var(--dim); }
+.list .empty { padding:18px 12px; font-size:12.5px; color:var(--dim); text-align:center; }
+.limit { display:flex; align-items:center; gap:8px; padding:8px 12px; border-top:1px solid var(--edge); color:var(--dim); font-size:12px; }
+
+a.act, button.act { font:inherit; color:var(--sage); font-weight:600; padding:0; background:none; border:0; cursor:pointer; text-decoration:none; white-space:nowrap; }
+.note .x { color:var(--faint); font-weight:400; font-size:12px; width:24px; height:24px; display:grid; place-items:center; flex:none; }
+
+/* A · a line under the focus card, as the beta's banner, in Sage rather than Amber */
+.note.a { display:flex; align-items:center; gap:10px; padding:6px 12px; font-size:12.5px; color:var(--text);
+  background:color-mix(in srgb, var(--sage) 10%, var(--surface)); border:1px solid color-mix(in srgb, var(--sage) 30%, transparent); border-radius:10px; }
+.note.a .msg { flex:1; min-width:0; }
+.note.a .msg b { font-weight:600; }
+.note.a.moved { background:color-mix(in srgb, var(--amber) 12%, var(--surface)); border-color:color-mix(in srgb, var(--amber) 35%, transparent); }
+
+/* B · a word in the header, by the scope; its menu says the rest */
+.demo-chip { font-size:10.5px; font-weight:650; letter-spacing:.02em; color:var(--sage); border:1px solid color-mix(in srgb, var(--sage) 40%, transparent); border-radius:20px; padding:1px 7px; margin-left:6px; cursor:pointer; position:relative; }
+.demo-chip.moved { color:var(--amber); border-color:color-mix(in srgb, var(--amber) 45%, transparent); }
+.pop { position:absolute; top:22px; left:-40px; z-index:3; width:250px; background:var(--surface); border:1px solid var(--edge); border-radius:10px; box-shadow:0 10px 26px rgba(0,0,0,.18); padding:10px 12px; display:none; gap:6px; font-size:12px; font-weight:400; letter-spacing:0; color:var(--dim); text-align:left; }
+.demo-chip.open .pop { display:grid; }
+.pop b { color:var(--text); font-weight:600; }
+.pop .acts { display:flex; gap:14px; margin-top:2px; }
+
+/* C · a card that leads the list, closed for the day with ✕ */
+.note.c { display:grid; gap:4px; padding:9px 6px 9px 12px; font-size:12.5px; color:var(--dim); background:var(--surface); border:1px solid var(--edge); border-radius:10px; }
+.note.c .line { display:flex; align-items:flex-start; gap:8px; }
+.note.c .msg { flex:1; color:var(--text); }
+.note.c .acts { display:flex; gap:14px; }
+.note.c.moved { border-color:color-mix(in srgb, var(--amber) 45%, transparent); }
+.note[hidden] { display:none; }
+
+.notes { max-width:82ch; color:var(--ink-dim); font-size:13px; }
+.notes h2 { margin-top:28px; }
+.notes li { margin:5px 0; }
+.notes ol { padding-left:22px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Demo Banner</h1>
+    <p class="lede">Round 1. Without a key, Space Command follows one project. Today the panel says so only on All projects, so on Today or Tasks a short list looks like a broken app. A banner names the project the demo follows and what a key adds. In a beta build the action reads Get a Beta Key…; once selling starts, Buy a Licence…. <b>Fell back</b> draws the case that started this: the project you chose has gone (or its folder moved), so the demo follows another.</p>
+  </header>
+
+  <div class="bar-top">
+    <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <label>Tab <span class="look" id="tab"><button aria-pressed="true" data-v="today">Today</button><button aria-pressed="false" data-v="tasks">Tasks</button></span></label>
+    <label>Follow <span class="look" id="state"><button aria-pressed="true" data-v="chosen">As chosen</button><button aria-pressed="false" data-v="moved">Fell back</button></span></label>
+    <label>Build <span class="look" id="build"><button aria-pressed="true" data-v="beta">Beta</button><button aria-pressed="false" data-v="paid">Selling</button></span></label>
+  </div>
+
+  <div class="cols" id="cols"></div>
+
+  <section class="notes">
+    <h2>The three forms</h2>
+    <ul>
+      <li><b>A · A line under the focus card.</b> Where the beta's banner goes, in its shape, tinted Sage: "Demo · following sourdough-book", then the key's action. Always there in the demo, on every tab but Clipboard, which the demo leaves whole. The project's name opens All projects' list of the others, each with Follow Instead. Fell back turns it Amber and says why.</li>
+      <li><b>B · A word in the header.</b> A small Sage "Demo" by the scope title; a click opens a pop-over with what it follows and the key's action. The least room, but it's a badge, which section 12 rules out, and it doesn't explain a short list by itself.</li>
+      <li><b>C · A card that leads the list.</b> Two lines that say what the demo is, with Choose Another… and the key's action. ✕ closes it until the next day (or the next launch). Fell back brings it back at once, and it can't be closed until you pick.</li>
+    </ul>
+    <h2>Rules, as drawn</h2>
+    <ul>
+      <li>Shown only in the demo: a direct build with no key, or a key that's ended. Never in the store build, an alpha, or with a key that runs.</li>
+      <li>On Today, Projects and Tasks, and Posts for a site in the followed project. Not on Clipboard, which the demo doesn't limit.</li>
+      <li>In a beta's last week its "This beta ends…" line wins the spot; the demo's waits until the beta is updated.</li>
+      <li>Fell back: when the project you chose isn't there (removed, ignored, or its folder granted again under a new ID), the banner says the demo moved to another, with Choose Another…. The match should also be by the folder's path, not only its ID (a bug, to the coder).</li>
+      <li>Adding a key removes it in place, with the usual arrival motion for the projects that come in.</li>
+    </ul>
+    <h2>Open questions</h2>
+    <p>Numbered after <code>licensing/proposal.md</code>'s 41. Section 12 says the demo's limit shows "never as a pop-up, a badge or a count-down", and that the app never nags; A and C stretch that, and B breaks it.</p>
+    <ol start="42">
+      <li>The form: A (a line under the focus card, always on), B (a word in the header), or C (a card, closed for the day)? Recommended: A. It's one line, takes the beta banner's spot and shape, and always names the project, so a short list never looks broken.</li>
+      <li>Can it be closed? Recommended: no for A, since it's one line and closing it brings back today's confusion; yes for C.</li>
+      <li>Fell back: is the Amber tint and "moved to" wording right, or should the demo keep the old choice and show nothing until you pick (an empty list with the banner)? Recommended: the Amber banner, still following the fallback.</li>
+      <li>Which tabs? Recommended: every tab the demo limits (Today, Projects, Tasks, Posts), never Clipboard.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const P = d => `<svg class="i" viewBox="0 0 16 16">${d}</svg>`;
+const ICON = {
+  today: P('<circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>'),
+  projects: P('<path d="M2.5 5V3.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 6.5h11"/>'),
+  tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  posts: P('<path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M6.2 8h4M6.2 10.5h4"/>'),
+  clipboard: P('<rect x="3.5" y="3" width="9" height="11" rx="1.8"/><path d="M6 3V2h4v1"/>'),
+  more: '<svg class="i" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>',
+  search: P('<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>'),
+};
+// Invented projects, as in the demo world. Chosen: sourdough-book. Fell back: the first by activity, with little open.
+const WORLD = {
+  chosen: { project:'sourdough-book', was:null, focus:['Retest the rye starter at 21°C', 'sourdough-book · PLAN.md'],
+    rows:[['Proof the chapter 3 photos'], ['Write the levain section'], ['Ask the tester about hydration'], ['Index the bake log']] },
+  moved: { project:'garden-planner', was:'sourdough-book', focus:null, rows:[['Rename the frost table']] },
+};
+const LOOSE = [['Book the van for Saturday'], ['Renew the domain']];
+const MORE = 21;
+const opt = { look:'light', tab:'today', state:'chosen', build:'beta' };
+
+function key() { return opt.build === 'beta' ? 'Get a Beta Key…' : 'Buy a Licence…'; }
+
+function banner(v, w) {
+  const moved = !!w.was;
+  if (v === 'A') {
+    const msg = moved
+      ? `<b>${w.was}</b> isn’t here any more, so the demo follows <a class="act" href="#">${w.project}</a>.`
+      : `Demo · following <a class="act" href="#">${w.project}</a>. A key follows all ${MORE + 1}.`;
+    const act = moved ? `<button class="act">Choose Another…</button>` : `<button class="act">${key()}</button>`;
+    return `<div class="note a${moved ? ' moved' : ''}"><span class="msg">${msg}</span>${act}</div>`;
+  }
+  if (v === 'C') {
+    const msg = moved
+      ? `<b>${w.was}</b> isn’t here any more. The demo follows <b>${w.project}</b> for now.`
+      : `The demo follows one project, <b>${w.project}</b>, and your loose notes. ${MORE} more are listed on All projects.`;
+    const x = moved ? '' : `<button class="x" data-x title="Hide until tomorrow">✕</button>`;
+    return `<div class="note c${moved ? ' moved' : ''}"><div class="line"><span class="msg">${msg}</span>${x}</div><div class="acts"><button class="act">Choose Another…</button><button class="act">${key()}</button></div></div>`;
+  }
+  return '';
+}
+
+function chip(w) {
+  const moved = !!w.was;
+  const body = moved
+    ? `<span><b>${w.was}</b> isn’t here any more, so the demo follows <b>${w.project}</b>.</span>`
+    : `<span>The demo follows <b>${w.project}</b> and your loose notes. A key follows all ${MORE + 1} projects.</span>`;
+  return `<span class="demo-chip${moved ? ' moved' : ''}" data-chip>Demo<span class="pop">${body}<span class="acts"><button class="act">Choose Another…</button><button class="act">${key()}</button></span></span></span>`;
+}
+
+function makePanel(v) {
+  const w = WORLD[opt.state];
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = opt.look;
+  const tabs = ['today', 'projects', 'tasks', 'posts', 'clipboard'];
+  const title = opt.tab === 'today' ? 'Today' : 'All tasks';
+  const head = `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">${title}<small>▾</small>${v === 'B' ? chip(w) : ''}</span><span class="tabs">${tabs.map(t => `<button aria-pressed="${t === opt.tab}">${ICON[t]}</button>`).join('')}</span><button class="cog">${ICON.more}</button></div>`;
+  const bar = opt.tab === 'tasks' ? `<div class="bar2"><button>${ICON.search}</button><span class="rule"></span><button aria-pressed="true"><span>All</span></button></div>` : '';
+  const focus = w.focus
+    ? `<div class="focus"><span class="k">Focus</span><span class="t">${w.focus[0]}</span><span class="src"><span>${w.focus[1]}</span></span></div>`
+    : `<div class="focus"><span class="k">Focus</span><span class="t" style="color:var(--dim)">What is your focus today?</span></div>`;
+  const group = (name, rows, meta) => `<div class="proj"><div class="head2"><span class="name">${name}</span><span class="meta">${meta}</span></div>${rows.map(([t]) => `<div class="row"><span class="bx"></span><span class="t">${t}</span></div>`).join('')}</div>`;
+  const rows = opt.tab === 'today' ? w.rows.slice(0, 3) : w.rows;
+  const list = `<div class="list">${group(w.project, rows, `${w.rows.length} open`)}${group('Loose notes', LOOSE, `${LOOSE.length} open`)}</div>`;
+  el.innerHTML = head + bar + focus + banner(v, w) + list;
+  el.addEventListener('click', e => {
+    const x = e.target.closest('[data-x]'); if (x) { x.closest('.note').hidden = true; return; }
+    const c = e.target.closest('[data-chip]'); if (c && !e.target.closest('.pop')) c.classList.toggle('open');
+    if (e.target.closest('a.act')) e.preventDefault();
+  });
+  return el;
+}
+
+const LAYOUTS = [
+  { v:'A', title:'A · A line under the focus card', rec:true, notes:['The beta banner’s spot and shape, in Sage.', 'Names the project; the name opens the others.', 'Always on in the demo.'] },
+  { v:'B', title:'B · A word in the header', notes:['A small “Demo” by the scope; a click says the rest.', 'Least room, but a badge (section 12 rules those out).'] },
+  { v:'C', title:'C · A card that leads the list', notes:['Says what the demo is, with Choose Another… and the key.', '✕ hides it until tomorrow; Fell back can’t be hidden.'] },
+];
+function renderAll() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = '';
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><span><b>${l.title}</b>${l.rec ? ' <span class="rec">· Recommended</span>' : ''}</span><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(makePanel(l.v)); cols.append(col);
+  }
+}
+for (const id of ['look', 'tab', 'state', 'build']) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    opt[id] = b.dataset.v;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderAll();
+  });
+}
+const hash = new URLSearchParams(location.hash.slice(1));
+for (const id of ['look', 'tab', 'state', 'build']) if (hash.get(id)) document.querySelector(`#${id} [data-v="${hash.get(id)}"]`)?.click();
+renderAll();
+</script>
