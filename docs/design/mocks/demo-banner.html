@@ -8,7 +8,9 @@
   It came from a /debug run on real folders that showed almost no tasks: licensing went on on 2026-11-18, so a keyless
   direct build is the demo, and the demo's saved project (kept by folder ID) no longer matched, so it fell back to
   another project without a word. Today the demo says so only on All projects ("33 more projects…"), Settings › Licence
-  and About (licensing/proposal.md › 12). This page draws three forms of a banner, at 380 pt, on Today and Tasks.
+  and About (licensing/proposal.md › 12). Round 1 drew three forms of a banner, at 380 pt, on Today and Tasks.
+  Round 2 (the user, same day): "the format of C is good, but colour of A. 'Demo' should be in the project drop list
+  name (e.g., 'Today (demo)')". So one form: C's card in A's Sage (Amber when it falls back), and the scope title says it.
   Styles come from sketch.css.
 -->
 <link rel="stylesheet" href="sketch.css">
@@ -21,7 +23,7 @@
 .look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
 .cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
 .col { display:grid; gap:12px; min-width:0; }
-.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:110px; align-content:start; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:70px; align-content:start; }
 .col > header b { font-size:15px; color:var(--ink); font-weight:650; }
 .col > header .rec { color:var(--l-sage); font-weight:600; }
 .col > header ul { margin:0; padding-left:18px; }
@@ -64,11 +66,13 @@ a.act, button.act { font:inherit; color:var(--sage); font-weight:600; padding:0;
 .pop .acts { display:flex; gap:14px; margin-top:2px; }
 
 /* C · a card that leads the list, closed for the day with ✕ */
-.note.c { display:grid; gap:4px; padding:9px 6px 9px 12px; font-size:12.5px; color:var(--dim); background:var(--surface); border:1px solid var(--edge); border-radius:10px; }
+.note.c { display:grid; gap:4px; padding:9px 6px 9px 12px; font-size:12.5px; color:var(--dim);
+  background:color-mix(in srgb, var(--sage) 10%, var(--surface)); border:1px solid color-mix(in srgb, var(--sage) 30%, transparent); border-radius:10px; }
 .note.c .line { display:flex; align-items:flex-start; gap:8px; }
 .note.c .msg { flex:1; color:var(--text); }
 .note.c .acts { display:flex; gap:14px; }
-.note.c.moved { border-color:color-mix(in srgb, var(--amber) 45%, transparent); }
+.note.c.moved { background:color-mix(in srgb, var(--amber) 12%, var(--surface)); border-color:color-mix(in srgb, var(--amber) 35%, transparent); }
+.scope .demo { font-weight:500; color:var(--dim); margin-left:4px; }
 .note[hidden] { display:none; }
 
 .notes { max-width:82ch; color:var(--ink-dim); font-size:13px; }
@@ -80,40 +84,35 @@ a.act, button.act { font:inherit; color:var(--sage); font-weight:600; padding:0;
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Demo Banner</h1>
-    <p class="lede">Round 1. Without a key, Space Command follows one project. Today the panel says so only on All projects, so on Today or Tasks a short list looks like a broken app. A banner names the project the demo follows and what a key adds. In a beta build the action reads Get a Beta Key…; once selling starts, Buy a Licence…. <b>Fell back</b> draws the case that started this: the project you chose has gone (or its folder moved), so the demo follows another.</p>
+    <p class="lede">Round 2: one form, C’s card in A’s colour, and the scope title says “(demo)”. Round 1 drew three. Without a key, Space Command follows one project. Today the panel says so only on All projects, so on Today or Tasks a short list looks like a broken app. A banner names the project the demo follows and what a key adds. In a beta build the action reads Get a Beta Key…; once selling starts, Buy a Licence…. The lower two draw the case that started this: the project you chose has gone (or its folder moved), so the demo follows another.</p>
   </header>
 
   <div class="bar-top">
     <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
-    <label>Tab <span class="look" id="tab"><button aria-pressed="true" data-v="today">Today</button><button aria-pressed="false" data-v="tasks">Tasks</button></span></label>
-    <label>Follow <span class="look" id="state"><button aria-pressed="true" data-v="chosen">As chosen</button><button aria-pressed="false" data-v="moved">Fell back</button></span></label>
     <label>Build <span class="look" id="build"><button aria-pressed="true" data-v="beta">Beta</button><button aria-pressed="false" data-v="paid">Selling</button></span></label>
   </div>
 
   <div class="cols" id="cols"></div>
 
   <section class="notes">
-    <h2>The three forms</h2>
+    <h2>Round 2, as drawn</h2>
     <ul>
-      <li><b>A · A line under the focus card.</b> Where the beta's banner goes, in its shape, tinted Sage: "Demo · following sourdough-book", then the key's action. Always there in the demo, on every tab but Clipboard, which the demo leaves whole. The project's name opens All projects' list of the others, each with Follow Instead. Fell back turns it Amber and says why.</li>
-      <li><b>B · A word in the header.</b> A small Sage "Demo" by the scope title; a click opens a pop-over with what it follows and the key's action. The least room, but it's a badge, which section 12 rules out, and it doesn't explain a short list by itself.</li>
-      <li><b>C · A card that leads the list.</b> Two lines that say what the demo is, with Choose Another… and the key's action. ✕ closes it until the next day (or the next launch). Fell back brings it back at once, and it can't be closed until you pick.</li>
+      <li><b>The card.</b> C’s two lines and its actions, Choose Another… and the key’s, tinted Sage as A was. ✕ hides it until tomorrow (or the next launch).</li>
+      <li><b>The scope title.</b> Reads “Today (demo)”, “All tasks (demo)”, “sourdough-book (demo)”: the title that opens the scope menu, with “(demo)” in Dim. It stays when the card is hidden, so the demo is always named somewhere.</li>
+      <li><b>Fell back.</b> The card turns Amber, says the chosen project isn’t here, and has no ✕ until you pick. Following the fallback meanwhile keeps the panel useful.</li>
+      <li>Shown only in the demo: a direct build with no key, or a key that’s ended. Never in the store build, an alpha, or with a key that runs.</li>
+      <li>On Today, Projects, Tasks and Posts. Not on Clipboard, which the demo doesn’t limit, though its title says “(demo)” too.</li>
+      <li>In a beta’s last week its “This beta ends…” line takes the card’s spot; the card waits until the beta is updated.</li>
+      <li>Adding a key removes the card and the “(demo)” in place.</li>
     </ul>
-    <h2>Rules, as drawn</h2>
-    <ul>
-      <li>Shown only in the demo: a direct build with no key, or a key that's ended. Never in the store build, an alpha, or with a key that runs.</li>
-      <li>On Today, Projects and Tasks, and Posts for a site in the followed project. Not on Clipboard, which the demo doesn't limit.</li>
-      <li>In a beta's last week its "This beta ends…" line wins the spot; the demo's waits until the beta is updated.</li>
-      <li>Fell back: when the project you chose isn't there (removed, ignored, or its folder granted again under a new ID), the banner says the demo moved to another, with Choose Another…. The match should also be by the folder's path, not only its ID (a bug, to the coder).</li>
-      <li>Adding a key removes it in place, with the usual arrival motion for the projects that come in.</li>
-    </ul>
+    <h2>Round 1</h2>
+    <p>A (a line under the focus card, Sage, always on), B (a “Demo” word by the scope title, with a pop-over) and C (a card, hidden for the day with ✕). The user took C’s format, A’s colour, and moved “Demo” into the title.</p>
     <h2>Open questions</h2>
-    <p>Numbered after <code>licensing/proposal.md</code>'s 41. Section 12 says the demo's limit shows "never as a pop-up, a badge or a count-down", and that the app never nags; A and C stretch that, and B breaks it.</p>
-    <ol start="42">
-      <li>The form: A (a line under the focus card, always on), B (a word in the header), or C (a card, closed for the day)? Recommended: A. It's one line, takes the beta banner's spot and shape, and always names the project, so a short list never looks broken.</li>
-      <li>Can it be closed? Recommended: no for A, since it's one line and closing it brings back today's confusion; yes for C.</li>
-      <li>Fell back: is the Amber tint and "moved to" wording right, or should the demo keep the old choice and show nothing until you pick (an empty list with the banner)? Recommended: the Amber banner, still following the fallback.</li>
-      <li>Which tabs? Recommended: every tab the demo limits (Today, Projects, Tasks, Posts), never Clipboard.</li>
+    <p>Numbered after <code>licensing/proposal.md</code>’s 41; round 1’s 42 (the form) is settled.</p>
+    <ol start="43">
+      <li>✕ hides the card until tomorrow, or for good (the title keeps saying “(demo)”)? Recommended: until tomorrow.</li>
+      <li>Fell back: Amber, following the fallback, no ✕ until you pick? Recommended: yes.</li>
+      <li>Clipboard: “(demo)” in its title too, though nothing there is limited? Recommended: yes, so the title reads the same on every tab.</li>
     </ol>
   </section>
 </div>
@@ -138,6 +137,7 @@ const WORLD = {
 const LOOSE = [['Book the van for Saturday'], ['Renew the domain']];
 const MORE = 21;
 const opt = { look:'light', tab:'today', state:'chosen', build:'beta' };
+const DEMO = ' <span class="demo">(demo)</span>';
 
 function key() { return opt.build === 'beta' ? 'Get a Beta Key…' : 'Buy a Licence…'; }
 
@@ -173,7 +173,7 @@ function makePanel(v) {
   const el = document.createElement('div');
   el.className = 'sc'; el.dataset.look = opt.look;
   const tabs = ['today', 'projects', 'tasks', 'posts', 'clipboard'];
-  const title = opt.tab === 'today' ? 'Today' : 'All tasks';
+  const title = (opt.tab === 'today' ? 'Today' : 'All tasks') + DEMO;
   const head = `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">${title}<small>▾</small>${v === 'B' ? chip(w) : ''}</span><span class="tabs">${tabs.map(t => `<button aria-pressed="${t === opt.tab}">${ICON[t]}</button>`).join('')}</span><button class="cog">${ICON.more}</button></div>`;
   const bar = opt.tab === 'tasks' ? `<div class="bar2"><button>${ICON.search}</button><span class="rule"></span><button aria-pressed="true"><span>All</span></button></div>` : '';
   const focus = w.focus
@@ -192,21 +192,23 @@ function makePanel(v) {
 }
 
 const LAYOUTS = [
-  { v:'A', title:'A · A line under the focus card', rec:true, notes:['The beta banner’s spot and shape, in Sage.', 'Names the project; the name opens the others.', 'Always on in the demo.'] },
-  { v:'B', title:'B · A word in the header', notes:['A small “Demo” by the scope; a click says the rest.', 'Least room, but a badge (section 12 rules those out).'] },
-  { v:'C', title:'C · A card that leads the list', notes:['Says what the demo is, with Choose Another… and the key.', '✕ hides it until tomorrow; Fell back can’t be hidden.'] },
+  { tab:'today', state:'chosen', title:'Today', notes:['Sage card; ✕ hides it until tomorrow.', 'The title reads “Today (demo)”.'] },
+  { tab:'tasks', state:'chosen', title:'Tasks', notes:['The same card, under the focus card and filter bar.'] },
+  { tab:'today', state:'moved', title:'Today · fell back', notes:['The chosen project has gone.', 'Amber, no ✕ until you pick.'] },
+  { tab:'tasks', state:'moved', title:'Tasks · fell back', notes:['The same, on Tasks.'] },
 ];
 function renderAll() {
   const cols = document.getElementById('cols');
   cols.innerHTML = '';
   for (const l of LAYOUTS) {
+    opt.tab = l.tab; opt.state = l.state;
     const col = document.createElement('section');
     col.className = 'col';
-    col.innerHTML = `<header><span><b>${l.title}</b>${l.rec ? ' <span class="rec">· Recommended</span>' : ''}</span><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
-    col.append(makePanel(l.v)); cols.append(col);
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(makePanel('C')); cols.append(col);
   }
 }
-for (const id of ['look', 'tab', 'state', 'build']) {
+for (const id of ['look', 'build']) {
   document.getElementById(id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     opt[id] = b.dataset.v;
@@ -215,6 +217,6 @@ for (const id of ['look', 'tab', 'state', 'build']) {
   });
 }
 const hash = new URLSearchParams(location.hash.slice(1));
-for (const id of ['look', 'tab', 'state', 'build']) if (hash.get(id)) document.querySelector(`#${id} [data-v="${hash.get(id)}"]`)?.click();
+for (const id of ['look', 'build']) if (hash.get(id)) document.querySelector(`#${id} [data-v="${hash.get(id)}"]`)?.click();
 renderAll();
 </script>
