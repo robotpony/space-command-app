@@ -224,6 +224,23 @@ final class PanelState {
     var projectCardOpen: Bool {
         didSet { UserDefaults.app.set(projectCardOpen, forKey: Self.projectCardKey) }
     }
+    /// Project info and Site info start open on every card (the user,
+    /// 2026-11-24); these are the ones folded by hand, kept until quit.
+    /// A site's folder can be a project's too, so each fold has its own set.
+    private var foldedInfo: Set<RootPath> = []
+    private var foldedSiteInfo: Set<RootPath> = []
+
+    func infoOpen(_ ref: RootPath, site: Bool = false) -> Bool {
+        !(site ? foldedSiteInfo : foldedInfo).contains(ref)
+    }
+
+    func setInfoOpen(_ ref: RootPath, site: Bool = false, _ open: Bool) {
+        if open {
+            if site { foldedSiteInfo.remove(ref) } else { foldedInfo.remove(ref) }
+        } else {
+            if site { foldedSiteInfo.insert(ref) } else { foldedInfo.insert(ref) }
+        }
+    }
     /// The project picked in the title, the same on every tab; nil is All.
     private var picked: RootPath? {
         didSet { UserDefaults.app.set(picked.flatMap { try? JSONEncoder().encode($0) } ?? Data(), forKey: Self.pickKey) }

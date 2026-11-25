@@ -502,6 +502,17 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T249. Project info and Site info start open
+
+Since 0.170.1 (folded by default since 0.111.1). Run `/reset-tests`, then `/debug`. Pick a healthy project that isn't a site (one with no flags), then `preview-site`.
+
+1. Open the healthy project's card: Project info is already open under it, with Folder, Detected and Opens in, no second click needed.
+2. Pick `preview-site` and open its card: Project info is open there too, under the health rows and Preview.
+3. On Posts, pick `preview-site`: Site info is open under its name, with Folder, Config, Live and Preview.
+4. Fold Project info on `preview-site`, then switch tabs and projects and come back: it stays folded. Site info on Posts stays open, since it's a fold of its own. Fold Site info and come back: it stays folded too.
+5. Right-click `preview-site` in the title and choose Project Info: its card opens with Project info open again.
+6. Quit and relaunch with `/debug`: both folds start open again.
+
 ### T237. A filter on Tasks leaves Today alone
 
 Since 0.165.3. `tools/debug.sh test --folder .build/demo-world`, or `/debug` on your own folders.

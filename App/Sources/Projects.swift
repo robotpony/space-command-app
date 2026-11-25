@@ -381,8 +381,6 @@ struct ProjectCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Button {
-                    // Folding it folds Project info too, so it doesn't reopen on the next tab.
-                    if open, tasks.infoProject == project { tasks.infoProject = nil }
                     withAnimation(Motion.open) { state.projectCardOpen.toggle() }
                 } label: {
                     HStack(spacing: 8) {
@@ -428,7 +426,7 @@ struct ProjectCard: View {
                         SinceLine(project: project, tasks: tasks) { reviews += 1 }
                         VStack(alignment: .leading, spacing: 6) {
                             HealthRows(project: project, tasks: tasks, leavesOutRecency: true)
-                            ProjectInfoFold(project: project, tasks: tasks)
+                            ProjectInfoFold(project: project, tasks: tasks, state: state)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         // Ends at the same 12pt inset as the + and the sections' →.
@@ -439,10 +437,15 @@ struct ProjectCard: View {
             }
         }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
-        // Project Info, from the title's menu: its fold is in here.
-        .onAppear { if tasks.infoProject == project { state.projectCardOpen = true } }
-        .onChange(of: tasks.infoProject) { _, info in
-            if info == project, !state.projectCardOpen { withAnimation(Motion.open) { state.projectCardOpen = true } }
+        // Project Info, from the title's menu: its fold is in here, so the
+        // card and the fold open, and the ask is taken.
+        .onChange(of: tasks.infoProject, initial: true) { _, info in
+            guard info == project else { return }
+            tasks.infoProject = nil
+            withAnimation(Motion.open) {
+                state.setInfoOpen(project, true)
+                state.projectCardOpen = true
+            }
         }
     }
 
@@ -506,16 +509,18 @@ struct GroupStatus: View {
     }
 }
 
-/// "Project info" with its chevron, ending the card: a click opens its
-/// rows under it, as a post card's line does (the user, 2026-10-24). The
-/// project's right-click Project Info opens it too.
+/// "Project info" with its chevron, ending the card: a click folds or opens
+/// its rows under it, as a post card's line does (the user, 2026-10-24).
+/// Open by default (2026-11-24); a hand fold is kept until quit, and the
+/// project's right-click Project Info opens it again.
 private struct ProjectInfoFold: View {
     let project: RootPath
     let tasks: TasksController
+    let state: PanelState
     @State private var hovering = false
 
     var body: some View {
-        let open = tasks.infoProject == project
+        let open = state.infoOpen(project)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 7) {
                 // The health rows' dot column.
@@ -532,7 +537,7 @@ private struct ProjectInfoFold: View {
             .frame(minHeight: 24)
             .contentShape(.rect)
             .onHover { hovering = $0 }
-            .onTapGesture { withAnimation(Motion.open) { tasks.infoProject = open ? nil : project } }
+            .onTapGesture { withAnimation(Motion.open) { state.setInfoOpen(project, !open) } }
             .accessibilityElement(children: .combine)
             .accessibilityHint(open ? "Folds the project's details" : "Shows the project's details")
             .accessibilityAddTraits(.isButton)
@@ -542,8 +547,6 @@ private struct ProjectInfoFold: View {
                     .transition(Motion.reveal)
             }
         }
-        // `--unfold` starts it open, for `--snapshot`.
-        .onAppear { if TaggedText.unfolds { tasks.infoProject = project } }
     }
 }
 

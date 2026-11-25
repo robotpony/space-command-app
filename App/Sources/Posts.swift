@@ -1444,22 +1444,21 @@ private struct SiteName: View {
     }
 }
 
-/// One site's details, under its card's header in its own scope, folded
-/// to one line as a post's are: "▸ crumb-notes.blog · 1 draft · 2025–2026".
+/// One site's details, under its card's header in its own scope, open by
+/// default (2026-11-24), folding to its line by hand, kept until quit.
 /// Open, facts only, label and value, then Site settings… (docs/design/posts.md,
 /// Site details fold out like a post's).
 private struct SiteDetails: View {
     let site: HugoSite
     let posts: PostsController
     let state: PanelState
-    /// Folded; `--unfold` starts it open, for `--snapshot`.
-    @State private var open = TaggedText.unfolds
     @State private var hovering = false
     /// Show Server Details lights the Preview row for a moment.
     @State private var lit = false
     static let previewRowID = "site-preview-row"
 
     var body: some View {
+        let open = state.infoOpen(site.ref, site: true)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Chevron()
@@ -1475,7 +1474,7 @@ private struct SiteDetails: View {
             .frame(minHeight: 24)
             .contentShape(.rect)
             .onHover { hovering = $0 }
-            .onTapGesture { withAnimation(Motion.open) { open.toggle() } }
+            .onTapGesture { withAnimation(Motion.open) { state.setInfoOpen(site.ref, site: true, !open) } }
             .accessibilityElement(children: .combine)
             .accessibilityHint(open ? "Folds the site's details" : "Shows the site's details")
             .accessibilityAddTraits(.isButton)
@@ -1494,7 +1493,7 @@ private struct SiteDetails: View {
         // Show Server Details, or a first failed start: open, the Preview row lit (191).
         .onChange(of: state.serverDetailsAsk, initial: true) { _, ask in
             guard ask != nil, state.takeServerDetails(site.ref) else { return }
-            withAnimation(Motion.open) { open = true }
+            withAnimation(Motion.open) { state.setInfoOpen(site.ref, site: true, true) }
             lit = true
             Task {
                 try? await Task.sleep(for: .milliseconds(150))

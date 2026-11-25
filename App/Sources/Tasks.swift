@@ -62,7 +62,8 @@ final class TasksController {
     private(set) var cardOpen: Bool
     /// Why "Ignore test folders?" couldn't write, if it couldn't.
     private(set) var testFoldersRefusal: RefusalText?
-    /// The project whose ⓘ popover is open, from its card or Project Info.
+    /// Project Info's ask, from the project's menu: its card opens, with
+    /// Project info, and takes the ask.
     var infoProject: RootPath?
     /// The group whose + is open, by id: its new-task row has the field.
     private(set) var adding: String?

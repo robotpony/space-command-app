@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.170.1 — 2026-11-24
+
+### Changed
+
+- Project info on a project's card, and Site info on a site's card in Posts, start open, so a card shows its details on the first click. Fold either by hand and it stays folded until you quit.
+
 ## 0.170.0 — 2026-11-23
 
 ### Added
