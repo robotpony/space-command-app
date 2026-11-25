@@ -374,7 +374,7 @@ struct FocusDetail: View {
         let rows = childRows(item)
         if !rows.isEmpty {
             GroupCard {
-                Text(item.fileFocus == nil ? (item.item.section ?? (item.file.path as NSString).lastPathComponent) : "Tasks")
+                Text(item.fileFocus == nil ? TaskList.sectionTitle(item) : "Tasks")
                     .font(Typeface.body(.semibold))
                     .foregroundStyle(Palette.text)
                     .lineLimit(1)
@@ -420,7 +420,7 @@ struct FocusDetail: View {
                     && $0.item.source != .taggedHeading && (!$0.item.isDone || TaskList.Key($0) == TaskList.Key(item))
             }.sorted { $0.item.line < $1.item.line }
             let name = (item.file.path as NSString).lastPathComponent
-            return [ChildSection(title: item.item.section ?? name, source: name, file: item.file,
+            return [ChildSection(title: TaskList.sectionTitle(item), source: name, file: item.file,
                                  line: around.first.map { max($0.item.lineNumber - 1, 1) }, tasks: around)]
         }
         let all = tasks.blockTasks(item)

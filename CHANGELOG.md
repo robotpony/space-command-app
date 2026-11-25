@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.170.2 — 2026-11-25
+
+### Fixed
+
+- A bugs file's section on a project's card and in Tasks is named after the file (`BUGS.md` or `ISSUES.md`) rather than "Open", the way `TESTING.md`'s is. Bugs grouped under their own headings keep those names.
+
 ## 0.170.1 — 2026-11-24
 
 ### Changed

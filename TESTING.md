@@ -51,6 +51,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
+- [ ] T250. A bugs file's section is named by its file
 - [ ] T249. Project info and Site info start open
 - [x] T237. A filter on Tasks leaves Today alone
 - [x] T236. The p0 card's rows are task rows

@@ -502,6 +502,15 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T250. A bugs file's section is named by its file
+
+Since 0.170.2. Run `/reset-tests`, then `/debug`.
+
+1. Pick `test-rounds` and open its card: the bugs section reads `BUGS.md`, beside `TESTING.md`, not "Open".
+2. In Tasks with `test-rounds` picked, the same section reads `BUGS.md`.
+3. Search for "open": the T2 bug is still found.
+4. Pick `bugs-grouped`: its bugs stay under Search and To fix.
+
 ### T249. Project info and Site info start open
 
 Since 0.170.1 (folded by default since 0.111.1). Run `/reset-tests`, then `/debug`. Pick a healthy project that isn't a site (one with no flags), then `preview-site`.

@@ -317,6 +317,21 @@ import SpaceCommandCore
         #expect(sections.map(\.title) == ["notes.md"])
     }
 
+    @Test func aBugsFilesOpenSectionTakesTheFilesName() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/BUGS.md": "# Bugs\n\n## Open\n\n- [ ] **Panel flickers**\n\n## Fixed\n\n- [x] Old\n",
+            "app/ISSUES.md": "# Issues\n\n## Open\n\n### Panel\n\n- [ ] **Too wide**\n",
+            "app/notes.md": "## Open\n\n- Keep it #todo\n",
+        ])
+        let titles = TaskList.build(snapshot, scope: .all).groups.flatMap(\.sections).map(\.title)
+        #expect(titles.contains("BUGS.md"))
+        #expect(titles.contains("Panel"))
+        #expect(titles.contains("Open"))
+        #expect(!titles.contains("ISSUES.md"))
+        // Search still finds it by its heading.
+        #expect(rows(TaskList.build(snapshot, scope: .all, search: SearchQuery("open"))).contains("app|BUGS.md|**Panel flickers**"))
+    }
+
     @Test func aTagNoProjectClaimsIsItsOwnGroup() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] In the app\n",

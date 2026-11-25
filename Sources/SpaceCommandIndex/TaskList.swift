@@ -60,7 +60,7 @@ public struct TaskList: Equatable, Sendable {
             var order: [String] = []
             var counts: [String: Int] = [:]
             for item in here.sorted(by: { $0.item.line < $1.item.line }) {
-                let title = item.item.section ?? (file.path as NSString).lastPathComponent
+                let title = sectionTitle(item)
                 if counts[title] == nil { order.append(title) }
                 counts[title, default: 0] += 1
             }
@@ -1301,7 +1301,7 @@ public struct TaskList: Equatable, Sendable {
                                         showsSources: true))
             } else {
                 let heading = heading(of: indexed, among: headings)
-                var title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
+                var title = sectionTitle(indexed, heading: heading)
                 if let home = layout.claimed[Key(indexed)] { title += " · " + home }
                 var section = Section(title: title, file: indexed.file, source: source(indexed.file, project: project),
                                       heading: heading, rows: [indexed])
@@ -1348,12 +1348,24 @@ public struct TaskList: Equatable, Sendable {
         return headings.first { $0.file == indexed.file && $0.item.childLines.contains(indexed.item.line) }
     }
 
+    /// A section's name: its heading's, else the item's section, else the
+    /// file's. A bugs file's `## Open` reads as the file's name, as a test
+    /// file's sections do, since "Open" says nothing about which file it is
+    /// (tasks.md › A bugs file's section is named by its file, 2026-11-25).
+    public static func sectionTitle(_ indexed: IndexedItem, heading: IndexedItem? = nil) -> String {
+        let name = (indexed.item.path as NSString).lastPathComponent
+        if let heading { return heading.item.displayText }
+        guard let section = indexed.item.section else { return name }
+        if section.caseInsensitiveCompare("Open") == .orderedSame, WellKnownFile.bugs.matches(indexed.item.path) { return name }
+        return section
+    }
+
     /// The id of the section an item lands in, as `Section.id`.
     private static func sectionID(_ indexed: IndexedItem, headings: [IndexedItem], layout: Layout = Layout()) -> String {
         if layout.phase(of: indexed) != nil, let file = layout.planFile { return "plan#\(file.root)/\(file.path)" }
         if let tag = layout.tagged[Key(indexed)] { return "tagged#Tagged #\(tag)" }
         let heading = heading(of: indexed, among: headings)
-        var title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
+        var title = sectionTitle(indexed, heading: heading)
         if let home = layout.claimed[Key(indexed)] { title += " · " + home }
         return "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)"
     }
