@@ -189,7 +189,7 @@ The small, decided items from Phase 24, built beside the local testing (the user
 - [x] A project's focus is its project page, with the focus's box, Remove Focus and every task by phase (`docs/design/focus.md` › A project's focus is its project page) (0.170.3, T251)
 - [x] A click on a project's name opens its project page on Today (`docs/design/tasks.md` › One place for a project) (0.170.4, T253)
 - [x] Tasks with a project picked leads with the page's line and count (`docs/design/tasks.md` › One place for a project) (0.170.4, T254)
-- [ ] The focus card stays on top everywhere, never folded into the header (`docs/design/focus.md` › The focus card stays on top in a project's view, › The focus card never folds) (T256)
+- [x] The focus card stays on top everywhere, never folded into the header (`docs/design/focus.md` › The focus card stays on top in a project's view, › The focus card never folds) (0.170.5, T256)
 
 ## Future
 
