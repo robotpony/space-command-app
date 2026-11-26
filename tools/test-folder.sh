@@ -651,6 +651,41 @@ EOF
 git -C "$T/bugs-grouped" add BUGS.md
 git -C "$T/bugs-grouped" commit -q -m "Start the bugs"
 
+# testing-guide: a TESTING.md that's a guide (cargo commands under ## headings, no boxes or T-numbers),
+# beside a TODO.md of tasks: no tests, and one count on its page and in Tasks (0.170.4, T253-T255).
+mkdir -p "$T/testing-guide"
+git -C "$T/testing-guide" init -q
+cat > "$T/testing-guide/TESTING.md" <<'EOF'
+# Testing Guide
+
+What you can run today.
+
+## Unit testing with Cargo
+
+```bash
+cargo test
+```
+
+Over 250 tests run with `cargo test`.
+
+## Console transcripts
+
+Transcripts live in `tests/transcripts/`.
+
+### What a broken world looks like
+
+```bash
+thwart validate --world /tmp/empty-world
+```
+
+## CI
+
+Every push runs `cargo test`.
+EOF
+printf '# To do\n\n- [ ] Write the parser\n- [ ] Name the rooms\n- [x] Pick a licence\n' > "$T/testing-guide/TODO.md"
+git -C "$T/testing-guide" add .
+git -C "$T/testing-guide" commit -q -m "Start"
+
 # editors: one file per editor, for ticking while Obsidian, VS Code or iA Writer has it open (0.118.1, T113).
 mkdir -p "$T/editors"
 git -C "$T/editors" init -q
@@ -1489,11 +1524,12 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - \`failed-tests/\` (0.135.0, T146): Focus the failed tests. Steps and what to record are in TESTING-STEPS.md › T146. \`git -C ~/projects/test/failed-tests checkout .\` to start over.
 - \`writing-vault/\` and \`writing-repo/\` (0.133.0): pick writing-vault, then open Posts. Under Drafts: "Chapter 4 · Starters" with "the rye section" under it, and "Kitchen log" (its \`#draft\` heading). Then the other notes under the year each last changed: "Hydration table" and "Flour notes" (named by its file), and "Old notes" under 2025. TODO.md isn't listed. Click a note: it opens in your editor. Right-click one: Open, Open With, Show in Finder, then Copy. Pick writing-repo: README.md, docs/guide.md and docs/design/panel.md, in code type; CHANGELOG.md, PLAN.md and notes.md aren't listed. Pick All: both show, a vault with up to three notes and More. Click the filter bar's page icon (Docs): only notes and docs that aren't drafts; the ring (Drafts): the vault's drafts beside the sites' drafts. The bar's icons have no names.
 - \`live-drafts/\`: a Hugo site with two drafts. On Posts › live-drafts, both are under Drafts. "Test kitchen stew" is built in \`public/\`: expect its ring to hold an Oak half dot in its lower half; "Unbuilt soup" has the plain hollow ring. Click "Test kitchen stew": its date line starts with "live" in Oak ("live · recipes · …"), and the buttons are Focus, Edit, Preview, Publish, as for any draft. Click its title: the detail's card reads "Live draft · …", and State too. With the panel open, delete \`public/recipes/test-kitchen-stew/\`: within a second its ring is plain and "live" is gone. Put it back (⌘Z in Finder): the half dot returns (0.117.0, 0.117.1).
-- Group names (0.59.0): in Tasks › All tasks, hover repo-with-plan's group name. Expect an underline; a click goes to repo-with-plan's scope. Right-click the group line: expect Go to Project, then Squash Done when it has finished rows. In repo-with-plan's own scope, the name isn't a link and Go to Project is gone. Expect a ‹ before the title there: from All tasks it goes back to All tasks, and from Today to Today (0.60.0).
+- Group names (0.59.0, 0.170.4): in Tasks › All tasks, hover repo-with-plan's group name. Expect an underline; a click opens repo-with-plan's page on Today. Right-click the group line: expect Go to Project, which does the same, then Squash Done when it has finished rows. In repo-with-plan's own scope, the name isn't a link and Go to Project is gone.
 - App mode (0.61.0): with Settings › General › Show in Dock and app switcher on, Space Command is in the Dock and ⌘-Tab. Hide the panel, then ⌘-Tab to Space Command: expect the panel to slide in. Cover it with another app's window, then click the Dock icon: expect it in front. Click into the panel and type in search: expect Space Command's menus in the menu bar (Space Command, Edit, View, Window, Help). Expect ⌘1–⌘3 to switch tabs and ⌥⌘1 and ⌥⌘2 to pick the scope menu's first two options, shown there. Expect the ⋮ and a right-click on the menu bar mark to open their menus and stay open. Press ⌘W: expect the panel to hide and the app you came from to take the keyboard. Turn the setting off: expect the Dock icon to go at once, and the panel to open without taking the menu bar.
 - \`search/\` (0.64.0): in Tasks › All tasks, press ⌘F and type \`marmalade\`. Expect all four tasks, the finished one struck through and the snoozed one dimmed, each with "marmalade" marked in Sage, and the long one starting with "…" a few words before its match. Expect no progress line, and "No matching tasks." for \`zzz\`. Then the keyboard: with \`marmalade\` typed, press ↓. Expect the first row selected; press 2 and expect \`#p2\` on it, not a "2" in the field. Click another row, then press F: expect it to become the focus. Press Esc: expect the field to take the keyboard, with the query kept. Press Esc again: expect search to close. Open it again, click a row, then press ⌘F: expect the field back. Press 2 again on the first task to put back \`#p1\`.
 - \`focus-queue/\` (0.65.0): in its scope, expect the card on "Front of the queue" with "1 of 2". Click "Plain task one", then Focus: expect Focus Now · Cancel · Focus Next under it and no explainer. Press Return: expect "1 of 3", the card unchanged, and only that line gaining \`#focus\`. Press ⌘Z: expect "1 of 2" again. Click "Plain task two", Focus, then Focus Now: expect it on the card, and tick it off: expect the offer to name "Front of the queue". Press F on a row and then Esc: expect the choice to go with nothing written. Afterwards, \`git -C ~/projects/test/focus-queue diff\` should show only \`#focus\` added, never removed.
 - \`bugs-grouped/\` (0.118.1): BUGS.md groups its open bugs under "### Search" and "### To fix". Its scope lists three open bugs, one per checkbox, under Search and To fix, and the Fixed line as done. Tick "Search is slow a keystroke": only its box changes, and the Search section stays under Open. Right-click the Search heading › Focus Section: "### Search #focus", in place. \`git -C ~/projects/test/bugs-grouped diff\` shows only those two lines.
+- \`testing-guide/\` (0.170.4, T253–T255): its TESTING.md is a guide, cargo commands under \`##\` headings. Show › Tests lists nothing for it. Its page on Today and its Tasks view both count 2 open tasks. Steps in TESTING-STEPS.md › T253–T255.
 - \`editors/\` (0.118.1, T113): obsidian.md, vscode.md and ia-writer.md, three tasks each, for ticking in the panel while that editor has the file open. Steps and what to record are in TESTING-STEPS.md › T113.
 - Copy (0.126.0): in \`focus-heading/\`, right-click "Ship the heading test" and pick Copy (after Open, Open With and Show in Finder): the Clipboard tab files a copy under focus-heading reading "Ship the heading test", with no box or tags. Right-click the Goals heading and pick Copy: "Goals", a blank line, then "- Ship the heading test" and "- Then the next goal". Right-click the project's name: Copy gives its name and its open items. Right-click the focus card: Copy is there too.
 - \`long-focus/\` (0.125.1): in its scope, the card shows two lines and "…". Click it: it opens, stops at about half the panel's height, and the text fades at its foot. The border, the box and the source line under the text all show. Scroll over the card: its text scrolls, not the list, and the fade goes at the end. Click again or press Esc: it folds back to two lines.

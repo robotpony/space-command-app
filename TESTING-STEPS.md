@@ -502,6 +502,36 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T255. A testing guide has no tests
+
+Since 0.170.4. Run `/reset-tests`, then `/debug`.
+
+1. Pick `testing-guide` and open Tasks: Show › Tests lists nothing for it, and its card names no `TESTING.md` section.
+2. Pick `test-rounds`: Show › Tests lists its tests as before, with the tally.
+3. Pick thwarter: Show › Tests lists nothing, and no "five tests not run" anywhere.
+4. Pick space-command: Show › Tests lists this repo's `TESTING.md` as before, every area and T-number.
+
+### T254. Tasks with a project picked counts as its page does
+
+Since 0.170.4. Run `/reset-tests`, then `/debug`.
+
+1. Pick `testing-guide` on Today: Next ends in "All 2 tasks →".
+2. Open Tasks with it still picked: the line under the card reads "2 open in 1 file" with its bar, with no box and no "0 / 3".
+3. Make it the focus (its group line's Focus Project). On Tasks: the same line now has the stacked box. Click the box: the Tick All ask. Cancel.
+4. On Today with it picked: the page's line reads the same, "2 open in 1 file".
+5. Show › Plan on a project with a `PLAN.md`: the plain "N / M" bar, of the plan only, as before.
+6. Remove the focus.
+
+### T253. A project's name opens its page on Today
+
+Since 0.170.4. `/debug`.
+
+1. On Tasks › All tasks, click a project's group name: Today opens with that project picked, its page showing, with no ‹ in the header.
+2. Back on All tasks, right-click a group line › Go to Project: the same.
+3. On Today with All picked, click a group's name: that project's page.
+4. Make a project the focus and right-click its focus card › Go to Project: its page.
+5. Pick All in the header's ▾: Today with All again.
+
 ### T250. A bugs file's section is named by its file
 
 Since 0.170.2. Run `/reset-tests`, then `/debug`.
@@ -784,7 +814,7 @@ Since 0.170.3. `/debug`, with thwarter as the focus (its group's Focus Project):
 1. Remove thwarter's focus for a moment and pick thwarter on Today: note "All N tasks" under Next.
 2. Make thwarter the focus again and click its focus card: the line under the project's card reads "N open in 2 files", the same N.
 3. Point at the box on that line: its tip reads "Tick all N", the same N again.
-4. Show › Tests on thwarter still lists `TESTING.md`'s tests: they're tests, not tasks.
+4. Show › Tests on thwarter lists nothing: since 0.170.4 its `TESTING.md` is a guide, with no tests (T255).
 
 ### T251. A project's focus is its project page
 

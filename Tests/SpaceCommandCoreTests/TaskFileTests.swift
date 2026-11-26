@@ -32,6 +32,28 @@ import Testing
         #expect(DocumentParser.parse("- [ ] a", path: "app/tests.md").shape == .checkboxList)
     }
 
+    /// A test file of headings with no boxes and no T-numbers is a guide,
+    /// such as thwarter's cargo commands under `## Unit testing with Cargo`:
+    /// it counts no tests. T-numbered headings, boxes, and the same headings
+    /// in another file still read as before (T255).
+    @Test func aTestingGuideCountsNoTests() {
+        let guide = doc("# Testing Guide", "", "Run these.", "", "## Unit testing with Cargo", "",
+                        "```bash", "cargo test", "```", "", "## Console transcripts", "", "Prose.", "",
+                        "### What a broken world looks like", "", "More prose.", "", "## CI", "")
+        #expect(DocumentParser.parse(guide, path: "TESTING.md").items.isEmpty)
+        #expect(DocumentParser.parse(guide, path: "app/TESTS.md").items.isEmpty)
+        #expect(DocumentParser.parse(guide, path: "BUGS.md").items.count == 3)
+
+        let numbered = doc("# Testing", "", "## T1. Focus queue", "", "### Steps", "", "1. Open Today.", "",
+                           "## T2. Dragging", "", "1. Drag it.", "")
+        #expect(DocumentParser.parse(numbered, path: "TESTING.md").items.count == 2)
+        // TESTING-STEPS.md's `### T183.` steps aren't a test file at all.
+        #expect(!WellKnownFile.tests.matches("TESTING-STEPS.md"))
+
+        let mixed = doc("# Testing", "", "## Setup", "", "Prose.", "", "### Open", "", "- [ ] Login works", "")
+        #expect(DocumentParser.parse(mixed, path: "TESTING.md").items.map(\.summary) == ["Login works"])
+    }
+
     /// Settings › Tasks › Task files: a well-known file turned off reads as
     /// tagged lines, aliases with it; TEST.md is a test file.
     @Test func wellKnownFilesTurnedOff() {

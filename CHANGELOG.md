@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.170.4 — 2026-11-25
+
+### Changed
+
+- A click on a project's name in Today or All tasks opens that project's page on Today, as a click on its focus card does, rather than its Tasks view. Go to Project in the name's right-click menu does the same.
+- Tasks with a project picked leads with the same count as the project's page: "N open in M files" with its bar. While the project is the focus, the box that ticks every open task is there too.
+
+### Fixed
+
+- A `TESTING.md` that's a guide, with commands and notes under its headings but no checkboxes or test numbers, no longer counts each heading as a test to run.
+
 ## 0.170.3 — 2026-11-25
 
 ### Changed

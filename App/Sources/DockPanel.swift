@@ -190,6 +190,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
             return state.pickName.flatMap { tasks.projectMenu(scope: $0) }
         }
         tasks.closeDetail = { [state] in state.closeFocusDetail() }
+        tasks.showPage = { [state] project in
+            if !state.query.isEmpty { _ = state.endSearch() }
+            state.tab = .today
+            state.show(PanelState.TodayShow.all)
+            state.pick(project)
+        }
         tasks.showScope = { [state] scope in
             state.endSearch()
             state.tab = .tasks

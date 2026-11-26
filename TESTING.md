@@ -51,6 +51,9 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
+- [ ] T255. A testing guide has no tests #p0
+- [ ] T254. Tasks with a project picked counts as its page does #p0
+- [ ] T253. A project's name opens its page on Today #p0
 - [ ] T250. A bugs file's section is named by its file
 - [ ] T249. Project info and Site info start open
 - [x] T237. A filter on Tasks leaves Today alone

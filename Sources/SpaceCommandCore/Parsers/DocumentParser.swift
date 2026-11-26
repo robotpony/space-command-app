@@ -56,7 +56,12 @@ public enum DocumentParser {
             case .checkboxList:
                 result.items = CheckboxListParser.parse(document, path: path, kind: format.kind)
             case .headerReport:
-                result.items = HeaderReportParser.parse(document, path: path, kind: format.kind)
+                let items = HeaderReportParser.parse(document, path: path, kind: format.kind)
+                // A test file of headings with no boxes and no T-numbers is
+                // a guide (how to run the tests), not a checklist: it counts
+                // no tests (T255, docs/design/tasks.md › One place for a project).
+                result.items = WellKnownFile.tests.matches(path) && HeaderReportParser.isGuide(document, items: items)
+                    ? [] : items
             case .plan:
                 let (plan, items) = PlanParser.parse(document, path: path)
                 result.plan = plan

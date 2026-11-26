@@ -150,6 +150,9 @@ final class TasksController {
 
     /// Switches the Tasks tab to a scope, for a row tracked in another project.
     @ObservationIgnored var showScope: (String) -> Void = { _ in }
+    /// Opens a project's page: Today, All, the project picked, search
+    /// ended (T251, T253).
+    @ObservationIgnored var showPage: (RootPath) -> Void = { _ in }
 
     private static let promptsKey = "focusPrompts"
     /// Focuses set from the app on a project or file. Not panel state, so
@@ -1885,14 +1888,29 @@ final class TasksController {
         return focus
     }
 
+    /// The project as its page counts it: its focus while it's the focus,
+    /// else the same item made for it, so the page, its Next link and the
+    /// Tasks tab's lead count the same tasks (T254).
+    func projectTally(_ project: RootPath) -> IndexedItem? {
+        if let focus = focus(of: project) { return focus }
+        guard let snapshot = library.snapshot else { return nil }
+        return TaskList.projectFocus(project, others: [], in: snapshot)
+    }
+
     /// A click on a project's focus card: its page, the project picked on
     /// Today, rather than the focus's detail (T251).
-    func showFocusPage(_ item: IndexedItem, state: PanelState) {
+    func showFocusPage(_ item: IndexedItem) {
         guard let project = item.project else { return }
-        if !state.query.isEmpty { _ = state.endSearch() }
-        state.tab = .today
-        state.show(PanelState.TodayShow.all)
-        state.pick(project)
+        showPage(project)
+    }
+
+    /// A project's name, on Today or All tasks, and Go to Project: its
+    /// page on Today, as the focus card's click (T253, docs/design/tasks.md
+    /// › One place for a project). Nil in that project's own scope, where
+    /// it's just the name.
+    func pageLink(_ project: RootPath?, from scope: TaskList.Scope) -> RootPath? {
+        guard let project, scope != .project(project) else { return nil }
+        return project
     }
 
     /// Focus Project: kept by the app, nothing written (question 76). It
@@ -3125,10 +3143,18 @@ struct TasksView: View {
                         }
                     }
                 }
-                // It counts the scope, not what search found.
+                // It counts the scope, not what search found. With a project
+                // picked, Tasks leads with its page's line and count, the
+                // box too while it's the focus (T254).
                 if state.showsTasks, search.isEmpty, choice == .all, home == nil {
-                    ProgressLine(progress: TasksController.progress(of: list))
-                        .snapshotPart("focus#progress")
+                    if state.tab == .tasks, state.listFile == nil, case .project(let ref) = scope,
+                       let tally = tasks.projectTally(ref) {
+                        ProjectFocusLine(item: tally, tasks: tasks, boxed: tasks.focus(of: ref) != nil)
+                            .snapshotPart("focus#progress")
+                    } else {
+                        ProgressLine(progress: TasksController.progress(of: list))
+                            .snapshotPart("focus#progress")
+                    }
                 }
                 // What a squash took, above the list (question 69); on
                 // Today, Squash in Today's too (question 17).
@@ -3314,15 +3340,13 @@ struct TaskGroupLines: View {
     /// new-task row while it's open.
     @ViewBuilder private func header(_ group: TaskList.Group, scope: TaskList.Scope) -> some View {
         let target = tasks.newTaskTarget(group)
-        // Another project's group links to its scope; in its own scope it's just the name.
-        let projectScope = group.project.flatMap { ref in
-            scope == .project(ref) ? nil : tasks.scopeName(.project(ref))
-        }
+        // Another project's group links to its page; in its own scope it's just the name.
+        let pageLink = tasks.pageLink(group.project, from: scope)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 HStack(spacing: 8) {
                     GroupName(name: group.title, health: group.health.map(TasksView.colour),
-                              onOpen: projectScope.map { name in { tasks.showScope(name) } })
+                              onOpen: pageLink.map { ref in { tasks.showPage(ref) } })
                 }
                 .layoutPriority(1)
                 // Picking a focus: Focus Project, as its right-click has.
@@ -3338,7 +3362,7 @@ struct TaskGroupLines: View {
                 // A site's preview, stopped or running, on Today and All
                 // tasks (questions 99–102); in its own scope the project
                 // card's folded line carries it (question 100).
-                if projectScope != nil, let posts, let site = posts.previewSite(of: group.project) {
+                if pageLink != nil, let posts, let site = posts.previewSite(of: group.project) {
                     PreviewDeck(site: site, posts: posts)
                 }
                 if target != nil {
@@ -3360,8 +3384,8 @@ struct TaskGroupLines: View {
                     }
                     Divider()
                 }
-                if let projectScope {
-                    Button("Go to Project") { tasks.showScope(projectScope) }
+                if let pageLink {
+                    Button("Go to Project") { tasks.showPage(pageLink) }
                     Divider()
                 }
                 if let project = group.project {
@@ -3694,7 +3718,9 @@ struct ProjectNext: View {
                                     selected: TasksController.Row(row.item, in: row.group) == selection)
                         }
                     }
-                    ProjectAllLink(title: next.open == 1 ? "1 task" : "All \(next.open) tasks", help: "Show this project's tasks on Tasks") {
+                    // The count the Tasks tab's lead shows (T254).
+                    let open = tasks.projectTally(project).map { tasks.openTasks($0).count } ?? next.open
+                    ProjectAllLink(title: open == 1 ? "1 task" : "All \(open) tasks", help: "Show this project's tasks on Tasks") {
                         state.show(Set(PanelState.Filter.allCases))
                         state.tab = .tasks
                     }
@@ -4552,7 +4578,7 @@ private struct FocusCard: View {
                 posts.enter(post, state: state)
             } else if post == nil, item.fileFocus?.isProject == true, let state {
                 // A project's focus is its page (T251).
-                tasks.showFocusPage(item, state: state)
+                tasks.showFocusPage(item)
             } else if post == nil, item.fileFocus?.tests == nil, let state {
                 // Its detail, a scope as a post's is (question 9).
                 tasks.openDetail(item, state: state)
@@ -5804,8 +5830,8 @@ struct FocusMenu: View {
             Divider()
             Button("Remove Focus", action: remove)
         } else if let file = item.fileFocus, file.isProject {
-            if let project = item.project, let scope = tasks.scopeName(.project(project)) {
-                Button("Go to Project") { tasks.showScope(scope) }
+            if let project = item.project {
+                Button("Go to Project") { tasks.showPage(project) }
                 Divider()
             }
             Button("Copy") { tasks.copy(item) }

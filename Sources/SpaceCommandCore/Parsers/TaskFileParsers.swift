@@ -158,6 +158,16 @@ public enum HeaderReportParser {
         return hasItemHeading && (hasStatusSection || !hasTopLevelBullet)
     }
 
+    /// True when a header report's items are only headings: none starts
+    /// with a T-number (`### T12. …`) and the file has no checkbox at all.
+    /// In a test file that's a guide, such as cargo commands under
+    /// `## Unit testing`, not a list of tests (T255).
+    public static func isGuide(_ document: MarkdownDocument, items: [Item]) -> Bool {
+        let numbered = items.contains { ItemText.label($0.displayText).prefixMatch(of: /T\d+\b/) != nil }
+        if numbered { return false }
+        return !document.lines.contains { $0.isBody && $0.listItem?.checkbox != nil }
+    }
+
     static func blockRange(_ document: MarkdownDocument, from start: Int, boundaryLevels: ClosedRange<Int>) -> Range<Int> {
         var end = start + 1
         while end < document.count {
