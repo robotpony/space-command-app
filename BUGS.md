@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **A testing guide's headings read as tests:** thwarter's `TESTING.md`, cargo commands under `##` headings with no boxes or T-numbers, shows five not-run tests (0.170.3, the user, 2026-11-25; `docs/design/tasks.md` › One place for a project). T255.
 
 
 ## Fixed
