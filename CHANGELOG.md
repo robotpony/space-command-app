@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.170.5 — 2026-11-25
+
+### Changed
+
+- The focus card stays at the top everywhere, so what you're working on is always in sight. It no longer folds into the header when you're on the focus's own project or post, and the star after the title is gone.
+- A project's page, and Tasks with a project picked, lead with your current focus, wherever it is, rather than a focus of that project's own.
+- While a project is the focus, the focus card's box ticks its open tasks, replacing the box line that sat under the project's card. Remove Focus stays at the foot of its page.
+
 ## 0.170.4 — 2026-11-25
 
 ### Changed

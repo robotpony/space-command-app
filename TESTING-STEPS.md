@@ -517,8 +517,8 @@ Since 0.170.4. Run `/reset-tests`, then `/debug`.
 
 1. Pick `testing-guide` on Today: Next ends in "All 2 tasks →".
 2. Open Tasks with it still picked: the line under the card reads "2 open in 1 file" with its bar, with no box and no "0 / 3".
-3. Make it the focus (its group line's Focus Project). On Tasks: the same line now has the stacked box. Click the box: the Tick All ask. Cancel.
-4. On Today with it picked: the page's line reads the same, "2 open in 1 file".
+3. Make it the focus (its group line's Focus Project). On Tasks: since 0.170.5 the line goes and the FOCUS card leads with its box and count (T256). Click the box: the Tick All ask. Cancel.
+4. Point at the card's box: its tip reads "Tick all 2", the same count.
 5. Show › Plan on a project with a `PLAN.md`: the plain "N / M" bar, of the plan only, as before.
 6. Remove the focus.
 
@@ -807,21 +807,34 @@ Since 0.69.0.
 
 ## Focus
 
+### T256. The focus card stays on top, never in the header
+
+Since 0.170.5. Run `/reset-tests`, then `/debug`.
+
+1. Make `testing-guide` the focus (its group line's Focus Project). On Today with All picked, click the focus card: its page opens, with the FOCUS card at the top, above the project's card. No star after the title.
+2. On the page: no box line under the project's card. The card's stacked box does that job: point at it for "Tick all 2", then click it for the Tick All ask, on the card. Cancel. Remove Focus is at the page's foot.
+3. Click the card again: nothing changes.
+4. Open Tasks with it picked: the same card leads, and no count line under the project's card.
+5. Pick `test-rounds`: the card still shows `testing-guide`'s focus, and under the project's card "N open in M files", with no box.
+6. Click a section's focus card (focus any section first): its detail shows its own card once, with nothing pinned above it.
+7. On Posts, open the focused project's or a focused post's detail: the card stays on top.
+8. Remove the focus.
+
 ### T252. A focused project's count matches its page
 
 Since 0.170.3. `/debug`, with thwarter as the focus (its group's Focus Project): it has a `TESTING.md`.
 
 1. Remove thwarter's focus for a moment and pick thwarter on Today: note "All N tasks" under Next.
-2. Make thwarter the focus again and click its focus card: the line under the project's card reads "N open in 2 files", the same N.
-3. Point at the box on that line: its tip reads "Tick all N", the same N again.
+2. Make thwarter the focus again and click its focus card: its page opens, the card on top (since 0.170.5 the card's box replaces the line under the project's card, T256).
+3. Point at the card's box: its tip reads "Tick all N", the same N.
 4. Show › Tests on thwarter lists nothing: since 0.170.4 its `TESTING.md` is a guide, with no tests (T255).
 
 ### T251. A project's focus is its project page
 
 Since 0.170.3. `/debug`, with fugu as the focus (its group's Focus Project), or `starter-timer` in `tools/debug.sh test --folder .build/demo-world`.
 
-1. On Today with All picked, click the focus card: Today picks fugu and shows its page, with no "fugu · Focus" detail. The header shows the Leaf title and star, as before.
-2. Under the project's card: a stacked box, "N open in M files" and its bar.
+1. On Today with All picked, click the focus card: Today picks fugu and shows its page, with no "fugu · Focus" detail. (Since 0.170.5 the header has no star, and the card stays on top, T256.)
+2. The FOCUS card leads the page, with its stacked box (since 0.170.5; before that a box line sat under the project's card, T256).
 3. Below it, every open task as fugu's Tasks view lists them: `PLAN.md` by phase, the current one open with its bar, the done phases folded, then the other files' sections. No Next card, no "All N tasks →".
 4. Tick a task there: it ticks and holds its place a moment, as on Tasks. The arrow keys move through every task.
 5. Click the stacked box: "Tick N open tasks in M files and end the focus?" with Cancel and Tick All. Cancel leaves everything as it was.
@@ -846,25 +859,6 @@ Since 0.163.5. `/debug`, with fugu as the focus (its group's Focus Project), or 
 3. Open a folded phase in the detail: it opens as on Tasks. Tick a task there: it ticks and holds its place a moment, as on Tasks.
 4. Focus a section (its heading's Focus Section) and open its detail: its heading and tasks, as before, in one card.
 5. Focus a single task and open its detail: its section around it, its own line outlined, as before.
-
-### T223. The header's focus flashes going inside
-
-Since 0.162.1. After T222's setup. Watch the title as you go in.
-
-1. Pick the focused project: the title and a star fade in to green, hold for about a second, both fade out, and the title is back to its usual colour. Then the star fades back on and stays.
-2. Pick another project mid-flash: the star goes at once and the title is its usual colour.
-3. Turn on System Settings › Accessibility › Display › Reduce motion and go inside again: no flash, the star is simply there.
-4. Switch tabs while inside, or relaunch inside: no flash, the star is there.
-
-### T222. The focus folds into the header inside it
-
-Since 0.162.0. `/debug`, with a project as the focus (its group's Focus Project) and a draft post as a focus too, or with your own focuses. What counts as inside is question 22, still open.
-
-1. Pick the focused project on Tasks or Today: the pinned focus card goes, and a green star follows the title (since 0.162.1 the title flashes green and goes back to its colour, T223).
-2. Pick another project: the card is back and the title is its usual colour.
-3. Open the focus's detail (click the focus card's title): the star follows the title.
-4. On Posts, open a post's detail when the post is the focus, holds the focus's line, or is on a focused project's site: the card goes and the star follows the title. A post outside the focus keeps the card.
-5. Focus the `#p0s`: nothing counts as inside them, so the card always shows.
 
 ### T167. The `#p0s` focus ends when lowered or snoozed, and leaves out tests
 
@@ -2142,6 +2136,7 @@ Since 0.71.2, Debug only.
 Tests that are finished, with where their steps went. No boxes here, so New Round leaves them alone.
 
 - Passed (squashed 2026-11-03; steps and results with `git show 821d592b:TESTING.md`): T178 Preview's error popover, and the empty-theme hint ("passed, looks good", the user, 2026-11-03); T177 Preview's log explains why a server didn't start ("passed, shows good detail", the user, 2026-11-03).
+- Superseded (2026-11-25, question 7; steps with `git show 88cf055f:TESTING-STEPS.md`): T222 The focus folds into the header inside it, and T223 The header's focus flashes going inside, since the focus card never folds in 0.170.5 (T256).
 - Superseded (2026-11-13, question 185; steps with `git show 6baa8f3e:TESTING-STEPS.md`): T161 Preview beside a server already running, since Preview no longer reuses a server that's already running.
 - Superseded (2026-11-03; steps with `git show 821d592b:TESTING.md`): T163 Posts' All is named, since T174 (0.145.2) names only the choice that's on, All included.
 - Passed (squashed; steps and results with `git show 4751670:TESTING.md`): T17 Settings' long lists scroll; T28 The `#p0` Dock badge; T34 Window buttons; T91 Desktops, full-screen apps, and a show over one; T94 A flush docked panel, its height, and Keep panel in front; T97 The menu bar mark's click takes the keyboard; T98 Settings like About; T99 Tasks in HTML comments read without the comment's marks; T100 The panel's thin stripe, and a docked top that joins the menu bar; T101 Ticking a task in a post's HTML comment takes it out; T102 The panel's stripe at 6 pt; T105 Settings opens without a blink. Then (steps with `git show 82cb6bf1:TESTING.md`): T74 A post edited elsewhere; T88 Full-screen Spaces left to macOS (only with the setting off, now the one behaviour, 0.110.0).

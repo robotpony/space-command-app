@@ -1032,14 +1032,9 @@ struct PostsView: View {
                 }
                 #endif
             }
-            // A site that's a project leads with the project's focus; a
-            // nested site isn't one, so it leads with Today's. A post's
-            // detail leads with its site's.
+            // The current focus leads, on a site and a post's detail too (T256).
             .pinned {
-                let scope = state.scope(of: .posts)
-                let site = scope == posts.detailScope ? posts.detailPost?.site : posts.site(named: scope)
-                // A project with no site, picked for its docs, leads with its own.
-                TodaysFocus(state: state, tasks: tasks, project: site.map { $0.nestedIn == nil ? $0.ref : nil } ?? state.cardProject)
+                TodaysFocus(state: state, tasks: tasks)
                 if let project = state.cardProject {
                     ProjectCard(project: project, state: state, tasks: tasks)
                         .id(project)

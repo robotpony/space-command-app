@@ -768,9 +768,8 @@ struct PanelView: View {
         #if DEBUG
         let _ = TaggedText.bodies["PanelView", default: 0] += 1
         #endif
-        let folded = tasks.insideFocus(state: state, posts: posts)
         VStack(alignment: .leading, spacing: 12) {
-            PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode, folded: folded,
+            PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode,
                         demo: tasks.library.demo)
                 .zIndex(1)
             // Search and the tab's filters, on every tab (docs/design/panel.md,
@@ -826,7 +825,6 @@ struct PanelView: View {
                 .transition(.opacity)
                 .environment(\.posts, posts)
                 .environment(\.panelState, state)
-                .environment(\.focusFolded, folded)
                 // Dimmed, and nothing to tick or write, while catching up.
                 .opacity(library.catchingUp ? 0.62 : 1)
                 .disabled(library.catchingUp)
@@ -881,8 +879,6 @@ private struct PanelHeader: View {
     let state: PanelState
     /// An unopened "␣⌘ Questions" copy waits on the Clipboard tab.
     var clipboardDot = false
-    /// Inside the focus: the title takes the folded card's place.
-    var folded = false
     /// The demo, for the Demo chip after the title (proposal §12).
     var demo: Library.Demo?
 
@@ -900,7 +896,7 @@ private struct PanelHeader: View {
                     .padding(.trailing, -4)
             }
             // The title takes the room it needs before the empty space does.
-            ScopeTitle(state: state, folded: folded)
+            ScopeTitle(state: state)
                 .layoutPriority(1)
             if let demo {
                 DemoChip(fellBack: demo.fellBackFrom != nil) {
@@ -927,19 +923,7 @@ private struct PanelHeader: View {
 /// (docs/design/panel.md, A project picker, and Projects as a tab).
 private struct ScopeTitle: View {
     @Bindable var state: PanelState
-    /// Inside the focus, the name fades to the focus's Leaf, with a Leaf
-    /// star after it, in place of the card (focus.md › The focus folds
-    /// into the header).
-    var folded = false
     @State private var hovering = false
-    /// Going inside, the title flashes Leaf and the star fades in, both
-    /// fade out, then the star alone fades back on and stays (focus.md ›
-    /// The header's focus flashes). Reduce Motion goes straight to the end.
-    @State private var flash = false
-    @State private var starOn = false
-    /// Bumped on each change, so a fold left midway stops its sequence.
-    @State private var round = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 4) {
@@ -950,7 +934,7 @@ private struct ScopeTitle: View {
             HStack(spacing: 0) {
                 Text(name)
                     .font(Typeface.title())
-                    .foregroundStyle(flash ? Palette.leaf : Palette.text)
+                    .foregroundStyle(Palette.text)
                     .lineLimit(1)
                 if let suffix {
                     Text("\u{00A0}·\u{00A0}\(suffix)")
@@ -960,21 +944,10 @@ private struct ScopeTitle: View {
                         .fixedSize()
                 }
             }
-            if folded {
-                Image(systemName: "star.fill")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Palette.leaf)
-                    .padding(.leading, 2)
-                    .opacity(starOn ? 1 : 0)
-                    .accessibilityHidden(true)
-            }
             Chevron()
                 .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
                 .frame(width: 12, height: 12)
         }
-        // Already inside when it appears (a launch, a tab switch): the end state.
-        .onAppear { starOn = folded }
-        .onChange(of: folded) { _, inside in fold(inside) }
         .padding(.horizontal, 4)
         .frame(minHeight: 24)
         .background(hovering || state.pickerOpen ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
@@ -990,31 +963,9 @@ private struct ScopeTitle: View {
             ProjectPicker(state: state)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(folded ? "Project: \(state.title), inside the focus" : "Project: \(state.title)")
+        .accessibilityLabel("Project: \(state.title)")
         .accessibilityHint("Picks the project")
         .accessibilityAddTraits(.isButton)
-    }
-
-    /// In: the title and star fade in to Leaf (0.25 s), hold (0.7 s), both
-    /// fade out (0.35 s), then the star fades back on (0.3 s). Out: both
-    /// go at once, with the title back to its colour.
-    private func fold(_ inside: Bool) {
-        round += 1
-        let mine = round
-        guard inside, !reduceMotion else {
-            flash = false
-            starOn = inside
-            return
-        }
-        withAnimation(.easeOut(duration: 0.25)) { flash = true; starOn = true }
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(950))
-            guard round == mine else { return }
-            withAnimation(.easeInOut(duration: 0.35)) { flash = false; starOn = false }
-            try? await Task.sleep(for: .milliseconds(400))
-            guard round == mine else { return }
-            withAnimation(.easeIn(duration: 0.3)) { starOn = true }
-        }
     }
 }
 

@@ -1507,7 +1507,7 @@ struct ClipboardView: View {
         .padding(.top, -8)
         // A project scope leads with the project's focus, as in Posts.
         .pinned {
-            TodaysFocus(state: state, tasks: tasks, project: project)
+            TodaysFocus(state: state, tasks: tasks)
             if let picked = state.cardProject {
                 ProjectCard(project: picked, state: state, tasks: tasks)
                     .id(picked)

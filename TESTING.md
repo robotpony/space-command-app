@@ -81,12 +81,11 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Focus
 
+- [ ] T256. The focus card stays on top, never in the header #p0
 - [ ] T252. A focused project's count matches its page #p0
 - [ ] T251. A project's focus is its project page #p0
 - [x] T240. A focused file's last task moves the card on, with no offer #p0
 - [x] T230. A project's focus detail draws its tasks as Tasks does #p0
-- [ ] T223. The header's focus flashes going inside
-- [ ] T222. The focus folds into the header inside it
 - [x] T205. Copy on the focus card, whatever the focus
 - [ ] T167. The `#p0s` focus ends when lowered or snoozed, and leaves out tests
 - [ ] T159. Focus the `#p0s`, from Today's card and the menu bar mark

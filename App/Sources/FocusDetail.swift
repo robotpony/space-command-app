@@ -134,50 +134,29 @@ struct TickAllAsk: View {
     }
 }
 
-/// A focused project's page leads its tasks with this (T251): the box that
-/// ticks every open task, asking first, and the total beside it, "38 open
-/// in 2 files" with its bar, the count the box would tick. The Tasks tab
-/// leads with it too, with that project picked, and without the box while
-/// the project isn't the focus, so the two never disagree (T254).
-struct ProjectFocusLine: View {
+/// Tasks with a project picked leads with the project's count, as its page
+/// counts it: "38 open in 2 files" with its bar (T254). While the project
+/// is the focus, the FOCUS card's box and count stand in for it (T256).
+struct ProjectCountLine: View {
     let item: IndexedItem
     let tasks: TasksController
-    var boxed = true
 
     var body: some View {
         let all = tasks.blockTasks(item)
         let done = all.count { $0.item.isDone }
         let open = tasks.openTasks(item).count
         let files = item.fileFocus?.files ?? 0
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                if boxed {
-                    StackBox(count: open) { withAnimation(Motion.open) { tasks.tickBox(item, in: nil) } }
-                        .frame(width: 18, alignment: .leading)
-                }
-                Text("\(open) open" + (files > 0 ? " in \(files) \(files == 1 ? "file" : "files")" : ""))
-                    .font(Typeface.prose())
-                    .foregroundStyle(Palette.text)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                if all.count > 0 {
-                    ProgressBar(fraction: Double(done) / Double(all.count))
-                        .frame(maxWidth: 60)
-                }
-                Spacer(minLength: 0)
+        HStack(spacing: 8) {
+            Text("\(open) open" + (files > 0 ? " in \(files) \(files == 1 ? "file" : "files")" : ""))
+                .font(Typeface.prose())
+                .foregroundStyle(Palette.text)
+                .monospacedDigit()
+                .lineLimit(1)
+            if all.count > 0 {
+                ProgressBar(fraction: Double(done) / Double(all.count))
+                    .frame(maxWidth: 60)
             }
-            if tasks.askingTickAll == TaskList.Key(item) {
-                TickAllAsk(item: item, tasks: tasks)
-                    .padding(.leading, 26)
-                    .padding(.top, 4)
-            }
-            if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
-                Text(refusal.text.message)
-                    .font(Typeface.prose())
-                    .foregroundStyle(Palette.terracotta)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 26)
-            }
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
     }
