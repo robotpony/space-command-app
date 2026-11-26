@@ -452,7 +452,6 @@ final class ClipboardController {
         let change = pasteboard.changeCount
         guard force || change != lastChange else { return }
         lastChange = change
-        if change == ownChange { return }
         #if DEBUG
         // A test run (--store) is its own: what was on the clipboard when it
         // started isn't listed, only what's copied while it runs.
@@ -460,9 +459,12 @@ final class ClipboardController {
         #endif
         let types = pasteboard.types ?? []
         // Password managers mark what they copy; it's never read or listed.
-        if types.contains(where: { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }) {
-            return
-        }
+        let dropped = types.first { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }
+        #if DEBUG
+        CopyLog.record(pasteboard, types: types, kind: Self.kind(of: types), dropped: dropped?.rawValue,
+                       canRead: canRead, ownWrite: change == ownChange)
+        #endif
+        if change == ownChange || dropped != nil { return }
         guard let kind = Self.kind(of: types) else { return }
         if canRead {
             read(pasteboard)
