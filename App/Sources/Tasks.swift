@@ -891,6 +891,8 @@ final class TasksController {
     func list(in state: PanelState) -> TaskList? {
         // Today with a project picked lists its next tasks (`ProjectNext`).
         if let project = state.todayProject, state.todayShow == .all, state.query.isEmpty {
+            // The focus's page lists every task, so the keys go through them all (T251).
+            if focus(of: project) != nil { return list(.project(project)) }
             return next(in: project)?.list
         }
         let scope = scope(named: state.tasksScope) ?? .today
@@ -1873,6 +1875,25 @@ final class TasksController {
     // MARK: A project as the focus
 
     func isFocusProject(_ project: RootPath) -> Bool { kept.projects.contains(project) }
+
+    /// The project's focus, while it's the project that's the focus: its
+    /// page carries the box and Remove Focus, and lists every task (T251,
+    /// docs/design/focus.md › A project's focus is its project page).
+    func focus(of project: RootPath) -> IndexedItem? {
+        guard let focus = list(.project(project))?.focus, focus.fileFocus?.isProject == true,
+              focus.project == project || focus.file == project else { return nil }
+        return focus
+    }
+
+    /// A click on a project's focus card: its page, the project picked on
+    /// Today, rather than the focus's detail (T251).
+    func showFocusPage(_ item: IndexedItem, state: PanelState) {
+        guard let project = item.project else { return }
+        if !state.query.isEmpty { _ = state.endSearch() }
+        state.tab = .today
+        state.show(PanelState.TodayShow.all)
+        state.pick(project)
+    }
 
     /// Focus Project: kept by the app, nothing written (question 76). It
     /// joins the queue as a block does, asking Focus Now or Focus Next
@@ -3598,7 +3619,12 @@ struct ProjectNext: View {
     @Environment(\.posts) private var posts
 
     var body: some View {
-        nextTasks
+        let focus = tasks.focus(of: project)
+        if let focus {
+            focusTasks(focus)
+        } else {
+            nextTasks
+        }
         if let posts, let draft = posts.draftInProgress(within: project) {
             let count = posts.allDrafts(within: project).reduce(0) { $0 + $1.drafts.count }
             ProjectNextLine(link: count == 1 ? "1 draft" : "All \(count) drafts", help: "Show this project's posts on Posts") {
@@ -3624,6 +3650,27 @@ struct ProjectNext: View {
                     }
                 }
             }
+        }
+        if let focus {
+            HStack {
+                Spacer(minLength: 0)
+                Button("Remove Focus") { tasks.unfocus(focus) }
+                    .buttonStyle(.bordered)
+                    .help("End the focus; its tasks stay open")
+            }
+            .padding(.horizontal, 12)
+        }
+    }
+
+    /// The project as the focus (T251): the box that ticks every open task
+    /// with the total beside it, then every task as its Tasks view lists
+    /// them, by phase with the bars and the done-phases fold, in place of
+    /// Next and its "All N tasks →".
+    @ViewBuilder private func focusTasks(_ focus: IndexedItem) -> some View {
+        ProjectFocusLine(item: focus, tasks: tasks)
+        if let live = tasks.list(.project(project)) {
+            let list = tasks.shown(live, view: "focus-page|\(project.path)")
+            TaskGroupLines(state: state, tasks: tasks, list: list, scope: .project(project), selection: tasks.selection(in: list))
         }
     }
 
@@ -4503,6 +4550,9 @@ private struct FocusCard: View {
             if let post, let posts, let state, !inDetail(post, posts, state) {
                 state.tab = .posts
                 posts.enter(post, state: state)
+            } else if post == nil, item.fileFocus?.isProject == true, let state {
+                // A project's focus is its page (T251).
+                tasks.showFocusPage(item, state: state)
             } else if post == nil, item.fileFocus?.tests == nil, let state {
                 // Its detail, a scope as a post's is (question 9).
                 tasks.openDetail(item, state: state)
@@ -4510,7 +4560,7 @@ private struct FocusCard: View {
                 withAnimation(Motion.open) { tasks.toggleCard() }
             }
         }
-        .help(post == nil ? "Open the focus's detail" : "Open the post's detail")
+        .help(post != nil ? "Open the post's detail" : item.fileFocus?.isProject == true ? "Open the project's page" : "Open the focus's detail")
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(Palette.leaf.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: peeking ? [5, 4] : [])))

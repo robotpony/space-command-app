@@ -134,6 +134,50 @@ struct TickAllAsk: View {
     }
 }
 
+/// A focused project's page leads its tasks with this (T251): the box that
+/// ticks every open task, asking first, and the total beside it, "38 open
+/// in 2 files" with its bar, the count the box would tick.
+struct ProjectFocusLine: View {
+    let item: IndexedItem
+    let tasks: TasksController
+
+    var body: some View {
+        let all = tasks.blockTasks(item)
+        let done = all.count { $0.item.isDone }
+        let open = tasks.openTasks(item).count
+        let files = item.fileFocus?.files ?? 0
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                StackBox(count: open) { withAnimation(Motion.open) { tasks.tickBox(item, in: nil) } }
+                    .frame(width: 18, alignment: .leading)
+                Text("\(open) open" + (files > 0 ? " in \(files) \(files == 1 ? "file" : "files")" : ""))
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.text)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                if all.count > 0 {
+                    ProgressBar(fraction: Double(done) / Double(all.count))
+                        .frame(maxWidth: 60)
+                }
+                Spacer(minLength: 0)
+            }
+            if tasks.askingTickAll == TaskList.Key(item) {
+                TickAllAsk(item: item, tasks: tasks)
+                    .padding(.leading, 26)
+                    .padding(.top, 4)
+            }
+            if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
+                Text(refusal.text.message)
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.terracotta)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 26)
+            }
+        }
+        .padding(.horizontal, 12)
+    }
+}
+
 /// A focus's detail, a scope over the tab as a post's is (docs/design/
 /// focus.md, Focus blocks, simpler; mocks/focus-detail.html): the header
 /// reads "space-command · Focus" and its menu goes back. Below it, the focus

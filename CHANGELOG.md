@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.170.3 — 2026-11-25
+
+### Changed
+
+- A click on a project's focus card opens the project's page on Today, rather than a separate focus view. While the project is the focus, its page has the box that ticks every open task, with the count beside it, lists all its tasks by phase as Tasks does, and ends with Remove Focus.
+
+### Fixed
+
+- A focused project's count of open tasks matches its page. Tests in a `TESTING.md` were counted as open tasks, and its box would have ticked them.
+
 ## 0.170.2 — 2026-11-25
 
 ### Fixed

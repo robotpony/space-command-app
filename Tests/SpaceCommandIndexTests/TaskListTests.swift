@@ -134,6 +134,23 @@ import SpaceCommandCore
         #expect(TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "other")), kept: kept).focus == nil)
     }
 
+    /// A focused project's open count is its page's (T252): a test file's
+    /// lines, here TESTING.md's headings read as tests not run, are tests,
+    /// not tasks, so the card, the box and Next all leave them out.
+    @Test func aKeptProjectCountsItsTasksAsItsPageDoes() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/PLAN.md": "## Phase 1 · Start\n- [ ] One\n- [ ] Two\n",
+            "app/TESTING.md": "# Testing\n\n## Unit tests\n\nRun them.\n\n## Transcripts\n\nRead them.\n",
+        ])
+        let app = RootPath(root: root, path: "app")
+        let focus = try #require(TaskList.build(snapshot, scope: .all, kept: KeptFocus(projects: [app])).focus)
+        let page = TaskList.build(snapshot, scope: .project(app)).nextTasks().open
+        #expect(page == 2)
+        #expect(focus.fileFocus?.open == page)
+        #expect(focus.fileFocus?.files == 1)
+        #expect(TaskList.blockTasks(focus, in: snapshot).map(\.item.path) == ["app/PLAN.md", "app/PLAN.md"])
+    }
+
     /// A project that's the focus leads Today over another project's
     /// focus, even a `#p0`, until one is set today.
     @Test func aKeptProjectLeadsToday() async throws {

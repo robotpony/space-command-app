@@ -351,6 +351,15 @@ public struct TaskList: Equatable, Sendable {
         Key(file: file, text: "#focus", heading: nil)
     }
 
+    /// One of a project's own tasks, as its page and its Tasks view count
+    /// them: a test file's lines are tests, which Show › Tests lists, not
+    /// tasks, so a project's focus neither counts nor ticks them (T252: a
+    /// TESTING.md's headings read as tests not run made thwarter's card say
+    /// 43 open where its page said 39).
+    public static func isProjectTask(_ item: Item) -> Bool {
+        !ShowFile.tests.matches(item.path)
+    }
+
     /// A project's focus card key: its folder's `#focus`.
     public static func projectKey(_ project: RootPath) -> Key {
         Key(file: project, text: "#focus", heading: nil)
@@ -367,7 +376,7 @@ public struct TaskList: Equatable, Sendable {
         guard let project = snapshot.project(ref) else { return nil }
         let (located, tagged) = snapshot.items(in: ref)
         var seen: Set<Key> = []
-        let open = (located + tagged).filter { SectionFocus.isOpenTask($0.item) && seen.insert(Key($0)).inserted }
+        let open = (located + tagged).filter { isProjectTask($0.item) && SectionFocus.isOpenTask($0.item) && seen.insert(Key($0)).inserted }
         let item = Item(path: ref.path, line: 1, text: "#focus", kind: .todo, status: .open, source: .taggedLine, form: .line,
                         tags: TagExtractor.tags(in: "#focus"), inheritedTags: [], section: nil, childLines: [], block: nil,
                         anchor: Anchor(path: ref.path, text: "#focus", heading: nil, neighbours: 0))
@@ -434,7 +443,7 @@ public struct TaskList: Equatable, Sendable {
         let items: [IndexedItem]
         if facts.isProject, let project = focus.project {
             let (located, tagged) = snapshot.items(in: project)
-            items = located + tagged
+            items = (located + tagged).filter { isProjectTask($0.item) }
         } else if let heading = facts.heading {
             items = snapshot.items.filter { $0.file == focus.file && heading.contains($0.item.line) }
         } else {
@@ -1467,7 +1476,8 @@ extension TaskList {
     /// included: what the page's link to Tasks counts.
     public func nextTasks(limit: Int = TaskList.nextCount, keep: Set<Key> = []) -> (rows: [NextRow], open: Int) {
         func isTask(_ item: IndexedItem) -> Bool {
-            (item.item.kind == .todo || item.item.kind == .bug) && !item.item.isSnoozed && !ShowFile.tests.matches(item.item.path)
+            (item.item.kind == .todo || item.item.kind == .bug) && !item.item.isSnoozed && item.item.source != .taggedHeading
+                && Self.isProjectTask(item.item)
         }
         let cards = Set(([focus] + groups.map(\.focus)).compactMap(\.self).map(Key.init))
         var seen = Set<Key>()

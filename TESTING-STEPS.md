@@ -777,6 +777,27 @@ Since 0.69.0.
 
 ## Focus
 
+### T252. A focused project's count matches its page
+
+Since 0.170.3. `/debug`, with thwarter as the focus (its group's Focus Project): it has a `TESTING.md`.
+
+1. Remove thwarter's focus for a moment and pick thwarter on Today: note "All N tasks" under Next.
+2. Make thwarter the focus again and click its focus card: the line under the project's card reads "N open in 2 files", the same N.
+3. Point at the box on that line: its tip reads "Tick all N", the same N again.
+4. Show › Tests on thwarter still lists `TESTING.md`'s tests: they're tests, not tasks.
+
+### T251. A project's focus is its project page
+
+Since 0.170.3. `/debug`, with fugu as the focus (its group's Focus Project), or `starter-timer` in `tools/debug.sh test --folder .build/demo-world`.
+
+1. On Today with All picked, click the focus card: Today picks fugu and shows its page, with no "fugu · Focus" detail. The header shows the Leaf title and star, as before.
+2. Under the project's card: a stacked box, "N open in M files" and its bar.
+3. Below it, every open task as fugu's Tasks view lists them: `PLAN.md` by phase, the current one open with its bar, the done phases folded, then the other files' sections. No Next card, no "All N tasks →".
+4. Tick a task there: it ticks and holds its place a moment, as on Tasks. The arrow keys move through every task.
+5. Click the stacked box: "Tick N open tasks in M files and end the focus?" with Cancel and Tick All. Cancel leaves everything as it was.
+6. Remove Focus at the page's foot ends the focus: the page goes back to Next and "All N tasks →", and the tasks stay open.
+7. Make a section the focus (its heading's Focus Section) and click its card: its detail opens, as before.
+
 ### T240. A focused file's last task moves the card on, with no offer
 
 Since 0.166.9. Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › A file's focus moves on, then check:
@@ -791,7 +812,7 @@ Since 0.166.9. Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README
 Since 0.163.5. `/debug`, with fugu as the focus (its group's Focus Project), or `starter-timer` in `tools/debug.sh test --folder .build/demo-world`.
 
 1. Pick fugu and note its Tasks view: `PLAN.md` by phase, "5. Default design" open with its bar, 6–10 folded with theirs, then the other files' sections.
-2. Click the focus card. The detail shows the card, the "N open in M files" line, then the same groups as step 1: the same phases open and folded, the same bars, the same sections.
+2. Click the focus card (since 0.170.3 this opens fugu's page, T251, and the page lists the same groups). The detail shows the card, the "N open in M files" line, then the same groups as step 1: the same phases open and folded, the same bars, the same sections.
 3. Open a folded phase in the detail: it opens as on Tasks. Tick a task there: it ticks and holds its place a moment, as on Tasks.
 4. Focus a section (its heading's Focus Section) and open its detail: its heading and tasks, as before, in one card.
 5. Focus a single task and open its detail: its section around it, its own line outlined, as before.
