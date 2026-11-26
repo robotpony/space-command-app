@@ -9,6 +9,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 Grouped by what's next, then in area order within each group.
 
 - [ ] **A bugs file's section reads "Open" rather than `BUGS.md`** on a project's card, while `TESTING.md` shows its name (0.170.1, the user, 2026-11-25, thwarter's card; `docs/design/tasks.md` › A bugs file's section is named by its file). T250.
+- [ ] **A focused project's two totals disagree:** its page reads "All 39 tasks" and its focus card "43 open in 3 files" (0.170.2, the user, 2026-11-25, thwarter; `docs/design/focus.md` › A project's focus is its project page). T252.
 
 
 ## Fixed
