@@ -8,12 +8,12 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **A bugs file's section reads "Open" rather than `BUGS.md`** on a project's card, while `TESTING.md` shows its name (0.170.1, the user, 2026-11-25, thwarter's card; `docs/design/tasks.md` › A bugs file's section is named by its file). T250.
-- [ ] **A focused project's two totals disagree:** its page reads "All 39 tasks" and its focus card "43 open in 3 files" (0.170.2, the user, 2026-11-25, thwarter; `docs/design/focus.md` › A project's focus is its project page). T252.
 
 
 ## Fixed
 
+- 2026-11-25 (0.170.3, 57f092f4): a focused project's count matches its page; the card counted `TESTING.md`'s `##` headings as five not-run tests (thwarter: 38 + 5 = 43), and its box would have passed them. A project's focus now leaves test files out, as the page does, and the page skips tagged headings, as the card did. T252.
+- 2026-11-25 (0.170.2, 28019779): a bugs file's section is named after the file (`BUGS.md`, `ISSUES.md`) rather than "Open". T250.
 - 2026-11-23 (0.170.0, 2cce77b0): the demo keeps its chosen project when a folder is granted again under a new ID; the pick is matched by the folder's path too, and a fallback shows the Amber card. T248.
 - 2026-11-13 (0.168.0, 2639aba6): Site info's Live and Preview rows no longer run together while Preview starts. T241.
 - 2026-11-12 (0.165.3, db3c0fd2): a filter on Tasks no longer changes Today, its p0 card, a picked project or the picker's Today list; each tab keeps its own. T237.
