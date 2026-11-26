@@ -8,11 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **A testing guide's headings read as tests:** thwarter's `TESTING.md`, cargo commands under `##` headings with no boxes or T-numbers, shows five not-run tests (0.170.3, the user, 2026-11-25; `docs/design/tasks.md` › One place for a project). T255.
 
 
 ## Fixed
 
+- 2026-11-25 (0.170.4, 723c0016): a testing guide (headings with no T-numbers and no checkboxes) gives no tests; thwarter's `TESTING.md` no longer shows five not-run tests. T255.
 - 2026-11-25 (0.170.3, 57f092f4): a focused project's count matches its page; the card counted `TESTING.md`'s `##` headings as five not-run tests (thwarter: 38 + 5 = 43), and its box would have passed them. A project's focus now leaves test files out, as the page does, and the page skips tagged headings, as the card did. T252.
 - 2026-11-25 (0.170.2, 28019779): a bugs file's section is named after the file (`BUGS.md`, `ISSUES.md`) rather than "Open". T250.
 - 2026-11-23 (0.170.0, 2cce77b0): the demo keeps its chosen project when a folder is granted again under a new ID; the pick is matched by the folder's path too, and a fallback shows the Amber card. T248.

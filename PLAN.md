@@ -187,8 +187,8 @@ The small, decided items from Phase 24, built beside the local testing (the user
 
 - [x] Project info and Site info open by default on every card (`docs/design/projects.md` › Project info and Site info open by default) (0.170.1, T249)
 - [x] A project's focus is its project page, with the focus's box, Remove Focus and every task by phase (`docs/design/focus.md` › A project's focus is its project page) (0.170.3, T251)
-- [ ] A click on a project's name opens its project page on Today (`docs/design/tasks.md` › One place for a project) (T253)
-- [ ] Tasks with a project picked leads with the page's line and count (`docs/design/tasks.md` › One place for a project) (T254)
+- [x] A click on a project's name opens its project page on Today (`docs/design/tasks.md` › One place for a project) (0.170.4, T253)
+- [x] Tasks with a project picked leads with the page's line and count (`docs/design/tasks.md` › One place for a project) (0.170.4, T254)
 
 ## Future
 
