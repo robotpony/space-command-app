@@ -81,7 +81,7 @@ What the beta and the 1.0 build need: fewer settings, no Debug-only scaffolding,
 
 - [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), search under a second a keystroke (question 60), and Settings rationalized in 0.155.0–0.155.1 (T191; `docs/design/settings.md` › The review).
 - [x] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review); gone in 0.169.2, its 34 counts judged too few to keep (the user, 2026-11-19)
-- [ ] Remove the copy log entirely before release, code and log file alike (`docs/design/clipboard.md` › The copy log)
+- [ ] Remove the copy log entirely before release, code and log file alike (`App/Sources/CopyLog.swift` and its call in `ClipboardController.check`; `docs/design/clipboard.md` › The copy log)
 - [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
   - [x] Done (squashed): search at scale, off the main thread and accepted for 1.0 at 19–65 ms a keystroke on 4,000 items, in 0.155.2–0.155.5 (T192; `docs/design/tasks.md` › Search at scale, timed; rerun with `tools/search-bench.sh`)
   - [ ] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release. Offscreen on 2026-11-19, Debug without the optimizer built lists 2–4× slower but within a frame (`tools/ui-timing.sh --onone`: 3.8 ms at the 95th percentile on 4,000 items), and a search keystroke settled no slower than the optimized build's; the hands-on comparison is left, waiting on the Developer ID certificate (Phase 19).
@@ -191,7 +191,7 @@ The small, decided items from Phase 24, built beside the local testing (the user
 - [x] A click on a project's name opens its project page on Today (`docs/design/tasks.md` › One place for a project) (0.170.4, T253)
 - [x] Tasks with a project picked leads with the page's line and count (`docs/design/tasks.md` › One place for a project) (0.170.4, T254)
 - [x] The focus card stays on top everywhere, never folded into the header (`docs/design/focus.md` › The focus card stays on top in a project's view, › The focus card never folds) (0.170.5, T256)
-- [ ] The copy log: Debug builds log every copy, its app, types and text, to find what the password filter misses (`docs/design/clipboard.md` › The copy log)
+- [x] The copy log: Debug builds log every copy, its app, types and text, to find what the password filter misses (`docs/design/clipboard.md` › The copy log) (0.170.6)
 
 ## Future
 
