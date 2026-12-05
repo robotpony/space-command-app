@@ -33,7 +33,7 @@ Social images live in `marketing/`. The palette's (`marketing/palette-social.htm
 
 The mocks open with `tools/preview-mocks.sh [page]` (or `/preview-mocks`): it serves `docs/design/mocks/` as-is at http://localhost:1315/ and opens the UX sketch (or the named page) in Chrome. Reload to see edits.
 
-Read `docs/architecture.md` before designing or building anything, and the design log's index (`docs/design/README.md`) plus the file for the area you're touching. Its key decisions: direct download (Developer ID, notarized, not sandboxed, but kept sandbox-compatible so the App Store stays possible; roots granted by the user with security-scoped bookmarks), macOS 26 only, FSEvents with persisted event IDs, GRDB index as a disposable cache, hybrid state (meaningful state as tags in files, UI state app-side), and verified in-place writes with an undo journal.
+Read `docs/architecture.md` before designing or building anything, and the design log's index (`docs/design/README.md`) plus the file for the area you're touching. Its key decisions: direct download (Developer ID, notarized, not sandboxed; sandbox compatibility dropped 2026-12-04, since an App Store version, if ever, would be a very separate build; roots granted by the user with security-scoped bookmarks), macOS 26 only, FSEvents with persisted event IDs, GRDB index as a disposable cache, hybrid state (meaningful state as tags in files, UI state app-side), and verified in-place writes with an undo journal.
 
 ## Core principle
 
