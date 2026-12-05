@@ -195,7 +195,9 @@ The small, decided items from Phase 24, built beside the local testing (the user
 
 ## Future
 
-Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up. None yet.
+Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up.
+
+- [ ] Snoozed items: a Snoozed choice on Tasks and Today's filter bar, and a snooze date that wakes the item (`docs/design/tasks.md` › Snoozed items get a home and a date)
 
 ## 2.0 candidates
 
