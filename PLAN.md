@@ -173,6 +173,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
 - [ ] Claude knows the user's own edits made in Space Command (`docs/design/claude.md` › The user's edits): built in 0.146.0, waiting on T175
+- [ ] An MCP server for Claude Code, in the plugin: reads first, then writes and questions (`docs/design/claude.md` › An MCP server); being specced
 
 **The tray** (out of scope since 2026-10-16; its design stays in `docs/design/panel.md`)
 
