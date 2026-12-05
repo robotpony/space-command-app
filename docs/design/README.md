@@ -82,6 +82,7 @@ One file per area, so each stays short enough to read whole:
 - [`playtest.md`](playtest.md): decisions to try in the running app
 - [`review.md`](review.md): the code and security review before release (Phase 21), its steps, surfaces and severities
 - [`claude.md`](claude.md): working beside Claude Code sessions (the user's edits and the write log, Space Command for Claude Code, channels)
+- [`mcp.md`](mcp.md): the MCP server for Claude Code, its decisions so far, the research plan, and the MCP session's brief
 - [`licensing/`](licensing/README.md): buying, the licence key, the demo's limit and beta builds (Phases 19 and 22): the proposal in `licensing/proposal.md`, its build order in `licensing/plan.md`, and a Paddle account's setup in `licensing/paddle-setup.md`
 - [`obsidian-command.md`](obsidian-command.md): the optional Obsidian helper, cut down from warped-command
 - [`vscode-command.md`](vscode-command.md): the optional VS Code extension, approximating the Obsidian helper (started 2026-10-28)
