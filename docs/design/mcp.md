@@ -100,6 +100,8 @@ Use case 1 is the clipboard round trip the user called clumsy, and 9 is the teac
 4. How long questions wait for answers, and how many are never answered.
 5. Sessions in projects without the plugin, or on another Mac.
 
+Decided 2026-12-05 (the user): the plugin logs every `sc writes` and `sc answers` run, empty ones included (gap 1), and the app counts how each questions copy is answered: Copy Answers, Send to Session, or not at all (gap 2). The tool set is drafted from the current data now, without waiting for that logging.
+
 ## What the MCP session delivers
 
 1. The research write-up, as a section of this file.
