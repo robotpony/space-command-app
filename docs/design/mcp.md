@@ -41,6 +41,65 @@ Before proposing tools, the MCP session studies how sessions already work with S
 
 Transcripts hold everything the user and every session said. Reading them stays on this Mac, and nothing from them goes to an outside service.
 
+## Research findings (2026-12-05)
+
+Answering a session's numbered questions is the biggest use by far. It takes a quarter of everything the user types to a session, in every project. Next come asking where things stand, tidying plans, and recording finished work. Sessions write task files with ad-hoc Python and `sed`, with nothing checking the line hasn't changed. Space Command's formats reach other projects only when the commander sends a session a long brief. The hooks that exist today (`sc writes`, `sc answers`) left no trace in any transcript.
+
+### Method
+
+- **Scope:** every project with transcripts, approved by the user on 2026-12-04. That's 114 sessions in 12 projects, from 2026-11-02 (the oldest left) to 2026-12-05, plus their subagents. 564 prompts the user typed, in 79 sessions, after leaving out slash commands, compaction summaries and messages between sessions. This session's own transcript is left out.
+- **How:** local Python scripts read the JSONL. They count tool calls on task files (Edit and Write, plus Bash commands sorted into reads, writes and git), sort the user's prompts into use cases by pattern, count numbered questions in replies, and map messages between sessions. I read the matched snippets to check the patterns and paraphrase them. The scripts and counts are in `.build/mcp-research/` (ignored); nothing from the transcripts left this Mac.
+- **Limits:** pattern matching undercounts, since a prompt that asks for two things in plain words may match neither. Treat the counts as a ranking, not as exact figures. Two projects dominate: thwarter and Space Command hold 311 of the 564 prompts and most of the tool calls. One month is all the history there is, since older transcripts aged out before retention was raised.
+
+### What the transcripts show
+
+**1. Questions and answers are the main loop.** 147 of 564 prompts (26%) answer numbered questions, in 44 sessions across all 9 projects with prompts. Sessions asked 313 numbered questions in 129 replies, and another 168 through `AskUserQuestion` (76 calls, 59 of them in thwarter). Answers come back typed into the chat as "N. answer", often mixed with a new request in the same prompt. The friction is consistent. The user had to say "re-ask" or "re-state" when a session summarized its questions instead of asking them plainly (5 times), answered a question that had already been settled, and asked to take one topic out of a mixed batch because it distracted from the rest. The answer files that Send to Session delivers never appear in a transcript (point 7).
+
+**2. "What's next?" opens a session's work.** 21 prompts in 18 sessions across 5 projects ask where things stand, what's next or what's left, often with "squash" or "summarize" in the same breath. Sessions answer by reading the files. In Space Command, 28 of 51 sessions read `PLAN.md` from the shell, 26 read `TESTING.md` and 22 read `BUGS.md`. In thwarter, 13 of 16 sessions read `PLAN.md`. Most of those reads are `grep`, `sed -n` or `head` for the current phase and its open boxes, which the index already knows.
+
+**3. Squash and tidy.** 15 prompts in 14 sessions across 5 projects ask a session to squash finished work, clean up a plan or TODOs, or move items between phases. Another 8 prompts in 3 projects reorganize a plan ("move phase 19 after phase 20", "move shelved items out of the plan"). Sessions do this with Python scripts that rewrite whole sections.
+
+**4. Recording finished work.** Sessions tick their own items without being asked: 61 ticks found (13 through Edit, 48 through Bash), plus a habit in 2 projects of telling the commander "the PLAN line is ticked" in a message between sessions. Of the 712 Bash commands that write a task file, 227 of those short enough to classify are inline Python doing `str.replace` on a line, and 60 are `sed -i`. Only about 99 writes to `PLAN.md`, `BUGS.md`, `TODO.md` or `TESTING.md` went through the Edit and Write tools. None of them checks that the line is still the one the session read, which is what Space Command's Writer exists to do.
+
+**5. Filing bugs and tasks from the conversation.** 15 prompts in 6 projects ask a session to file a bug or add a task ("add to bug list", "bug to track:", "let's add a task about snoozed items"), often from a screenshot. Sessions also file bugs unprompted while testing. In warped-cards each new bug was a Python splice into `BUGS.md` › Open, followed by a commit, one per bug. `BUGS.md` priority changes appear 7 times in Space Command.
+
+**6. Hand tests.** 13 prompts in 3 projects report test results by number ("T190 checks out", "T237 confirmed fixed", "T155 go"), and a few ask what's next to test. In Space Command, sessions wrote `TESTING.md` 63 times and `TESTING-STEPS.md` 60 times from the shell, keeping the one-line rule by hand.
+
+**7. Today's hooks are silent.** No transcript holds output from `sc writes` or `sc answers`. The only matches are the coder testing `sc` by hand on 2026-11-03 and 2026-11-04. Either nothing was written or answered in the hour before those sessions started, or the hooks ran with empty output, which Claude Code doesn't record. The transcripts can't tell which (gap 1).
+
+**8. Handing one item to a session.** 4 prompts paste a "␣⌘ Copy" of a task into a session ("let's work on this:", "what's this TODO refer to?"), and 6 more point a session at an item or phase ("let's work on bugs in order", "proceed to phase 25"). The pasted copy carries the text and folder, but not the file, line or the spec it points to.
+
+**9. Teaching sessions the formats.** The commander sent Space Command's rules to sessions in other projects (job-search-tools and thwarter at least), as briefs of up to 4.8 KB. They covered `TODO.md`'s format (location, headings per role, ranking, completions, what to avoid), the Q&A format (9 rules: number straight through, one question per line ending in "?", answer shapes, one batch per reply), committing the user's own edits with yours, and this repo's commit and docs conventions. Subagent briefs restate the `CLAUDE.md` rules ("tags in prose go in backticks") at the top of each prompt. This repeated teaching is what the server's instructions and prompts should carry.
+
+**10. Little or no evidence.** Snooze came up 3 times, all in one Space Command session, as questions about how it works. Focus and priority came up 10 times in 2 projects. Posts, drafts and project health never came up as something a session reads or changes, though they're in the decided reads. The user asking a session how a Space Command feature works (snooze, twice) is a small sign that the server should explain the app as well as act on it.
+
+### Use cases, ranked
+
+Ranked by how often each occurs, weighted by how many projects it spans.
+
+| # | Use case | Evidence | Reads | Writes |
+|---|---|---|---|---|
+| 1 | Ask the user questions and get the answers back | 147 prompts, 44 sessions, 9 projects; 481 questions asked | Answers for this session, by question number | Post a batch of questions, with answer shapes |
+| 2 | Find out where things stand and what's next | 21 prompts, 18 sessions, 5 projects; plan reads in most sessions | Current phase and its open items, open bugs, untested hand tests, focus, recent panel edits | None |
+| 3 | Record finished work | 61 ticks, 712 shell writes to task files | The item by handle | Complete or reopen an item by handle |
+| 4 | Squash, tidy and reorganize a plan | 23 prompts, 6 projects | Done items by phase or section | Squash a phase or section, move an item or phase |
+| 5 | File a bug, task or idea | 15 prompts, 6 projects, plus bugs filed unprompted | Where items of that kind go in this project | Add an item to a file and section, in that file's format, with priority |
+| 6 | Run and record hand tests | 13 prompts, 3 projects; 123 shell writes to the test files | Next tests to run, a test's steps | Pass or fail a test, with a result note; add a test |
+| 7 | Hand a session one item | 10 prompts, 3 projects | An item by handle, with its file, section and spec pointer | None |
+| 8 | Set priority or focus | 10 prompts, 2 projects; 7 priority edits | Focus, `#p0` items | Set priority, set focus |
+| 9 | Learn Space Command's formats and rules | Briefs to at least 2 other projects; subagent preambles | The rules, as instructions and prompts, not as a tool | None |
+| 10 | Snooze, posts, drafts, health | 3 snooze prompts; none for the rest | Decided reads, kept but last | Snooze; publish (later) |
+
+Use case 1 is the clipboard round trip the user called clumsy, and 9 is the teaching nothing does today: the two problems in Decided › Why. Use case 2 is what `sc writes` began to cover.
+
+### Gaps the transcripts can't answer
+
+1. Whether `sc writes` and `sc answers` run and print nothing, or never run. Claude Code doesn't record empty hook output.
+2. How the user answers: in the Clipboard tab's Q&A card then Copy Answers, with Send to Session, or by typing into the chat. A pasted answer and a typed one look the same.
+3. How often the user ticks or edits from the panel during a session. `writes.jsonl` keeps only a week, and the transcripts don't see it.
+4. How long questions wait for answers, and how many are never answered.
+5. Sessions in projects without the plugin, or on another Mac.
+
 ## What the MCP session delivers
 
 1. The research write-up, as a section of this file.
