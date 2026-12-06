@@ -81,16 +81,17 @@ Ranked by how often each occurs, weighted by how many projects it spans.
 |---|---|---|---|---|
 | 1 | Ask the user questions and get the answers back | 147 prompts, 44 sessions, 9 projects; 481 questions asked | Answers for this session, by question number | Post a batch of questions, with answer shapes |
 | 2 | Find out where things stand and what's next | 21 prompts, 18 sessions, 5 projects; plan reads in most sessions | Current phase and its open items, open bugs, untested hand tests, focus, recent panel edits | None |
-| 3 | Record finished work | 61 ticks, 712 shell writes to task files | The item by handle | Complete or reopen an item by handle |
-| 4 | Squash, tidy and reorganize a plan | 23 prompts, 6 projects | Done items by phase or section | Squash a phase or section, move an item or phase |
-| 5 | File a bug, task or idea | 15 prompts, 6 projects, plus bugs filed unprompted | Where items of that kind go in this project | Add an item to a file and section, in that file's format, with priority |
-| 6 | Run and record hand tests | 13 prompts, 3 projects; 123 shell writes to the test files | Next tests to run, a test's steps | Pass or fail a test, with a result note; add a test |
-| 7 | Hand a session one item | 10 prompts, 3 projects | An item by handle, with its file, section and spec pointer | None |
-| 8 | Set priority or focus | 10 prompts, 2 projects; 7 priority edits | Focus, `#p0` items | Set priority, set focus |
-| 9 | Learn Space Command's formats and rules | Briefs to at least 2 other projects; subagent preambles | The rules, as instructions and prompts, not as a tool | None |
-| 10 | Snooze, posts, drafts, health | 3 snooze prompts; none for the rest | Decided reads, kept but last | Snooze; publish (later) |
+| 3 | Find items: search with filters | Added by the user (2026-12-05); 335 shell reads of task files in 9 projects (`grep`, `sed -n`, `head`), 17 greps for tags in 4 projects, 4 "list open bugs" prompts | Items matching text, filtered by project, kind, file, phase or section, open or done, priority and snooze, each with its handle | None |
+| 4 | Record finished work | 61 ticks, 712 shell writes to task files | The item by handle | Complete or reopen an item by handle |
+| 5 | Squash, tidy and reorganize a plan | 23 prompts, 6 projects | Done items by phase or section | Squash a phase or section, move an item or phase |
+| 6 | File a bug, task or idea | 15 prompts, 6 projects, plus bugs filed unprompted | Where items of that kind go in this project | Add an item to a file and section, in that file's format, with priority |
+| 7 | Run and record hand tests | 13 prompts, 3 projects; 123 shell writes to the test files | Next tests to run, a test's steps | Pass or fail a test, with a result note; add a test |
+| 8 | Hand a session one item | 10 prompts, 3 projects | An item by handle, with its file, section and spec pointer | None |
+| 9 | Set priority or focus | 10 prompts, 2 projects; 7 priority edits | Focus, `#p0` items | Set priority, set focus |
+| 10 | Learn Space Command's formats and rules | Briefs to at least 2 other projects; subagent preambles | The rules, as instructions and prompts, not as a tool | None |
+| 11 | Snooze, posts, drafts, health | 3 snooze prompts; none for the rest | Decided reads, kept but last | Snooze; publish (later) |
 
-Use case 1 is the clipboard round trip the user called clumsy, and 9 is the teaching nothing does today: the two problems in Decided › Why. Use case 2 is what `sc writes` began to cover.
+Use case 1 is the clipboard round trip the user called clumsy, and 10 is the teaching nothing does today: the two problems in Decided › Why. Use case 2 is what `sc writes` began to cover. Use case 3 is the read most of the others rest on: a session finds an item before it ticks, moves, prioritizes or hands it on, and today it does that with `grep` on the files, without Space Command's tag rules (code blocks, aliases, file and heading levels).
 
 ### Gaps the transcripts can't answer
 
