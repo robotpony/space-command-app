@@ -89,6 +89,7 @@ footer span:last-child { margin-left:auto; }
       <li><b>The undo journal</b> keeps the lines the app changed, as they were before, so it can put them back.</li>
       <li><b>Clipboard copies</b> are kept in memory only, and are gone when you quit.</li>
       <li><b>A log of the app’s writes</b> lists which files and line numbers the app changed, for a week, in <code>writes.jsonl</code>. It holds no file contents.</li>
+      <li><b>Two usage logs</b> keep 30 days of how Space Command works with Claude Code: <code>hooks.jsonl</code>, written by Space Command for Claude Code, notes when it checked for your edits or answers and how many it found, and <code>questions.jsonl</code> notes when a questions copy arrived and how it was answered. They hold no questions, answers, or file contents, and are never sent anywhere.</li>
       <li><b>Your focus</b> is kept in <code>focus.json</code>: its title, project, file, and line.</li>
       <li><b>Answers you send to a session</b> wait in the <code>answers</code> folder until that session reads them, or for a week. They’re written only when you press Send to Session.</li>
       <li><b>Your licence key</b>, once you buy one, is kept in <code>licence.txt</code> in the same folder. It holds your name, email address, and order number, signed so the app can check it.</li>
