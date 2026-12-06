@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-12-05
+
+### Changed
+
+- Each time the plugin checks for your edits or your answers, it notes the check in a log on your Mac, beside Space Command's own files, whether or not it found anything. The log holds when it ran, the project folder and the session's id, never what was printed, and keeps 30 days. Nothing is sent anywhere.
+
 ## 0.3.0 — 2026-11-04
 
 ### Added

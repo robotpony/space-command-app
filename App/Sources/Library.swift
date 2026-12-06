@@ -163,6 +163,7 @@ final class Library {
     /// `forgettingFolders` removes every granted folder first: `--reset-all`.
     func start(settings: IndexSettings, forgettingFolders: Bool = false) {
         WriteLog.prune()
+        QuestionLog.prune()
         AnswerDrops.prune()
         if let directory = Self.configDirectory {
             // --reset-all starts a test run's configs empty too.

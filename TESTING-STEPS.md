@@ -1530,6 +1530,16 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 
 ## Clipboard and Q&A
 
+### T258. The question log counts how each questions copy is answered
+
+Since 0.170.7. Run `/debug`. The log is `~/Library/Application Support/Space Command/questions.jsonl`; open it in a text editor, or `tail -f` it.
+
+1. Have a Claude Code session ask you numbered questions, so a ␣⌘ Questions copy reaches the Clipboard tab. The log gains an `arrived` line with the copy's id, how many questions, the session's folder and its name. No question's text is in it.
+2. Answer one and press Copy Answers: a `copy-answers` line with the same id, `answered` 1.
+3. Have it ask again, answer, and press Send to Session: a `send-to-session` line. Type a prompt to that session: a `taken` line follows within a few seconds.
+4. Have it ask a third time and don't answer: only the `arrived` line is there.
+5. Copy plain text with no questions: no line.
+
 ### T219. An open image's tile fits the image
 
 Since 0.161.2. Any folders. Take three screenshots: a wide strip of the menu bar (⌘⇧4 across the screen, a few rows tall), an ordinary window, and a tall narrow one (a sidebar).
@@ -1877,6 +1887,16 @@ Since 0.71.0. Uses `~/projects/test/clipboard/links.txt`.
 7. Copy a paragraph with a link in it, open the row, and click the link: it should open, not switch to the original.
 
 ## Integrations
+
+### T257. The plugin logs every check, empty ones too
+
+Since plugin 0.3.1, installed from this repo's marketplace (the zip on the site is still 0.3.0). The log is `~/Library/Application Support/Space Command/hooks.jsonl`.
+
+1. Start a new Claude Code session in a project with no recent edits from the panel: the log gains a `writes` line and an `answers` line, both `"hook": "SessionStart"`, `"source": "startup"`, `"printed": false`, with the session's id and the project's git folder.
+2. Type a prompt: an `answers` line with `"hook": "UserPromptSubmit"`.
+3. Tick a task in that project from the panel, then `/clear`: the `writes` line has `"source": "clear"`, `"printed": true` and `"count": 1`, and the session is told about the edit.
+4. Run `sc writes` in Terminal from that project: a line with `"hook": null`.
+5. Start a session in your home folder: its lines say `"skipped": "home"`.
 
 ### T239. Integrations show a dot and a word
 

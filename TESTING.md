@@ -165,6 +165,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [x] T201. Save to Post into a page bundle
 - [x] T200. Screenshots and images get tiles
 - [ ] T189. Links underline on hover in an opened copy
+- [ ] T258. The question log counts how each questions copy is answered
 - [ ] T187. Send answers to a session
 - [ ] T176. A hard-wrapped intro above copied questions reads as one line
 - [ ] T171. An open copy's buttons are easy to hit; a near miss leaves it open
@@ -195,6 +196,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [x] T190. Install the Claude Code plugin from its zip
 - [x] T239. Integrations show a dot and a word #p0
 - [ ] T175. Claude sessions see your edits from the panel
+- [ ] T257. The plugin logs every check, empty ones too
 - [ ] T21. Opening in Obsidian without the plugin
 - [ ] T15. The Obsidian links
 

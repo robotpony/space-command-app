@@ -535,6 +535,9 @@ final class ClipboardController {
         // The same text copied again moves to the top, into the scope it's copied in now.
         entries.removeAll { $0.original == entry.original }
         entries.insert(entry, at: 0)
+        if let questions = entry.questions {
+            QuestionLog.arrived(entry.id, questions: questions, filedFolder: entry.project.map(library.folder(of:)), home: Self.home)
+        }
         trim()
     }
 
@@ -951,6 +954,7 @@ final class ClipboardController {
         if let project = entry.project { pasteboard.setString(library.folder(of: project), forType: Self.scopeType) }
         ownChange = pasteboard.changeCount
         lastChange = ownChange ?? lastChange
+        QuestionLog.answered(entry.id, by: .copyAnswers, questions: questions, answers: entry.answers)
         answersCopied = entry.id
         Task {
             try? await Task.sleep(for: .seconds(1.2))
@@ -992,6 +996,9 @@ final class ClipboardController {
             return
         }
         sentAnswers[entry.id] = (drop.answers, file, true)
+        if let questions = entry.questions {
+            QuestionLog.answered(entry.id, by: .sendToSession, questions: questions, answers: entry.answers)
+        }
         Task { [weak self] in
             // Until the hook takes it, or it's replaced.
             while AnswerDrops.isWaiting(file) {
@@ -999,6 +1006,7 @@ final class ClipboardController {
             }
             guard let self, sentAnswers[entry.id]?.file == file else { return }
             sentAnswers[entry.id]?.waiting = false
+            QuestionLog.taken(entry.id)
         }
     }
 
