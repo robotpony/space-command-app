@@ -248,24 +248,37 @@ Ticking a task never makes it vanish from under your pointer:
 
 **Squash Done**, on a section's or group's right-click menu, or the ⋮, clears finished tasks from the list when you're ready. On Today, the ⋮'s **Squash in Today** clears old clipboard copies too (see [Finished tasks](tasks.md#finished-tasks)). Your files aren't changed.
 
-## Snooze, without dates
+## Snooze
 
-`#snooze` sets an item aside without a date to come back to. It leaves every list, and <kbd>⌘F</kbd> search still finds it, dimmed, so it's there when you go looking. `#future` and `#snoozed` read the same.
+Snoozing sets an item aside until a day, or until you want it back. It leaves every list, and <kbd>⌘F</kbd> search still finds it, dimmed, so it's there when you go looking.
 
-![A search for "starter" on Tasks. Among the matches, "Photograph a starter at every stage" is dimmed, with its #snooze tag.](shot:snooze-search "Search still finds a snoozed item, dimmed.")
+A snooze is a tag at the end of the line:
+
+- `#snooze/2026-12-20` snoozes until the start of that day. That morning the item is back in its lists, with nothing written: the date stays in the line as a record, even once the task is ticked. A date that has passed shows as a plain grey tag.
+- `#snooze` on its own snoozes until you take it off. `#future` and `#snoozed` read the same.
 
 To snooze an item:
 
 1. Click it.
-2. Click **Snooze**, or press <kbd>S</kbd>.
+2. Press <kbd>S</kbd> to snooze it for the usual length, tomorrow unless you've changed it. Or click **Snooze** and pick how long:
 
-To bring it back:
+| Choice | Snoozes until |
+| --- | --- |
+| **Tomorrow** | Tomorrow morning |
+| **In a Week** | The same day next week |
+| **In a Month** | The same day next month |
+| **Pick a Date…** | A day you pick on a calendar, from tomorrow on |
+| **No Date** | You unsnooze it, written as a bare `#snooze` |
 
-1. Press <kbd>⌘F</kbd>, and search for it.
-2. Click it.
-3. Click **Unsnooze**, or press <kbd>S</kbd>.
+Each choice shows the day it wakes, such as "Tue, Dec 8", and the foot of the menu says what <kbd>S</kbd> writes. The right-click menu's **Snooze** has the same choices. **Settings › Tasks › Snooze › Snooze for** sets what <kbd>S</kbd> does: **1 Day** (the default), **2 Days**, **1 Week**, **1 Month**, or **No Date**. With **2 Days** set, the menu adds **In 2 Days**.
 
-Unsnooze takes `#snooze` off the line, or `#snoozed` or `#future`. A task focused by its heading snoozes the same way, on its own line, and the heading's next task takes the focus (see [Tasks](tasks.md)). An item snoozed by its `###` heading offers neither: take `#snooze` off the heading to bring back everything under it.
+![A search for "starter" on Tasks. Among the matches, "Photograph a starter at every stage" is dimmed, with its #snooze tag and a pressed moon button at its right.](shot:snooze-search "Search still finds a snoozed item, dimmed, with its moon button.")
+
+A snoozed row carries a pressed moon button, the Snoozed icon. To bring the item back, press the moon. It lifts and fades, the snooze tag comes off the line, and the row leaves. <kbd>⌘Z</kbd> snoozes it again, and on the Snoozed list an "Unsnoozed" line at the top offers **Undo** until your next change. Clicking the item and pressing <kbd>S</kbd>, or clicking **Unsnooze**, does the same. To find a snoozed item, search for it with <kbd>⌘F</kbd>, or open **Snoozed** on the filter bar (see [The Snoozed list](tasks.md#the-snoozed-list)).
+
+Unsnooze takes the snooze tag off the line, whichever form it has. A snooze whose date has passed is already over, so its tag stays as the record and Unsnooze says "It isn't snoozed." A task focused by its heading snoozes the same way, on its own line, and the heading's next task takes the focus (see [Tasks](tasks.md)). An item snoozed by its `###` heading shows no moon and offers no Unsnooze: take `#snooze` off the heading to bring back everything under it.
+
+On the morning a dated snooze ends, the item heads Today › **New**, under **Unsnoozed today** (see [Today's filter bar](tasks.md#todays-filter-bar)).
 
 ## Quiet
 

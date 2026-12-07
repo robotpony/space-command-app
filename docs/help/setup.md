@@ -421,6 +421,7 @@ Each row shows a dot and a word: **On**, **Update available**, or **Not installe
 | Setting | Does |
 | --- | --- |
 | **Today › Squash done tasks** | Sets how long finished tasks stay in the list: **After 5 minutes** (the default), **After 15 minutes**, or **The next day**. Search still finds them (see [Finished tasks](tasks.md#finished-tasks)) |
+| **Snooze › Snooze for** | Sets how long <kbd>S</kbd> snoozes a task: **1 Day** (the default), **2 Days**, **1 Week**, **1 Month**, or **No Date**. It comes back that morning, and the Snooze menu still offers every length (see [Snooze](focus.md#snooze)) |
 | **New tasks › Add new tasks to** | Names the file new tasks go to, in each project's top folder (`TODO.md`, by default). You're asked before one is made |
 | **Well-known files** | Turns each well-known task file on or off: `PLAN.md`, `BUGS.md`, `TODO.md`, `IDEAS.md`, and `TESTING.md`, each with the other names it goes by. All on, by default; one that's off reads as a plain note |
 | **Your formats** | A folder's own task formats, kept in its `.spacecommand.toml` and tried before the well-known files. With several folders, pick the folder beside the heading. **+** adds one: the files it takes, how they're read, and whether their items are tasks, ideas, principles, or bugs |
