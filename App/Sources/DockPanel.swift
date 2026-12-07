@@ -915,6 +915,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             if let file = ShowFile(rawValue: name) { state.show(file) }
             else if let kind = PanelState.Filter(rawValue: name) { state.show([kind]) }
             else if name == "all" { state.show(Set(PanelState.Filter.allCases)) }
+            else if name == "snoozed" { state.showSnoozed() }
         case .posts:
             state.show(name == "all" ? .both : PanelState.PostsShow(rawValue: name) ?? .both)
         case .clipboard:

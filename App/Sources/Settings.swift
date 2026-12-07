@@ -784,6 +784,7 @@ private struct TasksSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Squash done tasks", group: "Today", also: "items clear finished done ticked tasks roll off rolled off automatic auto delay clean up"),
+        SettingsEntry("Snooze for", group: "Snooze", also: "snooze snoozed later date default length tomorrow week month s key"),
         SettingsEntry("Add new tasks to", group: "New tasks", also: "todo file plus"),
         SettingsEntry("Well-known files", group: "Task files", also: "plan bugs todo testing"),
         SettingsEntry("Your formats", group: "Task files", also: "custom glob pattern format"),
@@ -804,6 +805,14 @@ private struct TasksSettings: View {
                 } label: {
                     Text("Squash done tasks")
                     Text("Search still finds them.").font(SettingsType.note).foregroundStyle(.secondary)
+                }
+            }
+            Section(settings: "Snooze", explain: "How long S puts a task off.") {
+                Picker(selection: $prefs.snoozeFor) {
+                    ForEach(SnoozeLength.allCases, id: \.self) { Text($0.title) }
+                } label: {
+                    Text("Snooze for")
+                    Text("It comes back that morning. The Snooze menu offers every length.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
             Section(settings: "New tasks", explain: "Where a task you add from the panel is written.") {

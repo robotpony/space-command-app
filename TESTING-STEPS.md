@@ -502,6 +502,47 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T262. Unsnoozed today leads New
+
+Since 0.171.0. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Today › New. At the top, a Sage "Unsnoozed today" head with a sunrise, then "Price the starter kits" in a faint Sage wash, with a sunrise and "Unsnoozed" where the time would be.
+2. Its `#snooze/<today>` chip is drawn solid and Faint, not dashed. So is "Order flour"'s, three days back, but "Order flour" isn't in New: its day wasn't today.
+3. On Tasks with `snooze-dates` picked, both are open rows, and the progress line counts them.
+4. Edit any other line in `TODO.md` and save: a "Changed today" head now sits under Unsnoozed today, over that line.
+5. Tick "Price the starter kits": the line reads `- [x] Price the starter kits #todone #snooze/<today>`, the date kept. ⌘Z.
+
+### T261. Today › Snoozed samples the week, and Stale no longer lists snoozes
+
+Since 0.171.0. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Today. The bar ends with Stale, then the moon (Snoozed).
+2. Pick Snoozed: "Waking this week ›" lists "Send the beta…" (tomorrow's weekday) and "Write the press note" (its weekday), not the winter rye, three weeks out, nor Packaging's "Order the boxes", a week out. "Snoozed long ›" reads "no date, over 30 days" and lists "Index the glossary", not the idea.
+3. Click "Waking this week ›": Tasks opens on Snoozed, with `snooze-dates` still picked. Back on Today, click "Snoozed long ›": the same.
+4. Back on Today › Snoozed, click Squash Stale: "Index the glossary" leaves. ⌘Z brings it back.
+5. Pick Stale: no Snoozed long block, and Stale's count on the bar doesn't count the snoozes. Its Stale block's Snooze All opens the Snooze menu; press Esc.
+
+### T260. Tasks › Snoozed lists Waking and No date, and its moon unsnoozes
+
+Since 0.171.0. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Tasks. The bar reads All, Tasks, Ideas, the moon, a rule, then Plan, Tests, Bugs. Pick the moon: the title reads "snooze-dates · Snoozed".
+2. "Waking · soonest first" lists the beta (tomorrow's weekday), the press note (its weekday), "Order the boxes" (a week out, its date) and the winter rye (its date), each with a pressed moon after its day. "No date · oldest first" lists "Index the glossary" and the idea, each with its age in Amber.
+3. Arrow down from the first row: the selection goes through every Waking row and on into No date.
+4. Click the beta's moon: it lifts and fades, the row leaves, and "Unsnoozed Send the beta…" shows at the top with Undo. The line in `TODO.md` has no snooze tag at all. Click Undo: it's back, with its date.
+5. Select the winter rye and press S: unsnoozed the same way. ⌘Z.
+6. Pick All: none of these rows show, but "Order flour" (spent) and "Price the starter kits" (woken) do. Search for `glossary`: it shows, dimmed, with its moon.
+
+### T259. A dated snooze, and S for a default length
+
+Since 0.171.0. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Tasks › All. Select "Fix the oven timer" and press S: it leaves, and its line ends `#snooze/<tomorrow>`.
+2. Click "Label the jars", then Snooze ▾: Tomorrow, In a Week and In a Month, each with its day, Tomorrow marked S, then Pick a Date…, No Date, and "S writes `#snooze/<tomorrow>`" at the foot. Pick In a Week: the line ends `#snooze/<a week out>`.
+3. Right-click "Index the glossary" in Snoozed: Unsnooze. In All, right-click a row › Snooze ▸: the same lengths, S on Tomorrow. Pick a Date…: a calendar opens on the row from tomorrow on; pick a day and Snooze: the date is written. Snoozing a line that already has `#snooze` or `#future` replaces that tag, written `#snooze/…`.
+4. In Settings › Tasks › Snooze, set Snooze for to 1 Week. Press S on a row: it writes a week out, and the menu now marks In a Week with S. Set No Date: S writes a bare `#snooze`. Set it back to 1 Day.
+5. Leave the panel open past midnight (or set the Mac's clock a day ahead): the beta shows again, in Unsnoozed today, with nothing written.
+
 ### T255. A testing guide has no tests
 
 Since 0.170.4. Run `/reset-tests`, then `/debug`.

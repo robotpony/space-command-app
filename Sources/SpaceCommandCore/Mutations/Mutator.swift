@@ -68,7 +68,7 @@ public enum Mutator {
         case .complete, .completeInPost: edited = complete(item, line)
         case .reopen: edited = reopen(item, line)
         case .setPriority(let priority): edited = setPriority(priority, item, line)
-        case .snooze: edited = snooze(item, line)
+        case .snooze(let day): edited = snooze(item, line, until: day)
         case .unsnooze: edited = unsnooze(item, line)
         case .focus: edited = focus(item, line)
         case .unfocus: edited = unfocus(item, line)
@@ -216,9 +216,26 @@ public enum Mutator {
         return .success(LineEdit.renaming(others, tag: first, to: priority.tag))
     }
 
-    static func snooze(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
-        guard !item.isSnoozed else { return .failure(.notApplicable("Already snoozed.")) }
-        return .success(LineEdit.appending(line.text, tag: "snooze"))
+    static func snooze(_ item: Item, _ line: MarkdownLine, until day: SnoozeDay?) -> Result<String, Refusal> {
+        let name = day?.tag ?? "snooze"
+        let existing = line.tags.filter { $0.role == .snooze }
+        guard let first = existing.first else {
+            // Under a heading or file that's snoozed now, the line has
+            // nothing of its own to change.
+            guard !item.isSnoozed else { return .failure(.notApplicable("Its heading is snoozed.")) }
+            return .success(LineEdit.appending(line.text, tag: name))
+        }
+        // Bare for bare, any alias, or the same day already written so.
+        if day == nil, existing.allSatisfy({ !$0.raw.contains("/") }) {
+            return .failure(.notApplicable("Already snoozed."))
+        }
+        if let day, existing.count == 1, first.name == name {
+            return .failure(.notApplicable("Already snoozed until \(day)."))
+        }
+        // Replace the first in place, drop any others; always written as
+        // `#snooze`, whatever alias was there.
+        let others = LineEdit.removing(line.text, tags: Array(existing.dropFirst()))
+        return .success(LineEdit.replacing(others, utf16: first.range, with: "#" + name))
     }
 
     static func unsnooze(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
@@ -226,6 +243,8 @@ public enum Mutator {
         guard !snoozes.isEmpty else {
             return .failure(.notApplicable(item.isSnoozed ? "Its heading is snoozed." : "It isn't snoozed."))
         }
+        // A spent date is the record that it was snoozed: it stays.
+        guard item.isSnoozed else { return .failure(.notApplicable("It isn't snoozed.")) }
         return .success(LineEdit.removing(line.text, tags: snoozes))
     }
 

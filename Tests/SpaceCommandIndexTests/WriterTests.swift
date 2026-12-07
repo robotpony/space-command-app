@@ -454,7 +454,7 @@ import SpaceCommandCore
     @Test func undoGoesBackOneChangeAtATime() async throws {
         let fixture = try await Fixture(["todo.md": "- One #todo\n- Two #todo\n"])
         try await fixture.perform("Complete", .item(try await fixture.item("One"), in: fixture.root, .complete))
-        try await fixture.perform("Snooze", .item(try await fixture.item("Two"), in: fixture.root, .snooze))
+        try await fixture.perform("Snooze", .item(try await fixture.item("Two"), in: fixture.root, .snooze(until: nil)))
 
         #expect(try await fixture.index.undoLast().label == "Undo Snooze")
         #expect(try await fixture.index.undoLast().label == "Undo Complete")

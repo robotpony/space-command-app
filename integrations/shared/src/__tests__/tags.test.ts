@@ -263,6 +263,9 @@ describe("tagRole", () => {
   it("knows the vocabulary and its read aliases", () => {
     expect(["#todos", "#TODONES", "#ideation", "#principles", "#focus", "#p3", "#future", "#snoozed"].map(tagRole))
       .toEqual(["todo", "todone", "idea", "principle", "focus", "priority", "snooze", "snooze"]);
+    // A dated snooze is a snooze, whatever its date reads as; a nested tag of another name isn't.
+    expect(["#snooze/2026-12-20", "#future/2027-01-07", "#snoozed/someday", "#snoozers/2026-12-20"].map(tagRole))
+      .toEqual(["snooze", "snooze", "snooze", "category"]);
   });
 
   it("treats everything else as a project/category tag", () => {

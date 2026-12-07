@@ -119,14 +119,14 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
     }
 
     @Test func snoozeAndUnsnooze() throws {
-        #expect(try mutated(.snooze, "Desk", in: "Desk #idea #p1\n") == "Desk #idea #p1 #snooze\n")
+        #expect(try mutated(.snooze(until: nil), "Desk", in: "Desk #idea #p1\n") == "Desk #idea #p1 #snooze\n")
         #expect(try mutated(.unsnooze, "Desk", in: "Desk #future #idea #snoozed\n") == "Desk #idea\n")
-        #expect(try refusal(.snooze, "Desk", in: "Desk #idea #future\n") == .notApplicable("Already snoozed."))
+        #expect(try refusal(.snooze(until: nil), "Desk", in: "Desk #idea #future\n") == .notApplicable("Already snoozed."))
     }
 
     @Test func snoozeKeepsPriority() throws {
         // Unlike warped-command, snooze is independent of priority.
-        #expect(try mutated(.snooze, "Fix", in: "Fix #todo #p1\n") == "Fix #todo #p1 #snooze\n")
+        #expect(try mutated(.snooze(until: nil), "Fix", in: "Fix #todo #p1\n") == "Fix #todo #p1 #snooze\n")
     }
 
     @Test func focusAndUnfocus() throws {

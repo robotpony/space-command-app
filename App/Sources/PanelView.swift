@@ -129,7 +129,7 @@ final class PanelState {
     /// only with All picked, which the picker opens rather than the bar
     /// (docs/design/panel.md, All projects is a picker row).
     enum TodayShow: String, CaseIterable {
-        case all, top, drafts, new, stale, projects
+        case all, top, drafts, new, stale, snoozed, projects
 
         var title: String {
             switch self {
@@ -138,6 +138,7 @@ final class PanelState {
             case .drafts: "Drafts"
             case .new: "New"
             case .stale: "Stale"
+            case .snoozed: "Snoozed"
             case .projects: "Projects"
             }
         }
@@ -149,6 +150,7 @@ final class PanelState {
             case .drafts: "circle"
             case .new: "sparkle"
             case .stale: "hourglass"
+            case .snoozed: PanelState.snoozedSymbol
             case .projects: "folder"
             }
         }
@@ -203,6 +205,14 @@ final class PanelState {
     private(set) var fileChoice: ShowFile? {
         didSet { UserDefaults.app.set(fileChoice?.rawValue, forKey: Self.fileChoiceKey) }
     }
+    /// The Tasks tab's Snoozed choice, after Ideas: every snoozed item in
+    /// the scope, in place of the filters and the file choice
+    /// (docs/design/tasks.md, Snooze dates, round 2).
+    private(set) var snoozedChoice: Bool {
+        didSet { UserDefaults.app.set(snoozedChoice, forKey: Self.snoozedChoiceKey) }
+    }
+    /// The Snoozed choice's icon, which every snoozed row wears too.
+    nonisolated static let snoozedSymbol = "moon.zzz"
     /// Whether the Tasks scope in view has a file choice's files.
     @ObservationIgnored var hasFile: (ShowFile) -> Bool = { _ in true }
     /// The Posts tab's choice, kept with its scope.
@@ -411,13 +421,14 @@ final class PanelState {
     private static let filtersKey = "panel.filters"
     private static let postsShowKey = "panel.postsShow"
     private static let fileChoiceKey = "panel.fileChoice"
+    private static let snoozedChoiceKey = "panel.snoozedChoice"
     private static let clipShowKey = "panel.clipShow"
     /// Where the bar was last left: cleared by Reset.
     private static let barShownKey = "panel.barShown"
     private static let projectCardKey = "panel.projectCardOpen"
     private static let todayShowKey = "panel.todayShow"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [tabKey, scopesKey, pickKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey,
+    static let keys = [tabKey, scopesKey, pickKey, filtersKey, postsShowKey, fileChoiceKey, snoozedChoiceKey, clipShowKey, barShownKey,
                        projectCardKey, todayShowKey]
 
     init() {
@@ -441,7 +452,9 @@ final class PanelState {
         defaults.removeObject(forKey: Self.oldRecentKey)
         let kept = Set((defaults.stringArray(forKey: Self.filtersKey) ?? []).compactMap(Filter.init(rawValue:)))
         filters = kept.isEmpty ? Set(Filter.allCases) : kept
-        fileChoice = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
+        let file = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
+        fileChoice = file
+        snoozedChoice = file == nil && defaults.bool(forKey: Self.snoozedChoiceKey)
         postsShow = defaults.string(forKey: Self.postsShowKey).flatMap(PostsShow.init(rawValue:)) ?? .both
         clipShow = defaults.string(forKey: Self.clipShowKey).flatMap(ClipShow.init(rawValue:)) ?? .all
         projectCardOpen = defaults.bool(forKey: Self.projectCardKey)
@@ -464,6 +477,7 @@ final class PanelState {
         serverReturn = nil
         filters = Set(Filter.allCases)
         fileChoice = nil
+        snoozedChoice = false
         postsShow = .both
         clipShow = .all
         projectCardOpen = false
@@ -476,16 +490,19 @@ final class PanelState {
     /// tasks and ideas alike, so a choice on Tasks never changes Today
     /// (docs/design/panel.md, Filters belong to their tab). A file choice
     /// shows tasks and ideas alike.
-    var showsTasks: Bool { tab != .tasks || fileChoice != nil || filters.contains(.tasks) }
-    var showsIdeas: Bool { tab != .tasks || fileChoice != nil || filters.contains(.ideas) }
+    var showsTasks: Bool { tab != .tasks || fileChoice != nil || snoozedChoice || filters.contains(.tasks) }
+    var showsIdeas: Bool { tab != .tasks || fileChoice != nil || snoozedChoice || filters.contains(.ideas) }
+    /// The Snoozed list is in view: Tasks' choice, or Today's.
+    var showsSnoozed: Bool { tab == .tasks ? snoozedChoice : tab == .today && todayShow == .snoozed }
     /// The file choice narrowing the list in view: Tasks' own, nil elsewhere.
     var listFile: ShowFile? { tab == .tasks ? fileChoice : nil }
 
     /// The filter bar's choice: both kinds, or one.
     func show(_ kinds: Set<Filter>) {
-        guard !kinds.isEmpty, kinds != filters || fileChoice != nil else { return }
+        guard !kinds.isEmpty, kinds != filters || fileChoice != nil || snoozedChoice else { return }
         filters = kinds
         fileChoice = nil
+        snoozedChoice = false
         leaveView()
     }
 
@@ -493,7 +510,23 @@ final class PanelState {
     func show(_ file: ShowFile) {
         guard file != fileChoice else { return }
         fileChoice = file
+        snoozedChoice = false
         leaveView()
+    }
+
+    /// The Tasks bar's Snoozed choice.
+    func showSnoozed() {
+        guard !snoozedChoice else { return }
+        snoozedChoice = true
+        fileChoice = nil
+        leaveView()
+    }
+
+    /// A Today › Snoozed block's title: the full list, Tasks › Snoozed,
+    /// for the same project.
+    func openSnoozedTasks() {
+        showSnoozed()
+        tab = .tasks
     }
 
     func show(_ posts: PostsShow) {
@@ -596,6 +629,7 @@ final class PanelState {
         case .today where todayShow != .all: return (name, todayShow.title)
         case .tasks:
             if let fileChoice { return (name, fileChoice.title) }
+            if snoozedChoice { return (name, "Snoozed") }
             guard filters.count == 1, let only = filters.first else { return (name, nil) }
             return (name, only.title)
         default: return (name, nil)
@@ -1520,11 +1554,14 @@ private struct FilterBar: View {
                 ("Tasks", "checkmark.square", [.tasks]),
                 ("Ideas", "lightbulb", [.ideas]),
             ]
+            let snoozed = FilterChoice(title: "Snoozed", symbol: PanelState.snoozedSymbol, on: state.snoozedChoice) {
+                state.showSnoozed()
+            }
             let files: [(ShowFile, String)] = [(.plan, "list.bullet"), (.tests, "flask"), (.bugs, "ladybug")]
             return [
                 kinds.map { title, symbol, set in
-                    FilterChoice(title: title, symbol: symbol, on: state.fileChoice == nil && state.filters == set) { state.show(set) }
-                },
+                    FilterChoice(title: title, symbol: symbol, on: state.fileChoice == nil && !state.snoozedChoice && state.filters == set) { state.show(set) }
+                } + [snoozed],
                 files.map { file, symbol in
                     FilterChoice(title: file.title, symbol: symbol, on: state.fileChoice == file,
                                  enabled: state.hasFile(file)) { state.show(file) }

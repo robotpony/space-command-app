@@ -2,6 +2,24 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.171.0 — 2026-12-07
+
+### Added
+
+- Snooze until a day. S now snoozes until tomorrow, written as `#snooze/2026-12-08` at the end of the line, and the task comes back that morning with the date left in place. A bare `#snooze` still snoozes until you take it off.
+- The row's Snooze and the right-click Snooze menu offer Tomorrow, In a Week, In a Month, Pick a Date… and No Date, each with its day. Stale's Snooze All offers the same.
+- Settings › Tasks › Snooze › Snooze for sets what S writes: 1 Day, 2 Days, 1 Week, 1 Month or No Date. It starts at 1 Day.
+- A Snoozed choice on the Tasks and Today filter bars:
+  - **Tasks**: every snoozed task and idea, Waking (soonest first, with its day) then No date (oldest first, with its age).
+  - **Today**: what wakes this week, and snoozes with no date that have sat past Stale after. Each block's title opens Tasks › Snoozed.
+  - **Unsnoozing**: a snoozed row's moon button unsnoozes it, as S does, with Undo.
+- Today › New starts with Unsnoozed today: what came back from a snooze this morning.
+
+### Changed
+
+- Stale no longer lists Snoozed long, and its count leaves those tasks out. They're on Today › Snoozed, Squash Stale and all.
+- A snooze date that has passed shows as a plain grey tag rather than a dashed one.
+
 ## 0.170.5 — 2026-11-25
 
 ### Changed

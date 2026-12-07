@@ -46,7 +46,29 @@ struct Choice: Identifiable {
     var enabled = true
     /// Its tooltip, as for a key that does the same.
     var help: String?
+    /// A menu it opens in place of its action, "Snooze ▾" (its items).
+    var menu: AnyView? = nil
     var id: String { title }
+}
+
+/// A choice's words as a button, or with a menu, as a pop-up menu in the
+/// same look, a ▾ after the words.
+struct ChoiceButton<Label: View>: View {
+    let choice: Choice
+    @ViewBuilder var label: (String) -> Label
+
+    var body: some View {
+        if let menu = choice.menu {
+            Menu { menu } label: { label(choice.title + " ▾") }
+                .menuStyle(.button)
+                .menuIndicator(.hidden)
+                .buttonStyle(.plain)
+                .fixedSize()
+        } else {
+            Button(action: choice.action) { label(choice.title) }
+                .buttonStyle(.plain)
+        }
+    }
 }
 
 /// Choices in HIG order: alternatives, then the dismiss choice, then the
@@ -80,15 +102,12 @@ struct ChoiceRow: View {
 
     @ViewBuilder private var buttons: some View {
         ForEach(choices) { choice in
-            Button {
-                choice.action()
-            } label: {
-                Text(choice.title)
+            ChoiceButton(choice: choice) { title in
+                Text(title)
                     .padding(.horizontal, Self.reach.sides)
                     .frame(minHeight: Self.reach.height)
                     .contentShape(.rect)
             }
-                .buttonStyle(.plain)
                 .font(Typeface.control())
                 .foregroundStyle(!choice.enabled ? Palette.faint
                                  : hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)

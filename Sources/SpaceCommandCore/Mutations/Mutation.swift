@@ -16,9 +16,14 @@ public enum Mutation: Equatable, Sendable {
     /// Sets the priority tag, or clears it with `nil`. An existing tag is
     /// replaced where it stands; a new one goes at the end of the line.
     case setPriority(Priority?)
-    /// Adds `#snooze`.
-    case snooze
-    /// Removes `#snooze` and its read-alikes (`#snoozed`, `#future`).
+    /// Snoozes until the start of a day, `#snooze/2026-12-20`, or with nil
+    /// until it's taken off, a bare `#snooze`. A snooze tag already on the
+    /// line, dated or not, an alias included, is replaced where it stands;
+    /// otherwise the tag goes at the end of the line.
+    case snooze(until: SnoozeDay?)
+    /// Removes the line's snooze, its date included, and its read-alikes
+    /// (`#snoozed`, `#future`): you changed your mind, so there's no snooze
+    /// to record.
     case unsnooze
     case focus
     case unfocus

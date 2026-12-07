@@ -45,6 +45,12 @@ final class Preferences {
         didSet { defaults.set(staleDays, forKey: Key.staleDays); indexSettingsChanged() }
     }
 
+    /// Settings › Tasks › Snooze for: what S writes, 1 Day (tomorrow's
+    /// date) unless changed (docs/design/tasks.md, Snooze dates, round 2).
+    var snoozeFor: SnoozeLength {
+        didSet { defaults.set(snoozeFor.rawValue, forKey: Key.snoozeFor) }
+    }
+
     var globalIgnores: [String] {
         didSet { defaults.set(globalIgnores, forKey: Key.globalIgnores); indexSettingsChanged() }
     }
@@ -463,6 +469,7 @@ final class Preferences {
         static let dateStyle = "dateStyle"
         static let relativeWithin = "relativeWithin"
         static let staleDays = "staleDays"
+        static let snoozeFor = "snoozeFor"
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
         static let wellKnownOff = "wellKnownOff"
@@ -528,6 +535,7 @@ final class Preferences {
         let within = defaults.object(forKey: Key.relativeWithin) as? Int ?? Self.relativeSpan
         relativeWithin = within > 0 ? Self.relativeSpan : nil
         staleDays = defaults.object(forKey: Key.staleDays) as? Int ?? Health.defaultStaleDays
+        snoozeFor = defaults.string(forKey: Key.snoozeFor).flatMap(SnoozeLength.init(rawValue:)) ?? .oneDay
         globalIgnores = defaults.stringArray(forKey: Key.globalIgnores) ?? IgnoreRules.defaultGlobal
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
         wellKnownOff = Set((defaults.stringArray(forKey: Key.wellKnownOff) ?? []).compactMap(WellKnownFile.init(rawValue:)))

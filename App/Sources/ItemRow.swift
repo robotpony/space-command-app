@@ -26,6 +26,11 @@ struct ItemRow<Detail: View>: View {
     /// Text in Dim: a row tracked in another project, read-only here, or a
     /// snoozed one search found.
     var dim = false
+    /// A snoozed row's `moon.zzz`, pressed: a click lifts it, it fades,
+    /// and this unsnoozes (docs/design/tasks.md, Snooze dates, round 2).
+    /// Nil shows no icon: a row that isn't snoozed, or one snoozed only by
+    /// its heading.
+    var onUnsnooze: (() -> Void)? = nil
     @ViewBuilder var detail: () -> Detail
 
     @State private var expanded = false
@@ -58,8 +63,14 @@ struct ItemRow<Detail: View>: View {
                 RowStamp(stamp: stamp)
                     .padding(.top, Typeface.scaled(2))
             }
+            if let onUnsnooze {
+                SnoozedMark(action: onUnsnooze)
+                    .padding(.top, Typeface.scaled(1))
+            }
         }
         .padding(.vertical, 5)
+        // A row that woke today, on New's Unsnoozed today, in a Sage wash.
+        .background(stamp == .unsnoozed ? Palette.sage.opacity(0.09) : .clear, in: .rect(cornerRadius: 7))
         .padding(.horizontal, 4)
         .background(hovering && onPick == nil ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
         .overlay {
@@ -91,11 +102,47 @@ struct ItemRow<Detail: View>: View {
 extension ItemRow where Detail == EmptyView {
     init(item: Item, context: String? = nil,
          onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil, onPick: (() -> Void)? = nil, selected: Bool = false,
-         onSelect: (() -> Void)? = nil, dim: Bool = false) {
+         onSelect: (() -> Void)? = nil, dim: Bool = false, onUnsnooze: (() -> Void)? = nil) {
         self.init(item: item, context: context, onToggle: onToggle, onOpen: onOpen, onPick: onPick,
-                  selected: selected, onSelect: onSelect, dim: dim) {
+                  selected: selected, onSelect: onSelect, dim: dim, onUnsnooze: onUnsnooze) {
             EmptyView()
         }
+    }
+}
+
+/// The Snoozed choice's `moon.zzz`, pressed, on a snoozed row after its day
+/// or age: a click lifts it, the snooze is off, and it fades before the
+/// row leaves (docs/design/mocks/snooze-dates.html).
+struct SnoozedMark: View {
+    let action: () -> Void
+    @State private var lifted = false
+    @State private var gone = false
+    @State private var hovering = false
+
+    var body: some View {
+        Button {
+            guard !lifted else { return }
+            withAnimation(.easeOut(duration: 0.25)) { lifted = true }
+            withAnimation(.easeOut(duration: 0.6).delay(0.2)) { gone = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { action() }
+        } label: {
+            Image(systemName: PanelState.snoozedSymbol)
+                .font(.system(size: Typeface.scaled(11), weight: .medium))
+                .foregroundStyle(lifted ? Palette.faint : hovering ? Palette.text : Palette.dim)
+                .frame(width: 22, height: Typeface.scaled(18))
+                .background(lifted ? .clear : Palette.overlay, in: .rect(cornerRadius: 6))
+                .overlay {
+                    if !lifted { RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.edge) }
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .opacity(gone ? 0 : 1)
+        .onHover { hovering = $0 }
+        .help("Snoozed. Click to unsnooze (S).")
+        .accessibilityLabel("Snoozed")
+        .accessibilityHint("Unsnoozes it")
+        .accessibilityAddTraits(lifted ? [] : .isSelected)
     }
 }
 
@@ -601,6 +648,8 @@ enum TagChip {
     struct Look: TextAttribute {
         var fill: Color
         var dashed = false
+        /// A solid outline in `fill`, nothing inside: a spent snooze.
+        var outlined = false
         /// Search found it: a Sage tint over the fill.
         var found = false
         /// What search matches it by, for `ChipRenderer` to decide as it draws.
@@ -609,6 +658,11 @@ enum TagChip {
 
     static func text(_ tag: Tag, done: Bool, found: Bool = false, match: String? = nil) -> Text {
         var (ink, look) = colours(tag.role, done: done)
+        // A dated snooze past its day is spent: solid Faint, not dashed.
+        if !done, let day = tag.snoozeDay, day.start() <= Date() {
+            ink = Palette.faint
+            look = Look(fill: Palette.faint.opacity(0.6), outlined: true)
+        }
         look.found = found
         look.match = match
         // Figure spaces pad its background without letting a line break
@@ -746,6 +800,8 @@ struct ChipRenderer: TextRenderer {
                     let shape = RoundedRectangle(cornerRadius: 5).path(in: bounds)
                     if look.dashed {
                         context.stroke(shape, with: .color(look.fill), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                    } else if look.outlined {
+                        context.stroke(shape, with: .color(look.fill), style: StrokeStyle(lineWidth: 1))
                     } else {
                         context.fill(shape, with: .color(look.fill))
                     }
@@ -831,12 +887,24 @@ struct RowStamp: View {
     let stamp: TaskList.Stamp
 
     var body: some View {
-        Text(Self.text(stamp))
-            .font(Typeface.meta())
-            .monospacedDigit()
-            .foregroundStyle(stamp.isStale ? Palette.amber : Palette.faint)
+        if stamp == .unsnoozed {
+            // In place of the time, on New's Unsnoozed today.
+            HStack(spacing: 3) {
+                Image(systemName: "sunrise")
+                Text("Unsnoozed")
+            }
+            .font(Typeface.meta(.semibold))
+            .foregroundStyle(Palette.sage)
             .lineLimit(1)
             .fixedSize()
+        } else {
+            Text(Self.text(stamp))
+                .font(Typeface.meta())
+                .monospacedDigit()
+                .foregroundStyle(stamp.isStale ? Palette.amber : Palette.faint)
+                .lineLimit(1)
+                .fixedSize()
+        }
     }
 
     static func text(_ stamp: TaskList.Stamp, now: Date = Date()) -> String {
@@ -847,7 +915,23 @@ struct RowStamp: View {
             return Calendar.current.isDate(date, inSameDayAs: now) ? time : date.formatted(.dateTime.month(.abbreviated).day())
         case .age(let date), .stale(let date):
             return age(since: date, now: now)
+        case .wakes(let day):
+            return wakes(day, now: now)
+        case .unsnoozed:
+            return "Unsnoozed"
         }
+    }
+
+    /// The day a snooze wakes: its weekday within the coming week ("Tue"),
+    /// else its date ("Dec 14", "Jan 7"), with the year once it's not this one.
+    static func wakes(_ day: SnoozeDay, now: Date = Date(), calendar: Calendar = .current) -> String {
+        let start = day.start(calendar)
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: start).day ?? 0
+        if (1...6).contains(days) { return start.formatted(.dateTime.weekday(.abbreviated)) }
+        if calendar.component(.year, from: start) != calendar.component(.year, from: now), days > 300 {
+            return start.formatted(.dateTime.month(.abbreviated).day().year())
+        }
+        return start.formatted(.dateTime.month(.abbreviated).day())
     }
 
     /// Days under two weeks, weeks under two months, then months.
