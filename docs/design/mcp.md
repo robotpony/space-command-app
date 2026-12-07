@@ -18,7 +18,7 @@ Space Command reaches Claude Code today through files and hooks: the copy-questi
 - **Answers arrive on the next prompt (the user, 2026-12-07, review question 4).** A session posts its questions and carries on; the answers reach it on its next prompt, as Send to Session's do now. No tool call holds the session waiting.
 - **A lasting log of completions (the user, 2026-12-07, review question 3).** The engine keeps a record of every item finished, with when and by whom (the panel, or which session), outside the disposable index and past the write log's week and any squash. Recap reads it, so "this month" works.
 - **Built on main, behind a switch (the user, 2026-12-07, review question 5).** The engine is first split out of the app into its own package target, running in-process, with nothing a user would notice; that lands on main in small commits. The separate engine process then goes on main behind a launch switch, with the app running the engine in-process by default until the process holds up. No long-lived branch: every session shares this checkout, and a branch would fall behind a codebase that changes daily. Build plan, below.
-- **Writing is a setting** in the MCP's config. Playtesting decides its default and details.
+- **Writing is a setting** in Settings › Integrations › Claude Code, kept by the engine, so every session follows one value (the user, 2026-12-07; it was to be in the MCP's own config, which would need a hand-edited Claude Code file and let two sessions disagree). Playtesting decides its default and details. Settings, below.
 - **Licence.** The same as the app: a demo sees its one project.
 - **Ships in the plugin.** Space Command for Claude Code bundles it, beside the hooks.
 - **Direct build only.** Sandbox compatibility is dropped (`docs/architecture.md` › Platform).
@@ -278,6 +278,42 @@ No slash command: the server's instructions explain the app, and the session ans
 4. Answers proposed for the open questions above, as numbered questions for the user, one question per number.
 
 Nothing is built until the user approves the tool set. The build goes to the coder (Space Command agent), and the engine split is architecture, recorded in `docs/architecture.md` by the commander.
+
+## Settings
+
+Decided 2026-12-07 (the user), unless marked proposed.
+
+| Setting | Where | Notes |
+|---|---|---|
+| Sessions may write | Settings › Integrations › Claude Code, kept by the engine | Default open, from playtesting. Proposed: with writes off, the write tools aren't registered (Open) |
+| Engine and sessions | Settings › Integrations › Claude Code, beside the plugin's status | Shows whether the engine is running, and which sessions are connected (the list Send to Agent offers). When the engine is off, it points to System Settings › Login Items, where its launch agent is switched |
+| Review file | A line per folder in `.spacecommand.toml`, `TODO.md` by default | No Settings UI until someone asks (Decided › Review requests: the written form) |
+| Licence | The app's | A demo sees its one project; not a setting |
+
+Left out on purpose: which folders sessions see (they see every granted folder, Decided), how long the completions log is kept (all of it; it's small), and per-session permissions. The launch switch (engine in the app or its own process) is a Debug flag, not a setting.
+
+## Documentation
+
+What the MCP needs written, and who writes it (proposed, 2026-12-07).
+
+**Help and site** (content session):
+
+1. The recipes page, sorted by outcome, with Try these first and the privacy statement (Decided › How we present it).
+2. A reference of the tools, the only place they're listed.
+3. Setup: the plugin zip's steps grow to cover the server, the Login Items approval and checking it's connected.
+4. Send to Agent and review requests, in the Tasks and Today help, since they're panel features.
+5. The `` `#review` `` tag in the tag help, and the review-file line for `.spacecommand.toml`.
+6. Troubleshooting: the engine isn't running, a write refused because its line changed, writes off.
+7. The privacy page names the engine process and the completions log, beside `hooks.jsonl` and `questions.jsonl`.
+
+**In the product** (drafted by the MCP session, built by the coder):
+
+8. The server's instructions: the formats, the Q&A rules and the conventions list (Conventions the instructions teach).
+9. Tool descriptions and prompts, kept in step with the recipes page as one list.
+
+**For developers** (coder): `integrations/claude-code/README.md` and its changelog, `CHANGELOG.md` entries, `CLAUDE.md`'s build notes for the launch switch and the relay's scripted test, and hand tests in `TESTING.md` for each phase.
+
+**The demo world gets seeded completions (the user, 2026-12-07).** The completions log starts empty, so `tools/demo-world.sh` seeds a few weeks of finished items, dated relative to the run, and "recap my week" works as a Try these first recipe on the demo world.
 
 ## Build plan (proposed, 2026-12-07)
 
