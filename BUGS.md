@@ -8,7 +8,9 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Clipboard copies don't squash soon enough: the list fills with copies nobody saved, which should clear out on their own** (0.170.8, the user, 2026-12-07, retesting; `docs/design/clipboard.md` › Copies squash sooner)
+- [ ] **Clipboard copies don't squash soon enough: the list fills with copies nobody saved, which should clear out on their own** (0.170.8, the user, 2026-12-07; still fails on 0.171.2 with the setting at After 5 minutes, while Squash Clipboard Copies works; T263; `docs/design/clipboard.md` › Copies squash sooner)
+- [ ] **A filter choice with nothing in it reads "Reading your folders…" and hides the focus card; it should say what's empty and keep the focus** (0.171.2, the user, 2026-12-07, Today › Snoozed)
+- [ ] **The filter bar's ⓧ doesn't clear a choice: it should go back to All** (0.171.2, the user, 2026-12-07)
 
 
 ## Fixed
