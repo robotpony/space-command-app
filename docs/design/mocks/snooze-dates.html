@@ -121,7 +121,7 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
     <h2>Waking</h2>
     <ul>
       <li>At the start of its day, a dated item counts as open again everywhere: Tasks, its project's page, the progress line, the <code>#p0</code> dot and the focus queue. Nothing is written.</li>
-      <li>For the rest of that day it shows in Today › New with a sunrise in place of the time. Two ways are drawn, A and B. The day after, it's an ordinary open item.</li>
+      <li>For the rest of that day it shows in Today › New with a sunrise and “Unsnoozed” in place of the time (the label for now, the user, 2026-12-07; other words to try later: Back, Up). “Woke” is out: it carries connotations we don't want. Two ways are drawn, A and B. The day after, it's an ordinary open item.</li>
       <li>Space Command for Obsidian and Space Command for VS Code read the date through the shared tag rules (<code>integrations/shared/</code>), so they hide and wake an item on the same day.</li>
     </ul>
 
@@ -129,7 +129,7 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
     <ol>
       <li>Should S open the snooze menu (one more key, but any snooze can get a date), or snooze with no date at once as it does now, leaving dates to the row's Snooze and the right-click menu? Recommended: S opens the menu with No Date highlighted, so S then Return does what S does today.</li>
       <li>Should Today › Snoozed show a sample (waking this week, plus undated snoozes past Stale after), or every snoozed item, as Tasks › Snoozed does? Recommended: the sample, as drawn.</li>
-      <li>Should a woken item in Today › New be marked with a sunrise beside it in its project card (A), or gathered in its own "Woke today" block at the top (B)? Recommended: A, since it keeps the cards whole and the sunrise is enough.</li>
+      <li>Should a woken item in Today › New be marked with a sunrise beside it in its project card (A), or gathered in its own "Unsnoozed today" block at the top (B)? Recommended: A, since it keeps the cards whole and the sunrise is enough.</li>
       <li>When the app first reads a line whose snooze date has already passed (written by hand, or while the app was closed for days), should it show in Today › New? Recommended: only if the date is today. An older date is simply awake, so a long absence doesn't fill New.</li>
       <li>Should the Snoozed choice sit after Ideas on Tasks' bar, as drawn, or at the end, after Bugs? Recommended: after Ideas, since it's a state of an item, not a file.</li>
     </ol>
@@ -273,13 +273,13 @@ const NEW_ROWS = (style) => [
 ];
 const wokeRow = (style) => row('Send the beta to the bakery group', {
   tags: ['snooze/2026-12-07!'], cls: style === 'A' ? 'woken' : '',
-  meta: style === 'A' ? `${ICON.sunrise}Woke` : `${ICON.sunrise}`, mcls: 'woke',
+  meta: style === 'A' ? `${ICON.sunrise}Unsnoozed` : `${ICON.sunrise}`, mcls: 'woke',
 });
 const newA = () => shell({ tab: 'today', title: 'All today', sub: 'New', on: 'New', bar: TODAY_BAR, body: `
   ${group('starter-timer', [sec('Release', [wokeRow('A'), ...NEW_ROWS()]), sec('Later', [row('Track more than one starter', { meta: '11:18 am' })])], { h: '--amber', sub: 'Release · 5 of 7' })}
   ${group('sourdough-book', [sec('Chapter 3 · Starters', [row('Retest the rye starter at a cooler 21°C', { tags: ['p1'], meta: '9:40 am' })])], { sub: 'Drafting · 6 of 9' })}` });
 const newB = () => shell({ tab: 'today', title: 'All today', sub: 'New', on: 'New', bar: TODAY_BAR, body: `
-  ${block('Woke today', '', group('starter-timer', [sec('Release', [wokeRow('B')])], { h: '--amber' }), { cls: 'wake', icon: ICON.sunrise })}
+  ${block('Unsnoozed today', '', group('starter-timer', [sec('Release', [wokeRow('B')])], { h: '--amber' }), { cls: 'wake', icon: ICON.sunrise })}
   ${block('Changed today', '', `
     ${group('starter-timer', [sec('Release', NEW_ROWS()), sec('Later', [row('Track more than one starter', { meta: '11:18 am' })])], { h: '--amber', sub: 'Release · 5 of 7' })}
     ${group('sourdough-book', [sec('Chapter 3 · Starters', [row('Retest the rye starter at a cooler 21°C', { tags: ['p1'], meta: '9:40 am' })])], { sub: 'Drafting · 6 of 9' })}`)}` });
@@ -289,8 +289,8 @@ const LAYOUTS = [
   { title: 'Snooze with a date', notes: ['The row’s Snooze opens the dates; the right-click menu’s Snooze ▸ has the same.', 'The foot shows what gets written. Hover the choices, then pick one.'], make: snoozePanel },
   { title: 'Tasks › Snoozed', notes: ['Every snoozed item in the scope: Waking (soonest first) and No date (oldest first).', 'Rows are real rows: click one for its actions, then Unsnooze.', 'The dashed outline on the bar marks the new choice in this mock only.'], make: tasksSnoozed },
   { title: 'Today › Snoozed', notes: ['A sample: what wakes this week, and Stale’s Snoozed long, moved here and now actionable.', 'The rest are one click away on Tasks.'], html: todaySnoozed },
-  { title: 'Today › New, woken: A', notes: ['The woken item sits in its card, in time order at the top, with a sunrise and “Woke” in Sage, and a Sage wash for the day.', 'Its spent chip is solid Faint, no longer dashed.'], html: newA },
-  { title: 'Today › New, woken: B', notes: ['Woken items gather in a “Woke today” block above the rest of New.', 'The rows carry only the sunrise.'], html: newB },
+  { title: 'Today › New, unsnoozed: A', notes: ['The woken item sits in its card, in time order at the top, with a sunrise and “Unsnoozed” in Sage, and a Sage wash for the day.', 'Its spent chip is solid Faint, no longer dashed.'], html: newA },
+  { title: 'Today › New, unsnoozed: B', notes: ['Woken items gather in an “Unsnoozed today” block above the rest of New.', 'The rows carry only the sunrise.'], html: newB },
 ];
 function renderAll() {
   const cols = document.getElementById('cols'); cols.innerHTML = '';
