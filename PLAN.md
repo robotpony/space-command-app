@@ -209,3 +209,4 @@ Features to consider for 2.0, not committed and not before 1.0 (the user, 2026-1
 - [ ] System Reminders as a special project, read in with completion only (`docs/design/tasks.md` › System Reminders)
 - [ ] The current focus in VS Code's status bar: the app writes the file since 0.152.2, the extension's side is unbuilt (moved from Phase 25, the user, 2026-11-05; `docs/design/claude.md` › The focus file)
 - [ ] Send to a running Claude Code session through a channel (moved from Phase 24, the user, 2026-11-07; `docs/design/claude.md` › Channels)
+- [ ] Sleeper agents: Send to Agent queues a task for a session that isn't running, delivered when it next starts (the user, 2026-12-07; `docs/design/mcp.md` › Decided › Send to agent)
