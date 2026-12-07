@@ -30,6 +30,7 @@ Space Command reaches Claude Code today through files and hooks: the copy-questi
 - **The tool set.** Few broad tools or many narrow ones. To be settled from use cases, not guessed. Every tool's schema costs context in every session.
 - **Which folders a session sees.** Only its own project, or everything the user granted. The server is local to one Mac and one user, so it likely sees what the user sees.
 - **Answer timing for questions.** Wait in the tool call (the session is blocked until the user answers) or deliver on the next prompt.
+- **Send to agent (use case 13).** Which sessions can be targets: the ones the plugin's hooks have seen (`hooks.jsonl` already has each session's id and folder, but not its name), live ones only, or any named session in the item's folder. How the task arrives: on the agent's next prompt, as Send to Session's answers do (an idle session won't see it until the user types there), or pushed through channels (a research preview needing a special launch, now a 2.0 candidate). Whether the item shows "with <agent>" in the panel, kept by the app and never written to the file. Whether a done report ticks the item straight away or asks the user to confirm first.
 - **Where a recap's finish times come from.** Completing writes no date stamp, so the index's record of when it saw a tick, the write log (a week) and git history are the sources. A squash takes finished items out of the files, so either the engine keeps finished items past a squash, or a recap reads git history for them.
 - **The engine process's shape.** How it starts and stays alive (a launch agent or started on demand), how the app and relays talk to it, and what happens when it's not running.
 
@@ -93,9 +94,12 @@ Ranked by how often each occurs, weighted by how many projects it spans.
 | 9 | Set priority or focus | 10 prompts, 2 projects; 7 priority edits | Focus, `#p0` items | Set priority, set focus |
 | 10 | Learn Space Command's formats and rules | Briefs to at least 2 other projects; subagent preambles | The rules, as instructions and prompts, not as a tool | None |
 | 11 | Snooze, posts, drafts, health | 3 snooze prompts; none for the rest | Decided reads, kept but last | Snooze; publish (later) |
+| 13 | Send a task to a named agent, and hear back | Added by the user (2026-12-07). 918 messages between sessions in 82 sessions across 10 projects, about 100 handing over work and about 420 reporting it done (rough patterns); the commanders do this by hand today. Use case 8's 10 prompts are its manual form | Sessions the user can send to, by name and folder; for the agent, the item it was sent, with its handle, file, section and spec pointer | Panel: send the item to the agent. Agent: tick it done (use case 4) or post questions on it (use case 1) |
 | 12 | Recap finished work over a period | Added by the user (2026-12-07); no prompts in the transcripts. Closest is carrying last month's open items into a new log (use case 5) | Items finished in the period, by project, with when; posts published; what's still open in the same phases | None |
 
 Use case 1 is the clipboard round trip the user called clumsy, and 10 is the teaching nothing does today: the two problems in Decided › Why. Use case 2 is what `sc writes` began to cover. Use case 3 is the read most of the others rest on: a session finds an item before it ticks, moves, prioritizes or hands it on, and today it does that with `grep` on the files, without Space Command's tag rules (code blocks, aliases, file and heading levels). Use case 12 sits outside the ranking, since the user added it without transcript evidence.
+
+Use case 13 may be the main one (the user, 2026-12-07). It closes a loop the others only cover in parts. The user right-clicks a task in the panel and sends it to a named agent. The agent gets the item with its handle and spec pointer (8), works it, and either tells Space Command it's done, which ticks it (4), or posts questions on it, which land in the panel to answer (1). Today the commander sessions run this loop by hand: a brief goes out, "built, ticked, pushed" comes back, and the user follows it in the chat. It's listed above 12 because the message counts back it.
 
 ### Gaps the transcripts can't answer
 
@@ -199,6 +203,16 @@ make the sync bug the focus, and drop the export task to #p3.
 ```
 
 `/space-command:focus`. Reads: your focus and `#p0` items. Changes: the focus (kept by Space Command, or written to a heading or line) and priority tags.
+
+### Send it to an agent
+
+Starts in the panel, not with a prompt: right-click a task, then Send to Agent, then pick the session by name. The agent needs no recipe. The server's instructions tell it to work the item, then report it done or post its questions.
+
+```
+anything sent to you from Space Command? work it, then tell Space Command when it's done.
+```
+
+The prompt above is for picking up a task that arrived while the session was idle, if delivery waits for the next prompt. Reads: the item sent, with its handle, file, section and spec pointer. Changes: ticks the item when done, or posts questions on it to answer in the panel.
 
 ### Recap your work
 
