@@ -13,7 +13,11 @@ Space Command reaches Claude Code today through files and hooks: the copy-questi
 - **Complete, not minimal.** Instructions, tool descriptions and prompts (slash commands) together. "Space Command" means commanding what you do and get done, which has several ways in.
 - **Reads first, writes soon after.** A connected app should be able to act. Reads cover focus and Today, a project's tasks, plan phases, tests and failed tests, bugs, posts and drafts, and project health. Clipboard history is never exposed.
 - **Questions move to the MCP.** A session posts its questions through the server. Whether it then waits for the answer or gets it on its next prompt is open.
-- **Item handles.** A compound key of path, line and a short hash of the line's text. A write against a changed line is refused, never guessed.
+- **Item handles.** A compound key of path, line and a short hash of the line's text. A write against a changed line is refused, never guessed. Refined (the user, 2026-12-07, review question 2): the hash is the item's identity and the line is a hint. If the line moved but its text matches exactly one line in the file, the write goes to that line; if it matches none or several, the write is refused. Every write returns the handles it changed, so a session never reads again just to learn where its own edit landed.
+- **Every granted folder, the session's own project first (the user, 2026-12-07, review question 1).** A session sees every folder the user granted, as the recipes assume ("every open `#p0`, in every project"). Its own project, the git folder it runs in, is the default for "here" and leads every answer, so a question is answered with that project's context first and the rest after.
+- **Answers arrive on the next prompt (the user, 2026-12-07, review question 4).** A session posts its questions and carries on; the answers reach it on its next prompt, as Send to Session's do now. No tool call holds the session waiting.
+- **A lasting log of completions (the user, 2026-12-07, review question 3).** The engine keeps a record of every item finished, with when and by whom (the panel, or which session), outside the disposable index and past the write log's week and any squash. Recap reads it, so "this month" works.
+- **Built on main, behind a switch (the user, 2026-12-07, review question 5).** The engine is first split out of the app into its own package target, running in-process, with nothing a user would notice; that lands on main in small commits. The separate engine process then goes on main behind a launch switch, with the app running the engine in-process by default until the process holds up. No long-lived branch: every session shares this checkout, and a branch would fall behind a codebase that changes daily. Build plan, below.
 - **Writing is a setting** in the MCP's config. Playtesting decides its default and details.
 - **Licence.** The same as the app: a demo sees its one project.
 - **Ships in the plugin.** Space Command for Claude Code bundles it, beside the hooks.
@@ -31,12 +35,20 @@ Space Command reaches Claude Code today through files and hooks: the copy-questi
 ## Open
 
 - **The tool set.** Few broad tools or many narrow ones. To be settled from use cases, not guessed. Every tool's schema costs context in every session.
-- **Which folders a session sees.** Only its own project, or everything the user granted. The server is local to one Mac and one user, so it likely sees what the user sees.
-- **Answer timing for questions.** Wait in the tool call (the session is blocked until the user answers) or deliver on the next prompt.
 - **Send to agent: reviewing agents' work.** Whether "completed by <agent>" is only a label, or a list to review, where the user accepts each one or reopens it.
 - **Send to agent: how the app knows running sessions.** `hooks.jsonl` has each session's id and folder but not its name, and nothing says when a session ends.
-- **Where a recap's finish times come from.** Completing writes no date stamp, so the index's record of when it saw a tick, the write log (a week) and git history are the sources. A squash takes finished items out of the files, so either the engine keeps finished items past a squash, or a recap reads git history for them.
-- **The engine process's shape.** How it starts and stays alive (a launch agent or started on demand), how the app and relays talk to it, and what happens when it's not running.
+- **Where a recap's finish times come from.** Settled for new work by Decided › A lasting log of completions. Open: whether a recap also reads git history for what was finished before the log began.
+- **The engine process's shape.** How it starts and stays alive (a launch agent or started on demand), how the app and relays talk to it, and what happens when it's not running. Proposed: a launch agent registered with `SMAppService`, reached over XPC.
+- **Where a session's questions show (review, 2026-12-07).** The Answer recipe puts them in the Clipboard tab; Decided › Review requests groups them under their project and at the top of Today. One place, or both.
+- **What "file writes" covers (review, 2026-12-07).** Posting questions writes nothing to a file, so it can come in the reads step. Send to agent and review requests write; they wait for the writes step.
+- **Send to agent: a task stuck "with <agent>" (review, 2026-12-07).** If the agent's session ends, or its tick is refused, the task needs a way back: a timeout, a Take Back action, or both.
+- **Review requests: the details (review, 2026-12-07).** Session names have spaces ("space-command commander"), so `@agent` needs another form, and its place in the tag rules. `` `#review` `` is a reserved tag, so it reaches `integrations/shared/` and the Obsidian and VS Code integrations too. What happens in a project with no `TODO.md`. How the agent gets the answers written under its request: reading the file again, or an answer drop.
+- **Today's hooks once the server is in (review, 2026-12-07).** A session that posts questions through the server would still have them copied by the Stop hook. What becomes of the copy-questions hook, `sc answers` and Send to Session.
+- **With writes off (review, 2026-12-07).** Proposed: the write tools aren't registered at all, which also saves their schema's context.
+- **Who may talk to the engine (review, 2026-12-07).** Its local connection refuses any caller it doesn't trust.
+- **How the relay ships (review, 2026-12-07).** Proposed: the relay binary lives in the app bundle and the plugin points at it, so the plugin zip carries no binary to sign and the relay always matches the engine's version.
+- **How it's tested (review, 2026-12-07).** Proposed: a scripted MCP run against the relay on the demo world, beside `swift test` on the engine.
+- **Posts, drafts and health in the first version (review, 2026-12-07).** Use case 11 has no evidence, and every tool's schema costs context in every session. Proposed: left out of the first tool set.
 
 ## Research first
 
@@ -266,6 +278,17 @@ No slash command: the server's instructions explain the app, and the session ans
 4. Answers proposed for the open questions above, as numbered questions for the user, one question per number.
 
 Nothing is built until the user approves the tool set. The build goes to the coder (Space Command agent), and the engine split is architecture, recorded in `docs/architecture.md` by the commander.
+
+## Build plan (proposed, 2026-12-07)
+
+From a review of this file (the user, 2026-12-07). Phases 2 and 3 land on main, the process behind a launch switch (Decided › Built on main).
+
+1. **Finish the spec** (MCP session, then the commander). The tool set, the items in Open that block a build, and the engine's shape.
+2. **Split out the engine** (coder, nothing a user would notice). A new `SpaceCommandEngine` package target, running in the app's process. Into it go what the engine needs that lives in the app today: writes, squash and the write log (`App/Sources/Library.swift`, `WriteLog.swift`), app-kept focus and prompts (`UserDefaults` in `Tasks.swift`), settings (`Preferences.swift`, and `UserDefaults` across the app), the question log, answer drops and focus file (`QuestionLog.swift`, `AnswerDrops.swift`, `FocusFileWriter.swift`), the licence check (`Licensing.swift`), and Posts' squashed drafts. Plus the read queries "what's next" and "find" need, and the completions log. One API that the app and the relay both call, tested with `swift test`, then a full hand-test pass.
+3. **The engine process, reads and questions.** The app becomes a client behind the switch. The relay serves the instructions, the prompts, the read tools and posting questions.
+4. **File writes.** Tick and reopen, add an item, squash and move, pass or fail a test, priority and focus. The writes setting, and each write logged with the session that made it.
+5. **The agent loop.** Send to agent, review requests and `` `#review` `` across Core and the shared integrations; the Stop hook and `sc answers` adapted or retired.
+6. **Recap and presentation.** Recap on the completions log, the help's recipes and the site page.
 
 ## Lane
 
