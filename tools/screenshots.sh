@@ -114,6 +114,12 @@ fi
 
 mkdir -p "$OUT"
 
+# Every shot draws licensed, with no Demo badge or demo card: the licence library's test key
+# pair (--test-keys) and its personal test key, from the vectors the signer shares.
+KEY=$(python3 -c 'import json,sys; print(next(c["input"] for c in json.load(open(sys.argv[1]))["cases"] if c["name"] == "personal"))' \
+  Tests/SpaceCommandLicenceTests/vectors.json)
+LICENCE_ARGS=(--test-keys --licence "$KEY")
+
 for shot in "${SHOTS[@]}"; do
   read -r name size launch <<<"$shot"
   if (( ${#ONLY[@]} )) && [[ " ${ONLY[*]} " != *" $name "* ]]; then continue; fi
@@ -129,7 +135,7 @@ for shot in "${SHOTS[@]}"; do
     # Run directly, never through open: a --snapshot run is never the
     # active app, so the shots never take focus (T144).
     "$APP" --store "$store/index.sqlite" --reset-all --grant "$WORLD" --panel-size "$size" \
-      ${HOME_ARGS[@]+"${HOME_ARGS[@]}"} "--$theme" "${launch[@]}" --snapshot "$png" 2>/dev/null
+      ${HOME_ARGS[@]+"${HOME_ARGS[@]}"} "${LICENCE_ARGS[@]}" "--$theme" "${launch[@]}" --snapshot "$png" 2>/dev/null
     rm -rf "$store"
     echo "Wrote $OUT/$name-$theme.png"
   done

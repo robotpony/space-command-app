@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build the demo world, the invented projects the teaser's screenshots show, into .build/demo-world/.
 # Templates live in marketing/demo-world/world/ as *.tmpl, so scanning this repo never reads them as tasks or projects.
-# Dates are relative to the run: @DAY-N@ in a template (or its name) becomes the day N days ago, and marketing/demo-world/manifest
+# Dates are relative to the run: @DAY-N@ in a template (or its name) becomes the day N days ago, @DAY+N@ the day N days
+# ahead (@DAY+0@ is today; for dated snoozes, #snooze/@DAY+7@), and marketing/demo-world/manifest
 # sets each file's mtime and each repo's commit dates. Rebuild it before every round of screenshots.
 #
 #   tools/demo-world.sh [out]                the teaser's world
@@ -30,11 +31,11 @@ cp -R "$SOURCE/world/." "$OUT/"
 [[ -n "$OVERLAY" ]] && cp -R "$OVERLAY/world/." "$OUT/"
 find "$OUT" -type f -name '*.tmpl' | while read -r f; do mv "$f" "${f%.tmpl}"; done
 # @DAY-N@ in a file name too, for Jekyll's dated posts.
-find "$OUT" -type f -name '*@DAY-*' | while read -r f; do
-  mv "$f" "$(perl -MPOSIX=strftime -e '$_ = shift; s/\@DAY-(\d+)\@/strftime("%Y-%m-%d", localtime(time - $1 * 86400))/ge; print' "$f")"
+find "$OUT" -type f -name '*@DAY[-+]*' | while read -r f; do
+  mv "$f" "$(perl -MPOSIX=strftime -e '$_ = shift; s/\@DAY([-+])(\d+)\@/strftime("%Y-%m-%d", localtime(time + ($1 eq "+" ? 1 : -1) * $2 * 86400))/ge; print' "$f")"
 done
 find "$OUT" -type f -exec perl -pi -e \
-  'BEGIN { use POSIX "strftime" } s/\@DAY-(\d+)\@/strftime("%Y-%m-%d", localtime(time - $1 * 86400))/ge' {} +
+  'BEGIN { use POSIX "strftime" } s/\@DAY([-+])(\d+)\@/strftime("%Y-%m-%d", localtime(time + ($1 eq "+" ? 1 : -1) * $2 * 86400))/ge' {} +
 chmod +x "$OUT/dotfiles/install.sh"
 
 git_demo() {

@@ -44,3 +44,7 @@ mtime starter-timer/docs/content/news/version-0-5.md 1
 # sourdough-book/companion is an Astro site with one collection, recipes, whose
 # "A starter from scratch" is a draft (draft: true) with a working_on: note.
 mtime sourdough-book/companion/src/content/recipes/a-starter-from-scratch.md 2
+
+# dotfiles' TODO.md holds dated snoozes, written relative to the run with @DAY+N@: one due
+# today (Today › New's Unsnoozed today), tomorrow, in 4 days, in 12 days, and two with no
+# date, aged with the folder (75 days), for Tasks › Snoozed and Today › Snoozed.
