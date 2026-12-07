@@ -290,7 +290,7 @@ const LAYOUTS = [
   { title: 'Tasks › Snoozed', notes: ['Every snoozed item in the scope: Waking (soonest first) and No date (oldest first).', 'Rows are real rows: click one for its actions, then Unsnooze.', 'The dashed outline on the bar marks the new choice in this mock only.'], make: tasksSnoozed },
   { title: 'Today › Snoozed', notes: ['A sample: what wakes this week, and Stale’s Snoozed long, moved here and now actionable.', 'The rest are one click away on Tasks.'], html: todaySnoozed },
   { title: 'Today › New, unsnoozed: A', notes: ['The woken item sits in its card, in time order at the top, with a sunrise and “Unsnoozed” in Sage, and a Sage wash for the day.', 'Its spent chip is solid Faint, no longer dashed.'], html: newA },
-  { title: 'Today › New, unsnoozed: B', notes: ['Woken items gather in an “Unsnoozed today” block above the rest of New.', 'The rows carry only the sunrise.'], html: newB },
+  { title: 'Today › New, unsnoozed: B', notes: ['Unsnoozed items gather in an “Unsnoozed today” block above the rest of New.', 'The rows carry only the sunrise.'], html: newB },
 ];
 function renderAll() {
   const cols = document.getElementById('cols'); cols.innerHTML = '';
