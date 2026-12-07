@@ -161,6 +161,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Clipboard and Q&A
 
+- [ ] T263. Copies squash after 5 minutes, and a project's questions, images and files stay
 - [ ] T219. An open image's tile fits the image
 - [ ] T211. Copy for Claude on file and image tiles
 - [x] T204. Keep Images and a site's image folder

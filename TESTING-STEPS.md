@@ -1571,6 +1571,17 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 
 ## Clipboard and Q&A
 
+### T263. Copies squash after 5 minutes, and a project's questions, images and files stay
+
+Since 0.171.1. Run `/debug-test --folder ~/projects/test` (a fresh index and settings).
+
+1. Settings › Clipboard › Squash clipboard copies reads After 5 minutes.
+2. With All copies in view, copy three lines of text from any app, a minute apart. Pick `today-filters` in the panel and copy a fourth line, then copy a screenshot or a file in Finder.
+3. Copy a block of questions from a Claude Code session whose ␣⌘ line names a project (or hand-write one, as the Q&A help shows).
+4. Wait five minutes with the panel shown: the plain text copies go, with the "Squashed N old copies" notice, all but the newest. The image or file filed under `today-filters` and the questions copy stay, past 20 newer copies too.
+5. The notice's Undo brings the text copies back. Squash Clipboard Copies in the ⋮ still takes everything in view.
+6. In your own copy of the app (`/debug`), a Squash clipboard copies choice you saved before is unchanged.
+
 ### T258. The question log counts how each questions copy is answered
 
 Since 0.170.7. Run `/debug`. The log is `~/Library/Application Support/Space Command/questions.jsonl`; open it in a text editor, or `tail -f` it.

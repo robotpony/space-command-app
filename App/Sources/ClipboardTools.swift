@@ -380,7 +380,7 @@ struct ClipboardSettings: View {
                 } label: {
                     HStack(spacing: 4) {
                         Text("Squash clipboard copies")
-                        InfoButton("Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay. Today's Draft in progress line goes on the same delay, counted from your last edit.")
+                        InfoButton("Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay. Questions copied for a project, and images and files filed under one, always stay. Today's Draft in progress line goes on the same delay, counted from your last edit.")
                     }
                     Text("Your newest, open, and unanswered copies stay.").font(SettingsType.note).foregroundStyle(.secondary)
                 }

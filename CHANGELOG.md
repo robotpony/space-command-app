@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.171.1 — 2026-12-07
+
+### Changed
+
+- Clipboard copies clear out after 5 minutes by default, rather than the next day, so the list no longer fills with copies you didn't keep. A choice you saved in Settings › Clipboard › Squash clipboard copies is kept.
+- Questions copied for a project, and images and files filed under a project, now always stay on the Clipboard tab, however old and however many copies come after them.
+
 ## 0.171.0 — 2026-12-07
 
 ### Added

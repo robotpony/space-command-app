@@ -261,8 +261,10 @@ final class Preferences {
     }
 
     /// Settings › General › Squash › Squash clipboard copies: how long a copy stays
-    /// on the Clipboard tab, counted from when it was copied. The next day
-    /// is the default, since a copy is often pasted again minutes later.
+    /// on the Clipboard tab, counted from when it was copied. After 5
+    /// minutes by default, so copies nobody kept clear out on their own
+    /// (docs/design/clipboard.md, Copies squash sooner); a choice already
+    /// saved is kept.
     var squashCopies: ClearFinished {
         didSet { defaults.set(squashCopies.rawValue, forKey: Key.squashCopies) }
     }
@@ -575,7 +577,7 @@ final class Preferences {
         menuBarDot = defaults.object(forKey: Key.menuBarDot) as? Bool ?? true
         menuBarIcon = defaults.string(forKey: Key.menuBarIcon).flatMap(MenuBarIcon.init(rawValue:)) ?? .monochrome
         clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(saved:)) ?? .fiveMinutes
-        squashCopies = defaults.string(forKey: Key.squashCopies).flatMap(ClearFinished.init(saved:)) ?? .nextDay
+        squashCopies = defaults.string(forKey: Key.squashCopies).flatMap(ClearFinished.init(saved:)) ?? .fiveMinutes
         hiddenTransforms = Set((defaults.stringArray(forKey: Key.hiddenTransforms) ?? []).compactMap(ClipTransform.init(rawValue:)))
         linkParameters = defaults.stringArray(forKey: Key.linkParameters) ?? LinkCleaner.defaults
         unindentByDefault = defaults.object(forKey: Key.unindentByDefault) as? Bool ?? true

@@ -68,6 +68,18 @@ final class ClipboardController {
 
         /// Q&A is on and a question has no answer yet, or a triage list
         /// has an item still to sort: it isn't squashed.
+        /// Kept past every roll-off and the copy cap: a Q&A copy tied to a
+        /// project, or an image or file copy filed under one, a project's
+        /// resource (docs/design/clipboard.md, Copies squash sooner).
+        var stays: Bool {
+            guard project != nil else { return false }
+            switch media {
+            case .image?, .files?: return true
+            case .tooLarge?: return false
+            case nil: return qa && questions != nil
+            }
+        }
+
         var answering: Bool {
             if let triage { return triage.items.indices.contains { decided[$0] == nil } }
             guard qa, let questions else { return false }
@@ -367,7 +379,7 @@ final class ClipboardController {
     /// (question 17 of 2026-10-28).
     func oldCopies(in project: RootPath?) -> [Entry] {
         guard let newest = entries.first?.id else { return [] }
-        return entries(in: project).filter { $0.id != newest && $0.id != expanded && !$0.answering }
+        return entries(in: project).filter { $0.id != newest && $0.id != expanded && !$0.answering && !$0.stays }
     }
 
     /// Squash in Today's copies: they go, and their ids come back for the
@@ -381,17 +393,17 @@ final class ClipboardController {
         return ids
     }
 
-    /// Copies roll off once Settings › General › Squash clipboard copies' delay has
-    /// passed since they were copied, as finished tasks do
+    /// Copies roll off once Settings › Clipboard › Squash clipboard copies'
+    /// delay has passed since they were copied, as finished tasks do
     /// (docs/design/clipboard.md, Squash details decided). The newest copy,
     /// an opened tile, and a Q&A copy with questions still unanswered stay
-    /// until they're none of those. The notice's Undo, or ⌘Z, brings them
+    /// until they're none of those; a copy that `stays` always does. The notice's Undo, or ⌘Z, brings them
     /// back (question 71).
     func squashDue(now: Date = Date()) {
         guard !fixture, let newest = entries.first?.id else { return }
         let delay = Preferences.shared.squashCopies
         let due = entries.filter { entry in
-            entry.id != newest && entry.id != expanded && !entry.answering && !restored.contains(entry.id)
+            entry.id != newest && entry.id != expanded && !entry.answering && !entry.stays && !restored.contains(entry.id)
                 && delay.clears(doneAt: entry.date) <= now
         }
         guard !due.isEmpty else { return }
@@ -543,7 +555,12 @@ final class ClipboardController {
 
     /// The history's cap.
     private func trim() {
-        if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
+        // The oldest go first; a copy that stays never counts against the cap.
+        var over = entries.count { !$0.stays } - Self.historySize
+        while over > 0, let last = entries.lastIndex(where: { !$0.stays }) {
+            entries.remove(at: last)
+            over -= 1
+        }
         pruneImages()
     }
 
