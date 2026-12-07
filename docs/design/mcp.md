@@ -83,7 +83,7 @@ Ranked by how often each occurs, weighted by how many projects it spans.
 | 2 | Find out where things stand and what's next | 21 prompts, 18 sessions, 5 projects; plan reads in most sessions | Current phase and its open items, open bugs, untested hand tests, focus, recent panel edits | None |
 | 3 | Find items: search with filters | Added by the user (2026-12-05); 335 shell reads of task files in 9 projects (`grep`, `sed -n`, `head`), 17 greps for tags in 4 projects, 4 "list open bugs" prompts | Items matching text, filtered by project, kind, file, phase or section, open or done, priority and snooze, each with its handle | None |
 | 4 | Record finished work | 61 ticks, 712 shell writes to task files | The item by handle | Complete or reopen an item by handle |
-| 5 | Squash, tidy and reorganize a plan | 23 prompts, 6 projects | Done items by phase or section | Squash a phase or section, move an item or phase |
+| 5 | Squash, tidy and reorganize a plan | 23 prompts, 6 projects | Done items by phase or section | Squash a phase or section, move an item or phase, carry open items into a new file |
 | 6 | File a bug, task or idea | 15 prompts, 6 projects, plus bugs filed unprompted | Where items of that kind go in this project | Add an item to a file and section, in that file's format, with priority |
 | 7 | Run and record hand tests | 13 prompts, 3 projects; 123 shell writes to the test files | Next tests to run, a test's steps | Pass or fail a test, with a result note; add a test |
 | 8 | Hand a session one item | 10 prompts, 3 projects | An item by handle, with its file, section and spec pointer | None |
@@ -115,3 +115,109 @@ Nothing is built until the user approves the tool set. The build goes to the cod
 ## Lane
 
 The MCP session writes this file and its own research notes. It doesn't edit app code, `PLAN.md` or other design logs. Decisions go to the commander to record. Questions about tag rules go to the commander too; Space Command's rules win.
+
+## Appendix: example prompts by use case
+
+The user asked for real prompts behind each use case (2026-12-07), to check that the table's summaries cover them. These are the user's own prompts from the transcripts, trimmed with "…", with people's names and job details left out; replies and session messages aren't quoted. The project is in brackets. Each set ends with what the examples add to the table's row, if anything.
+
+**1. Ask questions and get the answers back.**
+
+- "1. explain / 2. re-ask / 3. re-ask / 4. re-ask … summarizing questions requires re-asking or I don't see the context" [thwarter]
+- "Decisions don't list questions clearly, re-state" [thwarter]
+- "1. needs more detail / 2. yes / 3. yes, but ask questions before starting each draft / 4. yes" [thwarter]
+- "… note: these compound numbered questions are confusing to follow." [Space Command]
+- "proceed to finish phase 8. ask questions" [thwarter]
+- "mock rule is to show it to human? then re-ask questions" [Not a Chef]
+
+Covered. The examples add two things: the user often asks for questions as part of a task ("ask questions"), and the answers are terse (yes, a letter, "re-ask"), so each question must stand alone when its answer comes back. Both belong in the instructions' Q&A rules.
+
+**2. Where things stand and what's next.**
+
+- "what's next?" (4 times, in Space Command and scorekeep)
+- "what's next to test?" [Space Command]
+- "what's next, other than testing?" [Space Command]
+- "what's next before release?" [Space Command]
+- "where are we in our tasks? squash, summarize" [Not a Chef]
+- "review the current plan, readme, requirements, and design. let's talk about where this project is, then what's next." [thwarter]
+
+Covered. "What's next" is often paired with a squash (use case 5), so the two prompts may want to be one.
+
+**3. Find items: search with filters.**
+
+- "list open bugs" [warped-cards]
+- "review TODO.md and list tasks we can complete" [Space Command]
+- "are there any food related TODOs?" [Not a Chef]
+- "what test checklist do we need for phase 18?" [Space Command]
+- "what's on the list now? What's clearly missing?" [job-search-tools]
+
+Covered. "Food related" is a topic, not a tag, so text search matters as much as the filters.
+
+**4. Record finished work.**
+
+- "All good, track this as complete." [job-search-tools]
+- "let's call this fixed. I'll continue to monitor and test." [Space Command]
+- "T237 confirmed fixed for all cases" [Space Command]
+
+Covered, with a caveat: only these 3 prompts ask for a tick in words. The 61 ticks mostly came without one, after a session finished work or heard a test passed, so the tool's description, saying when to tick, matters more than a prompt.
+
+**5. Squash, tidy and reorganize a plan.**
+
+- "move phase 19 after phase 20" [Space Command]
+- "squash plan, list next possible steps." [thwarter]
+- "then update phase 5 objectives: move items out if they fit in a future phase or squash completed items." [thwarter]
+- "review all TODOs and consolidate. Let's put together a plan.md if there is not one." [job-search-tools]
+- "review progress, plan, bugs: squash, rationalize/review for quality + accuracy, and plan path to release" [Space Command]
+- "review last month's log and carry over any incomplete task or research idea. I'll review this list before committing." [Not a Chef]
+
+Mostly covered. The last one isn't: carrying open items from one log into the next (a month's log into the new month) is a move between files, not within a plan. Added to the row's writes as "carry open items into a new file".
+
+**6. File a bug, task or idea.**
+
+- "bug: resizing from the top edge shows the cursor change, but it's not possible to size from that edge. …" [Space Command]
+- "add bug: … it should remove their best 2 hands I think." [warped-cards]
+- "bug to track: player should be able to zoom and pan the maze to see other players" [warped-cards]
+- "Let's add a task for us to create some test worlds, to test the engine and syntax. …" [thwarter]
+- "… please add a task to convert the site to hugo …" [scorekeep]
+
+Covered. "bug:" at the start of a prompt is the user's habit, and the instructions should say a session files it without asking where.
+
+**7. Run and record hand tests.**
+
+- "T178 looks good" [Space Command]
+- "T155 --> go" [Space Command]
+- "1. T190 checks out / 2. will test shortly / 3. next up / 4. roger that" [Space Command]
+- "merge this down and I'll playtest tomorrow." [scorekeep]
+
+Covered. Test results often arrive inside numbered answers to questions, so use cases 1 and 7 meet: an answer can pass a test.
+
+**8. Hand a session one item.**
+
+- "let's work on this: ␣⌘ Copy · in job-search-tools / … then ask questions, and outline a document that I can expand on." [job-search-tools]
+- "what's this TODO refer to? ␣⌘ Copy · in job-search-tools / …" [job-search-tools]
+- "lets work on bugs in order" [Space Command]
+- "should we finish phase 5?" [thwarter]
+
+Covered. "What's this TODO refer to?" is the case for returning the item's surroundings and spec pointer with it, which the row already reads.
+
+**9. Set priority or focus.**
+
+- "what's required for this task, and how important is it? …" [Space Command]
+
+Thin. Of the matches I read, most were false positives: an app feature called a focus view, or testing the `#p0` block, so the table's 10 prompts overstate it. The row stands on the 7 priority edits in `BUGS.md` and the user's list of reads (`claude.md`, question 14), not on prompts.
+
+**10. Learn Space Command's formats and rules.**
+
+- "build a TODO.md file with a ranked list of human tasks that I'll work through, check with @"space-command commander" for format instructions (as we'll use space-command to work through it)." [job-search-tools]
+- "work on "materials for every application" next, ask questions here (check with @"space-command commander" for question format)" [job-search-tools]
+- "note this paste format differs from space command (see @"space-command commander" for details)" [job-search-tools]
+- "check with @"space-command agent" for details on git usage and ensure everything is committed. also check about TODO format, and documentation conventions." [thwarter]
+
+Covered. Every example routes through this repo's sessions, which is the teaching the MCP's instructions would replace.
+
+**11. Snooze, posts, drafts, health.**
+
+- "how is snooze supposed to work? is there a place to see snoozed tasks?" [Space Command]
+- "how are snoozed items revived and resolved?" [Space Command]
+- "commit and publish again, after reviewing the cauli post" [Not a Chef]
+
+Covered. Both snooze prompts ask how the app works, not for a snooze, which supports keeping it last. The post prompt is a site deploy, not a Space Command write.
