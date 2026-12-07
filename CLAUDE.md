@@ -88,6 +88,8 @@ Several Claude Code sessions work in this one checkout at once, each with a lane
 - **space-command vscoder** (from 2026-10-28): builds Space Command for VS Code in `integrations/vscode/`, under its own `integrations/vscode/CLAUDE.md`, from `docs/design/vscode-command.md`. Its early-tester zip comes from `integrations/vscode/scripts/package.sh -o ../../docs/help/downloads` (the zip and a `.sha256`; it refuses on a version mismatch or uncommitted changes), packaged by the commander as the plugin's is; with each new version, the commander also asks the coder to bump the version Settings › Integrations offers (0.138.0). Code shared with `integrations/obsidian/` is agreed with the obsidian helper; tag-rule questions go to the commander, and Space Command's rules win.
 
 - **space-command mcp** (from 2026-12-05): researches and specs the MCP server for Claude Code in `docs/design/mcp.md`, from Claude Code transcripts the user puts in scope. It writes only that file and its own notes; decisions go to the commander, and the build to the coder once the user approves the tool set.
+- **Tracking lines need no relay (the user, 2026-12-07).** Any session may add its own one-line tracking item to `PLAN.md` › Future or › 2.0 candidates, pointing to where its detail lives, and commit it, telling the commander after. Moving an item into a phase, ticking another session's item and changing decisions stay with the commander (ticks with the coder, as above).
+
 Bruce works with every session directly and makes the calls; a session relays, never decides in Bruce's place. A change in `git status` you didn't make belongs to another session (or to Bruce, from the app): leave it, as the rules below say.
 
 ## Working with Claude Code
