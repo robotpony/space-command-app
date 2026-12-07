@@ -23,6 +23,7 @@ Space Command reaches Claude Code today through files and hooks: the copy-questi
 - **App-held state moves into the engine.** Settings and app-kept focus, the write log, the licence check and the list of granted folders, stored where the engine owns them. There's no compatibility to keep yet.
 - **Undo is per context.** The panel's ⌘Z undoes the panel's writes. An MCP undo may never be useful, so none is planned. Every MCP write is still logged.
 - **Recap (the user, 2026-12-07).** A session can recap finished work over a period (a week by default), across projects or for one: items finished, posts published, and what's still open beside them. It's use case 12. It came from reviewing Powerplant's MCP recipes page (https://usepowerplant.com/docs/mcp-recipes/), not from the transcripts: a search of the user's prompts found none asking for a recap, so it's in on the user's call.
+- **Send to agent (the user, 2026-12-07; use case 13).** A task is right-clicked in the panel and sent to a named agent. It reaches the agent on the agent's next prompt, as Send to Session's answers do; channels wait until the feature lands properly in Claude Code, out of research preview. The list offers only sessions running now: the task's own project first, other projects under a More item. Queueing a task for a session that isn't running ("sleeper agents") is a later feature, tracked in `PLAN.md`. While the agent has it, the panel shows the task as "with <agent>", kept by the app and never written to the file. When the agent reports it done, Space Command ticks it and lists it as completed by that agent. Questions the agent posts on it go to the panel as any session's do.
 - **How we present it (the user, 2026-12-07, from the same review).** The help and the site present the MCP as recipes, sorted by the outcome the user wants, never by tool name; tools are listed only in a reference. Each recipe is a prompt in the user's own words that can be pasted as is, and the server also ships it as a prompt (a slash command), so the page and the slash commands are one list kept in step. Under each recipe, one line says what it reads and what it changes, so writes are never a surprise. The page opens with a few recipes to try first, which work on the demo world. It states plainly that everything stays on the Mac, that clipboard history is never exposed and that a demo sees one project, and it admits that results depend on how a project keeps its files. The draft list is in Recipes, below.
 
 ## Open
@@ -30,7 +31,8 @@ Space Command reaches Claude Code today through files and hooks: the copy-questi
 - **The tool set.** Few broad tools or many narrow ones. To be settled from use cases, not guessed. Every tool's schema costs context in every session.
 - **Which folders a session sees.** Only its own project, or everything the user granted. The server is local to one Mac and one user, so it likely sees what the user sees.
 - **Answer timing for questions.** Wait in the tool call (the session is blocked until the user answers) or deliver on the next prompt.
-- **Send to agent (use case 13).** Which sessions can be targets: the ones the plugin's hooks have seen (`hooks.jsonl` already has each session's id and folder, but not its name), live ones only, or any named session in the item's folder. How the task arrives: on the agent's next prompt, as Send to Session's answers do (an idle session won't see it until the user types there), or pushed through channels (a research preview needing a special launch, now a 2.0 candidate). Whether the item shows "with <agent>" in the panel, kept by the app and never written to the file. Whether a done report ticks the item straight away or asks the user to confirm first.
+- **Send to agent: reviewing agents' work.** Whether "completed by <agent>" is only a label, or a list to review, where the user accepts each one or reopens it.
+- **Send to agent: how the app knows running sessions.** `hooks.jsonl` has each session's id and folder but not its name, and nothing says when a session ends.
 - **Where a recap's finish times come from.** Completing writes no date stamp, so the index's record of when it saw a tick, the write log (a week) and git history are the sources. A squash takes finished items out of the files, so either the engine keeps finished items past a squash, or a recap reads git history for them.
 - **The engine process's shape.** How it starts and stays alive (a launch agent or started on demand), how the app and relays talk to it, and what happens when it's not running.
 
@@ -212,7 +214,7 @@ Starts in the panel, not with a prompt: right-click a task, then Send to Agent, 
 anything sent to you from Space Command? work it, then tell Space Command when it's done.
 ```
 
-The prompt above is for picking up a task that arrived while the session was idle, if delivery waits for the next prompt. Reads: the item sent, with its handle, file, section and spec pointer. Changes: ticks the item when done, or posts questions on it to answer in the panel.
+Tasks arrive on the agent's next prompt, so the prompt above picks up one that was sent while the session sat idle. Reads: the item sent, with its handle, file, section and spec pointer. Changes: ticks the item when done, or posts questions on it to answer in the panel.
 
 ### Recap your work
 
