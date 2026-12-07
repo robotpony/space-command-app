@@ -10,6 +10,9 @@
   as a record of the snooze, through ticking; (3) a woken item shows in Today › New, perhaps with a style or
   icon of its own; (4) Stale's Snoozed long folds into the new Snoozed choice. Drawn as on Monday, 2026-12-07,
   at 380 pt with the 0.36.2 type scale; styles from sketch.css.
+  Round 2 (2026-12-07): the label is Unsnoozed, not Woke. S snoozes for the default length, 1 day, set in
+  Settings › Tasks. Today › Snoozed stays a sample, and its block titles go to the full list. The Unsnoozed today
+  block (B) is chosen. A snoozed row carries the Snoozed choice's icon, pressed; pressing it unsnoozes, and it fades.
 -->
 <link rel="stylesheet" href="sketch.css">
 <style id="local">
@@ -77,12 +80,37 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
 .notes li { margin:5px 0; }
 .notes ol { padding-left:22px; }
 .notes code { font-size:12px; }
+.zz { display:inline-grid; place-items:center; width:22px; height:20px; margin:-2px -3px -2px 2px; border-radius:6px; color:var(--dim); padding:0; transition:background .25s, color .25s, opacity .6s; }
+.zz svg.i { width:13px; height:13px; }
+.zz[aria-pressed="true"] { background:var(--overlay); color:var(--text); box-shadow:inset 0 0 0 1px var(--edge); }
+.zz[aria-pressed="false"] { background:none; color:var(--faint); }
+.zz.fade { opacity:0; }
+.item.leaving { transition:opacity .35s; opacity:0; }
+.k2 a.to { color:inherit; text-decoration:none; cursor:pointer; display:inline-flex; gap:4px; align-items:baseline; }
+.k2 a.to::after { content:"›"; font-size:12px; color:var(--dim); }
+.k2 a.to:hover { color:var(--sage); text-decoration:underline; text-underline-offset:2px; }
+.flash { animation:flash 1.2s; }
+@keyframes flash { 0%,40% { box-shadow:0 0 0 4px color-mix(in srgb, var(--sage) 55%, transparent), var(--shadow); } }
+kbd.k { font-family:var(--mono); font-size:10px; border:1px solid currentColor; border-radius:4px; padding:0 4px; opacity:.7; margin-left:6px; }
+/* Settings › Tasks, the one new row */
+.set { background:var(--base); color:var(--text); border-radius:14px; border:1px solid var(--edge); box-shadow:var(--shadow); padding:18px 16px; font-family:var(--app); font-size:13px; display:grid; gap:8px; width:380px; max-width:100%; box-sizing:border-box; }
+.set h3 { margin:0 4px; font-size:15px; font-weight:650; }
+.set .grp { background:var(--surface); border:1px solid var(--edge); border-radius:10px; }
+.set .r { display:flex; align-items:center; gap:10px; padding:9px 12px; }
+.set .r + .r { border-top:1px solid var(--edge); }
+.set .r .l { flex:1; }
+.set .pu { display:inline-flex; gap:6px; align-items:center; background:var(--overlay); border-radius:6px; padding:2px 8px; font-size:12.5px; }
+.set .cap { margin:0 6px; font-size:11.5px; color:var(--dim); }
+.set .list { justify-self:end; margin-top:-4px; width:150px; background:var(--surface); border:1px solid var(--edge); border-radius:9px; box-shadow:var(--shadow); padding:4px; font-size:12.5px; display:grid; }
+.set .list span { padding:3px 10px; border-radius:5px; }
+.set .list span.on { background:var(--sage); color:var(--base); }
+.set .list span.on::before { content:"✓ "; }
 </style>
 
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Snooze Dates</h1>
-    <p class="lede">Round 1. A snooze can carry a date, written <code>#snooze/2026-12-20</code>, and the item wakes that morning. Waking writes nothing: the item shows again, first in Today › New, and the date stays in the line as a record. Snoozed items get a home of their own: a <b>Snoozed</b> choice on the Tasks and Today filter bars, where every row can be unsnoozed, re-dated, ticked or opened. Stale's Snoozed long folds into it. Drawn as on Monday, December 7. The first two panels respond to clicks.</p>
+    <p class="lede">Round 2. A snooze can carry a date, written <code>#snooze/2026-12-20</code>, and the item wakes that morning. Waking writes nothing: the item shows again, first in Today › New, and the date stays in the line as a record. Snoozed items get a home of their own: a <b>Snoozed</b> choice on the Tasks and Today filter bars, where every row can be unsnoozed, re-dated, ticked or opened. Stale's Snoozed long folds into it. Drawn as on Monday, December 7. The first two panels and every snoozed row's <code>moon.zzz</code> respond to clicks.</p>
   </header>
 
   <div class="bar-top">
@@ -104,16 +132,17 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
 
     <h2>Snoozing with a date</h2>
     <ul>
-      <li>The row's Snooze and the right-click menu's Snooze ▸ offer: Tomorrow, Next Week (the coming Monday), Next Month (the same day next month), Pick a Date…, and No Date. Each one shows its day, and the menu's foot shows what it will write.</li>
+      <li><b>S snoozes for the default length</b>, 1 day, so S alone writes tomorrow's date (the user, 2026-12-07). The default is a setting in Settings › Tasks › Snooze for: 1 Day, 2 Days, 1 Week, 1 Month or No Date. The menu marks the default with S.</li>
+      <li>The row's Snooze and the right-click menu's Snooze ▸ offer every length: Tomorrow, In a Week, In a Month, Pick a Date…, and No Date. Each one shows its day, and the menu's foot shows what it will write.</li>
       <li>Snooze writes the tag at the end of the line, as now. On a line that already has a <code>#snooze</code>, dated or not, it replaces that tag rather than adding a second one.</li>
-      <li>Unsnooze before the date removes the whole tag. You changed your mind, so there's no snooze to record.</li>
+      <li><b>Unsnoozing</b>: a snoozed row carries the Snoozed choice's icon, <code>moon.zzz</code>, pressed, after its day or age. Pressing it lifts it (the snooze is off) and the icon fades out, then the row leaves the snoozed list with a line and Undo (the user, 2026-12-07). S on a snoozed row and the right-click menu's Unsnooze do the same. Unsnoozing before the date removes the whole tag: you changed your mind, so there's no snooze to record.</li>
       <li>Stale's Snooze All opens the same menu, so stale tasks can be put off for a month in one move.</li>
     </ul>
 
     <h2>The Snoozed choice</h2>
     <ul>
       <li><b>Tasks</b>: <code>moon.zzz</code>, after Ideas in the kinds group: All, Tasks, Ideas, Snoozed | Plan, Tests, Bugs. It lists every snoozed item in the scope, in two blocks: <i>Waking</i> (dated, soonest first, with the day) and <i>No date</i> (oldest first, with the age, in Amber past Stale after). The usual project cards and file sections sit inside each block, as on Today's Stale, so row keys, menus and ticking work as everywhere else. Every other choice still hides snoozed items.</li>
-      <li><b>Today</b>: the same icon, after Stale. Today samples, so it shows what's waking this week and the undated snoozes that have sat past Stale after (Snoozed long's rows, moved here and now actionable), with a line to the full list on Tasks. Snoozed long keeps its Squash Stale.</li>
+      <li><b>Today</b>: the same icon, after Stale. Today samples, so it shows what's waking this week and the undated snoozes that have sat past Stale after (Snoozed long's rows, moved here and now actionable), and each block's title goes to the full list, Tasks › Snoozed (the user, 2026-12-07). Snoozed long keeps its Squash Stale.</li>
       <li>Stale loses its Snoozed long block, and its count no longer includes those items.</li>
       <li>Search still reaches snoozed items in every choice.</li>
     </ul>
@@ -121,17 +150,27 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
     <h2>Waking</h2>
     <ul>
       <li>At the start of its day, a dated item counts as open again everywhere: Tasks, its project's page, the progress line, the <code>#p0</code> dot and the focus queue. Nothing is written.</li>
-      <li>For the rest of that day it shows in Today › New with a sunrise and “Unsnoozed” in place of the time (the label for now, the user, 2026-12-07; other words to try later: Back, Up). “Woke” is out: it carries connotations we don't want. Two ways are drawn, A and B. The day after, it's an ordinary open item.</li>
+      <li>For the rest of that day it shows in Today › New with a sunrise and “Unsnoozed” in place of the time (the label for now, the user, 2026-12-07; other words to try later: Back, Up). “Woke” is out: it carries connotations we don't want. They gather in an Unsnoozed today block at the top of New, above what changed today (B, the user, 2026-12-07; A, the sunrise inside each project card, is dropped). The day after, it's an ordinary open item.</li>
       <li>Space Command for Obsidian and Space Command for VS Code read the date through the shared tag rules (<code>integrations/shared/</code>), so they hide and wake an item on the same day.</li>
     </ul>
 
+    <h2>Decided</h2>
+    <ol>
+      <li>The tag is <code>#snooze/2026-12-20</code>.</li>
+      <li>Waking writes nothing; the date stays in the line as a record, through ticking.</li>
+      <li>An item that wakes shows in Today › New, in an Unsnoozed today block (B).</li>
+      <li>Stale's Snoozed long folds into the Snoozed choice.</li>
+      <li>The label is Unsnoozed for now; Back and Up to try later. Never "Woke".</li>
+      <li>S snoozes for the default length, 1 day, set in Settings › Tasks.</li>
+      <li>Today › Snoozed is a sample; its block titles go to Tasks › Snoozed.</li>
+      <li>A snoozed row's <code>moon.zzz</code>, pressed, unsnoozes it, then fades.</li>
+    </ol>
+
     <h2>Open questions</h2>
     <ol>
-      <li>Should S open the snooze menu (one more key, but any snooze can get a date), or snooze with no date at once as it does now, leaving dates to the row's Snooze and the right-click menu? Recommended: S opens the menu with No Date highlighted, so S then Return does what S does today.</li>
-      <li>Should Today › Snoozed show a sample (waking this week, plus undated snoozes past Stale after), or every snoozed item, as Tasks › Snoozed does? Recommended: the sample, as drawn.</li>
-      <li>Should a woken item in Today › New be marked with a sunrise beside it in its project card (A), or gathered in its own "Unsnoozed today" block at the top (B)? Recommended: A, since it keeps the cards whole and the sunrise is enough.</li>
       <li>When the app first reads a line whose snooze date has already passed (written by hand, or while the app was closed for days), should it show in Today › New? Recommended: only if the date is today. An older date is simply awake, so a long absence doesn't fill New.</li>
       <li>Should the Snoozed choice sit after Ideas on Tasks' bar, as drawn, or at the end, after Bugs? Recommended: after Ideas, since it's a state of an item, not a file.</li>
+      <li>Should a row that isn't snoozed show the same <code>moon.zzz</code>, unpressed, on hover, as a one-click snooze for the default length? Recommended: no; S, the row's Snooze and the right-click menu are enough, and rows stay quiet.</li>
     </ol>
   </section>
 </div>
@@ -170,7 +209,8 @@ const tag = t => {
   const cls = t.startsWith('snooze') ? 'snooze' + (t.endsWith('!') ? ' spent' : '') : t.startsWith('p') ? t : 'idea';
   return ` <span class="tag ${cls}">#${t.replace('!', '')}</span>`;
 };
-const row = (t, o = {}) => `<div class="item ${o.cls || ''}" ${o.id ? `data-row="${o.id}"` : ''}><span class="box"></span><span class="txt">${o.meta ? `<span class="meta ${o.mcls || ''}">${o.meta}</span>` : ''}${t}${(o.tags || []).map(tag).join('')}</span>${o.after || ''}</div>`;
+const zz = () => `<button class="zz" data-zz aria-pressed="true" title="Snoozed: press to unsnooze">${ICON.Snoozed}</button>`;
+const row = (t, o = {}) => `<div class="item ${o.cls || ''}" ${o.id ? `data-row="${o.id}"` : ''}><span class="box"></span><span class="txt">${o.meta || o.zz ? `<span class="meta ${o.mcls || ''}">${o.meta || ''}${o.zz ? zz() : ''}</span>` : ''}${t}${(o.tags || []).map(tag).join('')}</span>${o.after || ''}</div>`;
 const sec = (h, rows) => `<div class="sec">${h ? `<h4><span class="t">${h}</span><button class="go">→</button></h4>` : ''}${rows.join('')}</div>`;
 const group = (name, secs, o = {}) => `<section class="proj"><header><span class="health" style="background:var(${o.h || '--moss'})"></span><span class="name">${name}</span>${o.sub ? `<span class="count" style="margin-left:0">${o.sub}</span>` : ''}</header>${secs.join('')}${o.more ? `<div class="more2">${o.more}</div>` : ''}</section>`;
 const block = (head, why, body, o = {}) => `<div class="block"><div class="k2 ${o.cls || ''}">${o.icon || ''}${head} <span class="why">${why}</span>${o.act ? `<span class="act">${o.act}</span>` : ''}</div>${body}</div>`;
@@ -186,16 +226,16 @@ function shell(o) {
 /* 1. Snoozing with a date: the row opened, Snooze's menu open under it. */
 const CHOICES = [
   ['Tomorrow', 'Tue, Dec 8', '2026-12-08'],
-  ['Next Week', 'Mon, Dec 14', '2026-12-14'],
-  ['Next Month', 'Thu, Jan 7', '2027-01-07'],
+  ['In a Week', 'Mon, Dec 14', '2026-12-14'],
+  ['In a Month', 'Thu, Jan 7', '2027-01-07'],
   ['Pick a Date…', '', null],
 ];
 function snoozePanel(el) {
-  let state = 'menu', hl = 1, picked = null;
+  let state = 'menu', hl = 0, picked = null;
   const draw = () => {
     const c = CHOICES[hl];
     const writes = hl === 4 ? '#snooze' : c[2] ? `#snooze/${c[2]}` : 'opens the calendar';
-    const menu = `<div class="smenu">${CHOICES.map((c, i) => `<button data-pick="${i}" class="${i === hl ? 'hl' : ''}">${c[0]}<small>${c[1]}</small></button>`).join('')}<hr><button data-pick="4" class="${hl === 4 ? 'hl' : ''}">No Date<small>until you wake it</small></button><div class="writes">writes ${writes}</div></div>`;
+    const menu = `<div class="smenu">${CHOICES.map((c, i) => `<button data-pick="${i}" class="${i === hl ? 'hl' : ''}"><span>${c[0]}${i === 0 ? '<kbd class="k">S</kbd>' : ''}</span><small>${c[1]}</small></button>`).join('')}<hr><button data-pick="4" class="${hl === 4 ? 'hl' : ''}">No Date<small>until you wake it</small></button><div class="writes">writes ${writes}</div></div>`;
     const acts = `<div class="acts"><span class="tiers"><span>p0</span><span>p1</span><span>p2</span><span>p3</span><span>p4</span></span><button aria-expanded="${state === 'menu'}" data-snooze>Snooze ▾</button><button class="primary">Focus</button></div>`;
     const target = state === 'menu'
       ? row('Write the download page', { cls: 'sel', after: acts + menu })
@@ -219,12 +259,20 @@ function snoozePanel(el) {
   draw();
 }
 
+/* Pressing a snoozed row's moon.zzz: it lifts, fades, then the row leaves. */
+function unsnooze(z, then) {
+  z.setAttribute('aria-pressed', 'false');
+  setTimeout(() => z.classList.add('fade'), 250);
+  setTimeout(() => z.closest('.item').classList.add('leaving'), 850);
+  setTimeout(then, 1200);
+}
+
 /* 2. Tasks › Snoozed: every snoozed item, Waking then No date. A click opens a row's actions. */
 function tasksSnoozed(el) {
   let open = 'r2';
   const gone = new Set();
-  const acts = id => open === id ? `<div class="acts"><span class="tiers"><span>p0</span><span>p1</span><span>p2</span><span>p3</span><span>p4</span></span><button>Snooze ▾</button><button class="primary" data-wake="${id}">Unsnooze</button></div>` : '';
-  const r = (id, t, o) => gone.has(id) ? `<div class="note" style="padding-left:24px">Unsnoozed<button data-undo="${id}">Undo</button></div>` : row(t, { ...o, id, cls: 'snoozed' + (open === id ? ' sel' : ''), after: acts(id) });
+  const acts = id => open === id ? `<div class="acts"><span class="tiers"><span>p0</span><span>p1</span><span>p2</span><span>p3</span><span>p4</span></span><button>Change Date ▾</button></div>` : '';
+  const r = (id, t, o) => gone.has(id) ? `<div class="note" style="padding-left:24px">Unsnoozed<button data-undo="${id}">Undo</button></div>` : row(t, { ...o, id, zz: 1, cls: 'snoozed' + (open === id ? ' sel' : ''), after: acts(id) });
   const draw = () => {
     el.innerHTML = shell({ tab: 'tasks', title: 'All tasks', on: 'Snoozed', bar: TASKS_BAR, body: `
       ${block('Waking', 'soonest first', `
@@ -245,26 +293,42 @@ function tasksSnoozed(el) {
         ])], { h: '--amber' })}`)}` });
   };
   el.addEventListener('click', e => {
-    const w = e.target.closest('[data-wake]'); if (w) { gone.add(w.dataset.wake); open = null; draw(); return; }
+    const z = e.target.closest('[data-zz]');
+    if (z) { const id = z.closest('[data-row]').dataset.row; unsnooze(z, () => { gone.add(id); if (open === id) open = null; draw(); }); return; }
     const u = e.target.closest('[data-undo]'); if (u) { gone.delete(u.dataset.undo); draw(); return; }
-    const it = e.target.closest('[data-row]'); if (it && !e.target.closest('.acts')) { open = open === it.dataset.row ? null : it.dataset.row; draw(); }
+    const it = e.target.closest('[data-row]'); if (it && !e.target.closest('.acts') && !e.target.closest('[data-zz]')) { open = open === it.dataset.row ? null : it.dataset.row; draw(); }
   });
   draw();
 }
 
 /* 3. Today › Snoozed: a sample, this week's wakes and the long-snoozed, with a way to the rest. */
-const todaySnoozed = () => shell({ tab: 'today', title: 'All today', sub: 'Snoozed', on: 'Snoozed', bar: TODAY_BAR, stale: 3, body: `
-  ${block('Waking this week', '', `
+function todaySnoozed(el) {
+  const gone = new Set();
+  const r = (id, t, o) => gone.has(id) ? `<div class="note" style="padding-left:24px">Unsnoozed<button data-undo="${id}">Undo</button></div>` : row(t, { ...o, id, zz: 1, cls: 'snoozed' });
+  const to = t => `<a class="to" data-to>${t}</a>`;
+  const draw = () => el.innerHTML = shell({ tab: 'today', title: 'All today', sub: 'Snoozed', on: 'Snoozed', bar: TODAY_BAR, stale: 3, body: `
+  ${block(to('Waking this week'), '', `
     ${group('starter-timer', [sec('Release', [
-      row('Send the beta to the bakery group', { cls: 'snoozed', tags: ['snooze/2026-12-08'], meta: 'Tue' }),
-      row('Write the press note', { cls: 'snoozed', tags: ['p2', 'snooze/2026-12-14'], meta: 'Mon' }),
+      r('t1', 'Send the beta to the bakery group', { tags: ['snooze/2026-12-08'], meta: 'Tue' }),
+      r('t2', 'Write the press note', { tags: ['p2', 'snooze/2026-12-14'], meta: 'Mon' }),
     ])], { h: '--amber' })}`)}
-  ${block('Snoozed long', 'no date, over 30 days', `
+  ${block(to('Snoozed long'), 'no date, over 30 days', `
     ${group('sourdough-book', [sec('Someday', [
-      row('Index the glossary', { cls: 'snoozed', tags: ['snooze'], meta: '4 mo', mcls: 'age' }),
-      row('A chapter on wild yeast water', { cls: 'snoozed', tags: ['snooze'], meta: '6 wk', mcls: 'age' }),
-    ])])}`, { act: 'Squash Stale' })}
-  <div class="note">2 more snoozed<button>Show in Tasks</button></div>` });
+      r('t3', 'Index the glossary', { tags: ['snooze'], meta: '4 mo', mcls: 'age' }),
+      r('t4', 'A chapter on wild yeast water', { tags: ['snooze'], meta: '6 wk', mcls: 'age' }),
+    ])])}`, { act: 'Squash Stale' })}` });
+  el.addEventListener('click', e => {
+    const z = e.target.closest('[data-zz]');
+    if (z) { const id = z.closest('[data-row]').dataset.row; unsnooze(z, () => { gone.add(id); draw(); }); return; }
+    const u = e.target.closest('[data-undo]'); if (u) { gone.delete(u.dataset.undo); draw(); return; }
+    if (e.target.closest('[data-to]')) {
+      const full = document.querySelector('[data-panel="tasks-snoozed"]');
+      full.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      full.classList.remove('flash'); void full.offsetWidth; full.classList.add('flash');
+    }
+  });
+  draw();
+}
 
 /* 4 and 5. Today › New with a woken item, two ways. */
 const NEW_ROWS = (style) => [
@@ -275,30 +339,38 @@ const wokeRow = (style) => row('Send the beta to the bakery group', {
   tags: ['snooze/2026-12-07!'], cls: style === 'A' ? 'woken' : '',
   meta: style === 'A' ? `${ICON.sunrise}Unsnoozed` : `${ICON.sunrise}`, mcls: 'woke',
 });
-const newA = () => shell({ tab: 'today', title: 'All today', sub: 'New', on: 'New', bar: TODAY_BAR, body: `
-  ${group('starter-timer', [sec('Release', [wokeRow('A'), ...NEW_ROWS()]), sec('Later', [row('Track more than one starter', { meta: '11:18 am' })])], { h: '--amber', sub: 'Release · 5 of 7' })}
-  ${group('sourdough-book', [sec('Chapter 3 · Starters', [row('Retest the rye starter at a cooler 21°C', { tags: ['p1'], meta: '9:40 am' })])], { sub: 'Drafting · 6 of 9' })}` });
 const newB = () => shell({ tab: 'today', title: 'All today', sub: 'New', on: 'New', bar: TODAY_BAR, body: `
   ${block('Unsnoozed today', '', group('starter-timer', [sec('Release', [wokeRow('B')])], { h: '--amber' }), { cls: 'wake', icon: ICON.sunrise })}
   ${block('Changed today', '', `
     ${group('starter-timer', [sec('Release', NEW_ROWS()), sec('Later', [row('Track more than one starter', { meta: '11:18 am' })])], { h: '--amber', sub: 'Release · 5 of 7' })}
     ${group('sourdough-book', [sec('Chapter 3 · Starters', [row('Retest the rye starter at a cooler 21°C', { tags: ['p1'], meta: '9:40 am' })])], { sub: 'Drafting · 6 of 9' })}`)}` });
 
+/* 5. Settings › Tasks: the default length S snoozes for. */
+const settings = () => `<div class="set"><h3>Tasks</h3>
+  <div class="grp">
+    <div class="r"><span class="l">Snooze for</span><span class="pu">1 Day ▾</span></div>
+  </div>
+  <div class="list"><span class="on">1 Day</span><span>2 Days</span><span>1 Week</span><span>1 Month</span><span>No Date</span></div>
+  <p class="cap">How long S snoozes a task or idea. The row’s Snooze and the right-click menu offer every length.</p>
+</div>`;
+
 const opt = { look: 'light' };
 const LAYOUTS = [
-  { title: 'Snooze with a date', notes: ['The row’s Snooze opens the dates; the right-click menu’s Snooze ▸ has the same.', 'The foot shows what gets written. Hover the choices, then pick one.'], make: snoozePanel },
-  { title: 'Tasks › Snoozed', notes: ['Every snoozed item in the scope: Waking (soonest first) and No date (oldest first).', 'Rows are real rows: click one for its actions, then Unsnooze.', 'The dashed outline on the bar marks the new choice in this mock only.'], make: tasksSnoozed },
-  { title: 'Today › Snoozed', notes: ['A sample: what wakes this week, and Stale’s Snoozed long, moved here and now actionable.', 'The rest are one click away on Tasks.'], html: todaySnoozed },
-  { title: 'Today › New, unsnoozed: A', notes: ['The woken item sits in its card, in time order at the top, with a sunrise and “Unsnoozed” in Sage, and a Sage wash for the day.', 'Its spent chip is solid Faint, no longer dashed.'], html: newA },
-  { title: 'Today › New, unsnoozed: B', notes: ['Unsnoozed items gather in an “Unsnoozed today” block above the rest of New.', 'The rows carry only the sunrise.'], html: newB },
+  { title: 'Snooze with a date', notes: ['S snoozes for the default length, 1 day, at once; the menu marks it with S.', 'The row’s Snooze opens every length; the right-click menu’s Snooze ▸ has the same.', 'The foot shows what gets written. Hover the choices, then pick one.'], make: snoozePanel },
+  { title: 'Tasks › Snoozed', notes: ['Every snoozed item in the scope: Waking (soonest first) and No date (oldest first).', 'Each row carries the Snoozed icon, pressed. Press it: it lifts, fades, and the row leaves with Undo.', 'Click a row for its other actions. The dashed outline on the bar marks the new choice in this mock only.'], make: tasksSnoozed, id: 'tasks-snoozed' },
+  { title: 'Today › Snoozed', notes: ['A sample: what wakes this week, and Stale’s Snoozed long, moved here and now actionable.', 'Each block’s title goes to the full list, Tasks › Snoozed (here, it points at that panel).'], make: todaySnoozed },
+  { title: 'Today › New, Unsnoozed today', notes: ['Chosen (B). Items whose date came today gather in an Unsnoozed today block above the rest of New, each with the sunrise.', 'Their spent chip is solid Faint, no longer dashed.'], html: newB },
+  { title: 'Settings › Tasks › Snooze for', notes: ['The default length for S: 1 Day unless changed.', 'Drawn with its list open.'], html: settings, plain: true },
 ];
 function renderAll() {
   const cols = document.getElementById('cols'); cols.innerHTML = '';
   for (const l of LAYOUTS) {
     const col = document.createElement('section'); col.className = 'col';
     col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
-    const el = document.createElement('div'); el.className = 'sc'; el.dataset.look = opt.look;
-    if (l.make) l.make(el); else el.innerHTML = l.html();
+    let el;
+    if (l.plain) { const t = document.createElement('div'); t.innerHTML = l.html(); el = t.firstElementChild; }
+    else { el = document.createElement('div'); el.className = 'sc'; if (l.make) l.make(el); else el.innerHTML = l.html(); }
+    el.dataset.look = opt.look; if (l.id) el.dataset.panel = l.id;
     col.append(el); cols.append(col);
   }
 }

@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **Clipboard copies don't squash soon enough: the list fills with copies nobody saved, which should clear out on their own** (0.170.8, the user, 2026-12-07; `docs/design/clipboard.md` › Squashing copies, as built)
 
 
 ## Fixed
