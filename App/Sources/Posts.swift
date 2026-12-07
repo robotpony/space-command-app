@@ -150,9 +150,11 @@ final class PostsController {
         return draft
     }
 
-    /// When an edit at `modified` leaves Today's line.
+    /// When an edit at `modified` leaves Today's line: the next day, on a
+    /// delay of its own, whatever Squash clipboard copies is set to
+    /// (docs/design/clipboard.md, Copies squash sooner; the user, 2026-12-07).
     static func dropsOff(_ modified: Date) -> Date {
-        Preferences.shared.squashCopies.clears(doneAt: modified)
+        ClearFinished.nextDay.clears(doneAt: modified)
     }
 
     /// Squash in Today took the line: it stays gone until the draft is

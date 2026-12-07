@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.171.2 — 2026-12-07
+
+### Fixed
+
+- Today's Draft in progress line stays until the next day again, rather than leaving with clipboard copies after 5 minutes.
+
 ## 0.171.1 — 2026-12-07
 
 ### Changed
