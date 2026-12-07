@@ -1,6 +1,6 @@
 # The MCP server
 
-An MCP server that lets Claude Code sessions read and change what Space Command knows: projects, items, focus, plans, tests, bugs, posts and health. Part of the [design log](README.md). The decisions so far came from the user on 2026-12-04, recorded question by question in [`claude.md`](claude.md) › An MCP server and its rounds 2 and 3. This file gathers them and is the brief for the MCP session.
+An MCP server that lets Claude Code sessions read and change what Space Command knows: projects, items, focus, plans, tests, bugs, posts and health. Part of the [design log](README.md). The decisions so far came from the user on 2026-12-04, recorded question by question in [`claude.md`](claude.md) › An MCP server and its rounds 2 and 3; round 5 (2026-12-07) adds the recap and how the MCP is presented. This file gathers them and is the brief for the MCP session.
 
 ## Summary
 
@@ -22,12 +22,15 @@ Space Command reaches Claude Code today through files and hooks: the copy-questi
 - **One engine process.** The engine (today's `SpaceCommandCore` and `SpaceCommandIndex`) runs as its own background process. It scans, watches, and does every write, with the undo journal and the write log. The app becomes a window onto it, and each session's MCP copy (Claude Code starts one per session) is a thin relay to it. Built in two steps: first the engine as its own process serving reads, then writes once that holds up.
 - **App-held state moves into the engine.** Settings and app-kept focus, the write log, the licence check and the list of granted folders, stored where the engine owns them. There's no compatibility to keep yet.
 - **Undo is per context.** The panel's ⌘Z undoes the panel's writes. An MCP undo may never be useful, so none is planned. Every MCP write is still logged.
+- **Recap (the user, 2026-12-07).** A session can recap finished work over a period (a week by default), across projects or for one: items finished, posts published, and what's still open beside them. It's use case 12. It came from reviewing Powerplant's MCP recipes page (https://usepowerplant.com/docs/mcp-recipes/), not from the transcripts: a search of the user's prompts found none asking for a recap, so it's in on the user's call.
+- **How we present it (the user, 2026-12-07, from the same review).** The help and the site present the MCP as recipes, sorted by the outcome the user wants, never by tool name; tools are listed only in a reference. Each recipe is a prompt in the user's own words that can be pasted as is, and the server also ships it as a prompt (a slash command), so the page and the slash commands are one list kept in step. Under each recipe, one line says what it reads and what it changes, so writes are never a surprise. The page opens with a few recipes to try first, which work on the demo world. It states plainly that everything stays on the Mac, that clipboard history is never exposed and that a demo sees one project, and it admits that results depend on how a project keeps its files. The draft list is in Recipes, below.
 
 ## Open
 
 - **The tool set.** Few broad tools or many narrow ones. To be settled from use cases, not guessed. Every tool's schema costs context in every session.
 - **Which folders a session sees.** Only its own project, or everything the user granted. The server is local to one Mac and one user, so it likely sees what the user sees.
 - **Answer timing for questions.** Wait in the tool call (the session is blocked until the user answers) or deliver on the next prompt.
+- **Where a recap's finish times come from.** Completing writes no date stamp, so the index's record of when it saw a tick, the write log (a week) and git history are the sources. A squash takes finished items out of the files, so either the engine keeps finished items past a squash, or a recap reads git history for them.
 - **The engine process's shape.** How it starts and stays alive (a launch agent or started on demand), how the app and relays talk to it, and what happens when it's not running.
 
 ## Research first
@@ -90,8 +93,9 @@ Ranked by how often each occurs, weighted by how many projects it spans.
 | 9 | Set priority or focus | 10 prompts, 2 projects; 7 priority edits | Focus, `#p0` items | Set priority, set focus |
 | 10 | Learn Space Command's formats and rules | Briefs to at least 2 other projects; subagent preambles | The rules, as instructions and prompts, not as a tool | None |
 | 11 | Snooze, posts, drafts, health | 3 snooze prompts; none for the rest | Decided reads, kept but last | Snooze; publish (later) |
+| 12 | Recap finished work over a period | Added by the user (2026-12-07); no prompts in the transcripts. Closest is carrying last month's open items into a new log (use case 5) | Items finished in the period, by project, with when; posts published; what's still open in the same phases | None |
 
-Use case 1 is the clipboard round trip the user called clumsy, and 10 is the teaching nothing does today: the two problems in Decided › Why. Use case 2 is what `sc writes` began to cover. Use case 3 is the read most of the others rest on: a session finds an item before it ticks, moves, prioritizes or hands it on, and today it does that with `grep` on the files, without Space Command's tag rules (code blocks, aliases, file and heading levels).
+Use case 1 is the clipboard round trip the user called clumsy, and 10 is the teaching nothing does today: the two problems in Decided › Why. Use case 2 is what `sc writes` began to cover. Use case 3 is the read most of the others rest on: a session finds an item before it ticks, moves, prioritizes or hands it on, and today it does that with `grep` on the files, without Space Command's tag rules (code blocks, aliases, file and heading levels). Use case 12 sits outside the ranking, since the user added it without transcript evidence.
 
 ### Gaps the transcripts can't answer
 
@@ -103,11 +107,128 @@ Use case 1 is the clipboard round trip the user called clumsy, and 10 is the tea
 
 Decided 2026-12-05 (the user): the plugin logs every `sc writes` and `sc answers` run, empty ones included (gap 1), and the app counts how each questions copy is answered: Copy Answers, Send to Session, or not at all (gap 2). The tool set is drafted from the current data now, without waiting for that logging. Built in app 0.170.7 and plugin 0.3.1 (96a59eaa): `hooks.jsonl` and `questions.jsonl` in `~/Library/Application Support/Space Command/`, 30 days each, which also give wait times (gap 4). Fields: `claude.md` › Research logs, as built.
 
+## Recipes (draft, 2026-12-07)
+
+How the help page and the server's prompts present the MCP (Decided › How we present it). Each heading is an outcome. Each recipe gives the prompt to paste, the slash command the server ships for it, and what it reads and changes. The prompts start from the user's own (Appendix), so they read the way the user types. Slash command names are placeholders until the tool set is settled; Claude Code puts the plugin's name in front (`/space-command:next`). Tags in a prompt are written as the user would type them.
+
+### Try these first
+
+Four recipes that show the server is connected, on the demo world or your own project, in under a minute.
+
+1. `what's next here?` (Know what's next)
+2. `find every open #p0, in every project` (Find anything)
+3. `bug: the export button does nothing on an empty list` (File it where it belongs)
+4. `recap my week` (Recap your work)
+
+### Answer a session's questions without the clipboard
+
+```
+work through phase 8. ask questions before each draft.
+```
+
+`/space-command:ask`. Reads: your answers, once you've answered in the panel. Changes: nothing in your files; the questions appear in Space Command's Clipboard tab to answer.
+
+### Know what's next
+
+```
+what's next? squash anything finished first, then summarize.
+```
+
+`/space-command:next`. Reads: the current phase and its open items, open bugs, untested hand tests, your focus, and what you ticked in the panel lately. Changes: nothing, unless you ask for the squash.
+
+### Find anything
+
+```
+are there any food related TODOs, in any project?
+```
+
+`/space-command:find`. Reads: items matching the words, narrowed by project, kind, file, phase, priority, open or done, and snoozed or not, with Space Command's tag rules applied (nothing in code blocks counts). Changes: nothing.
+
+### Tick it off
+
+```
+all good, track this as complete.
+```
+
+No slash command: the server's instructions tell a session to tick an item once its work is done or its test passes. Reads: the item, by its handle. Changes: that one line, its box and tag. If the line changed since the session read it, the write is refused and the session reads it again.
+
+### Tidy a plan
+
+```
+squash the plan, then move phase 19 after phase 20.
+```
+
+```
+carry last month's open tasks and ideas into this month's log. I'll review before committing.
+```
+
+`/space-command:squash`. Reads: finished items by phase or section. Changes: removes finished items, moves items and phases, and copies open items into a new file, as one logged write per file.
+
+### File it where it belongs
+
+```
+bug: resizing from the top edge shows the resize cursor, but the panel won't size from that edge.
+```
+
+`/space-command:file`. Reads: where bugs, tasks and ideas go in this project, and whether something like it is already there. Changes: adds one line to the right file and section, in that file's format, with a priority if you gave one. If a near match exists, the session asks before adding.
+
+### Run a test round
+
+```
+what's next to test?
+```
+
+```
+T190 checks out. T155 fails: the panel still beachballs during the update.
+```
+
+`/space-command:test`. Reads: untested and failed hand tests, and a test's steps. Changes: passes or fails a test, with your note as its result.
+
+### Work on one item
+
+```
+let's work on this: ␣⌘ Copy · in job-search-tools / …
+```
+
+`/space-command:work`. Reads: the item with its file, section and the spec it points to. Changes: nothing until the work is done (then Tick it off).
+
+### Set priority or focus
+
+```
+make the sync bug the focus, and drop the export task to #p3.
+```
+
+`/space-command:focus`. Reads: your focus and `#p0` items. Changes: the focus (kept by Space Command, or written to a heading or line) and priority tags.
+
+### Recap your work
+
+```
+recap my week: what I finished in each project, anything published, and what's still open from it. lead with what mattered most.
+```
+
+`/space-command:recap`. Reads: items finished in the period with when they were finished, posts published, and the open items beside them; git history too, if the session has it. Changes: nothing. Asking for "this month" or "this project" narrows it.
+
+### Set up a project the Space Command way
+
+```
+build a TODO.md with a ranked list of tasks for me to work through, in Space Command's format.
+```
+
+`/space-command:setup`. Reads: the formats, from the server's instructions. Changes: the new file. This replaces the briefs the commander sends other projects' sessions today (use case 10).
+
+### Learn how it works
+
+```
+how does snooze work? is there a place to see snoozed tasks?
+```
+
+No slash command: the server's instructions explain the app, and the session answers from them, with what's snoozed in this project. Changes: nothing.
+
 ## What the MCP session delivers
 
 1. The research write-up, as a section of this file.
 2. A list of use cases ranked by how often they occur, each with the reads and writes it needs.
-3. A proposed tool set, the server's instructions, and the prompts, drafted from those use cases.
+3. A proposed tool set, the server's instructions, and the prompts, drafted from those use cases. The prompts start from Recipes, above.
 4. Answers proposed for the open questions above, as numbered questions for the user, one question per number.
 
 Nothing is built until the user approves the tool set. The build goes to the coder (Space Command agent), and the engine split is architecture, recorded in `docs/architecture.md` by the commander.
