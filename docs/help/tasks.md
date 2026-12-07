@@ -224,7 +224,7 @@ Today's filter bar holds search, then six choices. Only the choice that's on sho
 
 ![Today with Top picked, titled "All today · Top". Under the focus card, sourdough-book's "Retest the rye starter at a cooler 21°C" with #p1 and "3 d", and starter-timer's "Feeding reminder fires twice after a time-zone change" with #p0 and "2 d".](shot:today-top "Top: every #p0 and #p1, however old.")
 
-![Today with New picked, titled "All today · New". Under the focus card, starter-timer's Release lists "Feeding reminder fires twice after a time-zone change" with #p0 and "Write the download page", and its Later lists two more tasks added earlier, each with the time it was added.](shot:today-new "New: what you added or changed today, newest first.")
+![Today with New picked, titled "All today · New". Under "Unsnoozed today", with a sunrise, dotfiles' "Move the shell prompt to starship" is tinted and marked Unsnoozed. Under "Changed today", starter-timer's Release lists "Feeding reminder fires twice after a time-zone change" with #p0 and "Write the download page", and its Later lists two more tasks added earlier, each with the time it was added.](shot:today-new "New: what came back from a snooze this morning, then what you added or changed today.")
 
 The focus card leads every choice. The draft and latest-copy lines, the progress line, and the `#p0` card show only on **All**. Anything but **All** shows in the title, as in "All today · Top".
 
@@ -275,6 +275,8 @@ To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kb
 | **Waking** | Items snoozed until a day, soonest first, each with the day it comes back |
 | **No date** | Items snoozed with a bare `#snooze`, oldest first, each with how long it's sat |
 
+![Tasks with Snoozed picked, titled "dotfiles · Snoozed". Under "Waking · soonest first", three dotfiles tasks, each with its #snooze date tag, the day it comes back (Tue, Fri, Dec 19), and a pressed moon button. Under "No date · oldest first", "Sync the dotfiles to the new laptop" and the idea "A dotfile for the oven thermometer", each with #snooze, "2 mo", and the moon.](shot:snoozed "Tasks › Snoozed: what wakes soonest, then what has no date.")
+
 Each row carries the pressed moon button. Press it to unsnooze the item: the row leaves, and an "Unsnoozed" line at the top of the list offers **Undo** until your next change.
 
 Today's **Snoozed** is a shorter look, at tasks only:
@@ -283,6 +285,8 @@ Today's **Snoozed** is a shorter look, at tasks only:
 | --- | --- | --- |
 | **Waking this week** | What comes back in the next seven days | None |
 | **Snoozed long** | Snoozes with no date unchanged longer than **Stale after** | **Squash Stale** |
+
+![Today with Snoozed picked, titled "All today · Snoozed". Under "Waking this week ›", two dotfiles tasks coming back Tue and Fri. Under "Snoozed long › no date, over 30 days", with Squash Stale, "Sync the dotfiles to the new laptop", 2 mo.](shot:today-snoozed "Today › Snoozed: this week's wakings, and long snoozes with no date.")
 
 Click a block's title to open the full list on Tasks › **Snoozed**. **Squash Stale** writes nothing: the tasks leave Today's Snoozed until their line changes. Stale's count leaves these out.
 
