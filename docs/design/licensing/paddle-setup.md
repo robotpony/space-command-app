@@ -2,9 +2,11 @@
 
 Written 2026-10-20, for setting up the merchant account away from this Mac. A copy lives on claude.ai: https://claude.ai/code/artifact/f8f2e126-8996-438b-b4f2-9947ec802ae7
 
+**Paused for version 2 (the user, 2026-12-08).** Version 1 is free with no limits, so nothing is sold and no merchant is needed until version 2. Keep this for then; its facts will need checking again.
+
 ## Before you start
 
-Applying to Paddle commits you to nothing, so it's safe to start now, while Phase 22 (Paid launch) waits.
+Applying to Paddle commits you to nothing, so it's safe to start whenever version 2's Phase 22 (Paid launch) is near.
 
 - **Not decided yet:** Paddle is the recommendation in [`proposal.md`](proposal.md) (section 7), but open question 1 (Paddle, or compare Lemon Squeezy and FastSpring further) is still yours to answer.
 - **Use Paddle Billing.** New accounts get Billing, not Paddle Classic. Billing has no built-in licence keys, which fits the plan: our own signer makes the keys.
