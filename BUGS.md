@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- **Squash Phase folds an open item into the done line** (0.172.4, the user, 2026-12-08): Phase 19's squash took in Go live, still open. Hand test to come from the coder.
 
 
 ## Fixed
