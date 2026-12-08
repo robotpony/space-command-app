@@ -96,8 +96,8 @@ What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed a
 - [x] Demo follow-ups (the user, 2026-11-18; 0.169.1, Get a Beta Key… opening /beta/ too): Settings › Sites lists every site in the demo, as Folders does, and the Reveal card's "Not followed in the demo" clears on a scope change
 - [x] The demo's banner: a Demo chip by every tab's scope title that brings the card back, and a Sage card under the focus card that ✕ hides until the next day, Amber when the demo falls back (the user, 2026-11-23; `docs/design/licensing/proposal.md` › 12, questions 42–45; `mocks/demo-banner.html`) (0.170.0; T247, T248)
 - [x] The beta's words (/pricing/ and privacy done in 9772b249): `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), before the page goes up (31402c65, 2026-11-23; the lawyer sees them at Phase 22)
-- [ ] A Developer ID Application certificate for team `7J49PFSP65` in the login Keychain, its `.p12` backed up (the user, from 2026-11-20): Release builds, `/debug-release` and `tools/release.sh` all sign with it, and this Mac has none (Xcode › Settings › Accounts › Manage Certificates…, Account Holder only)
-- [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`)
+- [x] A Developer ID Application certificate for team `7J49PFSP65` in the login Keychain, its `.p12` backed up (the user, from 2026-11-20): Release builds, `/debug-release` and `tools/release.sh` all sign with it, and this Mac has none (Xcode › Settings › Accounts › Manage Certificates…, Account Holder only)
+- [x] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`); 0.172.3, released 2026-12-08 (beta-0.172.3), after 0.172.3 re-signed Sparkle's helpers for notarization
 
 ## Phase 21 · Review
 
