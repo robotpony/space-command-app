@@ -16,13 +16,13 @@ Brought up to date with `PLAN.md` on 2026-11-19. Detail lives there; each line n
 6. Go live: the download URL and invite on /beta/, the host's settings, /beta/ and the signer deployed together, and a link from the teaser.
 7. Ship it: tools/release.sh from pushed HEAD, keys issued, and the tester note sent.
 
+Phase 20 finishes first: the copy log removed (with the coder). Debug lag is done, and accessibility moves after the beta.
+
 ### Beside the beta, before 1.0 #todo
 
 1. Triage the open hand tests (113 open): retire what's superseded, merge near-duplicates. The coder proposes and you decide each one.
 2. Run the rest, area by area, Posts and Preview first. Decide whether the beta waits for every test or starts once Posts, Preview, Focus and Today pass.
-3. Accessibility (Phase 20): the offscreen checks first (text sizes, light mode contrast, the menu bar mark), then VoiceOver and keyboard-only use with you.
-4. Motion review in the running app with you (T70), last.
-5. Debug lag compared with /debug-release, once the certificate is in (Phase 20).
+3. Accessibility, after the beta (Phase 21): the offscreen checks first (text sizes, light mode contrast, the menu bar mark), then VoiceOver and keyboard-only use with you.
 
 ## Between the beta and 1.0 #todo
 

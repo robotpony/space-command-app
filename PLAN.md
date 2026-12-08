@@ -7,7 +7,7 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, before 1.0, beta, review, paid launch, launch site (Phase 20 moved ahead of Phase 19 on 2026-11-18, the user; both kept their numbers, as Phase 11 did). Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Beta date: 2026-12-08, fixed (the user, 2026-12-07).** The free beta ships tomorrow, before the MCP work starts. The beta no longer waits for the hand tests, accessibility, the motion review or the Debug lag check; they run beside it and before 1.0. The must-do list is Phase 19's "For 2026-12-08" below, and `TODO.md` › Blocking the beta.
+- **Beta date: 2026-12-08, fixed (the user, 2026-12-07).** The free beta ships tomorrow, before the MCP work starts. The beta no longer waits for the hand tests or accessibility; they run beside it and before 1.0. Phase 20's other items finish before the first build is posted (the user, 2026-12-08). The must-do list is Phase 19's "For 2026-12-08" below, and `TODO.md` › Blocking the beta.
 - **Next (updated 2026-11-18):** Phases 24 and 25 have nothing decided left to build, the Settings pass is done (0.166.0–0.166.8, then the panel's colours in 0.168.2–0.168.5), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. The free beta is decided and its app side built (0.169.0), and keygen has run (2026-11-18), so the beta waits on the playtest, `sc-licence signups`, Discord, the beta page and its words (Phase 19).
 
 ## Path to release
@@ -78,16 +78,15 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 
 ## Phase 20 · Before 1.0
 
-What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed and accessibility checked. The beta no longer waits for it (the user, 2026-12-07, reversing 2026-11-18): what's left runs beside the beta, before 1.0. The copy log is Debug only, so the beta ships without it either way.
+What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed and accessibility checked. It finishes before the first beta build is posted (the user, 2026-12-08), except accessibility, which moves to after the beta (Phase 21).
 
 - [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), search under a second a keystroke (question 60), and Settings rationalized in 0.155.0–0.155.1 (T191; `docs/design/settings.md` › The review).
 - [x] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review); gone in 0.169.2, its 34 counts judged too few to keep (the user, 2026-11-19)
 - [ ] Remove the copy log entirely before release, code and log file alike (`App/Sources/CopyLog.swift` and its call in `ClipboardController.check`; `docs/design/clipboard.md` › The copy log)
-- [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
+- [x] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
   - [x] Done (squashed): search at scale, off the main thread and accepted for 1.0 at 19–65 ms a keystroke on 4,000 items, in 0.155.2–0.155.5 (T192; `docs/design/tasks.md` › Search at scale, timed; rerun with `tools/search-bench.sh`)
-  - [ ] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release. Offscreen on 2026-11-19, Debug without the optimizer built lists 2–4× slower but within a frame (`tools/ui-timing.sh --onone`: 3.8 ms at the 95th percentile on 4,000 items), and a search keystroke settled no slower than the optimized build's; the hands-on comparison is left, waiting on the Developer ID certificate (Phase 19).
+  - [x] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release. Offscreen on 2026-11-19, Debug without the optimizer built lists 2–4× slower but within a frame (`tools/ui-timing.sh --onone`: 3.8 ms at the 95th percentile on 4,000 items), and a search keystroke settled no slower than the optimized build's; complete (the user, 2026-12-08), with no hands-on comparison.
   - [x] UI timing: signposts around the list build, search filtering and the completion hold, and a scripted run under `xctrace` on the demo world, with budgets set from the first runs; in 0.169.3, `tools/ui-timing.sh` on the demo world and 4,000 items, all within budget (list build 1.7 ms and search build 0.9 ms at the 95th percentile on 4,000 items, a hold 0.65 s in place and 1.03 s when its row moves). Each tick builds the list about 50 times during its hold, cheap at this size.
-- [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 
 ## Phase 19 · Beta
 
@@ -127,6 +126,7 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 
 ## Phase 21 · Review
 
+- [ ] Accessibility, after the beta (moved from Phase 20, the user, 2026-12-08): VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 - [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; planned 2026-11-11 in `docs/design/review.md`)
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
