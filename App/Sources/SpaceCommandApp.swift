@@ -169,6 +169,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 library.debugTreatAsBlog(URL(filePath: args[at + 1]))
             }
         }
+        // The copy log is gone (Debug only, 0.170.6 to 0.171.6): its file
+        // beside the index goes too, and a test run's beside its store.
+        let store = Library.storeURL
+        for log in [store.deletingLastPathComponent().appending(path: "clipboard-log.jsonl"),
+                    store.deletingPathExtension().appendingPathExtension("clipboard-log.jsonl")] {
+            try? FileManager.default.removeItem(at: log)
+        }
         // --mark-png <png>: the menu bar mark's looks, with and without the
         // dot, on a light and a dark bar, at 4×, then quits.
         if let flag = args.firstIndex(of: "--mark-png"), flag + 1 < args.count {

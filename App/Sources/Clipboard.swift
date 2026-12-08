@@ -415,33 +415,12 @@ final class ClipboardController {
                 && !restored.contains(entry.id)
                 && delay.clears(doneAt: entry.date) <= now
         }
-        #if DEBUG
-        traceSquash(due: due, delay: delay, newest: newest, now: now)
-        #endif
         guard !due.isEmpty else { return }
         let ids = Set(due.map(\.id))
         push(due)
         entries.removeAll { ids.contains($0.id) }
         notices?.add(.copies, .init(count: due.count, automatic: true, copies: ids))
     }
-
-    #if DEBUG
-    /// Overdue copies already traced, by why they stayed.
-    @ObservationIgnored private var traced: Set<String> = []
-
-    /// Each overdue copy that stays, once per reason, and each that goes,
-    /// in the copy log (T263).
-    private func traceSquash(due: [Entry], delay: ClearFinished, newest: UUID, now: Date) {
-        let going = Set(due.map(\.id))
-        for entry in entries where delay.clears(doneAt: entry.date) <= now {
-            let why = going.contains(entry.id) ? "went" : entry.id == newest && entry.fromSession ? "kept: newest" : entry.id == expanded ? "kept: open"
-                : entry.answering ? "kept: unanswered" : entry.stays ? "kept: stays" : restored.contains(entry.id) ? "kept: undone" : "kept: ?"
-            guard traced.insert("\(entry.id)|\(why)").inserted else { continue }
-            let media: String? = switch entry.media { case .image?: "image"; case .files?: "files"; case .tooLarge?: "tooLarge"; case nil: entry.qa ? "qa" : nil }
-            CopyLog.squash(why, minutes: Int(now.timeIntervalSince(entry.date) / 60), project: entry.project != nil, media: media)
-        }
-    }
-    #endif
 
     /// Remove, on one copy's right-click menu.
     func remove(_ entry: Entry) {
@@ -502,10 +481,6 @@ final class ClipboardController {
         let types = pasteboard.types ?? []
         // Password managers mark what they copy; it's never read or listed.
         let dropped = types.first { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }
-        #if DEBUG
-        CopyLog.record(pasteboard, types: types, kind: Self.kind(of: types), dropped: dropped?.rawValue,
-                       canRead: canRead, ownWrite: change == ownChange)
-        #endif
         if change == ownChange || dropped != nil { return }
         guard let kind = Self.kind(of: types) else { return }
         if canRead {
