@@ -295,7 +295,7 @@ Since 0.168.2 (the separators in step 2 since 0.168.4, the outline since 0.168.5
 5. Search: the field is a warm fill, and its matches sit on a warm card.
 6. Settings › Tasks: click + under Your formats. The sheet is on the same warm background.
 7. Switch to light mode (Settings › Appearance › Theme, or the Mac's) and check steps 1 to 6 again: cream window, near-white cards.
-8. Click through every pane, Licence and Updates too, and a site's and a folder's own page: none is left grey.
+8. Click through every pane, General's Updates section too (Licence only with licensing on), and a site's and a folder's own page: none is left grey.
 
 ### T233. Settings in System Settings' style: ‹ ›, header cards and group headings
 
@@ -529,7 +529,7 @@ Since 0.171.0. Run `/reset-tests`, then `/debug`.
 2. Pick Snoozed: "Waking this week ›" lists "Send the beta…" (tomorrow's weekday) and "Write the press note" (its weekday), not the winter rye, three weeks out, nor Packaging's "Order the boxes", a week out. "Snoozed long ›" reads "no date, over 30 days" and lists "Index the glossary", not the idea.
 3. Click "Waking this week ›": Tasks opens on Snoozed, with `snooze-dates` still picked. Back on Today, click "Snoozed long ›": the same.
 4. Back on Today › Snoozed, click Squash Stale: "Index the glossary" leaves. ⌘Z brings it back.
-5. Pick Stale: no Snoozed long block, and Stale's count on the bar doesn't count the snoozes. Its Stale block's Snooze All opens the Snooze menu; press Esc.
+5. Pick Stale: no Snoozed long block (Stale has no count on the bar since 0.171.6). Its Stale block's Snooze All opens the Snooze menu; press Esc.
 
 ### T260. Tasks › Snoozed lists Waking and No date, and its moon unsnoozes
 
@@ -704,7 +704,7 @@ Since 0.150.0 (the page's sections, from 0.149.0). Run `/reset-tests`, then `/de
 
 Since 0.145.2.
 
-1. On each tab (Today, All projects, Tasks, Posts and Clipboard), show the filter bar (⌘F, then Esc): every choice is an icon, and only the one that's on is named, All included. Today's Stale still shows its count beside its icon.
+1. On each tab (Today, All projects, Tasks, Posts and Clipboard), show the filter bar (⌘F, then Esc): every choice is an icon, and only the one that's on is named, All included. Today's Stale has no count beside its icon (since 0.171.6).
 2. Pick another choice on each: its name shows and All's goes. Hover a choice that's off: its name shows after the usual delay.
 3. With VoiceOver, each choice reads its name.
 4. Make the panel as narrow as it goes: the on choice's name goes last, leaving icons only.

@@ -9,11 +9,11 @@ A Claude Code plugin that hands Claude's work to Space Command's Clipboard tab (
 ## Install
 
 ```bash
-claude plugin marketplace add robotpony/warped-space-command
+claude plugin marketplace add robotpony/space-command-app
 claude plugin install space-command@space-command
 ```
 
-Or in a session: `/plugin marketplace add robotpony/warped-space-command`, then `/plugin install space-command@space-command`. The marketplace is `.claude-plugin/marketplace.json` at the repo root.
+Or in a session: `/plugin marketplace add robotpony/space-command-app`, then `/plugin install space-command@space-command`. The marketplace is `.claude-plugin/marketplace.json` at the repo root.
 
 ## Develop
 
