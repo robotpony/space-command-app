@@ -173,9 +173,9 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
 - [ ] Claude knows the user's own edits made in Space Command (`docs/design/claude.md` › The user's edits): built in 0.146.0, waiting on T175
-- [ ] An MCP server for Claude Code, in the plugin, in six phases: finish the spec, split out the engine, the engine process with reads and questions, file writes, the agent loop, then recap and presentation (`docs/design/mcp.md` › Build plan); spec in the MCP session
-- [ ] Space Command for Claude Code logs every `sc writes` and `sc answers` run, empty ones included (`docs/design/mcp.md` › Gaps the transcripts can't answer)
-- [ ] The app counts how each ␣⌘ Questions copy is answered: Copy Answers, Send to Session, or not at all (`docs/design/mcp.md` › Gaps the transcripts can't answer)
+- [ ] An MCP server for Claude Code, in the plugin, in six phases: finish the spec, split out the engine, the engine process with reads and questions, file writes, the agent loop, then recap and presentation (`docs/design/mcp/architecture.md` › Build plan); spec in the MCP session
+- [ ] Space Command for Claude Code logs every `sc writes` and `sc answers` run, empty ones included (`docs/design/mcp/research.md` › Gaps the transcripts can't answer)
+- [ ] The app counts how each ␣⌘ Questions copy is answered: Copy Answers, Send to Session, or not at all (`docs/design/mcp/research.md` › Gaps the transcripts can't answer)
 
 **The tray** (out of scope since 2026-10-16; its design stays in `docs/design/panel.md`)
 
@@ -212,4 +212,4 @@ Features to consider for 2.0, not committed and not before 1.0 (the user, 2026-1
 - [ ] System Reminders as a special project, read in with completion only (`docs/design/tasks.md` › System Reminders)
 - [ ] The current focus in VS Code's status bar: the app writes the file since 0.152.2, the extension's side is unbuilt (moved from Phase 25, the user, 2026-11-05; `docs/design/claude.md` › The focus file)
 - [ ] Send to a running Claude Code session through a channel (moved from Phase 24, the user, 2026-11-07; `docs/design/claude.md` › Channels)
-- [ ] Sleeper agents: Send to Agent queues a task for a session that isn't running, delivered when it next starts (the user, 2026-12-07; `docs/design/mcp.md` › Decided › Send to agent)
+- [ ] Sleeper agents: Send to Agent queues a task for a session that isn't running, delivered when it next starts (the user, 2026-12-07; `docs/design/mcp/brief.md` › Decided › Send to agent)
