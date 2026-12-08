@@ -177,7 +177,7 @@ final class SettingsWindow {
 
     private func view(for tab: SettingsTab) -> AnyView {
         let content: AnyView = switch tab {
-        case .general: AnyView(GeneralSettings())
+        case .general: AnyView(GeneralSettings(updates: updates))
         case .appearance: AnyView(AppearanceSettings())
         case .folders: AnyView(FoldersSettings(library: library, nav: nav))
         case .openIn: AnyView(OpenInSettings(library: library))
@@ -297,7 +297,7 @@ extension SettingsTab {
     /// What search finds on each pane, listed beside its form.
     var entries: [SettingsEntry] {
         switch self {
-        case .general: GeneralSettings.search
+        case .general: GeneralSettings.search + GeneralSettings.updatesSearch
         case .appearance: AppearanceSettings.search
         case .folders: FoldersSettings.search
         case .openIn: OpenInSettings.search
@@ -335,13 +335,24 @@ private struct GeneralSettings: View {
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
     ]
+    /// Updates' entries, while it's here: with licensing off (version 1),
+    /// so never in the store build, which has no Sparkle.
+    static var updatesSearch: [SettingsEntry] {
+        #if LICENSING
+        Licensing.on ? [] : UpdatesSection.search
+        #else
+        []
+        #endif
+    }
+    let updates: Updates
     @Bindable private var prefs = Preferences.shared
 
     /// How the app runs (docs/design/settings.md, Settings regroup, B): the
     /// panel with its hotkey, Quiet with its own beside its switch, and
     /// Stale after. Squash went to Tasks and Clipboard, the docs threshold
-    /// to Advanced, and Updates to Licence and Updates (0.136.3). How
-    /// things look is on Appearance.
+    /// to Advanced, and Updates to Licence and Updates (0.136.3), and back
+    /// here at the end while licensing is off (0.172.1). How things look
+    /// is on Appearance.
     var body: some View {
         Form {
             PaneCard(tab: .general)
@@ -401,6 +412,8 @@ private struct GeneralSettings: View {
                     ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }
                 }
             }
+            // Version 1 has no Licence tab, so Updates comes home (0.172.1).
+            if !Licensing.on { UpdatesSection(updates: updates) }
         }
         .formStyle(.grouped)
         .fillsPane()

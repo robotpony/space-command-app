@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.172.1 — 2026-12-08
+
+### Fixed
+
+- Settings › General ends with Updates again: Check for updates automatically, and Check Now. They had gone with Settings › Licence in 0.172.0.
+
 ## 0.172.0 — 2026-12-08
 
 ### Removed
