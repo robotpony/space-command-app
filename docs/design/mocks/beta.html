@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beta · Space Command</title>
-<meta name="description" content="Space Command is free during the beta, for macOS 26. Download it and follow one project, or ask for a free beta key to follow them all.">
+<meta name="description" content="Space Command is free during the beta, for macOS 26. Download it and follow 5 projects, or ask for a free beta key to follow them all.">
 <link rel="canonical" href="https://space-command.ca/beta/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
@@ -112,7 +112,7 @@ button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color
 .get h2 { font-size:17px; }
 .get p { margin-top:4px; }
 a.button { display:inline-flex; align-items:center; gap:8px; margin-top:12px; font-weight:600; font-size:14.5px; color:#fff; background:#1398b9; border-radius:8px; padding:7px 16px; text-decoration:none; }
-a.button img { width:20px; height:20px; flex:none; }
+a.button svg { flex:none; }
 a.button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; pointer-events:none; }
 .get .note { margin-top:8px; }
 </style>
@@ -133,17 +133,11 @@ a.button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; pointer-events
       <div class="side">
         <section class="get">
           <h2>Download</h2>
-          <p>Anyone can download the beta. It’s notarized by Apple, and offers its own updates.</p>
+          <p>Anyone can download the beta. It’s notarized by Apple, and offers its own updates. The beta build is free for 5 projects.</p>
           <!-- DOWNLOAD: the URL comes with the first tools/release.sh. Put it in href, and remove aria-disabled and the line under the button. -->
-          <a class="button" id="download" href="#" aria-disabled="true"><img src="/favicon.svg" alt="">Download Space Command</a>
+          <a class="button" id="download" href="#" aria-disabled="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download Space Command</a>
           <p class="note">The first beta build isn’t out yet.</p>
         </section>
-
-        <h2>Without a key</h2>
-        <p>Space Command follows one project. It starts with your most active, and you can pick another. Everything works on that project, and your loose notes and the Clipboard tab work in full. The other projects are listed by name.</p>
-
-        <h2>With a beta key</h2>
-        <p>A beta key is free, and follows every project. It lasts a year from when it’s sent, or until Space Command 2.0, whichever comes first. Ask for one with the form, and it comes by email with how to report bugs.</p>
 
         <h2>Beta builds</h2>
         <p>Each beta build runs for 90 days. A week before it ends, it says so and offers you the next one. Updates come through the app, so you can keep going without coming back here.</p>
@@ -161,7 +155,7 @@ a.button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; pointer-events
       <form id="beta" action="https://keys.space-command.ca/beta/signup" method="post">
         <div class="joined" id="beta-joined" hidden>
           <h2>Thanks for asking</h2>
-          <p class="big">Your beta key comes by email once I’ve looked at your request, usually within a day or two. Meanwhile, the download works on one project.</p>
+          <p class="big">Your beta key comes by email once I’ve looked at your request, usually within a day or two. Meanwhile, the download works on 5 projects.</p>
           <p class="note">Asking for someone else? <button type="button" id="beta-again">Show the form</button></p>
         </div>
         <div id="beta-ask">
