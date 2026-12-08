@@ -6,8 +6,8 @@ Functionality first. Build the major components underneath, then a first usable 
 - **First light (phase 7):** a wide, rough slice through the engine and the shell on real folders, to test assumptions end to end before the tabs are finished.
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
-- **To launch (phases 17–23):** in order of work: wrap-up, playtest, before 1.0, beta, review, paid launch, launch site (Phase 20 moved ahead of Phase 19 on 2026-11-18, the user; both kept their numbers, as Phase 11 did). Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Beta date: 2026-12-08, fixed (the user, 2026-12-07).** The free beta ships tomorrow, before the MCP work starts. The beta no longer waits for the hand tests or accessibility; they run beside it and before 1.0. Phase 20's other items finish before the first build is posted (the user, 2026-12-08). The must-do list is Phase 19's "For 2026-12-08" below, and `TODO.md` › Blocking the beta.
+- **To launch (phases 17–23):** in order of work: wrap-up, playtest, before 1.0, beta, review, launch site, with the paid launch moved to version 2 (2026-12-08) (Phase 20 moved ahead of Phase 19 on 2026-11-18, the user; both kept their numbers, as Phase 11 did). Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
+- **Version 1 is free (the user, 2026-12-08).** No keys or limits; keys, the beta programme and selling move to version 2, with the MCP. **Beta date: 2026-12-08 (the user, 2026-12-07).** The first free build ships before the MCP work starts. The beta no longer waits for the hand tests or accessibility; they run beside it and before 1.0. Phase 20's other items finish before the first build is posted (the user, 2026-12-08). The must-do list is Phase 19's "For 2026-12-08" below, and `TODO.md` › Blocking the beta.
 - **Next (updated 2026-11-18):** Phases 24 and 25 have nothing decided left to build, the Settings pass is done (0.166.0–0.166.8, then the panel's colours in 0.168.2–0.168.5), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. The free beta is decided and its app side built (0.169.0), and keygen has run (2026-11-18), so the beta waits on the playtest, `sc-licence signups`, Discord, the beta page and its words (Phase 19).
 
 ## Path to release
@@ -43,7 +43,7 @@ What's left once the free beta is out, from `TODO.md` (brought up to date 2026-1
 
 - Phase 18: the long playtest on real roots, and `BUGS.md` › Open empty at the end, with T230 and T241 passed.
 - Phase 21: the whole-app code and security review, every inference visible and overridable, and release readiness.
-- Phase 22: selling, if the beta shows the interest: the proposal's open questions, merchant research, pricing details, the buy page, per-email team keys, the key tests, and a BC lawyer's review of `LICENSE` and the terms.
+- Phase 22: selling, moved to version 2 (2026-12-08).
 - Phase 23: the full site, the teaser for four tabs, the download link for 1.0, a README for users, `/changelog/` by release, lighter screenshots, and links in.
 
 Already done since `TODO.md` listed them: Settings rationalized and search timed at scale (0.155.x), T155 (passed 2026-11-05), the demo limit (0.169.0), space-command.ca on Hugo (d10568d6), and Search Console (2026-11-18; Bing skipped).
@@ -90,20 +90,15 @@ What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed a
 
 ## Phase 19 · Beta
 
-A keyed beta for a few testers, before any merchant is set up (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. The licence agent leads the key steps, the content session the page.
+**Version 1 is free, with no limits (the user, 2026-12-08; `docs/architecture.md` › Platform).** The first builds are 0.x betas of version 1 on Sparkle's `beta` channel, downloaded from space-command.ca/download/ with no key, signup or expiry. Bugs and ideas go to GitHub Issues and Discussions on the public repo, `robotpony/space-command-app`. Keys, a beta programme and selling move to version 2, with the MCP server; the licence code stays in the app, switched off. This replaces the free beta of 2026-11-18 and the keyed beta of 2026-10-21, kept below as history.
 
-**Ships 2026-12-08 (the user, 2026-12-07), before the MCP work.** For that date, in order (Bruce confirms the two cuts):
+**Ships once Phase 20 is done (the user, 2026-12-08).** In order:
 
-1. The Developer ID Application certificate in the login Keychain, its `.p12` backed up, and the `space-command` notarytool profile checked (Bruce; the item below).
-2. `tools/release.sh dry-run`, then a smoke test of that build on a test index: the welcome, the one-project demo, a beta key entered, Sparkle's first-run question and an update check.
-3. A narrow security check of what faces outward: the feed over HTTPS with its EdDSA signature, `SUEnableSystemProfiling` off, the key check, the signer's endpoints (the rest of Phase 21 stays before 1.0).
-4. Cut, recommended: beta keys by email at first, issued with `sc-licence issue --edition beta`; `sc-licence signups` and the signup form wait.
-5. Cut, Bruce's call: Discord's invite, or email only at launch.
-6. Go live and ship: the items below, from the download URL on /beta/ to the tester note.
-
-Delayed until there's a release candidate (the user, 2026-11-03). `tools/release.sh` publishes only to the `beta` channel; since keygen (7e2e3902, 2026-11-18) it no longer refuses.
-
-**A free beta, to gauge interest (decided 2026-11-18, the user; `docs/architecture.md` › A free beta).** Anyone can download it. Without a key it follows one project; a beta key, free by request with an email address, follows all of them and comes with how to report bugs. A beta key lasts 1 year or until 2.0, and each beta build runs 90 days. Testers talk on Discord and by email. Selling (Phase 22) waits for after the beta.
+1. Licensing switched off in version 1 builds: no demo limit, Demo chip or banner, Settings › Licence or build expiry, and no /beta/ links (the coder).
+2. The Developer ID Application certificate in the login Keychain, its `.p12` backed up, and the `space-command` notarytool profile checked (Bruce; the item below).
+3. `tools/release.sh dry-run`, then a smoke test of that build on a test index: the welcome, every project followed with no key, Sparkle's first-run question and an update check.
+4. A narrow security check of what faces outward: the feed over HTTPS with its EdDSA signature, `SUEnableSystemProfiling` off, and the download page (the rest of Phase 21 stays before 1.0).
+5. Go live and ship: the release on /download/, the site deployed, and the first build announced.
 
 - [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/plan.md`; in full with `git show 897c2ffd:PLAN.md`): `SpaceCommandLicence` and `sc-licence`; the app side, with Settings › Licence, beta expiry and the read-only banner; alpha expiry; `tools/release.sh`, into the `beta` channel; beta signups on keys.space-command.ca and /pricing/ (2026-10-28, paused the same day); and the feed's address, `https://space-command.ca/appcast.xml`, in the app and the script, with the EdDSA key backed up (the file appears with the first release).
 - [x] Keychain access settled and `sc-licence keygen` run (the user, 2026-11-18; 7e2e3902): key pair 1's public key is in `LicenceKeys.published`, its private key in the login Keychain, backed up by the user with `export`. Direct builds are betas or the demo, no longer alphas.
@@ -114,15 +109,15 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 - [x] The key email says a late joiner's key ends at 2.0, with the tester note (3b22c071)
 - [x] Beta builds run 90 days and warn 7 days before, from day 83; an alpha keeps 3 (question 40) (0.169.0)
 - [x] Any valid key unlocks a beta build, comp now and paid later (question 39) (0.169.0)
-- [ ] Set up the Discord server for testers (replacing the Slack channel, the user, 2026-11-18)
-- [ ] `sc-licence signups`, parked on the `licence-signups` branch, and reopening beta signups, both after the Keychain answer (`docs/design/licensing/plan.md` step 6)
+- [ ] Licensing switched off in version 1 builds, kept in the code for version 2: the demo limit, the Demo chip and banner, Settings › Licence, beta and alpha expiry, and Get a Beta Key… (the user, 2026-12-08)
 - [x] The beta page written (9772b249, not deployed): /beta/ with the download card and Discord invite as disabled placeholders and the signup form moved from /pricing/ (checked against the signer's redirect and fields); /pricing/ free during the beta, with the planned prices marked as for after it; the privacy page names Discord
-- [ ] Go live: the first release's download URL and the Discord invite on /beta/, the host's `beta_download_url` and `discord_url` set by hand, then /beta/ and the signer (3b22c071's tester note, 30658b02's redirect) deployed together, and a link to /beta/ from the teaser (the help footer's is in, 1a93887d)
+- [x] The download page: /download/ replaces /beta/ (301), free with no key form, with an On GitHub card; /pricing/ taken down (301 to /download/); the privacy page drops the beta signup and buying sections (26c6a5c0, 84c5db16, the user, 2026-12-08)
+- [ ] Go live: the first release's download URL on /download/, then the site deployed, linked from the teaser and the README
 - [x] Demo follow-ups (the user, 2026-11-18; 0.169.1, Get a Beta Key… opening /beta/ too): Settings › Sites lists every site in the demo, as Folders does, and the Reveal card's "Not followed in the demo" clears on a scope change
 - [x] The demo's banner: a Demo chip by every tab's scope title that brings the card back, and a Sage card under the focus card that ✕ hides until the next day, Amber when the demo falls back (the user, 2026-11-23; `docs/design/licensing/proposal.md` › 12, questions 42–45; `mocks/demo-banner.html`) (0.170.0; T247, T248)
 - [x] The beta's words (/pricing/ and privacy done in 9772b249): `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), before the page goes up (31402c65, 2026-11-23; the lawyer sees them at Phase 22)
 - [ ] A Developer ID Application certificate for team `7J49PFSP65` in the login Keychain, its `.p12` backed up (the user, from 2026-11-20): Release builds, `/debug-release` and `tools/release.sh` all sign with it, and this Mac has none (Xcode › Settings › Accounts › Manage Certificates…, Account Holder only)
-- [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`), keys issued with `sc-licence issue --edition beta`, and the tester note sent
+- [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`)
 
 ## Phase 21 · Review
 
@@ -134,7 +129,9 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 - [x] Name check before 1.0 or an App Store listing: USPTO and CIPO searched for live "space command" marks in classes 9 and 42, and the name is clear (done weeks before 2026-11-19, the user; `docs/design/site.md` › Name check)
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
-## Phase 22 · Paid launch
+## Phase 22 · Paid launch (version 2)
+
+Moved to version 2, planned with the MCP server, with the keys and beta programme (the user, 2026-12-08). Nothing here blocks version 1. Discord and `sc-licence signups` (the `licence-signups` branch) wait here too.
 
 The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings, working the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (Principles in `docs/architecture.md`). The design and build order live in `docs/design/licensing/` (`proposal.md`, `plan.md`, and its `README.md`), owned by the "space-command license agent" session, which builds the licence library too (question 2). The user approved the approach and plan on 2026-10-19. A keyed beta comes first (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. keys.space-command.ca is live for beta signups only; Paddle and the signer's selling side (`plan.md` step 5) wait. After the free beta (the user, 2026-11-18): only the demo limit, moved to Phase 19, comes before it.
 

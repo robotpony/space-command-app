@@ -91,9 +91,6 @@ target = "static/404.html"
 source = "../docs/design/mocks/find-my-key.html"
 target = "static/find-my-key.html"
 [[module.mounts]]
-source = "../docs/design/mocks/pricing.html"
-target = "static/pricing/index.html"
-[[module.mounts]]
 source = "../docs/design/mocks/download.html"
 target = "static/download/index.html"
 
