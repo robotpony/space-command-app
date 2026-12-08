@@ -68,7 +68,7 @@ Every phase from design to docs, squashed to a line each (in full with `git show
 Finish what's open cleanly, with nothing half-built, so the playtest starts from a settled build (the user, 2026-10-19; no deadline).
 
 - [x] Done (squashed; 0.131.2–0.137.0; in full with `git show 897c2ffd:PLAN.md`): a post's buttons and menus, Edit on the Open button, Posts listing every project's writing, Squash in Today, Focus the failed tests, the filter bar setting, the Settings wording pass, and Settings › Integrations.
-- [ ] Motion review in the running app with the user (T70), last, once every other open item and bug is closed (`docs/design/motion.md`)
+- [x] Motion review in the running app with the user (T70), last, once every other open item and bug is closed (`docs/design/motion.md`)
 
 ## Phase 18 · Playtest
 
@@ -78,7 +78,7 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 
 ## Phase 20 · Before 1.0
 
-What the beta and the 1.0 build need: fewer settings, no Debug-only scaffolding, and speed and accessibility checked. Done before the beta since 2026-11-18 (the user), so testers get the checked build.
+What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed and accessibility checked. The beta no longer waits for it (the user, 2026-12-07, reversing 2026-11-18): what's left runs beside the beta, before 1.0. The copy log is Debug only, so the beta ships without it either way.
 
 - [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), search under a second a keystroke (question 60), and Settings rationalized in 0.155.0–0.155.1 (T191; `docs/design/settings.md` › The review).
 - [x] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review); gone in 0.169.2, its 34 counts judged too few to keep (the user, 2026-11-19)
