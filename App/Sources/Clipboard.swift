@@ -895,8 +895,9 @@ final class ClipboardController {
             apply(now, newPhase)
             let undoID = UUID()
             triageUndos.append((undoID, .now))
-            library.recordAppSide(withWrite: !changes.isEmpty) { [weak self] in
-                self?.triageUndos.removeAll { $0.id == undoID }
+            // apply holds self already, so the undo does too.
+            library.recordAppSide(withWrite: !changes.isEmpty) { [self] in
+                self.triageUndos.removeAll { $0.id == undoID }
                 apply(was, oldPhase)
             }
         }

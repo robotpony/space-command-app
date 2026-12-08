@@ -293,6 +293,7 @@ private final class SettingsPanelWindow: KeyWindow {
     }
 }
 
+@MainActor
 extension SettingsTab {
     /// What search finds on each pane, listed beside its form.
     var entries: [SettingsEntry] {

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SpaceCommandCore
 import SpaceCommandIndex
 import SwiftUI

@@ -119,7 +119,7 @@ private struct GroupRowProbe: View {
 /// 10 pt outside its rows' leading edge and as far in from the trailing
 /// edge, with its corner.
 struct GroupOutlines: ViewModifier {
-    static let space = "settings-form"
+    nonisolated static let space = "settings-form"
     @State private var rows = GroupRows()
 
     func body(content: Content) -> some View {

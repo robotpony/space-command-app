@@ -64,9 +64,7 @@ public enum ConfigEditor {
             joined += " " + RootConfig.stripComment(contents[end])
         }
         let closing = contents[end]
-        guard let bracket = closing.lastIndex(of: "]") else { return .failure(.notApplicable("Couldn't read \(key).")) }
-        let before = closing[..<bracket]
-        let inside = before.trimmingWhitespace()
+        guard closing.contains("]") else { return .failure(.notApplicable("Couldn't read \(key).")) }
         if start == end {
             // One line becomes an entry a line, each entry as written, and a
             // comment after the array moves up to its first line.

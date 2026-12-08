@@ -4716,7 +4716,7 @@ private struct FocusCard: View {
             if let post, let posts, let state, !inDetail(post, posts, state) {
                 state.tab = .posts
                 posts.enter(post, state: state)
-            } else if post == nil, item.fileFocus?.isProject == true, let state {
+            } else if post == nil, item.fileFocus?.isProject == true, state != nil {
                 // A project's focus is its page (T251).
                 tasks.showFocusPage(item)
             } else if post == nil, item.fileFocus?.tests == nil, let state {

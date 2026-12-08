@@ -234,7 +234,16 @@ extension EnvironmentValues {
     /// While "Select your #focus" waits for a click: picks the focus by
     /// running the action given, putting the ask away (docs/design/focus.md,
     /// Pick anything as the focus). Nil the rest of the time.
-    @Entry var focusPick: ((@escaping () -> Void) -> Void)? = nil
+    /// A key of its own rather than `@Entry`, which warns that a closure
+    /// can't be compared; the closure is set once per ask, so that's fine.
+    var focusPick: ((@escaping () -> Void) -> Void)? {
+        get { self[FocusPickKey.self] }
+        set { self[FocusPickKey.self] = newValue }
+    }
+}
+
+private struct FocusPickKey: EnvironmentKey {
+    static var defaultValue: ((@escaping () -> Void) -> Void)? { nil }
 }
 
 extension View {

@@ -313,7 +313,7 @@ struct TaggedText: View {
             FoldLayout {
                 Self.unseenWhenLaidOutFlat(styled(compose(parsed, marking: true), parsed, drawn: drawn).lineLimit(lineLimit))
                 Self.unseenWhenLaidOutFlat(styled(compose(parsed, from: start, marking: true), parsed, drawn: drawn).lineLimit(lineLimit))
-                (compose(parsed, through: first.upperBound, marking: true) + Text(" …").font(Typeface.ui(size, weight: weight)))
+                compose(parsed, through: first.upperBound, marking: true).followed(by: Text(" …").font(Typeface.ui(size, weight: weight)))
                     .fixedSize(horizontal: false, vertical: true)
                     .hidden()
             }
@@ -378,7 +378,7 @@ struct TaggedText: View {
             case .words(let words):
                 // Only a space, as between two chips: it stays, so they
                 // never touch.
-                if words.trailing == words.text { return skip > 0 ? line : line + Text(words.text).font(Typeface.ui(size, weight: weight)) }
+                if words.trailing == words.text { return skip > 0 ? line : line.followed(by: Text(words.text).font(Typeface.ui(size, weight: weight))) }
                 var spans = words.spans
                 while skip > 0, !spans.isEmpty {
                     let count = spans[0].text.count
@@ -406,32 +406,32 @@ struct TaggedText: View {
                     defer { offset += span.text.count }
                     let url = span.link.flatMap(URL.init(string:)) ?? span.wiki.flatMap { wikiNotes?.resolve($0) }
                     let run = Self.text(span, url: url, quiet: struck || dim, found: found, at: offset)
-                    return text + (marking ? run : run.customAttribute(SpanMark(segment: index, offset: offset, count: span.text.count)))
+                    return text.followed(by: (marking ? run : run.customAttribute(SpanMark(segment: index, offset: offset, count: span.text.count)))
                         .font(span.code ? Typeface.mono(size - 1, weight: weight)
                                         : Typeface.ui(size, weight: span.bold ? (weight == .regular ? .semibold : .bold) : weight))
-                        .italic(span.italic)
+                        .italic(span.italic))
                 }
                 // The space before a chip isn't struck through.
-                return line + styled
+                return line.followed(by: styled
                     .foregroundStyle(struck ? Palette.faint : dim ? Palette.dim : Palette.text)
-                    .strikethrough(struck, color: Palette.faint)
-                    + Text(words.trailing).font(Typeface.ui(size, weight: weight))
+                    .strikethrough(struck, color: Palette.faint))
+                    .followed(by: Text(words.trailing).font(Typeface.ui(size, weight: weight)))
             case .tag(let tag):
                 // Before a search's lead-in, it goes with the words cut.
                 if skip > 0 { return line }
                 // A word joiner in the body font, so a line holding only a
                 // chip keeps the text's line height, and the chip can't wrap
                 // apart from it.
-                return line + Text(lead(segments, index)).font(Typeface.ui(size, weight: weight))
-                    + TagChip.text(tag, done: struck, found: marking && !search.isEmpty && search.matches(["#" + tag.raw]),
-                                   match: marking ? nil : "#" + tag.raw)
-                    + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
+                return line.followed(by: Text(lead(segments, index)).font(Typeface.ui(size, weight: weight)))
+                    .followed(by: TagChip.text(tag, done: struck, found: marking && !search.isEmpty && search.matches(["#" + tag.raw]),
+                                               match: marking ? nil : "#" + tag.raw))
+                    .followed(by: touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             case .mention(let handle):
                 if skip > 0 { return line }
-                return line + Text(lead(segments, index)).font(Typeface.ui(size, weight: weight))
-                    + TagChip.text(mention: handle, done: struck, found: marking && !search.isEmpty && search.matches(["@" + handle]),
-                                   match: marking ? nil : "@" + handle)
-                    + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
+                return line.followed(by: Text(lead(segments, index)).font(Typeface.ui(size, weight: weight)))
+                    .followed(by: TagChip.text(mention: handle, done: struck, found: marking && !search.isEmpty && search.matches(["@" + handle]),
+                                               match: marking ? nil : "@" + handle))
+                    .followed(by: touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             }
         }
     }
@@ -509,7 +509,7 @@ struct TaggedText: View {
                 if quiet { run = run.underline(color: Palette.faint) }
                 run = run.customAttribute(LinkMark(url: url))
             }
-            return text + (marked ? run.customAttribute(SearchMark()) : run)
+            return text.followed(by: marked ? run.customAttribute(SearchMark()) : run)
         }
     }
 
@@ -739,8 +739,15 @@ extension Text {
     /// `ChipRenderer`.
     init(_ text: String, marking search: SearchQuery) {
         self = search.pieces(of: text).reduce(Text("")) { line, piece in
-            line + (piece.found ? Text(piece.text).customAttribute(SearchMark()) : Text(piece.text))
+            line.followed(by: piece.found ? Text(piece.text).customAttribute(SearchMark()) : Text(piece.text))
         }
+    }
+
+    /// This text, then the next, as `+` joined them before macOS 26
+    /// deprecated it. Interpolation keeps each part's font, colour,
+    /// strikethrough and custom attributes, which `ChipRenderer` reads.
+    func followed(by next: Text) -> Text {
+        Text("\(self)\(next)")
     }
 }
 

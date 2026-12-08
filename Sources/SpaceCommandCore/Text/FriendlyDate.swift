@@ -106,7 +106,7 @@ public struct FriendlyDate: Sendable, Equatable {
     /// abbreviation is "Sept.", and the design is `Sep`.
     private static let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-    nonisolated(unsafe) private static let ordinals: NumberFormatter = {
+    private static let ordinals: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.locale = Locale(identifier: "en")
         formatter.numberStyle = .ordinal

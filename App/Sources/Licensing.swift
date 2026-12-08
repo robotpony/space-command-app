@@ -239,13 +239,18 @@ final class LicenceStore {
         given = args.firstIndex(of: "--licence").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
         // --demo: the demo for the run, whatever key is saved; nothing saved.
         let demo = args.contains("--demo") && given == nil
-        #else
-        let demo = false
         #endif
         self.reader = reader
         self.file = file
-        self.saves = given == nil && !demo
-        let text = demo ? nil : given ?? (try? String(contentsOf: file, encoding: .utf8))
+        var saves = given == nil
+        var text = given ?? (try? String(contentsOf: file, encoding: .utf8))
+        #if DEBUG
+        if demo {
+            saves = false
+            text = nil
+        }
+        #endif
+        self.saves = saves
         // A key that no longer checks out (revoked by this release, say)
         // is left in the file, so a later release that takes it can.
         licence = text.flatMap { try? reader.read($0).get() }

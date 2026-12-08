@@ -442,7 +442,7 @@ struct WelcomeView: View {
         .font(WelcomeType.prose())
         .foregroundStyle(Palette.dim)
 
-    static func abbreviated(_ url: URL) -> String {
+    nonisolated static func abbreviated(_ url: URL) -> String {
         #if DEBUG
         if let home = debugHome {
             let path = url.resolvingSymlinksInPath().path
@@ -456,7 +456,7 @@ struct WelcomeView: View {
     #if DEBUG
     /// `--home <dir>`: paths under `<dir>` show as `~/…`, so a snapshot of a
     /// demo folder reads `~/projects` rather than its real path.
-    private static let debugHome: String? = {
+    nonisolated private static let debugHome: String? = {
         let args = CommandLine.arguments
         guard let flag = args.firstIndex(of: "--home"), flag + 1 < args.count else { return nil }
         let path = URL(filePath: args[flag + 1]).standardizedFileURL.resolvingSymlinksInPath().path
@@ -704,7 +704,7 @@ private struct ScanTips: View {
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.amber.opacity(0.7), lineWidth: 1.5))
             .shadow(color: Palette.amber.opacity(0.18), radius: 8)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(Text("Tip: ") + Text(LocalizedStringKey(Self.tips[tip])))
+            .accessibilityLabel(Text("Tip: ").followed(by: Text(LocalizedStringKey(Self.tips[tip]))))
             // The help site's tips page, for more while it reads.
             Link("More tips", destination: Self.tipsPage)
                 .help("Open the tips page on space-command.ca")

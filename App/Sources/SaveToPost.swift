@@ -171,9 +171,9 @@ extension ClipboardController {
             add(copy)
             let undoID = UUID()
             triageUndos.append((undoID, .now))
-            library.recordAppSide(withWrite: true) { [weak self] in
-                guard let self else { return }
-                triageUndos.removeAll { $0.id == undoID }
+            // The task holds self already, so the undo does too.
+            library.recordAppSide(withWrite: true) { [self] in
+                self.triageUndos.removeAll { $0.id == undoID }
                 if let at = entries.firstIndex(where: { $0.id == id }) { entries[at].savedTo = nil }
             }
         }
