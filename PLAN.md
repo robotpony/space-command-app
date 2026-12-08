@@ -67,7 +67,7 @@ Every phase from design to docs, squashed to a line each (in full with `git show
 Finish what's open cleanly, with nothing half-built, so the playtest starts from a settled build (the user, 2026-10-19; no deadline).
 
 - [x] Done (squashed; 0.131.2–0.137.0; in full with `git show 897c2ffd:PLAN.md`): a post's buttons and menus, Edit on the Open button, Posts listing every project's writing, Squash in Today, Focus the failed tests, the filter bar setting, the Settings wording pass, and Settings › Integrations.
-- [ ] Motion review in the running app with the user (T70), last, once every other open item and bug is closed (`docs/design/motion.md`)
+- [x] Motion review in the running app with the user (T70), last, once every other open item and bug is closed (`docs/design/motion.md`)
 
 ## Phase 18 · Playtest
 

@@ -51,9 +51,9 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
-- [ ] T255. A testing guide has no tests #p0
-- [ ] T254. Tasks with a project picked counts as its page does #p0
-- [ ] T253. A project's name opens its page on Today #p0
+- [x] T255. A testing guide has no tests #p0
+- [x] T254. Tasks with a project picked counts as its page does #p0
+- [x] T253. A project's name opens its page on Today #p0
 - [ ] T250. A bugs file's section is named by its file
 - [ ] T249. Project info and Site info start open
 - [x] T237. A filter on Tasks leaves Today alone
@@ -81,9 +81,9 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Focus
 
-- [ ] T256. The focus card stays on top, never in the header #p0
-- [ ] T252. A focused project's count matches its page #p0
-- [ ] T251. A project's focus is its project page #p0
+- [x] T256. The focus card stays on top, never in the header #p0
+- [x] T252. A focused project's count matches its page #p0
+- [x] T251. A project's focus is its project page #p0
 - [x] T240. A focused file's last task moves the card on, with no offer #p0
 - [x] T230. A project's focus detail draws its tasks as Tasks does #p0
 - [x] T205. Copy on the focus card, whatever the focus
