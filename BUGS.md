@@ -8,11 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Clipboard copies don't squash soon enough: the list fills with copies nobody saved, which should clear out on their own** (0.170.8, the user, 2026-12-07; still fails on 0.171.2 with the setting at After 5 minutes, while Squash Clipboard Copies works; the copy log showed the cause on 0.171.4: the only copy was kept as the newest, by design; the newest copy now rolls off too (`docs/design/clipboard.md` › Copies squash sooner); T263; `docs/design/clipboard.md` › Copies squash sooner)
 
 
 ## Fixed
 
+- 2026-12-07 (0.171.1–0.171.5, 6f5867de, 1354d8e6): clipboard copies roll off after 5 minutes by default, the newest plain copy too; session notifications, open copies and a project's questions, images and files stay. T263 passed.
 - 2026-12-07 (0.171.3, 36ec1e21): an empty Snoozed choice keeps the focus card and says "Nothing snoozed.", where it read "Reading your folders…".
 - 2026-12-07 (0.171.3, 36ec1e21): the filter bar's ⓧ goes back to All when a choice is on, and hides the bar only from All.
 - 2026-11-25 (0.170.4, 723c0016): a testing guide (headings with no T-numbers and no checkboxes) gives no tests; thwarter's `TESTING.md` no longer shows five not-run tests. T255.
