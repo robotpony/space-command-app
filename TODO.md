@@ -16,7 +16,7 @@ Brought up to date with `PLAN.md` on 2026-11-19. Detail lives there; each line n
 6. Go live: the download URL and invite on /beta/, the host's settings, /beta/ and the signer deployed together, and a link from the teaser.
 7. Ship it: tools/release.sh from pushed HEAD, keys issued, and the tester note sent.
 
-Phase 20 finishes first: the copy log removed (with the coder). Debug lag is done, and accessibility moves after the beta.
+Phase 20 is done (0.171.7, 2026-12-08); accessibility moved after the beta.
 
 ### Beside the beta, before 1.0 #todo
 
