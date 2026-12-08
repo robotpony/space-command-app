@@ -11,6 +11,9 @@
 # since Sparkle compares those. Licensing is off in version 1 (Licensing.on),
 # so a beta never expires and needs no key; the stamp only puts it on
 # Sparkle's beta channel.
+# After the build, Sparkle's nested helpers, the framework and the app are
+# re-signed inside out with Developer ID and a secure timestamp, and verify
+# checks each one; a notarization that isn't Accepted prints its log and stops.
 #
 # Notarizing uses the "space-command" notarytool keychain profile; the appcast
 # is signed with the "space-command" EdDSA key in the login Keychain, by the
@@ -127,10 +130,58 @@ build() {
   fi
 }
 
+# Sparkle's nested helpers, inside out: Xcode re-signs the embedded
+# framework but leaves these with Sparkle's own signature, which
+# notarization refuses (no Developer ID, no secure timestamp; 0.172.0's
+# first real run). Each is the framework's Versions/B/ path.
+SPARKLE_HELPERS=(XPCServices/Installer.xpc XPCServices/Downloader.xpc Autoupdate Updater.app)
+
+# Re-signs Sparkle's helpers, the framework, then the app, with the app's
+# own Developer ID Application identity, the hardened runtime and a secure
+# timestamp, following Sparkle's "Sandboxing and code signing" docs.
+# Downloader.xpc and the app keep their entitlements.
+resign() {
+  echo "== Re-signing Sparkle inside out"
+  local identity sparkle="$APP/Contents/Frameworks/Sparkle.framework"
+  identity=$(codesign -dvv "$APP" 2>&1 | sed -n 's/^Authority=\(Developer ID Application: .*\)$/\1/p' | head -1)
+  if [[ -z "$identity" ]]; then
+    echo "error: the app isn't signed with a Developer ID Application identity, so its helpers can't be." >&2
+    exit 1
+  fi
+  # By its hash: two certificates with one name (a renewal) make the name
+  # ambiguous to codesign.
+  local hash
+  hash=$(security find-identity -v -p codesigning | grep -F "\"$identity\"" | awk '{print $2}' | head -1)
+  if [[ -z "$hash" ]]; then
+    echo "error: $identity isn't in the keychain." >&2
+    exit 1
+  fi
+  local helper flags
+  for helper in "${SPARKLE_HELPERS[@]}"; do
+    flags=(-f -s "$hash" -o runtime --timestamp)
+    [[ "$helper" == XPCServices/Downloader.xpc ]] && flags+=(--preserve-metadata=entitlements)
+    codesign "${flags[@]}" "$sparkle/Versions/B/$helper"
+  done
+  codesign -f -s "$hash" -o runtime --timestamp "$sparkle"
+  codesign -f -s "$hash" -o runtime --timestamp --preserve-metadata=entitlements "$APP"
+  echo "Signed with $identity"
+}
+
 verify() {
   echo "== Signature"
   codesign --verify --deep --strict --verbose=2 "$APP"
   codesign -dvv "$APP" 2>&1 | grep -E "^Authority=Developer ID|^TeamIdentifier" || { echo "error: not signed with Developer ID" >&2; exit 1; }
+  # Every nested helper, the framework and the app: Developer ID and a
+  # secure timestamp, or notarization refuses it.
+  local sparkle="$APP/Contents/Frameworks/Sparkle.framework" part details
+  for part in "${SPARKLE_HELPERS[@]/#/$sparkle/Versions/B/}" "$sparkle" "$APP"; do
+    details=$(codesign -dvv "$part" 2>&1)
+    if ! grep -q "^Authority=Developer ID Application" <<<"$details" || ! grep -q "^Timestamp=" <<<"$details"; then
+      echo "error: ${part#"$APP/"} lacks a Developer ID signature or a secure timestamp" >&2
+      exit 1
+    fi
+    echo "ok: $([[ "$part" == "$APP" ]] && basename "$APP" || echo "${part#"$APP/"}")"
+  done
   if codesign -d --entitlements - "$APP" 2>&1 | grep -q get-task-allow; then
     echo "error: get-task-allow is set" >&2
     exit 1
@@ -145,8 +196,19 @@ notarize() {
   local zip="$OUT/notarize.zip"
   rm -f "$zip"
   ditto -c -k --keepParent "$APP" "$zip"
-  xcrun notarytool submit "$zip" --keychain-profile space-command --wait
+  # submit --wait exits 0 on Invalid too, so the status decides.
+  local result id status
+  result=$(xcrun notarytool submit "$zip" --keychain-profile space-command --wait --output-format json)
   rm -f "$zip"
+  id=$(plutil -extract id raw -o - - <<<"$result" 2>/dev/null || true)
+  status=$(plutil -extract status raw -o - - <<<"$result" 2>/dev/null || true)
+  echo "Submission ${id:-?}: ${status:-no status}"
+  if [[ "$status" != "Accepted" ]]; then
+    echo "error: notarization wasn't accepted. Its log:" >&2
+    [[ -n "$id" ]] && xcrun notarytool log "$id" --keychain-profile space-command >&2
+    [[ -z "$id" ]] && echo "$result" >&2
+    exit 1
+  fi
   echo "== Staple"
   xcrun stapler staple "$APP"
   xcrun stapler validate "$APP"
@@ -206,6 +268,7 @@ tag() {
 lock
 from_head
 build
+resign
 verify
 if [[ "$MODE" == "dry-run" ]]; then
   echo "== Notarize: skipped in a dry run"
