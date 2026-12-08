@@ -227,8 +227,6 @@ final class PanelState {
     private(set) var todayShow: TodayShow {
         didSet { UserDefaults.app.set(todayShow.rawValue, forKey: Self.todayShowKey) }
     }
-    /// How much Stale lists in Today's scope: the count beside it.
-    @ObservationIgnored var staleCount: () -> Int = { 0 }
     /// The project card opened: one setting, so it stays open across tabs
     /// and from one project to the next.
     var projectCardOpen: Bool {
@@ -1477,8 +1475,6 @@ private struct FilterChoice: Identifiable {
     /// Posts' marks are solid shapes, which read larger than the line icons
     /// beside them, so they're drawn a little smaller.
     var scale: CGFloat = 1
-    /// Beside the icon, Faint: Today's Stale (question 36); none at 0.
-    var count: Int? = nil
     let pick: () -> Void
 }
 
@@ -1541,7 +1537,7 @@ private struct FilterBar: View {
                 ForEach(group) { choice in
                     BarButton(symbol: choice.symbol, title: choice.title,
                               named: choice.on && namesOn, on: choice.on, enabled: choice.enabled,
-                              scale: choice.scale, count: choice.count, action: choice.pick)
+                              scale: choice.scale, action: choice.pick)
                 }
             }
         }
@@ -1567,11 +1563,9 @@ private struct FilterBar: View {
         switch state.tab {
         case .today:
             if state.onBoard { return [] }
-            // Stale counts what it lists (question 36).
             return [state.todayChoices.map { show in
                 FilterChoice(title: show.title, symbol: show.symbol, on: state.todayShow == show,
-                             scale: show == .drafts ? Self.markScale : 1,
-                             count: show == .stale ? state.staleCount() : nil) { state.show(show) }
+                             scale: show == .drafts ? Self.markScale : 1) { state.show(show) }
             }]
         case .tasks:
             let kinds: [(String, String, Set<PanelState.Filter>)] = [
@@ -1621,7 +1615,6 @@ private struct BarButton: View {
     let on: Bool
     var enabled = true
     var scale: CGFloat = 1
-    var count: Int? = nil
     let action: () -> Void
     @State private var hovering = false
 
@@ -1639,15 +1632,9 @@ private struct BarButton: View {
                         .font(Typeface.control())
                         .lineLimit(1)
                 }
-                if let count, count > 0 {
-                    Text("\(count)")
-                        .font(Typeface.meta())
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.faint)
-                }
             }
             .foregroundStyle(!enabled ? Palette.faint : on || hovering ? Palette.text : Palette.dim)
-            .padding(.horizontal, named || (count ?? 0) > 0 ? 6 : 0)
+            .padding(.horizontal, named ? 6 : 0)
             .frame(minWidth: 24, minHeight: 28)
             .background {
                 if on {
@@ -1661,7 +1648,7 @@ private struct BarButton: View {
         .disabled(!enabled)
         .onHover { hovering = $0 }
         .help(title)
-        .accessibilityLabel(count.map { $0 > 0 ? "\(title), \($0)" : title } ?? title)
+        .accessibilityLabel(title)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

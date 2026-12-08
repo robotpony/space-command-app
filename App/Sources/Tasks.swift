@@ -2426,24 +2426,6 @@ final class TasksController {
         return list.groups.flatMap { $0.sections.flatMap(\.rows) }.filter { seen.insert(TaskList.Key($0)).inserted }
     }
 
-    /// How much Stale lists in Today's scope, for the count beside it on
-    /// the filter bar: kept until the index or the scope changes.
-    func staleCount(within project: RootPath?, posts: PostsController?, clipboard: ClipboardController?) -> Int {
-        let key = "\(library.refreshes)|\(String(describing: project))|\(FocusPrompts.day(Date()))|\(clipboard?.entries.count ?? 0)"
-        if let cached = staleCountCache, cached.key == key { return cached.count }
-        guard let snapshot = library.snapshot else { return 0 }
-        let before = Self.staleBefore()
-        func count(_ pick: TaskList.Pick) -> Int {
-            Self.listRows(of: TaskList.build(snapshot, scope: .all, kept: kept, pick: pick, within: project)).count
-        }
-        let drafts = posts?.allDrafts(within: project, before: before).reduce(0) { $0 + $1.drafts.count } ?? 0
-        let total = count(.stale(before: before)) + count(.failed) + drafts
-            + todayFinished(within: project).count + (clipboard?.oldCopies(in: project).count ?? 0)
-        staleCountCache = (key, total)
-        return total
-    }
-    @ObservationIgnored private var staleCountCache: (key: String, count: Int)?
-
     /// Today's finished rows, for Stale's Finished block: as the ⋮'s
     /// Squash in Today would take them.
     func todayFinished(within project: RootPath?) -> [IndexedItem] {

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.171.6 — 2026-12-08
+
+### Changed
+
+- Today's Stale no longer shows a count beside its icon, so it matches the other choices on the filter bar.
+
 ## 0.171.5 — 2026-12-07
 
 ### Fixed
