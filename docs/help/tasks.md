@@ -219,7 +219,7 @@ Today's filter bar holds search, then six choices. Only the choice that's on sho
 | **Top** | Every `#p0` and `#p1`, however old, with no budget. A row older than two days says how old, such as "3 d" or "5 wk". |
 | **Drafts** | Every open draft: posts on the sites you show, and drafts in your vaults and folders you made projects, by place, the one edited last first. A live draft keeps its half-filled ring. Click a post to open it on its own, or a note to open it in your editor. |
 | **New** | Tasks and ideas added or changed since the start of the day, newest first, each with its time. Finished ones stay, struck through, until they clear. When a dated snooze ended this morning, **Unsnoozed today** leads, with what came back, then **Changed today** |
-| **Stale** | What's gone untouched, with a count beside its icon (see below) |
+| **Stale** | What's gone untouched (see below) |
 | **Snoozed** | What wakes in the next seven days, and snoozes with no date that have sat past **Stale after** (see [The Snoozed list](#the-snoozed-list)) |
 
 ![Today with Top picked, titled "All today · Top". Under the focus card, sourdough-book's "Retest the rye starter at a cooler 21°C" with #p1 and "3 d", and starter-timer's "Feeding reminder fires twice after a time-zone change" with #p0 and "2 d".](shot:today-top "Top: every #p0 and #p1, however old.")
@@ -237,7 +237,7 @@ The focus card leads every choice. The draft and latest-copy lines, the progress
 | **Failed tests** | Tests that failed | **Focus** (see [Failed tests as the focus](focus.md#failed-tests-as-the-focus)) |
 | **Finished** | Done tasks and old copies still showing | **Squash**, as **Squash in Today** does |
 
-![Today with Stale picked, its count reading 4. Under "Stale · over 30 days", with Snooze All and Squash Stale, starter-timer's "The feeding log's dates read in UTC", 5 wk in Amber. Under "Failed tests", with Focus, starter-timer's Release checks: 5 passed · 3 failed, with T3, T5, and T8 marked failed.](shot:today-stale "Stale, with its blocks and their actions.")
+![Today with Stale picked, titled "All today · Stale". Under "Stale · over 30 days", with Snooze All and Squash Stale, dotfiles' "Move the shell prompt to starship", its snooze date passed, 2 mo in Amber, and starter-timer's "The feeding log's dates read in UTC", 5 wk. Under "Failed tests", with Focus, starter-timer's Release checks: 5 passed · 3 failed, with T3, T5, and T8 marked failed.](shot:today-stale "Stale, with its blocks and their actions.")
 
 - **Snooze All** snoozes every task in the block, with the same lengths as an item's **Snooze** (see [Snooze](focus.md#snooze)). One <kbd>⌘Z</kbd>, or the notice's **Undo**, takes them all back.
 - **Squash Stale** writes nothing: the tasks leave Today and Stale until their line changes. Its notice reads "Squashed 3 stale tasks", with **Undo**.
@@ -288,7 +288,7 @@ Today's **Snoozed** is a shorter look, at tasks only:
 
 ![Today with Snoozed picked, titled "All today · Snoozed". Under "Waking this week ›", two dotfiles tasks coming back Tue and Fri. Under "Snoozed long › no date, over 30 days", with Squash Stale, "Sync the dotfiles to the new laptop", 2 mo.](shot:today-snoozed "Today › Snoozed: this week's wakings, and long snoozes with no date.")
 
-Click a block's title to open the full list on Tasks › **Snoozed**. **Squash Stale** writes nothing: the tasks leave Today's Snoozed until their line changes. Stale's count leaves these out.
+Click a block's title to open the full list on Tasks › **Snoozed**. **Squash Stale** writes nothing: the tasks leave Today's Snoozed until their line changes.
 
 The lists are read again when the day turns, so a snooze that ends overnight is back in its lists in the morning.
 

@@ -83,7 +83,7 @@ else
     "tick-all       380x560 --tab tasks --scope starter-timer --focus-detail --tick-focus --floating"
     "today-top      380x440 --tab today --show top --floating"
     "today-new      380x600 --tab today --show new --new-lines 4 --floating"
-    "today-stale    380x560 --tab today --show stale --floating"
+    "today-stale    380x720 --tab today --show stale --floating"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter --floating"
     "snoozed        380x670 --tab tasks --scope dotfiles --show snoozed --floating"
     "today-snoozed  380x530 --tab today --show snoozed --floating"
