@@ -6,17 +6,17 @@
 
 Brought up to date with `PLAN.md` on 2026-11-19. Detail lives there; each line names the phase.
 
-### Blocking the beta (Phase 19, in order) #todo
+### Blocking the beta, shipping 2026-12-08 (Phase 19, in order) #todo
 
-1. Developer ID Application certificate for team 7J49PFSP65, its .p12 backed up (from 2026-11-20). Release builds, /debug-release and tools/release.sh all wait on it.
-2. Beta signups: decide where sc-licence signups reads the signer's admin token (the login Keychain is recommended, and signer/deploy.sh already puts it there), then merge the licence-signups branch and reopen signups.
-3. Proposal question 41: whether each beta signup is still reviewed by hand (recommended: yes).
-4. LICENSE's beta changes, drafted by the licence agent for your approval (proposal §16), and when the lawyer sees them.
-5. Discord server for testers, with its invite.
-6. Go live: the download URL and Discord invite on /beta/, the host's settings, /beta/ and the signer deployed together, and a link from the teaser.
-7. Ship it: tools/release.sh from pushed HEAD, keys issued with sc-licence issue --edition beta, and the tester note sent.
+1. Developer ID Application certificate for team 7J49PFSP65, its .p12 backed up, and the space-command notarytool profile checked. Nothing else can ship without it.
+2. A dry run of tools/release.sh, then a smoke test of that build: welcome, one-project demo, a beta key, Sparkle's first-run question and an update check.
+3. A narrow security check of the feed, the key check and the signer.
+4. Beta keys by email at first, with sc-licence issue (recommended; signups and the form wait).
+5. Discord invite, or email only at launch (your call).
+6. Go live: the download URL and invite on /beta/, the host's settings, /beta/ and the signer deployed together, and a link from the teaser.
+7. Ship it: tools/release.sh from pushed HEAD, keys issued, and the tester note sent.
 
-### Before the beta #todo
+### Beside the beta, before 1.0 #todo
 
 1. Triage the open hand tests (113 open): retire what's superseded, merge near-duplicates. The coder proposes and you decide each one.
 2. Run the rest, area by area, Posts and Preview first. Decide whether the beta waits for every test or starts once Posts, Preview, Focus and Today pass.

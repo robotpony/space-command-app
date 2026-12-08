@@ -7,6 +7,7 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, before 1.0, beta, review, paid launch, launch site (Phase 20 moved ahead of Phase 19 on 2026-11-18, the user; both kept their numbers, as Phase 11 did). Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
+- **Beta date: 2026-12-08, fixed (the user, 2026-12-07).** The free beta ships tomorrow, before the MCP work starts. The beta no longer waits for the hand tests, accessibility, the motion review or the Debug lag check; they run beside it and before 1.0. The must-do list is Phase 19's "For 2026-12-08" below, and `TODO.md` › Blocking the beta.
 - **Next (updated 2026-11-18):** Phases 24 and 25 have nothing decided left to build, the Settings pass is done (0.166.0–0.166.8, then the panel's colours in 0.168.2–0.168.5), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. The free beta is decided and its app side built (0.169.0), and keygen has run (2026-11-18), so the beta waits on the playtest, `sc-licence signups`, Discord, the beta page and its words (Phase 19).
 
 ## Path to release
@@ -92,6 +93,15 @@ What the beta and the 1.0 build need: fewer settings, no Debug-only scaffolding,
 
 A keyed beta for a few testers, before any merchant is set up (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. The licence agent leads the key steps, the content session the page.
 
+**Ships 2026-12-08 (the user, 2026-12-07), before the MCP work.** For that date, in order (Bruce confirms the two cuts):
+
+1. The Developer ID Application certificate in the login Keychain, its `.p12` backed up, and the `space-command` notarytool profile checked (Bruce; the item below).
+2. `tools/release.sh dry-run`, then a smoke test of that build on a test index: the welcome, the one-project demo, a beta key entered, Sparkle's first-run question and an update check.
+3. A narrow security check of what faces outward: the feed over HTTPS with its EdDSA signature, `SUEnableSystemProfiling` off, the key check, the signer's endpoints (the rest of Phase 21 stays before 1.0).
+4. Cut, recommended: beta keys by email at first, issued with `sc-licence issue --edition beta`; `sc-licence signups` and the signup form wait.
+5. Cut, Bruce's call: Discord's invite, or email only at launch.
+6. Go live and ship: the items below, from the download URL on /beta/ to the tester note.
+
 Delayed until there's a release candidate (the user, 2026-11-03). `tools/release.sh` publishes only to the `beta` channel; since keygen (7e2e3902, 2026-11-18) it no longer refuses.
 
 **A free beta, to gauge interest (decided 2026-11-18, the user; `docs/architecture.md` › A free beta).** Anyone can download it. Without a key it follows one project; a beta key, free by request with an email address, follows all of them and comes with how to report bugs. A beta key lasts 1 year or until 2.0, and each beta build runs 90 days. Testers talk on Discord and by email. Selling (Phase 22) waits for after the beta.
@@ -111,7 +121,7 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 - [ ] Go live: the first release's download URL and the Discord invite on /beta/, the host's `beta_download_url` and `discord_url` set by hand, then /beta/ and the signer (3b22c071's tester note, 30658b02's redirect) deployed together, and a link to /beta/ from the teaser (the help footer's is in, 1a93887d)
 - [x] Demo follow-ups (the user, 2026-11-18; 0.169.1, Get a Beta Key… opening /beta/ too): Settings › Sites lists every site in the demo, as Folders does, and the Reveal card's "Not followed in the demo" clears on a scope change
 - [x] The demo's banner: a Demo chip by every tab's scope title that brings the card back, and a Sage card under the focus card that ✕ hides until the next day, Amber when the demo falls back (the user, 2026-11-23; `docs/design/licensing/proposal.md` › 12, questions 42–45; `mocks/demo-banner.html`) (0.170.0; T247, T248)
-- [ ] The beta's words (/pricing/ and privacy done in 9772b249): `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), before the page goes up
+- [x] The beta's words (/pricing/ and privacy done in 9772b249): `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), before the page goes up (31402c65, 2026-11-23; the lawyer sees them at Phase 22)
 - [ ] A Developer ID Application certificate for team `7J49PFSP65` in the login Keychain, its `.p12` backed up (the user, from 2026-11-20): Release builds, `/debug-release` and `tools/release.sh` all sign with it, and this Mac has none (Xcode › Settings › Accounts › Manage Certificates…, Account Holder only)
 - [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`), keys issued with `sc-licence issue --edition beta`, and the tester note sent
 
