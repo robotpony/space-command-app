@@ -8,45 +8,24 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, before 1.0, beta, review, launch site, with the paid launch moved to version 2 (2026-12-08) (Phase 20 moved ahead of Phase 19 on 2026-11-18, the user; both kept their numbers, as Phase 11 did). Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
 - **Version 1 is free (the user, 2026-12-08).** No keys or limits; keys, the beta programme and selling move to version 2, with the MCP. **Beta date: 2026-12-08 (the user, 2026-12-07).** The first free build ships before the MCP work starts. The beta no longer waits for the hand tests or accessibility; they run beside it and before 1.0. Phase 20's other items finish before the first build is posted (the user, 2026-12-08). The must-do list is Phase 19's "For 2026-12-08" below, and `TODO.md` › Blocking the beta.
-- **Next (updated 2026-11-18):** Phases 24 and 25 have nothing decided left to build, the Settings pass is done (0.166.0–0.166.8, then the panel's colours in 0.168.2–0.168.5), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. The free beta is decided and its app side built (0.169.0), and keygen has run (2026-11-18), so the beta waits on the playtest, `sc-licence signups`, Discord, the beta page and its words (Phase 19).
 
 ## Path to release
 
-Where things stand on 2026-11-18, at 0.168.5: every feature planned for 1.0 is built. What's left is checking, deciding and shipping, and nothing on the list below needs new design.
+Where things stand on 2026-12-08, at 0.172.x: version 1 is free, every feature planned for it is built, and Phase 20 is done. The 2026-11-18 version of this section, with keys, signups and a paid launch, is in git history (`git show fd5c7b17:PLAN.md`).
 
-The long pole is the hand tests. `TESTING.md` has 109 open tests outside its Later group, and 59 passed; Reading and writing files, and Today, Tasks and Projects passed in full on 2026-11-13. The count grows as each build adds its tests. At that pace the checklist takes two to three more weeks of steady ticking; at a test a day it takes months. Triage shortens it: many open tests predate 0.150.0 (Projects as a filter) and 0.155.0 (the Settings cut), and some check behaviour that has since been redrawn, so retiring or merging those comes before running them.
-
-The order, each step finishing before the next:
-
-1. Triage the open hand tests: retire what's superseded, merge near-duplicates, keep one per behaviour (the coder, with the user's say on each retirement).
-2. Run the rest, area by area, Posts and Preview first; fix what fails (Phase 18).
-3. ~~Decide the licensing shape for the first public build.~~ Decided 2026-11-18 (the user): a free beta to gauge interest, with selling after it (Phase 19, below).
-4. Generate the signing key (`sc-licence keygen`, Phase 19). `tools/release.sh` refuses without it, and the free beta's keys are signed with it.
-5. One pass of motion and accessibility together, then the performance checks and the usage log's removal (Phases 17 and 20).
-6. The free beta: an open download, limited to one project without a key, with free beta keys by request (Phase 19).
-7. The review: code, security, inferences, name check, release readiness (Phase 21). The name check and a security pass on what faces outward (Sparkle, the signer, the key check) come before the beta; the rest before 1.0.
-8. Selling, after the beta (Phase 22), then the launch site, download link and README for users (Phase 23).
-
-Decisions only the user can make, each blocking the step named:
-
-- Keychain access for `sc-licence` (step 4; `docs/design/licensing/plan.md` step 6).
-- Whether the beta waits for every hand test, or starts once the Posts, Preview, Focus and Today areas pass and the rest run beside it (step 6).
-- Where `sc-licence signups` keeps the signer's admin token (the licence agent recommends the login Keychain), which blocks merging it.
-- Whether each beta signup is still reviewed by hand in the open beta (`docs/design/licensing/proposal.md` question 41; 37–40 answered 2026-11-18, adaaec8c).
-- Whether the lawyer sees `LICENSE`'s beta changes before the beta or at Phase 22.
-
-Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
+1. The first free beta (Phase 19): the release blockers below, the dry run and smoke test, a narrow outward security check, then `tools/release.sh` and the site deployed.
+2. Beside the beta, before 1.0: the hand tests triaged and run (Phase 18), accessibility, then the whole-app review (Phase 21).
+3. 1.0, and the launch site (Phase 23).
+4. Version 2, with the MCP server: keys, a beta programme and selling (Phase 22).
 
 ## Between the beta and 1.0
 
-What's left once the free beta is out, from `TODO.md` (brought up to date 2026-11-18). Each line points to its phase, where the items live; the beta's own work is Phase 19, and the name check and the outward-facing security pass come before it (Path to release, step 7), as do Phase 17's motion review and all of Phase 20 (step 5).
+Each line points to its phase, where the items live.
 
 - Phase 18: the long playtest on real roots, and `BUGS.md` › Open empty at the end, with T230 and T241 passed.
-- Phase 21: the whole-app code and security review, every inference visible and overridable, and release readiness.
+- Phase 21: accessibility, the whole-app code and security review, every inference visible and overridable, and release readiness.
+- Phase 23: the full site, the teaser for four tabs, the download link for 1.0, `/changelog/` by release, lighter screenshots, and links in.
 - Phase 22: selling, moved to version 2 (2026-12-08).
-- Phase 23: the full site, the teaser for four tabs, the download link for 1.0, a README for users, `/changelog/` by release, lighter screenshots, and links in.
-
-Already done since `TODO.md` listed them: Settings rationalized and search timed at scale (0.155.x), T155 (passed 2026-11-05), the demo limit (0.169.0), space-command.ca on Hugo (d10568d6), and Search Console (2026-11-18; Bing skipped).
 
 ## Phases 1–16 · Built
 
@@ -94,7 +73,7 @@ What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed a
 
 **Ships once Phase 20 is done (the user, 2026-12-08).** In order:
 
-1. Licensing switched off in version 1 builds: no demo limit, Demo chip or banner, Settings › Licence or build expiry, and no /beta/ links (the coder).
+1. ~~Licensing switched off in version 1 builds~~ (0.172.0), with Updates moved to Settings › General (0.172.1) and betas asking before update checks, as release builds do (the user, 2026-12-08; the coder).
 2. The Developer ID Application certificate in the login Keychain, its `.p12` backed up, and the `space-command` notarytool profile checked (Bruce; the item below).
 3. `tools/release.sh dry-run`, then a smoke test of that build on a test index: the welcome, every project followed with no key, Sparkle's first-run question and an update check.
 4. A narrow security check of what faces outward: the feed over HTTPS with its EdDSA signature, `SUEnableSystemProfiling` off, and the download page (the rest of Phase 21 stays before 1.0).
@@ -125,7 +104,7 @@ What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed a
 - [ ] Accessibility, after the beta (moved from Phase 20, the user, 2026-12-08): VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 - [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; planned 2026-11-11 in `docs/design/review.md`)
 - [ ] Every inference visible and overridable, nothing written without the user's say
-- [ ] Licensing: the key check and the buy page in the security review
+- [ ] Licensing: the key check and the buy page in the security review, in version 2 (2026-12-08)
 - [x] Done (squashed): the doc pass on what the app reads (question 6): the privacy page and the teaser's "Nothing leaves your Mac" line cover "Keep copies while the panel is closed" (b1d242e, deploy-2026-10-21-3)
 - [x] Name check before 1.0 or an App Store listing: USPTO and CIPO searched for live "space command" marks in classes 9 and 42, and the name is clear (done weeks before 2026-11-19, the user; `docs/design/site.md` › Name check)
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
@@ -139,7 +118,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [x] Done (squashed): the demo's limit decided, one project (the user, 2026-10-28; `mocks/licence.html` B), and Updates moved into Settings › Licence and Updates (0.136.3, 307a13e8; `docs/design/settings.md` › Updates).
 - [ ] Answer the licensing proposal's open questions (`docs/design/licensing/proposal.md`)
 - [x] Research: how indie Mac apps sell direct today, merchants of record (Paddle, Lemon Squeezy, FastSpring) against Stripe with its tax add-on, for a Canadian seller. Paddle is picked (the user, recorded 2026-11-19; `docs/design/licensing/paddle-setup.md`).
-- [ ] Open source instead of selling: the user is weighing it as the alternative to Paddle, undecided (2026-11-19; `docs/architecture.md` › Platform)
+- [x] Open source instead of selling: for version 1, `LICENSE` is free to use and not open source, with open source possible later if there's traction (the user, 2026-12-08; a12cc09f)
 - [ ] Pricing details, within the direction (one-time, $10 for one person and $50 for a team, decided 2026-10-16): the currency, what a key covers (major versions, number of Macs), a team's size, and whether education or kid pricing happens
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, Find My Key (`docs/architecture.md` › Platform)
 - [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
@@ -150,12 +129,12 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
 - [ ] Teaser for four tabs, once the layout settles in testing: redraw its shots, then its tab hit areas, `projects` and `project` alt text, and script's Projects views (0.150.0; `docs/design/panel.md` › Projects is a filter)
-- [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (8d11af67), and space-command.ca built with Hugo (d10568d6), first deployed as deploy-2026-11-05 (`docs/design/site.md` › Hugo conversion). The teaser, privacy, pricing, 404 and find-my-key pages are still whole HTML files, not on the theme.
+- [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (8d11af67), and space-command.ca built with Hugo (d10568d6), first deployed as deploy-2026-11-05 (`docs/design/site.md` › Hugo conversion). The teaser, privacy, 404 and download pages are still whole HTML files (pricing and find-my-key came down 2026-12-08), not on the theme.
 - [ ] hugo-warped-product: its own repo once a second brochure site would share it, not before (the user, 2026-11-18; `docs/design/site.md` › Hugo conversion) #snooze
 - [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29). The appcast's move is Phase 19's, for the beta.
 - [x] The series on warpedvisions.org, live at /projects/space-command/ with its feed, where the teaser's Follow along and feed links point (ec326a0c, checked 2026-11-09)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
-- [ ] README rewritten for users (`CHANGELOG.md` is kept current with every build since 2026-10-24)
+- [x] README rewritten for users, as a short public summary with links (26c6a5c0, 84c5db16, 2026-12-08) (`CHANGELOG.md` is kept current with every build since 2026-10-24)
 
 
 **Search and sharing (reviewed 2026-10-18; to settle with the user once the www redirect is tested)**
@@ -174,7 +153,7 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 
 ## Phase 24 · Next features
 
-What was Future, made a phase of its own (the user, 2026-10-29) so each item can be discussed and mocked where needed, starting now, beside the playtest. Each is built once it's decided, and none blocks Phases 18–23. Accessibility isn't here: it's Phase 20, before 1.0.
+What was Future, made a phase of its own (the user, 2026-10-29) so each item can be discussed and mocked where needed, starting now, beside the playtest. Each is built once it's decided, and none blocks Phases 18–23. Accessibility isn't here: it's Phase 21, after the beta and before 1.0.
 
 - [x] Done (squashed; 0.80.0–0.161.0; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`, steps in `git show f8637cb4:PLAN.md`): triage lists, simpler focus blocks, Focus the `#p0`s, Pick anything, Preview with a site's own config, Squash Phase, the one edit card, Today's filters, test rounds, Today's budget, the focus queue's peek, focusing a group, tag levels, Space Command for VS Code (from 2026-10-28, in its own session), blogs other than Hugo (plain Markdown, Jekyll, Hexo, Eleventy and Astro, 0.156.1–0.161.0; `docs/design/posts.md`), and images and files on the Clipboard tab with Save to Post (0.157.0; `docs/design/clipboard.md`).
 
@@ -202,7 +181,7 @@ The small, decided items from Phase 24, built beside the local testing (the user
 - [x] A click on a project's name opens its project page on Today (`docs/design/tasks.md` › One place for a project) (0.170.4, T253)
 - [x] Tasks with a project picked leads with the page's line and count (`docs/design/tasks.md` › One place for a project) (0.170.4, T254)
 - [x] The focus card stays on top everywhere, never folded into the header (`docs/design/focus.md` › The focus card stays on top in a project's view, › The focus card never folds) (0.170.5, T256)
-- [x] The copy log: Debug builds log every copy, its app, types and text, to find what the password filter misses (`docs/design/clipboard.md` › The copy log) (0.170.6)
+- [x] The copy log: Debug builds log every copy, its app, types and text, to find what the password filter misses (`docs/design/clipboard.md` › The copy log) (0.170.6; removed in 0.171.7)
 - [x] Snooze dates: `#snooze/<date>`, S for a default length, a Snoozed choice on Tasks and Today, and Unsnoozed today in Today › New (`docs/design/tasks.md` › Snooze dates, rounds 1 and 2; `mocks/snooze-dates.html`) (0.171.0, T259–T262)
 - [x] A snoozed row's moon in the checkbox's place (`docs/design/tasks.md` › The moon takes the box's place) (0.171.4, T264)
 - [ ] Snooze dates in Space Command for Obsidian and for VS Code, through the shared tag rules (`docs/design/tasks.md` › Snooze dates, round 1)

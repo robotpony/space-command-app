@@ -2,6 +2,8 @@
 
 The plan for Phase 21's first item, "Code review and security review of the whole app", planned 2026-11-11 at 0.163.5, not started yet. It covers about 60,000 lines of our own code: the app (30k), Core (9.5k), Index (7.7k), the licence library and `sc-licence` (0.6k), the signer (0.4k PHP), the three integrations (8.5k TypeScript and Python), and `tools/` (3k shell).
 
+**Version 1 scope (the user, 2026-12-08).** Version 1 is free, with licensing off in the app and the signer offline, so rows e (Licensing) and f (Signer), the licence link in c, and the signups and keys among the assets and inputs move to version 2's review. The licence code still ships, switched off: check that it can't be turned on outside Debug. Phase 21 also holds accessibility, moved from Phase 20; it isn't part of this plan.
+
 ## Summary
 
 The work runs in seven steps. Security goes before general code review, and the riskiest surfaces go first: anything that writes the user's files, launches a process, or accepts input from outside the app. Findings go into `BUGS.md` with a severity, the coder fixes them, and each fix gets a second look. The review signs off only after the last code change before the beta. Anything that changes after an area's review gets a short re-check of the diff.
@@ -56,7 +58,7 @@ Each surface gets a checklist pass, a read of the code, and a hostile-input test
 | f | Signer | `signer/lib/app.php`, `signer/public/` | Admin token compared in constant time; prepared statements only; signup rate limits; email header injection; secrets and the database outside the web root; `.htaccess` denies everything but `index.php`; what's logged |
 | g | Updates and distribution | `App/Sparkle-Info.plist`, entitlements, `tools/release.sh` | HTTPS feed with EdDSA signatures; hardened runtime; no `get-task-allow` or stray entitlements in Release; the Store build's entitlements are the minimum; privacy manifest matches what the app reads |
 | h | Integrations | `integrations/vscode/src`, `integrations/obsidian/src`, `integrations/shared/src`, `integrations/claude-code/scripts` | VS Code webviews have a strict CSP and escape file text; no command built from file text; the Claude Code hooks (`sc`, `copy-questions.py`) run on every prompt, so they MUST stay read-only, quick and safe with odd paths |
-| i | Local data and logs | `Sources/SpaceCommandIndex` (GRDB), `writes.jsonl`, `usage.json` | Every SQL statement parameterized; data files readable only by the user; logs don't print file contents or clipboard text without `privacy: .private`; the usage log's removal (Phase 20) |
+| i | Local data and logs | `Sources/SpaceCommandIndex` (GRDB), `writes.jsonl`, `hooks.jsonl`, `questions.jsonl` (the usage log and `usage.json` went in 0.169.2, the copy log in 0.171.7) | Every SQL statement parameterized; data files readable only by the user; logs don't print file contents or clipboard text without `privacy: .private`; the usage log's removal (Phase 20) |
 | j | Site and tools | `tools/deploy.sh`, `signer/deploy.sh`, the teaser | No secrets committed; scripts quote paths; the site loads no third-party scripts beyond what the privacy page says |
 
 ## 4. Code review
