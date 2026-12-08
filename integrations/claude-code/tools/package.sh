@@ -6,7 +6,8 @@
 # Writes <DIR>/space-command-claude-code-<version>.zip (default DIR: the
 # repo's docs/help/downloads) holding one folder, space-command-claude-code/:
 # a local marketplace of its own, the plugin under plugin/ (without its
-# README, whose install steps are the repo's), and INSTALL.txt
+# README, whose install steps are the repo's), LICENSE (MIT, also at the
+# top), and INSTALL.txt
 # (tools/INSTALL.txt, with the version filled in). A .sha256 file is written
 # beside it. A relative DIR is from the folder you run this in. The repo's .claude-plugin/marketplace.json points at
 # ./integrations/claude-code, so it can't go in the zip.
@@ -65,7 +66,9 @@ trap 'rm -rf "$STAGE"' EXIT
 FOLDER="$STAGE/space-command-claude-code"
 mkdir -p "$FOLDER/.claude-plugin" "$FOLDER/plugin"
 # The plugin alone, not tools/. cp -p keeps the scripts' execute bits.
-cp -Rp .claude-plugin hooks scripts skills CHANGELOG.md "$FOLDER/plugin/"
+cp -Rp .claude-plugin hooks scripts skills CHANGELOG.md LICENSE "$FOLDER/plugin/"
+# The MIT licence at the top too, beside INSTALL.txt.
+cp LICENSE "$FOLDER/"
 cat > "$FOLDER/.claude-plugin/marketplace.json" <<JSON
 {
   "name": "space-command",
