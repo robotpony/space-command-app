@@ -502,6 +502,16 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T265. Every filter bar in one order, Snoozed last
+
+Since 0.172.5. `/debug`, your own folders.
+
+1. On Today, show the filter bar (⌘F, then Esc): All, Drafts, a hairline, Top, New, Stale, a hairline, then Snoozed.
+2. On Tasks: All, Tasks, Ideas, a hairline, Plan, Tests, Bugs, a hairline, then Snoozed.
+3. On Posts: All, Docs, a hairline, then Drafts, Live, Published. On Clipboard: All, Q&A, Links, a hairline, then Saved.
+4. Pick each choice on Today in turn: each still lists what it did before.
+5. Drag the panel as narrow as it goes, with Stale picked on Today: the bar still fits on one line, and Stale's name gives way before any icon does.
+
 ### T264. A snoozed row's moon sits in the box's place
 
 Since 0.171.4. Run `/reset-tests`, then `/debug`.

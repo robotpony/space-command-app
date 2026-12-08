@@ -55,6 +55,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [x] T254. Tasks with a project picked counts as its page does #p0
 - [x] T253. A project's name opens its page on Today #p0
 - [ ] T264. A snoozed row's moon sits in the box's place
+- [ ] T265. Every filter bar in one order, Snoozed last
 - [ ] T262. Unsnoozed today leads New
 - [ ] T261. Today › Snoozed samples the week, and Stale no longer lists snoozes
 - [ ] T260. Tasks › Snoozed lists Waking and No date, and its moon unsnoozes

@@ -129,7 +129,9 @@ final class PanelState {
     /// only with All picked, which the picker opens rather than the bar
     /// (docs/design/panel.md, All projects is a picker row).
     enum TodayShow: String, CaseIterable {
-        case all, top, drafts, new, stale, snoozed, projects
+        // The bar's order (docs/design/panel.md › One order for every
+        // filter bar): All, the kind, the states, then set aside.
+        case all, drafts, top, new, stale, snoozed, projects
 
         var title: String {
             switch self {
@@ -555,10 +557,13 @@ final class PanelState {
         return pick
     }
 
-    /// Today's bar: everything but the board, which is the picker's.
-    var todayChoices: [TodayShow] {
-        TodayShow.allCases.filter { $0 != .projects }
-    }
+    /// Today's bar, in its groups: All and the kind, the states, then set
+    /// aside (docs/design/panel.md › One order for every filter bar). The
+    /// board isn't on it; it's the picker's.
+    static let todayGroups: [[TodayShow]] = [[.all, .drafts], [.top, .new, .stale], [.snoozed]]
+
+    /// Today's choices in the bar's order.
+    var todayChoices: [TodayShow] { Self.todayGroups.flatMap { $0 } }
 
     /// The pick in force: the one picked, or one saved before the picker.
     var pick: RootPath? {
@@ -1563,10 +1568,14 @@ private struct FilterBar: View {
         switch state.tab {
         case .today:
             if state.onBoard { return [] }
-            return [state.todayChoices.map { show in
-                FilterChoice(title: show.title, symbol: show.symbol, on: state.todayShow == show,
-                             scale: show == .drafts ? Self.markScale : 1) { state.show(show) }
-            }]
+            // One order for every bar (docs/design/panel.md): All and the
+            // kinds, the states, then set aside, a hairline between.
+            return PanelState.todayGroups.map { group in
+                group.map { show in
+                    FilterChoice(title: show.title, symbol: show.symbol, on: state.todayShow == show,
+                                 scale: show == .drafts ? Self.markScale : 1) { state.show(show) }
+                }
+            }
         case .tasks:
             let kinds: [(String, String, Set<PanelState.Filter>)] = [
                 ("All", "square.grid.2x2", Set(PanelState.Filter.allCases)),
@@ -1580,28 +1589,34 @@ private struct FilterBar: View {
             return [
                 kinds.map { title, symbol, set in
                     FilterChoice(title: title, symbol: symbol, on: state.fileChoice == nil && !state.snoozedChoice && state.filters == set) { state.show(set) }
-                } + [snoozed],
+                },
                 files.map { file, symbol in
                     FilterChoice(title: file.title, symbol: symbol, on: state.fileChoice == file,
                                  enabled: state.hasFile(file)) { state.show(file) }
                 },
+                // Set aside, last (reverses tasks.md › Snooze dates, round 2).
+                [snoozed],
             ]
         case .posts:
             let choices: [(String, String, PanelState.PostsShow)] = [
                 ("All", "square.grid.2x2", .both), ("Docs", "doc", .docs), ("Drafts", "circle", .drafts),
                 ("Live", "circle.bottomhalf.filled", .live), ("Published", "circle.fill", .published),
             ]
-            return [choices.map { title, symbol, show in
+            let all = choices.map { title, symbol, show in
                 // Icons, named on hover (question 48), and while on.
                 FilterChoice(title: title, symbol: symbol, on: state.postsShow == show,
                              scale: show == .both || show == .docs ? 1 : Self.markScale) { state.show(show) }
-            }]
+            }
+            // All and the kind, then the states.
+            return [Array(all.prefix(2)), Array(all.dropFirst(2))]
         case .clipboard:
             let symbols: [PanelState.ClipShow: String] = [.all: "square.grid.2x2", .qa: "questionmark.bubble",
                                                           .links: "link", .saved: "bookmark"]
-            return [PanelState.ClipShow.allCases.map { show in
+            let choice = { (show: PanelState.ClipShow) in
                 FilterChoice(title: show.title, symbol: symbols[show]!, on: state.clipShow == show) { state.show(show) }
-            }]
+            }
+            // All and the kinds, then what's set aside.
+            return [[.all, .qa, .links].map(choice), [choice(.saved)]]
         }
     }
 }
