@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.171.3 — 2026-12-07
+
+### Fixed
+
+- Snoozed with nothing snoozed said "Reading your folders…" and hid the focus card. It now keeps the card and says "Nothing snoozed."
+- The filter bar's ⓧ goes back to All when a choice is on, and hides the bar only from All. Search's ⓧ with nothing typed goes back to All too.
+
 ## 0.171.2 — 2026-12-07
 
 ### Fixed

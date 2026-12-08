@@ -2398,8 +2398,9 @@ final class TasksController {
             TaskList.build(snapshot, scope: .all, search: search, clearFinished: Preferences.shared.clearFinished, kept: kept,
                            pick: pick, within: project, now: now)
         }
-        return TaskList.blocks([(nil, build(.waking(before: sample ? week : nil))),
-                                (Self.noDateBlock, build(.undated(stale: stale, sample: sample)))])
+        let waking = build(.waking(before: sample ? week : nil))
+        // Nothing snoozed is an empty list, never nil, which reads as the first scan.
+        return TaskList.blocks([(nil, waking), (Self.noDateBlock, build(.undated(stale: stale, sample: sample)))]) ?? waking
     }
     static let noDateBlock = "no-date"
 
@@ -3336,8 +3337,7 @@ struct TasksView: View {
         }
         if waking == nil, undated == nil, !state.query.isEmpty || !tasks.library.catchingUp {
             EmptyNote(text: !state.query.isEmpty ? "No matching tasks."
-                      : today ? "Nothing wakes this week, and no snooze has sat over \(Preferences.shared.staleDays) days."
-                      : "Nothing is snoozed.")
+                      : "Nothing snoozed.")
         }
         if let waking {
             StaleBlockHead(title: today ? "Waking this week" : "Waking", why: today ? nil : "soonest first", actions: [], open: open)

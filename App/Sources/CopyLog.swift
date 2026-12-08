@@ -39,6 +39,29 @@ enum CopyLog {
         return encoder
     }()
 
+    /// The roll-off's decisions, to find why a copy past Squash clipboard
+    /// copies' delay stays (T263): each overdue copy once per reason, and
+    /// each squash, by age in minutes and why it stayed. No text.
+    static func squash(_ what: String, minutes: Int, project: Bool, media: String?) {
+        let line: [String: Any] = ["at": ISO8601DateFormatter().string(from: .now), "squash": what, "minutes": minutes,
+                                   "filed": project, "media": media ?? "text"]
+        guard var data = try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys]) else { return }
+        data.append(0x0A)
+        append(data)
+    }
+
+    private static func append(_ data: Data) {
+        let manager = FileManager.default
+        try? manager.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if !manager.fileExists(atPath: url.path) {
+            manager.createFile(atPath: url.path, contents: nil, attributes: [.posixPermissions: 0o600])
+        }
+        guard let handle = try? FileHandle(forWritingTo: url) else { return }
+        defer { try? handle.close() }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: data)
+    }
+
     /// One noticed copy. `dropped` names the filter's type when it caught
     /// the copy; `canRead` is Allow: without it nothing is read, only the
     /// types and the app in front.

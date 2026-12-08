@@ -735,8 +735,31 @@ final class PanelState {
         barShown = true
     }
 
-    /// The bar's ⓧ, a third ⌘F, or Esc once search is away: the bar goes,
-    /// search with it. False when it was already hidden.
+    /// A filter bar choice other than All is on, on the tab in view.
+    var isNarrowed: Bool {
+        switch tab {
+        case .today: todayShow != .all && todayShow != .projects
+        case .tasks: fileChoice != nil || snoozedChoice || filters != Set(Filter.allCases)
+        case .posts: postsShow != .both
+        case .clipboard: clipShow != .all
+        }
+    }
+
+    /// The bar's ⓧ with a choice on: back to All. False when All was on.
+    @discardableResult
+    func showAll() -> Bool {
+        guard isNarrowed else { return false }
+        switch tab {
+        case .today: show(TodayShow.all)
+        case .tasks: show(Set(Filter.allCases))
+        case .posts: show(PostsShow.both)
+        case .clipboard: show(ClipShow.all)
+        }
+        return true
+    }
+
+    /// The bar's ⓧ at All, a third ⌘F, or Esc once search is away: the bar
+    /// goes, search with it. False when it was already hidden.
     @discardableResult
     func hideBar() -> Bool {
         guard barShown else { return false }
@@ -1487,8 +1510,10 @@ private struct FilterBar: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    // Hides the bar: smaller and fainter than search's ⓧ.
-                    Button { state.hideBar() } label: {
+                    // Back to All with a choice on; at All, hides the bar.
+                    // Smaller and fainter than search's ⓧ.
+                    let narrowed = state.isNarrowed
+                    Button { if !state.showAll() { state.hideBar() } } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 12))
                             .foregroundStyle(Palette.faint)
@@ -1496,8 +1521,8 @@ private struct FilterBar: View {
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .help("Hide the filter bar (⌘F shows it)")
-                    .accessibilityLabel("Hide the filter bar")
+                    .help(narrowed ? "Show All" : "Hide the filter bar (⌘F shows it)")
+                    .accessibilityLabel(narrowed ? "Show All" : "Hide the filter bar")
                 }
             }
         }
@@ -1667,7 +1692,14 @@ private struct SearchField: View {
                 .onExitCommand { state.endSearch() }
             // The system's clear button, as a standard search field ends;
             // alone, the bar's ⓧ, smaller and fainter.
-            Button { if alone { state.hideBar() } else { state.endSearch() } } label: {
+            // With nothing typed and a choice on, it goes back to All too.
+            Button {
+                if alone { state.hideBar() } else {
+                    let typed = !state.query.isEmpty || !state.typed.isEmpty
+                    state.endSearch()
+                    if !typed { state.showAll() }
+                }
+            } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: alone ? 12 : 13))
                     .foregroundStyle(Palette.faint)

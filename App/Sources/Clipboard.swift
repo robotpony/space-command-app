@@ -406,12 +406,33 @@ final class ClipboardController {
             entry.id != newest && entry.id != expanded && !entry.answering && !entry.stays && !restored.contains(entry.id)
                 && delay.clears(doneAt: entry.date) <= now
         }
+        #if DEBUG
+        traceSquash(due: due, delay: delay, newest: newest, now: now)
+        #endif
         guard !due.isEmpty else { return }
         let ids = Set(due.map(\.id))
         push(due)
         entries.removeAll { ids.contains($0.id) }
         notices?.add(.copies, .init(count: due.count, automatic: true, copies: ids))
     }
+
+    #if DEBUG
+    /// Overdue copies already traced, by why they stayed.
+    @ObservationIgnored private var traced: Set<String> = []
+
+    /// Each overdue copy that stays, once per reason, and each that goes,
+    /// in the copy log (T263).
+    private func traceSquash(due: [Entry], delay: ClearFinished, newest: UUID, now: Date) {
+        let going = Set(due.map(\.id))
+        for entry in entries where delay.clears(doneAt: entry.date) <= now {
+            let why = going.contains(entry.id) ? "went" : entry.id == newest ? "kept: newest" : entry.id == expanded ? "kept: open"
+                : entry.answering ? "kept: unanswered" : entry.stays ? "kept: stays" : restored.contains(entry.id) ? "kept: undone" : "kept: ?"
+            guard traced.insert("\(entry.id)|\(why)").inserted else { continue }
+            let media: String? = switch entry.media { case .image?: "image"; case .files?: "files"; case .tooLarge?: "tooLarge"; case nil: entry.qa ? "qa" : nil }
+            CopyLog.squash(why, minutes: Int(now.timeIntervalSince(entry.date) / 60), project: entry.project != nil, media: media)
+        }
+    }
+    #endif
 
     /// Remove, on one copy's right-click menu.
     func remove(_ entry: Entry) {
@@ -1393,6 +1414,18 @@ final class ClipboardController {
                 filing.append((entry.id, scope))
             }
             return entry
+        }
+        // --squash-due: the roll-off run once on the fixture's copies, what's
+        // left printed, to check Squash clipboard copies offscreen.
+        if args.contains("--squash-due") {
+            fixture = false
+            let before = entries.map(\.text)
+            squashDue()
+            let after = Set(entries.map(\.text))
+            for text in before {
+                FileHandle.standardError.write(Data("[squash] \(after.contains(text) ? "kept" : "went"): \(text.prefix(40))\n".utf8))
+            }
+            fixture = true
         }
         if !filing.isEmpty {
             Task { [weak self] in
