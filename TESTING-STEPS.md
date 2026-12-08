@@ -274,13 +274,13 @@ Since 0.169.5. `/debug`, your own folders, the panel in light mode first.
 
 ### T244. A fresh install asks about update checks on its second launch
 
-Since 0.168.6. Use `/debug-release`, a Release build that isn't a beta (a beta turns checks on without asking, T55). Its update settings are your own copy's, so note them first and put them back after.
+Since 0.168.6; since 0.172.2 a beta asks too, so T54's dry-run build should behave the same. Use `/debug-release`, a Release build. Its update settings are your own copy's, so note them first and put them back after.
 
 1. Run `defaults read ca.space-command.SpaceCommand | grep '^ *SU'` and note what it lists.
 2. Quit Space Command, then run `defaults delete ca.space-command.SpaceCommand SUEnableAutomaticChecks` and `defaults delete ca.space-command.SpaceCommand SUHasLaunchedBefore` (either may say it doesn't exist).
 3. Run `/debug-release`. No update question comes up on this first launch.
 4. Quit it and run `/debug-release` again. Sparkle asks whether Space Command should check for updates automatically.
-5. Choose Don't Check. Settings › Licence and Updates › "Check for updates automatically" is unticked. Quit it and run `/debug-release` again: no question.
+5. Choose Don't Check. Settings › General › Updates › "Check for updates automatically" is unticked (on General since 0.172.1). Quit it and run `/debug-release` again: no question.
 6. Repeat steps 2 to 4 and choose Check Automatically: the box is ticked.
 7. Quit it, put your values from step 1 back with `defaults write ca.space-command.SpaceCommand <key> -bool YES` (or `NO`, or `defaults delete …` for one that wasn't there), and run `/debug`.
 
@@ -2114,16 +2114,6 @@ Since 0.172.0 (licensing switched off; Alpha and Demo lines since 0.100.0).
 1. Run `/debug`. Settings has no Licence tab, and About has no line under the version. Today's board lists every project, with no "more projects" line, no Demo chip after the title and no card or banner under the focus card.
 2. In your own copy, Settings › Folders: Leave Out a project in `~/projects/test`. Open `~/projects/.spacecommand.toml` in vim: `ignore = [` then one entry a line, your earlier entries kept as written. Revert it with git, or ⌘Z.
 
-### T55. Licensing: a beta checks for updates on its own
-
-Since 0.94.3. Do it with T54's dry-run build, which is a beta. Its settings are your own copy's, so note the value first and put it back after.
-
-1. Run `defaults read ca.space-command.SpaceCommand SUEnableAutomaticChecks` and note what it says (0 or 1, or "does not exist").
-2. Quit Space Command, then run `defaults delete ca.space-command.SpaceCommand SUEnableAutomaticChecks`.
-3. Open the app from `.build/release/derived/Build/Products/Release/Space Command.app`. Settings › General › Updates: "Check for updates automatically" is ticked.
-4. Untick it, quit, and open the beta again: it stays unticked.
-5. Quit it, then put your value back with `defaults write ca.space-command.SpaceCommand SUEnableAutomaticChecks -bool NO` (or `YES`, or `defaults delete …` if it didn't exist), and run `/debug`.
-
 ### T54. Licensing: the release script's dry run
 
 Since 0.94.0. Needs `tools/config.toml`. It builds and signs with Developer ID, and signs an appcast with the Sparkle key, so macOS may ask for your Keychain password once or twice. It notarizes and uploads nothing.
@@ -2137,7 +2127,7 @@ Since 0.94.0. Needs `tools/config.toml`. It builds and signs with Developer ID, 
 
 Tests that are finished, with where their steps went. No boxes here, so New Round leaves them alone.
 
-- Moved to version 2 (2026-12-08; steps with `git show abe8ecb0:TESTING-STEPS.md`): licensing is switched off in version 1, which is free with no limits (0.172.0), so these wait until version 2 turns it back on; a Debug build runs with it on under `--licensing`. T51 Settings › Licence and the licence link; T52 A beta without a key is the demo; T53 A beta's last days, and after it ends; T245 The demo follows one project; T247 The demo's card and chip; T248 The demo keeps its project when a folder is added again.
+- Moved to version 2 (2026-12-08; steps with `git show abe8ecb0:TESTING-STEPS.md`): licensing is switched off in version 1, which is free with no limits (0.172.0), so these wait until version 2 turns it back on; a Debug build runs with it on under `--licensing`. T55 A beta checks for updates on its own (since 0.172.2 a version 1 beta asks first, as T244 checks; steps with `git show c3622046:TESTING-STEPS.md`); T51 Settings › Licence and the licence link; T52 A beta without a key is the demo; T53 A beta's last days, and after it ends; T245 The demo follows one project; T247 The demo's card and chip; T248 The demo keeps its project when a folder is added again.
 - Superseded (2026-12-08; steps with `git show abe8ecb0:TESTING-STEPS.md`): T12 The usage log counts, since the usage log went in 0.169.2.
 
 - Passed (squashed 2026-11-03; steps and results with `git show 821d592b:TESTING.md`): T178 Preview's error popover, and the empty-theme hint ("passed, looks good", the user, 2026-11-03); T177 Preview's log explains why a server didn't start ("passed, shows good detail", the user, 2026-11-03).

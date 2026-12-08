@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.172.2 — 2026-12-08
+
+### Changed
+
+- Beta builds now ask before they first check for updates, as other builds do, rather than turning automatic checks on for you. Change your answer any time in Settings › General › Updates.
+
 ## 0.172.1 — 2026-12-08
 
 ### Fixed

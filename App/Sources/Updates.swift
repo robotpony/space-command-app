@@ -14,12 +14,14 @@ final class Updates {
 
     func start() {
         controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: channels, userDriverDelegate: nil)
-        // A beta checks on its own, so the next beta is offered before this
-        // one's last days (question 68), until the tester turns it off in
-        // Settings, which Sparkle keeps in the app's defaults. A release
-        // has none in Info.plist, so Sparkle asks the user on the second
-        // launch (docs/architecture.md, Update checks are opt-in).
-        if BuildInfo.isBeta, UserDefaults.standard.object(forKey: "SUEnableAutomaticChecks") == nil {
+        // Every build has no SUEnableAutomaticChecks in Info.plist, so
+        // Sparkle asks the user on the second launch (docs/architecture.md,
+        // Update checks are opt-in); the privacy page promises it. With
+        // licensing on (version 2), a beta checks on its own instead, so the
+        // next beta is offered before this one's last days (question 68),
+        // until the tester turns it off in Settings. Version 1's public betas
+        // never expire, so they ask like a release (Bruce, 2026-12-08).
+        if Licensing.on, BuildInfo.isBeta, UserDefaults.standard.object(forKey: "SUEnableAutomaticChecks") == nil {
             controller?.updater.automaticallyChecksForUpdates = true
         }
         automaticallyChecks = controller?.updater.automaticallyChecksForUpdates ?? true
