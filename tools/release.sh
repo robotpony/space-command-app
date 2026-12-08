@@ -7,8 +7,10 @@
 # A release builds from a clean worktree of HEAD, so it ships only committed
 # files, and refuses when HEAD isn't pushed. The build is a clean Release
 # build of the SpaceCommand scheme, signed with Developer ID, stamped as a
-# beta (SC_BETA, SC_BUILD_DATE: it runs 30 days from today), with the commit
-# count as its build number, since Sparkle compares those.
+# beta (SC_BETA, SC_BUILD_DATE), with the commit count as its build number,
+# since Sparkle compares those. Licensing is off in version 1 (Licensing.on),
+# so a beta never expires and needs no key; the stamp only puts it on
+# Sparkle's beta channel.
 #
 # Notarizing uses the "space-command" notarytool keychain profile; the appcast
 # is signed with the "space-command" EdDSA key in the login Keychain, by the
@@ -104,18 +106,6 @@ from_head() {
   git worktree add -q --detach "$WORKTREE" HEAD
   MADE_WORKTREE=1
   echo "== Building from a clean worktree of HEAD ($(git rev-parse --short HEAD))"
-}
-
-# A beta that can't take any key would be read-only for every tester.
-check_keys() {
-  if grep -q 'published: \[UInt8: Data\] = \[:\]' "$WORKTREE/Sources/SpaceCommandLicence/LicenceKeys.swift"; then
-    if [[ "$MODE" == "dry-run" ]]; then
-      echo "warning: LicenceKeys.published is empty, so this build takes no key; a release refuses this." >&2
-    else
-      echo "error: LicenceKeys.published is empty, so no beta key would work. Run sc-licence keygen and commit its public key first." >&2
-      exit 1
-    fi
-  fi
 }
 
 build() {
@@ -215,7 +205,6 @@ tag() {
 
 lock
 from_head
-check_keys
 build
 verify
 if [[ "$MODE" == "dry-run" ]]; then

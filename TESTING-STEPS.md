@@ -2107,13 +2107,12 @@ Since 0.122.1. Run `/debug`, and test on your own copy.
 6. Note whether the panel should be wider at this size.
 7. With the same larger text size, open Settings: check that the panel and Settings have grown by the same amount. Put the text size back.
 
-### T67. Licensing: Alpha, Demo, and ignores a line each
+### T67. Licensing: off in version 1, and ignores a line each
 
-Since 0.100.0.
+Since 0.172.0 (licensing switched off; Alpha and Demo lines since 0.100.0).
 
-1. Run `/debug`. Settings › Licence reads "Alpha", "An early build, for testing. It runs until <14 days from today>, then asks for an update.", with What's New…. Click it: the changelog opens in your browser. About's line under the version reads "Alpha".
+1. Run `/debug`. Settings has no Licence tab, and About has no line under the version. Today's board lists every project, with no "more projects" line, no Demo chip after the title and no card or banner under the focus card.
 2. In your own copy, Settings › Folders: Leave Out a project in `~/projects/test`. Open `~/projects/.spacecommand.toml` in vim: `ignore = [` then one entry a line, your earlier entries kept as written. Revert it with git, or ⌘Z.
-3. Ask me (or the commander) for snapshots with `--alpha 12` and `--alpha 15` to see the warning and ended banners, and `--test-keys` for Demo; no need to wait two weeks.
 
 ### T55. Licensing: a beta checks for updates on its own
 
@@ -2129,93 +2128,17 @@ Since 0.94.3. Do it with T54's dry-run build, which is a beta. Its settings are 
 
 Since 0.94.0. Needs `tools/config.toml`. It builds and signs with Developer ID, and signs an appcast with the Sparkle key, so macOS may ask for your Keychain password once or twice. It notarizes and uploads nothing.
 
-1. Run `tools/release.sh dry-run`. It refuses if HEAD isn't pushed, and warns that `LicenceKeys.published` is empty until `sc-licence keygen`'s public key is committed.
+1. Run `tools/release.sh dry-run`. It refuses if HEAD isn't pushed. Since 0.172.0 it says nothing about keys.
 2. Check that it ends with "Dry run complete", and that `.build/release/archives/` holds `Space-Command-<version>.zip`, its `.md` notes, and `appcast.xml` with a `<sparkle:channel>beta</sparkle:channel>` item.
 3. Check that the rsync lines at the end list only the zip (into `releases/`) and `appcast.xml`.
-4. Unzip the zip and run the app inside: it's the demo, following one project, with Get a Beta Key… in Settings › Licence (since 0.169.0; no key works until the real public key ships).
-
-### T53. Licensing: a beta's last days, and after it ends
-
-Since 0.94.0 (90 days and the week's warning since 0.169.0). Quit Space Command first, so only the test copy runs. Uses the beta key from T51.
-
-1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 83 --licence <beta key> --show-panel`. Under the focus card: "This beta ends next <today's weekday>. Update to keep going." in amber, with Check for Updates. Ticking still works.
-2. Quit it, then run the same with `--beta 88`: "This beta ends <the day after tomorrow's weekday>." Then with `--beta 90`: "This beta ends today."
-3. Quit it, then run it with `--beta 91`: "This beta has ended. Update to make changes." in red. A tick is refused in place with the same words. Settings › Licence says "This build ended on …", under the key's own "Your beta key runs until …".
-4. Click Check for Updates: Sparkle checks (there's no feed yet, so it says it couldn't, or that you're up to date). Note what it says.
-5. Quit it, run `rm /tmp/sc-licence.*`, then `/debug`.
-
-### T52. Licensing: a beta without a key is the demo
-
-Since 0.169.0 (until then a keyless beta was read-only). Run `/reset-tests`, then `/debug`, then quit that copy, so only the test copy runs. Uses the keys from T51, and a test comp key for Ada Lovelace, `SPACECOMMAND-1-U0MBAQQAAQAAUQsPY29tcC0yMDI2MTAyMS0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb21756An-UEAckvFknAI95GeO5qwt-bQSyba8mwLfABbd7DoMugCxNZNPqyMfF84OLcgFn0JwKYD3xMh-oLzDacB`.
-
-1. Run `rm -f /tmp/sc-licence.licence.txt`, then `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 0 --show-panel`. No banner under the focus card. Today's board lists one project, then "N more projects, followed with a beta key".
-2. Tick a task in that project: it's written. Revert it with git if you like.
-3. Open Settings › Licence: "Demo", "Follows one project. A beta key follows all of them.", "This build runs until <90 days from today>", and Get a Beta Key…, which opens space-command.ca/beta/ (since 0.169.1). About's line reads "Demo · follows one project".
-4. Paste the personal key from T51: "Personal · Ada Lovelace" shows, and Add Key wakes. Don't add it yet.
-5. Paste the beta key from T51 and click Add Key: "Beta key · Ada Lovelace", "Your beta key runs until Oct 21, 2027" and "This build runs until …". The board lists every project at once, with no "more projects" line.
-6. Quit, then run step 1's command with `--licence <comp key>` added: the board lists every project, and Settings › Licence reads "Licensed to Ada Lovelace", "Complimentary · …", with "This build runs until …" under it.
-7. Quit the test copy, run `rm /tmp/sc-licence.*`, then `/debug`.
-
-### T245. Licensing: the demo follows one project
-
-Since 0.169.0. Quit Space Command first, so only the test copy runs. Run `/reset-tests` first. `--demo` runs as the demo, whatever key is saved.
-
-1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-demo.sqlite --grant ~/projects/test --demo --show-panel`. Today's board lists one project, your most active in `~/projects/test`, then "N more projects, followed with a licence" in Dim.
-2. Click that line: it opens on the other projects by name, each with Follow Instead, then Buy a Licence… in Sage. Switch tabs and come back: it's closed again.
-3. Open it and click Follow Instead on another project: the board shows that one in place of the first, and the first joins the list. Tasks, Posts and the scope menu show only the new one, plus loose items outside any project.
-4. Quit and run step 1's command again: it still follows the project you picked.
-5. In Terminal, run `open "spacecommand://reveal?path=<the full path of a PLAN.md or TODO.md in a project the demo doesn't follow>"`: the panel opens on All tasks, led by a card with that project's name and health, "Not followed in the demo…", Follow Instead and Buy a Licence…. Click Follow Instead: the panel follows it and lands on the link's file. On another run, Not Now puts the card away, and so does picking another project from the Tasks tab's scope menu (since 0.169.1).
-6. Settings › Folders still lists every project, and Settings › Sites every site (since 0.169.1); nothing in your files changed (`git status` in `~/projects/test`).
-7. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
-
-### T247. Licensing: the demo's card and chip
-
-Since 0.170.0. Quit Space Command first, so only the test copy runs. Run `/reset-tests` first.
-
-1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-demo.sqlite --grant ~/projects/test --demo --show-panel`. Today, under the focus card: a Sage card, "The demo follows one project, <name>, and your loose notes. N more are listed on All projects.", with Choose Another…, Buy a Licence… and ✕. A Sage "Demo" chip sits after the title's ▾.
-2. Switch to Projects, Tasks and Posts: the same card under the focus card (or the filter bar) on each. Clipboard has no card, only the chip.
-3. Click Choose Another… and pick another project: the card names it, and the lists follow it.
-4. Click ✕: the card goes, the chip stays. Switch tabs: it stays hidden. Click the chip: the card comes back.
-5. Hide it again, go to Clipboard and click the chip: Today opens with the card.
-6. Hide it, quit, and run step 1's command again: still hidden today.
-7. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
-
-### T248. Licensing: the demo keeps its project when a folder is added again
-
-Since 0.170.0. Quit Space Command first, so only the test copy runs. Run `/reset-tests` first.
-
-1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-demo.sqlite --grant ~/projects/test --demo --show-panel`. With Choose Another… on the card, pick a project that isn't the first in the list.
-2. In Settings › Folders, remove `~/projects/test`, then add it again. The card still names the project you picked, in Sage, and Today shows its tasks.
-3. In Settings › Folders, ignore that project's folder. The card and the Demo chip turn Amber: "<name> isn't here any more. The demo follows <another> for now.", with Choose Another… and no ✕.
-4. Un-ignore it: the card goes back to Sage, following your pick again.
-5. Ignore it again, then pick a project with Choose Another…: the card turns Sage with ✕.
-6. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
-
-### T51. Licensing: Settings › Licence and the licence link
-
-Since 0.94.0. Run `/reset-tests`, then `/debug`, then quit that copy, so only the test copy runs. These runs use a test index and the licence library's test keys (`--test-keys`), so your own folders and settings are left alone. The keys below are test keys for "Ada Lovelace": a personal one, `SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4`, and a beta one, `SPACECOMMAND-1-U0MBAQMAAQAAUQsPYmV0YS0yMDI2MTAyMS0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb20TOhPCGrc9Hp1Z7b84RkLpOSEmzV2EpCOf2Faw2rwc0BgYAHRHAYSKIelStb2v2R-rEqm_Fng4HRVdeWrrXGQE`.
-
-1. In Terminal, from the repo, run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --show-panel`. Open Settings › Licence: a key field, with Add Licence greyed.
-2. Paste the personal key with a word changed in the middle: one red line says the key has changed, and Add Licence stays greyed.
-3. Paste the personal key inside a few lines of email text, with a line break in the middle of the key: "Personal · Ada Lovelace" shows, and Add Licence wakes. Click it: the tab reads "Licensed to Ada Lovelace", with Copy Key and Remove Licence…, at once.
-4. Open About: "Licensed to Ada Lovelace" is under the version.
-5. Click Copy Key, and paste it somewhere: only the key, on one line.
-6. Click Remove Licence…: it asks first, with Cancel as the default. Remove it: the key field is back.
-7. In another Terminal, run `open "spacecommand://licence?key=SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4"`: Settings › Licence comes forward asking "Add the licence for Ada Lovelace?". Click Cancel: nothing is added. Run it again and click Add Licence.
-8. Quit the test copy, and start it again with the same command: still licensed. Then run `rm /tmp/sc-licence.*` and `/debug` to get back to your own copy.
-
-### T12. The usage log counts (Debug only)
-
-Since 0.71.2, Debug only.
-
-1. Run `/debug`.
-2. Pick a few menu items, a row choice and a Clipboard chip.
-3. Quit it, then run `"…/Space Command" --usage` from the built app.
-4. Check that what you picked is listed.
+4. Unzip the zip and run the app inside: it follows every project, with no Demo chip, no expiry banner and no Settings › Licence (since 0.172.0, licensing off).
 
 ## Retired
 
 Tests that are finished, with where their steps went. No boxes here, so New Round leaves them alone.
+
+- Moved to version 2 (2026-12-08; steps with `git show abe8ecb0:TESTING-STEPS.md`): licensing is switched off in version 1, which is free with no limits (0.172.0), so these wait until version 2 turns it back on; a Debug build runs with it on under `--licensing`. T51 Settings › Licence and the licence link; T52 A beta without a key is the demo; T53 A beta's last days, and after it ends; T245 The demo follows one project; T247 The demo's card and chip; T248 The demo keeps its project when a folder is added again.
+- Superseded (2026-12-08; steps with `git show abe8ecb0:TESTING-STEPS.md`): T12 The usage log counts, since the usage log went in 0.169.2.
 
 - Passed (squashed 2026-11-03; steps and results with `git show 821d592b:TESTING.md`): T178 Preview's error popover, and the empty-theme hint ("passed, looks good", the user, 2026-11-03); T177 Preview's log explains why a server didn't start ("passed, shows good detail", the user, 2026-11-03).
 - Superseded (2026-11-25, question 7; steps with `git show 88cf055f:TESTING-STEPS.md`): T222 The focus folds into the header inside it, and T223 The header's focus flashes going inside, since the focus card never folds in 0.170.5 (T256).

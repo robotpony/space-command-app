@@ -12,7 +12,7 @@ enum SettingsTab: String, CaseIterable {
     /// The tabs this build has: the store build has no licence keys.
     static var shown: [SettingsTab] {
         #if LICENSING
-        allCases
+        Licensing.on ? allCases : allCases.filter { $0 != .licence }
         #else
         allCases.filter { $0 != .licence }
         #endif
@@ -312,7 +312,7 @@ extension SettingsTab {
 
     private var licenceEntries: [SettingsEntry] {
         #if LICENSING
-        LicenceSettings.search
+        Licensing.on ? LicenceSettings.search : []
         #else
         []
         #endif

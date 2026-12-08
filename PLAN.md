@@ -109,7 +109,7 @@ What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed a
 - [x] The key email says a late joiner's key ends at 2.0, with the tester note (3b22c071)
 - [x] Beta builds run 90 days and warn 7 days before, from day 83; an alpha keeps 3 (question 40) (0.169.0)
 - [x] Any valid key unlocks a beta build, comp now and paid later (question 39) (0.169.0)
-- [ ] Licensing switched off in version 1 builds, kept in the code for version 2: the demo limit, the Demo chip and banner, Settings › Licence, beta and alpha expiry, and Get a Beta Key… (the user, 2026-12-08)
+- [x] Licensing switched off in version 1 builds, kept in the code for version 2: the demo limit, the Demo chip and banner, Settings › Licence, beta and alpha expiry, and Get a Beta Key… (the user, 2026-12-08); switched off in 0.172.0 by `Licensing.on` in `App/Sources/Licensing.swift` (Debug: `--licensing`)
 - [x] The beta page written (9772b249, not deployed): /beta/ with the download card and Discord invite as disabled placeholders and the signup form moved from /pricing/ (checked against the signer's redirect and fields); /pricing/ free during the beta, with the planned prices marked as for after it; the privacy page names Discord
 - [x] The download page: /download/ replaces /beta/ (301), free with no key form, with an On GitHub card; /pricing/ taken down (301 to /download/); the privacy page drops the beta signup and buying sections (26c6a5c0, 84c5db16, the user, 2026-12-08)
 - [ ] Go live: the first release's download URL on /download/, then the site deployed, linked from the teaser and the README

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.172.0 — 2026-12-08
+
+### Removed
+
+- Space Command is free, with no limits. It follows every project without a key, so the demo, its Demo chip and card, and Settings › Licence are gone. Beta builds no longer run out or show a banner about ending; they still update themselves from the beta channel.
+
 ## 0.171.6 — 2026-12-08
 
 ### Changed
