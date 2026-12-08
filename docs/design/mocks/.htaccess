@@ -21,3 +21,6 @@ RewriteRule ^beta/?$ /download/ [R=301,L]
 # Version 1 is free (2026-12-08), so the pricing page went; old links land on the
 # download page.
 RewriteRule ^pricing/?$ /download/ [R=301,L]
+
+# Find My Key needs the signer, offline until version 2 (2026-12-08).
+RewriteRule ^find-my-key\.html$ /download/ [R=301,L]

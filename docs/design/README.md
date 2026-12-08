@@ -41,7 +41,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/activity-span.html`: the board's activity bars, with a span that follows a project's age, beside the fixed eight weeks; B decided (2026-10-27).
 - `mocks/add-task.html`: adding from the panel: + on a group line and Add Task on health flags, written to `TODO.md` by default (2026-10-17).
 - `mocks/clipboard-agents.html`: `/agent-map` and the `␣⌘ Agents` copy, which opens as a map on Clipboard (2026-10-26).
-- `mocks/find-my-key.html`: the site's Find My Key page, shown disabled until licences go on sale (2026-10-22).
+- `mocks/find-my-key.html`: the site's Find My Key page, shown disabled until licences go on sale (2026-10-22); off the site until version 2, redirecting to /download/, since the signer is offline (2026-12-08).
 - `mocks/focus-a-group.html`: focus on a project's whole group and on a phase of `PLAN.md`, the blocks 0.113.0 left out (2026-10-25).
 - `mocks/focus-queue.html`: peek and skip on the focus card: A, ‹ › on the card (decided), or B, the queue opened under it (2026-10-26).
 - `mocks/live-drafts.html`: a third post mark for a draft whose page is built in the site's `public/` (2026-10-26).

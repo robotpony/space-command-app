@@ -88,9 +88,6 @@ target = "static/privacy.html"
 source = "../docs/design/mocks/404.html"
 target = "static/404.html"
 [[module.mounts]]
-source = "../docs/design/mocks/find-my-key.html"
-target = "static/find-my-key.html"
-[[module.mounts]]
 source = "../docs/design/mocks/download.html"
 target = "static/download/index.html"
 
