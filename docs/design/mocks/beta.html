@@ -111,7 +111,8 @@ button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color
 .get { padding:16px 18px; background:var(--surface); border:1px solid var(--edge); border-radius:12px; margin-bottom:22px; }
 .get h2 { font-size:17px; }
 .get p { margin-top:4px; }
-a.button { display:inline-block; margin-top:12px; font-weight:600; font-size:14.5px; color:#fff; background:#1398b9; border-radius:8px; padding:7px 16px; text-decoration:none; }
+a.button { display:inline-flex; align-items:center; gap:8px; margin-top:12px; font-weight:600; font-size:14.5px; color:#fff; background:#1398b9; border-radius:8px; padding:7px 16px; text-decoration:none; }
+a.button img { width:20px; height:20px; flex:none; }
 a.button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; pointer-events:none; }
 .get .note { margin-top:8px; }
 </style>
@@ -134,7 +135,7 @@ a.button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; pointer-events
           <h2>Download</h2>
           <p>Anyone can download the beta. It’s notarized by Apple, and offers its own updates.</p>
           <!-- DOWNLOAD: the URL comes with the first tools/release.sh. Put it in href, and remove aria-disabled and the line under the button. -->
-          <a class="button" id="download" href="#" aria-disabled="true">Download Space Command</a>
+          <a class="button" id="download" href="#" aria-disabled="true"><img src="/favicon.svg" alt="">Download Space Command</a>
           <p class="note">The first beta build isn’t out yet.</p>
         </section>
 
@@ -201,7 +202,7 @@ a.button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; pointer-events
           <div class="q"><label for="use">Anything else? <small>Optional</small></label><input id="use" type="text" name="use" maxlength="1000"></div>
           <div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
           <input type="hidden" name="t" id="t">
-          <button type="submit">Ask for a Key</button>
+          <button type="submit">Request a Beta Key</button>
         </fieldset>
         <p class="result" id="beta-check" hidden>Please add your name and a working email address.</p>
         <p class="result" id="beta-error" hidden>That didn’t go through. Please try again in a while.</p>
