@@ -8,13 +8,13 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Clipboard copies don't squash soon enough: the list fills with copies nobody saved, which should clear out on their own** (0.170.8, the user, 2026-12-07; still fails on 0.171.2 with the setting at After 5 minutes, while Squash Clipboard Copies works; T263; `docs/design/clipboard.md` › Copies squash sooner)
-- [ ] **A filter choice with nothing in it reads "Reading your folders…" and hides the focus card; it should say what's empty and keep the focus** (0.171.2, the user, 2026-12-07, Today › Snoozed)
-- [ ] **The filter bar's ⓧ doesn't clear a choice: it should go back to All** (0.171.2, the user, 2026-12-07)
+- [ ] **Clipboard copies don't squash soon enough: the list fills with copies nobody saved, which should clear out on their own** (0.170.8, the user, 2026-12-07; still fails on 0.171.2 with the setting at After 5 minutes, while Squash Clipboard Copies works; the selection is right offscreen, so the live poll is suspect, and Debug builds log each overdue copy's decision to `clipboard-log.jsonl` since 0.171.4, for a rerun; T263; `docs/design/clipboard.md` › Copies squash sooner)
 
 
 ## Fixed
 
+- 2026-12-07 (0.171.3, 36ec1e21): an empty Snoozed choice keeps the focus card and says "Nothing snoozed.", where it read "Reading your folders…".
+- 2026-12-07 (0.171.3, 36ec1e21): the filter bar's ⓧ goes back to All when a choice is on, and hides the bar only from All.
 - 2026-11-25 (0.170.4, 723c0016): a testing guide (headings with no T-numbers and no checkboxes) gives no tests; thwarter's `TESTING.md` no longer shows five not-run tests. T255.
 - 2026-11-25 (0.170.3, 57f092f4): a focused project's count matches its page; the card counted `TESTING.md`'s `##` headings as five not-run tests (thwarter: 38 + 5 = 43), and its box would have passed them. A project's focus now leaves test files out, as the page does, and the page skips tagged headings, as the card did. T252.
 - 2026-11-25 (0.170.2, 28019779): a bugs file's section is named after the file (`BUGS.md`, `ISSUES.md`) rather than "Open". T250.
