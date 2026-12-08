@@ -133,7 +133,7 @@ Once a new folder is read, the panel opens on it: on its project when it holds o
 
 Each folder's row shows its name, with its path under it, and "Scanning…" while the app reads it. When something's wrong, such as files not downloaded from iCloud or a problem in its `.spacecommand.toml`, the row shows an Amber dot and "Needs a look". Point at the dot to see what. A Sage `.spacecommand.toml` on the row means the folder has that file (see [Leaving folders out](#leaving-folders-out)); right-click the row and choose **Open .spacecommand.toml** to see it.
 
-![Settings › Folders. The sidebar lists the panes, with Search at its top. The pane opens with ‹ › before its title, then a card: "Choose the folders Space Command reads, and what it skips in each. Learn more…". Watched folders, with "Space Command reads these, and every folder inside them." under it, lists projects, with ~/projects under the name and a › at its end, and + under the list. Advanced and Licence and Updates sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
+![Settings › Folders. The sidebar lists the panes, with Search at its top. The pane opens with ‹ › before its title, then a card: "Choose the folders Space Command reads, and what it skips in each. Learn more…". Watched folders, with "Space Command reads these, and every folder inside them." under it, lists projects, with ~/projects under the name and a › at its end, and + under the list. Advanced sits apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
 
 Click a folder's row to open its page, titled **Folder**. Its card shows the folder's name in bold, with its path under it, then a line that says what the folder is, when there's something to say. When the folder is itself a project or a vault, the line starts with its kind, such as "Git repo" or "Hugo site · .spacecommand.toml". A site is named by its tool (**Hugo site**, **Jekyll site**, **Hexo site**, **Eleventy site**, **Astro site**, or **Markdown blog**), even when it's a Git repo too. Files not downloaded and problems in its `.spacecommand.toml` follow in Amber, and a folder that can't be reached reads "Isn't available". Then come its **Projects**, the projects inside the folder ("No projects inside this folder." when there are none), and its **Ignored paths**. **‹** goes back to the list.
 
@@ -353,7 +353,7 @@ The buttons are coloured while the panel is in front, and grey while it isn't.
 
 ## Settings
 
-Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the ␣⌘ mark's menu. The sidebar lists its panes, with **Advanced** and **Licence and Updates** apart at its foot, and <kbd>⌘F</kbd> finds a setting by its name or a word for it.
+Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the ␣⌘ mark's menu. The sidebar lists its panes, with **Advanced** apart at its foot, and <kbd>⌘F</kbd> finds a setting by its name or a word for it.
 
 Each pane starts with a card that says what it's for. Its **Learn more…** opens the pane's help page. Under the card, each group of settings has a heading, with a line that explains the group where it needs one.
 
@@ -374,6 +374,7 @@ Each pane, in the sidebar's order:
 | **Projects › Draft in progress** and **Latest copy** | Show the draft you changed last and your latest copy under Today's focus card (both on by default; see [What Today lists](tasks.md#what-today-lists)). The draft's line leaves the day after your last edit. |
 | **Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |
 | **Projects › Stale after** | When a project, and a task on Today's Stale, reads as stale: 14, 30, 60, or 90 days without activity (30, by default) |
+| **Updates › Check for updates automatically** | Looks for a new build on its own. It's off until you say yes when Space Command asks, on its second launch. Under it are the version you have and **Check Now** (see [Updates](#updates)) |
 
 ### Appearance
 
@@ -459,46 +460,11 @@ Each row shows a dot and a word: **On**, **Update available**, or **Not installe
 | **Start over › Read every folder again** | Reads every folder from scratch, with **Read Again**. Your settings and history stay. |
 | **Start over › Reset the panel** | Starts the panel over, as on first launch, with **Reset…**, after asking. It clears each tab's scope, the open tab, the daily focus prompts, focus offers, open focus cards, and the panel's side and width. Your folders, your settings, and the focus you set on files and projects stay |
 
-### Licence and Updates
+## Updates
 
-| Setting | Does |
-| --- | --- |
-| **Licence**, or **Beta** in a beta | What this copy runs as: "Alpha", with **What's New…**, "This beta needs a beta key", or who the key is for (see [Alpha builds](#alpha-builds) and [Beta builds](#beta-builds)) |
-| **Licence key**, or **Beta key** in a beta | The field to paste a key into, with **Add Licence** (**Add Key** in a beta) |
-| **Updates › Check for updates automatically** | Looks for a new build on its own. Under it are the version you have and **Check Now** |
+Space Command is free, with no limits: every project, every feature, no key. Builds are numbered 0.x while it's in beta.
 
-## Alpha builds
-
-Until licences go on sale, a build without a key is an alpha. It runs for 14 days from the day it was built.
-
-| When | You see |
-| --- | --- |
-| Before then | **Settings › Licence and Updates** reads "Alpha", with the day it runs until, and **What's New…**, which opens the [changelog](/changelog/) |
-| The last 3 days | "This alpha ends Thursday. Update to keep going.", with **Check for Updates** |
-| After the 14th day | "This alpha has ended. Everything still shows; update to make changes." Nothing is changed until you update |
-
-A key lifts it. To add one, paste it into the field in **Settings › Licence and Updates**, and click **Add Licence**.
-
-## Beta builds
-
-A beta build runs for 30 days from the day it was made. It needs a beta key, which comes with your invitation.
-
-To add your beta key:
-
-1. Copy the key, or the whole email it came in.
-2. Open **Settings › Licence and Updates**.
-3. Paste it into the field.
-4. Click **Add Key**.
-
-The key is checked on your Mac, and the app unlocks at once, with no relaunch. **Settings › Licence and Updates** then shows who the key is for and the beta's last day.
-
-| When | You see |
-| --- | --- |
-| No beta key yet | "This beta needs a beta key." under the focus card, with **Add Key…**. Everything shows, but nothing is changed |
-| The last 3 days | "This beta ends Friday. Update to keep going.", with **Check for Updates** |
-| After the 30th day | "This beta has ended. Update to make changes." Everything still shows, but nothing is changed until you update |
-
-A beta checks for updates on its own, so you're offered the next beta before this one ends. To stop that, turn off **Settings › Licence and Updates › Check for updates automatically**, and it stays off. Release builds ask first, as below.
+On its second launch, Space Command asks whether to check for updates on its own. Say yes, and it offers each new build as it comes out. Nothing is checked until you answer. To change your answer, open **Settings › General › Updates** and turn **Check for updates automatically** on or off. **Check Now** looks straight away, and the version you have is beside it.
 
 ## Your files stay yours
 

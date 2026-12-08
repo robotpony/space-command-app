@@ -74,7 +74,7 @@ A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has
 
 ## Renaming a project
 
-A project can show under a name of your choosing, such as `warped-space-command` as `space-command`. The folder keeps its name, and no file changes.
+A project can show under a name of your choosing, such as `space-command-app` as `space-command`. The folder keeps its name, and no file changes.
 
 To rename a project:
 

@@ -4,7 +4,7 @@ Space Command is a macOS menu bar app and sidebar for people who work in Markdow
 
 ## Getting started
 
-- [Setting up Space Command](setup.md): the welcome, the tour, choosing folders, editors, a keyboard shortcut, your first focus, the clipboard, Settings, and alpha and beta builds.
+- [Setting up Space Command](setup.md): the welcome, the tour, choosing folders, editors, a keyboard shortcut, your first focus, the clipboard, Settings, and updates.
 
 ## Using the app
 
