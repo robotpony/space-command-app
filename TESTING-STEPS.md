@@ -502,6 +502,15 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T264. A snoozed row's moon sits in the box's place
+
+Since 0.171.4. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Tasks › Snoozed. Every row has the pressed moon where its box would be (an idea's too), and only its day or age at the right.
+2. Click the moon on "Send the beta…": it lifts, a box fades in where it was, and the row leaves with "Unsnoozed … Undo". Undo.
+3. Select "Write the press note" and press Space: it's completed, though snoozed. ⌘Z. Right-click it: Complete is there and ticks it too. ⌘Z.
+4. Pick All and search for `glossary`: its row shows the moon in the box's place too.
+
 ### T262. Unsnoozed today leads New
 
 Since 0.171.0. Run `/reset-tests`, then `/debug`.

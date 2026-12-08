@@ -3,7 +3,7 @@ import SpaceCommandCore
 
 /// How each ␣⌘ Questions copy ends up, one JSON line per event, kept
 /// app-side beside the index and never sent anywhere: for a session
-/// researching how questions get answered (docs/design/mcp.md › Gaps the
+/// researching how questions get answered (docs/design/mcp/research.md › Gaps the
 /// transcripts can't answer). It holds counts and where, never a question's
 /// or an answer's text.
 ///

@@ -18,7 +18,7 @@ tell it's been read.
 
 Every run of either, from a hook or a terminal, adds a line to `hooks.jsonl`
 beside the index, printed or not, since Claude Code doesn't record a hook
-that prints nothing (docs/design/mcp.md › Gaps the transcripts can't answer):
+that prints nothing (docs/design/mcp/research.md › Gaps the transcripts can't answer):
 `{"at": "2026-12-05T17:42:05Z", "command": "writes", "hook": "SessionStart",
 "source": "startup", "session": "<session id>", "folder": "/Users/…/repo",
 "printed": false, "count": 0}`. `hook`, `source` and `session` come from the

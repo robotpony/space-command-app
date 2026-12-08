@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.171.4 — 2026-12-07
+
+### Changed
+
+- A snoozed row's moon button now sits where its checkbox would be, rather than after its date. Clicking it unsnoozes the row, and the checkbox fades in as it goes. Space and Complete in the right-click menu still complete a snoozed task.
+
 ## 0.171.3 — 2026-12-07
 
 ### Fixed

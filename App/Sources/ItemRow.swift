@@ -26,8 +26,9 @@ struct ItemRow<Detail: View>: View {
     /// Text in Dim: a row tracked in another project, read-only here, or a
     /// snoozed one search found.
     var dim = false
-    /// A snoozed row's `moon.zzz`, pressed: a click lifts it, it fades,
-    /// and this unsnoozes (docs/design/tasks.md, Snooze dates, round 2).
+    /// A snoozed row's `moon.zzz`, pressed, in the box's place: a click
+    /// lifts it, the box fades in, and this unsnoozes (docs/design/tasks.md,
+    /// The moon takes the box's place).
     /// Nil shows no icon: a row that isn't snoozed, or one snoozed only by
     /// its heading.
     var onUnsnooze: (() -> Void)? = nil
@@ -39,8 +40,16 @@ struct ItemRow<Detail: View>: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            ItemMarker(kind: item.kind, done: item.isDone, test: item.testState, onToggle: onToggle)
-                .frame(width: 18, alignment: .leading)
+            Group {
+                // A snoozed row's moon sits in the box's place (tasks.md, The
+                // moon takes the box's place); Space and Complete still tick it.
+                if let onUnsnooze {
+                    SnoozedMark(kind: item.kind, action: onUnsnooze)
+                } else {
+                    ItemMarker(kind: item.kind, done: item.isDone, test: item.testState, onToggle: onToggle)
+                }
+            }
+            .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
                 // Folded to two lines until the row is opened.
                 TaggedText(text: item.displayText, done: item.isDone, dim: dim,
@@ -62,10 +71,6 @@ struct ItemRow<Detail: View>: View {
             if let stamp {
                 RowStamp(stamp: stamp)
                     .padding(.top, Typeface.scaled(2))
-            }
-            if let onUnsnooze {
-                SnoozedMark(action: onUnsnooze)
-                    .padding(.top, Typeface.scaled(1))
             }
         }
         .padding(.vertical, 5)
@@ -110,10 +115,12 @@ extension ItemRow where Detail == EmptyView {
     }
 }
 
-/// The Snoozed choice's `moon.zzz`, pressed, on a snoozed row after its day
-/// or age: a click lifts it, the snooze is off, and it fades before the
-/// row leaves (docs/design/mocks/snooze-dates.html).
+/// The Snoozed choice's `moon.zzz`, pressed, on a snoozed row where its box
+/// would be: a click lifts it, the snooze is off, and the box fades in
+/// where it was before the row leaves (docs/design/tasks.md, The moon takes
+/// the box's place).
 struct SnoozedMark: View {
+    let kind: ItemKind
     let action: () -> Void
     @State private var lifted = false
     @State private var gone = false
@@ -126,18 +133,23 @@ struct SnoozedMark: View {
             withAnimation(.easeOut(duration: 0.6).delay(0.2)) { gone = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { action() }
         } label: {
-            Image(systemName: PanelState.snoozedSymbol)
-                .font(.system(size: Typeface.scaled(11), weight: .medium))
-                .foregroundStyle(lifted ? Palette.faint : hovering ? Palette.text : Palette.dim)
-                .frame(width: 22, height: Typeface.scaled(18))
-                .background(lifted ? .clear : Palette.overlay, in: .rect(cornerRadius: 6))
-                .overlay {
-                    if !lifted { RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.edge) }
-                }
-                .contentShape(.rect)
+            ZStack {
+                // The box (or an idea's ring) it gives way to.
+                ItemMarker(kind: kind, done: false)
+                    .opacity(gone ? 1 : 0)
+                Image(systemName: PanelState.snoozedSymbol)
+                    .font(.system(size: Typeface.scaled(10), weight: .medium))
+                    .foregroundStyle(lifted ? Palette.faint : hovering ? Palette.text : Palette.dim)
+                    .frame(width: 18, height: 18)
+                    .background(lifted ? .clear : Palette.overlay, in: .rect(cornerRadius: 5))
+                    .overlay {
+                        if !lifted { RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.edge) }
+                    }
+                    .opacity(gone ? 0 : 1)
+            }
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .opacity(gone ? 0 : 1)
         .onHover { hovering = $0 }
         .help("Snoozed. Click to unsnooze (S).")
         .accessibilityLabel("Snoozed")

@@ -51,6 +51,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
+- [ ] T264. A snoozed row's moon sits in the box's place
 - [ ] T262. Unsnoozed today leads New
 - [ ] T261. Today › Snoozed samples the week, and Stale no longer lists snoozes
 - [ ] T260. Tasks › Snoozed lists Waking and No date, and its moon unsnoozes
