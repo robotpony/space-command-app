@@ -65,7 +65,7 @@ The filter bar, under the header, picks which posts show. Each choice is an icon
 | **Live** | Drafts already built into `public/`, ready to deploy |
 | **Published** | Published posts |
 
-Drafts, Live, and Published never overlap. Anything but **All** shows in the title, as in "w42 · Drafts", and it's kept while the bar is hidden: the ⓧ at the bar's end hides it, and <kbd>⌘F</kbd> brings it back. A site with nothing to show says "No drafts.", "No live drafts.", or "No published posts."
+Drafts, Live, and Published never overlap. Anything but **All** shows in the title, as in "w42 · Drafts", and it's kept while the bar is hidden. The ⓧ at the bar's end goes back to **All**, and from **All** hides the bar; <kbd>⌘F</kbd> brings it back. A site with nothing to show says "No drafts.", "No live drafts.", or "No published posts."
 
 | Pick | Shows |
 | --- | --- |

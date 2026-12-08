@@ -363,15 +363,15 @@ When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line,
 
 ## Squashing copies
 
-A copy leaves the Clipboard tab on its own the day after you copy it. Your newest copy, the copy that's open, questions you haven't answered yet, and a triage list with items still to sort stay. Today's **Draft in progress** line leaves on the same delay, counted from your last edit.
+A copy leaves the Clipboard tab on its own 5 minutes after you copy it. Your newest copy, the copy that's open, questions you haven't answered yet, and a triage list with items still to sort stay. Questions copied for a project, and images and files filed under one, always stay, however old and however many copies come after them; **Squash Clipboard Copies** and **Remove** still take them.
 
 To change how long copies stay:
 
 1. Open **Settings › Clipboard**.
 2. Under **Copies**, choose **Squash clipboard copies**:
-   - **After 5 minutes**
+   - **After 5 minutes** (the default)
    - **After 15 minutes**
-   - **The next day** (the default)
+   - **The next day**
 
 The time counts from when you copied it. A copy that comes due while the panel is hidden goes when you next open it.
 

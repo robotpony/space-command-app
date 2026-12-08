@@ -29,7 +29,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Pick a project | Click the title, then type part of its name, or choose it from Today or its folder. Press <kbd>⌥⌘1</kbd> for All. |
 | See a project's menu | Right-click the title. |
 | Show tasks or ideas, drafts or published posts, or links or saved references | Click a choice in the filter bar, under the header. |
-| Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
+| Hide the filter bar | With **All** on, click the small faint ⓧ at its right end. With another choice on, the ⓧ goes back to **All** first. Press <kbd>⌘F</kbd> to show it again. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet**. |
 | Bring the panel forward from anywhere | Open Space Command again. With **Settings › Appearance › Menu bar and Dock › Show in Dock and app switcher** on, click its Dock icon or choose it with <kbd>⌘Tab</kbd> too. |
 | Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected (see [Links to an item](#links-to-an-item)). |

@@ -87,8 +87,8 @@ From the list, <kbd>⌘F</kbd> or <kbd>Esc</kbd> goes back to search's field fir
 You can click too:
 
 - The magnifier opens search, over the choices.
-- Search's ⓧ clears it and folds it back.
-- The small faint ⓧ at the bar's right end hides the bar.
+- Search's ⓧ clears it and folds it back. With nothing typed, it goes back to **All**.
+- The small faint ⓧ at the bar's right end goes back to **All** when another choice is on, and hides the bar from **All**.
 
 The bar stays as you left it, after you quit too. **Settings › Advanced › Reset the panel** brings it back. While it's hidden, the title still names the choice, as in "All tasks · Ideas".
 

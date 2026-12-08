@@ -181,7 +181,7 @@ In Today and Tasks, click a project's name on its group's line to see that proje
 
 Under the focus card, two lines show where you left off, each with its age:
 
-- **Draft in progress**: the draft you changed last, within **Stale after**: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor. The line leaves after the delay in **Settings › Clipboard › Copies › Squash clipboard copies**, counted from your last edit, or on **Squash in Today**, and comes back when you edit it again. The draft itself stays.
+- **Draft in progress**: the draft you changed last, within **Stale after**: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor. The line leaves the day after your last edit, or on **Squash in Today**, and comes back when you edit it again. The draft itself stays.
 - **Latest copy**: the last thing you copied. Click it to open the copy on Clipboard.
 
 Turn either off in **Settings › General › Projects**. [Quiet](focus.md#quiet) hides both. With a project picked, both show whatever those say.
@@ -262,9 +262,9 @@ Plan, Tests, and Bugs narrow the list to one kind of file, tasks and ideas alike
 
 Anything but **All** shows in the title, as in "All tasks · Ideas" or "starter-timer · Bugs". The focus card still shows whatever you pick.
 
-To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. While you search, only the focus card and the results show. The other cards come back when you clear the search.
+To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. With nothing typed, its ⓧ also goes back to **All**. While you search, only the focus card and the results show. The other cards come back when you clear the search.
 
-To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. It stays hidden until you show it, even after you quit. While it's hidden, the title still names the choice.
+The small faint ⓧ at the bar's right end goes back to **All** when another choice is on. From **All**, it hides the bar. Press <kbd>⌘F</kbd> to show it again. It stays hidden until you show it, even after you quit. While it's hidden, the title still names the choice.
 
 ### The Snoozed list
 
@@ -275,9 +275,9 @@ To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kb
 | **Waking** | Items snoozed until a day, soonest first, each with the day it comes back |
 | **No date** | Items snoozed with a bare `#snooze`, oldest first, each with how long it's sat |
 
-![Tasks with Snoozed picked, titled "dotfiles · Snoozed". Under "Waking · soonest first", three dotfiles tasks, each with its #snooze date tag, the day it comes back (Tue, Fri, Dec 19), and a pressed moon button. Under "No date · oldest first", "Sync the dotfiles to the new laptop" and the idea "A dotfile for the oven thermometer", each with #snooze, "2 mo", and the moon.](shot:snoozed "Tasks › Snoozed: what wakes soonest, then what has no date.")
+![Tasks with Snoozed picked, titled "dotfiles · Snoozed". Under "Waking · soonest first", three dotfiles tasks, each with a pressed moon button in its checkbox's place, its #snooze date tag, and the day it comes back (Tue, Fri, Dec 19). Under "No date · oldest first", "Sync the dotfiles to the new laptop" and the idea "A dotfile for the oven thermometer", each with the moon, #snooze, and "2 mo".](shot:snoozed "Tasks › Snoozed: what wakes soonest, then what has no date.")
 
-Each row carries the pressed moon button. Press it to unsnooze the item: the row leaves, and an "Unsnoozed" line at the top of the list offers **Undo** until your next change.
+Each row shows the pressed moon button where its checkbox would be. Press it to unsnooze the item: the checkbox fades in, the row leaves, and an "Unsnoozed" line at the top of the list offers **Undo** until your next change. With nothing snoozed, the list says "Nothing snoozed."
 
 Today's **Snoozed** is a shorter look, at tasks only:
 
@@ -439,7 +439,7 @@ To clear the whole list's finished tasks:
 1. Click the ⋮ at the end of the panel's header.
 2. Choose **Squash Done**, as in "Squash Done in All tasks".
 
-On Today, the ⋮ has **Squash in Today** in its place, or **Squash in** and the project's name with a project picked. It clears Today's finished rows and old copies on the Clipboard tab together, for the same project or All. Your newest copy, a copy you've opened, and Q&A you haven't answered stay. It also clears Today's **Draft in progress** line, though the post stays on Posts and in Today's **Drafts**. What's on the system clipboard isn't touched. It's greyed out when there's nothing to squash.
+On Today, the ⋮ has **Squash in Today** in its place, or **Squash in** and the project's name with a project picked. It clears Today's finished rows and old copies on the Clipboard tab together, for the same project or All. Your newest copy, a copy you've opened, Q&A you haven't answered, and a project's questions, images, and files stay. It also clears Today's **Draft in progress** line, though the post stays on Posts and in Today's **Drafts**. What's on the system clipboard isn't touched. It's greyed out when there's nothing to squash.
 
 Squash Done takes every finished task in its reach, including ones Today's budget was holding back, so one squash is always enough. A slot it frees goes to an open task, never a finished one. Your files aren't changed. Press <kbd>⌘Z</kbd>, or the notice's **Undo**, to bring the rows back.
 
