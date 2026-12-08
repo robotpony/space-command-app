@@ -2,6 +2,8 @@
 
 The build order for licensing, Phases 19 (Beta) and 22 (Paid launch), in detail. `PLAN.md` stays the work queue: its items there point here, and each step below is ticked there as it lands. The design is in [`proposal.md`](proposal.md).
 
+**Paused for version 2 (the user, 2026-12-08).** Version 1 is free with no limits, so the unticked steps below wait for version 2, planned with the MCP server, and the ticked ones stay built. In version 1 the app's licensing is switched off but kept (the coder); the library, `sc-licence` and the vectors stay as they are; the signer goes offline, its code kept in `signer/`; `find-my-key.html` and `pricing.html` come down from the site. When version 2 is planned, step 1 starts again: the open questions, the merchant, the price, and whether the demo's limit is still one project.
+
 Each step is small enough to build, test and review on its own. Steps 1–4 need no merchant and no server, so they can go first, before a merchant is chosen.
 
 ## 1. Decide

@@ -371,7 +371,7 @@ Each pane, in the sidebar's order:
 | **Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** |
 | **Panel › Reopen where you left it** | Brings the panel back at launch as you left it: shown or hidden, docked or floating, and where it was (off by default) |
 | **Projects › Quiet** | Folds projects with no activity past Stale after into a **Quiet (N)** line on the projects board, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out (off by default; its ⓘ says the same; see [Quiet](focus.md#quiet)). The recorder beside its switch sets a keyboard shortcut for it |
-| **Projects › Draft in progress** and **Latest copy** | Show the draft you changed last and your latest copy under Today's focus card (both on by default; see [What Today lists](tasks.md#what-today-lists)). The draft's line leaves on the **Squash clipboard copies** delay. |
+| **Projects › Draft in progress** and **Latest copy** | Show the draft you changed last and your latest copy under Today's focus card (both on by default; see [What Today lists](tasks.md#what-today-lists)). The draft's line leaves the day after your last edit. |
 | **Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |
 | **Projects › Stale after** | When a project, and a task on Today's Stale, reads as stale: 14, 30, 60, or 90 days without activity (30, by default) |
 
@@ -421,6 +421,7 @@ Each row shows a dot and a word: **On**, **Update available**, or **Not installe
 | Setting | Does |
 | --- | --- |
 | **Today › Squash done tasks** | Sets how long finished tasks stay in the list: **After 5 minutes** (the default), **After 15 minutes**, or **The next day**. Search still finds them (see [Finished tasks](tasks.md#finished-tasks)) |
+| **Snooze › Snooze for** | Sets how long <kbd>S</kbd> snoozes a task: **1 Day** (the default), **2 Days**, **1 Week**, **1 Month**, or **No Date**. It comes back that morning, and the Snooze menu still offers every length (see [Snooze](focus.md#snooze)) |
 | **New tasks › Add new tasks to** | Names the file new tasks go to, in each project's top folder (`TODO.md`, by default). You're asked before one is made |
 | **Well-known files** | Turns each well-known task file on or off: `PLAN.md`, `BUGS.md`, `TODO.md`, `IDEAS.md`, and `TESTING.md`, each with the other names it goes by. All on, by default; one that's off reads as a plain note |
 | **Your formats** | A folder's own task formats, kept in its `.spacecommand.toml` and tried before the well-known files. With several folders, pick the folder beside the heading. **+** adds one: the files it takes, how they're read, and whether their items are tasks, ideas, principles, or bugs |
@@ -441,7 +442,7 @@ Each row shows a dot and a word: **On**, **Update available**, or **Not installe
 | --- | --- |
 | **Copies › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
 | **Copies › Keep images** | Gives screenshots, images, and files copied in Finder tiles of their own, kept on this Mac only. An image over 20 MB isn't kept (on by default; see [Images and files](clipboard.md#images-and-files)) |
-| **Copies › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)), and how long Today's draft line stays after your last edit, as its ⓘ says |
+| **Copies › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (5 minutes, by default; see [Squashing copies](clipboard.md#squashing-copies)) |
 | **Chips** | The tools on a copy's tile: turns each chip on or off, with its keyboard shortcut. Off hides the chip only, as the note under the switches says (see [Choosing the chips](clipboard.md#choosing-the-chips)) |
 | **Unindent ▸ On by default** and **Starts at** | Whether a copy with an indent opens with Unindent on (on, by default), and the mode it opens in (Flush, by default). The ⓘ beside **Starts at** explains the modes (see [Unindent](clipboard.md#unindent)) |
 | **Clean Link ▸** | The tracking parameters Clean Link takes out (see [Copied links](clipboard.md#copied-links)) |

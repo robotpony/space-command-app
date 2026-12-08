@@ -82,9 +82,11 @@ else
     "section-focus  380x440 --tab tasks --scope starter-timer --snapshot-part focus --floating"
     "tick-all       380x560 --tab tasks --scope starter-timer --focus-detail --tick-focus --floating"
     "today-top      380x440 --tab today --show top --floating"
-    "today-new      380x440 --tab today --show new --new-lines 4 --floating"
-    "today-stale    380x560 --tab today --show stale --floating"
+    "today-new      380x600 --tab today --show new --new-lines 4 --floating"
+    "today-stale    380x720 --tab today --show stale --floating"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter --floating"
+    "snoozed        380x670 --tab tasks --scope dotfiles --show snoozed --floating"
+    "today-snoozed  380x530 --tab today --show snoozed --floating"
     "quiet          380x420 --tab today --show projects --quiet-mode --floating"
     "site-details   380x600 --tab posts --scope crumb-notes.blog --show-posts --unfold --floating"
     "notes          380x440 --tab posts --scope kitchen-notes --floating"
@@ -114,6 +116,12 @@ fi
 
 mkdir -p "$OUT"
 
+# Every shot draws licensed, with no Demo badge or demo card: the licence library's test key
+# pair (--test-keys) and its personal test key, from the vectors the signer shares.
+KEY=$(python3 -c 'import json,sys; print(next(c["input"] for c in json.load(open(sys.argv[1]))["cases"] if c["name"] == "personal"))' \
+  Tests/SpaceCommandLicenceTests/vectors.json)
+LICENCE_ARGS=(--test-keys --licence "$KEY")
+
 for shot in "${SHOTS[@]}"; do
   read -r name size launch <<<"$shot"
   if (( ${#ONLY[@]} )) && [[ " ${ONLY[*]} " != *" $name "* ]]; then continue; fi
@@ -129,7 +137,7 @@ for shot in "${SHOTS[@]}"; do
     # Run directly, never through open: a --snapshot run is never the
     # active app, so the shots never take focus (T144).
     "$APP" --store "$store/index.sqlite" --reset-all --grant "$WORLD" --panel-size "$size" \
-      ${HOME_ARGS[@]+"${HOME_ARGS[@]}"} "--$theme" "${launch[@]}" --snapshot "$png" 2>/dev/null
+      ${HOME_ARGS[@]+"${HOME_ARGS[@]}"} "${LICENCE_ARGS[@]}" "--$theme" "${launch[@]}" --snapshot "$png" 2>/dev/null
     rm -rf "$store"
     echo "Wrote $OUT/$name-$theme.png"
   done

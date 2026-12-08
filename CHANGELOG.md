@@ -2,6 +2,68 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.172.0 — 2026-12-08
+
+### Removed
+
+- Space Command is free, with no limits. It follows every project without a key, so the demo, its Demo chip and card, and Settings › Licence are gone. Beta builds no longer run out or show a banner about ending; they still update themselves from the beta channel.
+
+## 0.171.6 — 2026-12-08
+
+### Changed
+
+- Today's Stale no longer shows a count beside its icon, so it matches the other choices on the filter bar.
+
+## 0.171.5 — 2026-12-07
+
+### Fixed
+
+- Your newest clipboard copy now clears out after the delay like the rest, so a lone copy no longer stays on the Clipboard tab. It's still on the clipboard to paste. The newest copy from a Claude Code session, such as a list of questions, still stays.
+
+## 0.171.4 — 2026-12-07
+
+### Changed
+
+- A snoozed row's moon button now sits where its checkbox would be, rather than after its date. Clicking it unsnoozes the row, and the checkbox fades in as it goes. Space and Complete in the right-click menu still complete a snoozed task.
+
+## 0.171.3 — 2026-12-07
+
+### Fixed
+
+- Snoozed with nothing snoozed said "Reading your folders…" and hid the focus card. It now keeps the card and says "Nothing snoozed."
+- The filter bar's ⓧ goes back to All when a choice is on, and hides the bar only from All. Search's ⓧ with nothing typed goes back to All too.
+
+## 0.171.2 — 2026-12-07
+
+### Fixed
+
+- Today's Draft in progress line stays until the next day again, rather than leaving with clipboard copies after 5 minutes.
+
+## 0.171.1 — 2026-12-07
+
+### Changed
+
+- Clipboard copies clear out after 5 minutes by default, rather than the next day, so the list no longer fills with copies you didn't keep. A choice you saved in Settings › Clipboard › Squash clipboard copies is kept.
+- Questions copied for a project, and images and files filed under a project, now always stay on the Clipboard tab, however old and however many copies come after them.
+
+## 0.171.0 — 2026-12-07
+
+### Added
+
+- Snooze until a day. S now snoozes until tomorrow, written as `#snooze/2026-12-08` at the end of the line, and the task comes back that morning with the date left in place. A bare `#snooze` still snoozes until you take it off.
+- The row's Snooze and the right-click Snooze menu offer Tomorrow, In a Week, In a Month, Pick a Date… and No Date, each with its day. Stale's Snooze All offers the same.
+- Settings › Tasks › Snooze › Snooze for sets what S writes: 1 Day, 2 Days, 1 Week, 1 Month or No Date. It starts at 1 Day.
+- A Snoozed choice on the Tasks and Today filter bars:
+  - **Tasks**: every snoozed task and idea, Waking (soonest first, with its day) then No date (oldest first, with its age).
+  - **Today**: what wakes this week, and snoozes with no date that have sat past Stale after. Each block's title opens Tasks › Snoozed.
+  - **Unsnoozing**: a snoozed row's moon button unsnoozes it, as S does, with Undo.
+- Today › New starts with Unsnoozed today: what came back from a snooze this morning.
+
+### Changed
+
+- Stale no longer lists Snoozed long, and its count leaves those tasks out. They're on Today › Snoozed, Squash Stale and all.
+- A snooze date that has passed shows as a plain grey tag rather than a dashed one.
+
 ## 0.170.5 — 2026-11-25
 
 ### Changed

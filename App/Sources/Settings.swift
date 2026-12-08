@@ -12,7 +12,7 @@ enum SettingsTab: String, CaseIterable {
     /// The tabs this build has: the store build has no licence keys.
     static var shown: [SettingsTab] {
         #if LICENSING
-        allCases
+        Licensing.on ? allCases : allCases.filter { $0 != .licence }
         #else
         allCases.filter { $0 != .licence }
         #endif
@@ -312,7 +312,7 @@ extension SettingsTab {
 
     private var licenceEntries: [SettingsEntry] {
         #if LICENSING
-        LicenceSettings.search
+        Licensing.on ? LicenceSettings.search : []
         #else
         []
         #endif
@@ -598,7 +598,7 @@ private struct ClaudeCodeRow: View {
 enum ClaudeCodePlugin {
     /// The version space-command.ca offers: keep in step with
     /// integrations/claude-code/.claude-plugin/plugin.json.
-    static let offered = "0.3.0"
+    static let offered = "0.3.1"
     static var download: URL {
         URL(string: "https://space-command.ca/help/downloads/space-command-claude-code-\(offered).zip")!
     }
@@ -784,6 +784,7 @@ private struct TasksSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Squash done tasks", group: "Today", also: "items clear finished done ticked tasks roll off rolled off automatic auto delay clean up"),
+        SettingsEntry("Snooze for", group: "Snooze", also: "snooze snoozed later date default length tomorrow week month s key"),
         SettingsEntry("Add new tasks to", group: "New tasks", also: "todo file plus"),
         SettingsEntry("Well-known files", group: "Task files", also: "plan bugs todo testing"),
         SettingsEntry("Your formats", group: "Task files", also: "custom glob pattern format"),
@@ -804,6 +805,14 @@ private struct TasksSettings: View {
                 } label: {
                     Text("Squash done tasks")
                     Text("Search still finds them.").font(SettingsType.note).foregroundStyle(.secondary)
+                }
+            }
+            Section(settings: "Snooze", explain: "How long S puts a task off.") {
+                Picker(selection: $prefs.snoozeFor) {
+                    ForEach(SnoozeLength.allCases, id: \.self) { Text($0.title) }
+                } label: {
+                    Text("Snooze for")
+                    Text("It comes back that morning. The Snooze menu offers every length.").font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
             Section(settings: "New tasks", explain: "Where a task you add from the panel is written.") {

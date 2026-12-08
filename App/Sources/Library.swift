@@ -123,6 +123,7 @@ final class Library {
                                                id: UUID)] = []
     private var watch: Task<Void, Never>?
     private var watchBuilt: Task<Void, Never>?
+    @ObservationIgnored private var watchDay: Task<Void, Never>?
     /// How many times each folder's `public/` has changed since launch: a
     /// site's live drafts look again when its count moves.
     private(set) var builtChanges: [RootPath: Int] = [:]
@@ -163,6 +164,7 @@ final class Library {
     /// `forgettingFolders` removes every granted folder first: `--reset-all`.
     func start(settings: IndexSettings, forgettingFolders: Bool = false) {
         WriteLog.prune()
+        QuestionLog.prune()
         AnswerDrops.prune()
         if let directory = Self.configDirectory {
             // --reset-all starts a test run's configs empty too.
@@ -201,6 +203,14 @@ final class Library {
                     await self?.refresh()
                 }
             }
+            // A dated snooze wakes at the start of its day, with nothing
+            // written: the lists are read again when the day turns, so it
+            // counts as open everywhere (docs/design/tasks.md, Snooze dates).
+            watchDay = Task { [weak self] in
+                for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
+                    await self?.refresh()
+                }
+            }
             watchBuilt = Task { [weak self] in
                 for await folders in index.builtChanges {
                     for folder in folders { self?.builtChanges[folder, default: 0] += 1 }
@@ -230,6 +240,7 @@ final class Library {
     func stop() async {
         watch?.cancel()
         watchBuilt?.cancel()
+        watchDay?.cancel()
         await index?.stop()
     }
 

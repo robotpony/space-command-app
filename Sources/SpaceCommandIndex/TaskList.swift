@@ -145,10 +145,15 @@ public struct TaskList: Equatable, Sendable {
         /// whose tasks are out of the list: said, so the quiet is explained
         /// (question 92).
         public var snoozed: [Snoozed] = []
+        /// The block of a list drawn in blocks that it sits in (Snoozed's
+        /// No date, New's Unsnoozed today), so a project in two blocks is
+        /// two groups, each with its own lines and rows; nil for most.
+        public var block: String? = nil
 
         public var id: String {
             let ref = project ?? folder
-            return ref.map(TaskList.id) ?? "other/\(title)"
+            let base = ref.map(TaskList.id) ?? "other/\(title)"
+            return block.map { "\(base)#\($0)" } ?? base
         }
 
         public var finished: [IndexedItem] { sections.flatMap(\.finished) + heldFinished }
@@ -638,7 +643,7 @@ public struct TaskList: Equatable, Sendable {
             }
             if let only, !admits(indexed, only) { return false }
             switch only {
-            case .stale?, .snoozedLong?, .failed?:
+            case .stale?, .waking?, .undated?, .unsnoozed?, .failed?:
                 // Only matches reach here while searching; a tagged heading never matches.
                 if !search.isEmpty { return item.source != .taggedHeading }
                 return true
@@ -647,7 +652,7 @@ public struct TaskList: Equatable, Sendable {
             if let files, !files.matches(item.path) { return false }
             if !testsShown, ShowFile.tests.matches(item.path) { return false }
             if !search.isEmpty { return item.source != .taggedHeading }
-            guard !item.isSnoozed else { return false }
+            guard !item.isSnoozed(at: now, calendar: calendar) else { return false }
             // Squash Done rolls it off now, even one finished in this view.
             guard !item.isDone || !indexed.squashed && (isRecentlyDone(indexed) || isKept(indexed))
             else { return false }
@@ -661,13 +666,25 @@ public struct TaskList: Equatable, Sendable {
             case .top:
                 return isTask(item) && !test && item.priority.map { $0 <= .p1 } == true
             case .new(let since):
+                // Those that woke today are in Unsnoozed today, above.
                 return !test && Self.firstSeen(indexed).map { $0 >= since } == true
+                    && !(!item.isDone && item.wakesToday(now, calendar: calendar))
             case .stale(let before):
-                return isTask(item) && !test && !item.isDone && !item.isSnoozed && !indexed.staleSquashed
+                return isTask(item) && !test && !item.isDone && !item.isSnoozed(at: now, calendar: calendar) && !indexed.staleSquashed
                     && Self.lineChanged(indexed, in: snapshot).map { $0 < before } == true
-            case .snoozedLong(let before):
-                return isTask(item) && !test && !item.isDone && item.isSnoozed && !indexed.staleSquashed
-                    && Self.lineChanged(indexed, in: snapshot).map { $0 < before } == true
+            case .waking(let before):
+                guard (isTask(item) || item.kind == .idea), !test, !item.isDone, item.source != .taggedHeading,
+                      item.isSnoozed(at: now, calendar: calendar), let day = item.snoozeDay else { return false }
+                return before.map { day.start(calendar) < $0 } ?? true
+            case .undated(let stale, let sample):
+                guard isTask(item) || !sample && item.kind == .idea, !test, !item.isDone, item.source != .taggedHeading,
+                      item.isSnoozed(at: now, calendar: calendar), item.snoozeDay == nil else { return false }
+                // Today's sample: Snoozed long, as it was, Squash Stale and all.
+                guard sample else { return true }
+                return !indexed.staleSquashed && Self.lineChanged(indexed, in: snapshot).map { $0 < stale } == true
+            case .unsnoozed:
+                return (isTask(item) || item.kind == .idea) && !test && !item.isDone && item.source != .taggedHeading
+                    && item.wakesToday(now, calendar: calendar)
             case .failed:
                 return item.testState == .fail
             }

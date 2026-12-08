@@ -68,6 +68,25 @@ final class ClipboardController {
 
         /// Q&A is on and a question has no answer yet, or a triage list
         /// has an item still to sort: it isn't squashed.
+        /// Kept past every roll-off and the copy cap: a Q&A copy tied to a
+        /// project, or an image or file copy filed under one, a project's
+        /// resource (docs/design/clipboard.md, Copies squash sooner).
+        var stays: Bool {
+            guard project != nil else { return false }
+            switch media {
+            case .image?, .files?: return true
+            case .tooLarge?: return false
+            case nil: return qa && questions != nil
+            }
+        }
+
+        /// A notification from a session, its ␣⌘ line first (Questions,
+        /// Triage, Agents): it keeps the newest copy's exemption from roll-off,
+        /// which a plain copy, the newest included, no longer has; the system
+        /// clipboard still holds that one (docs/design/clipboard.md, Copies
+        /// squash sooner; the user, 2026-12-07).
+        var fromSession: Bool { CopyMarker.parse(original) != nil }
+
         var answering: Bool {
             if let triage { return triage.items.indices.contains { decided[$0] == nil } }
             guard qa, let questions else { return false }
@@ -367,7 +386,7 @@ final class ClipboardController {
     /// (question 17 of 2026-10-28).
     func oldCopies(in project: RootPath?) -> [Entry] {
         guard let newest = entries.first?.id else { return [] }
-        return entries(in: project).filter { $0.id != newest && $0.id != expanded && !$0.answering }
+        return entries(in: project).filter { $0.id != newest && $0.id != expanded && !$0.answering && !$0.stays }
     }
 
     /// Squash in Today's copies: they go, and their ids come back for the
@@ -381,17 +400,19 @@ final class ClipboardController {
         return ids
     }
 
-    /// Copies roll off once Settings › General › Squash clipboard copies' delay has
-    /// passed since they were copied, as finished tasks do
-    /// (docs/design/clipboard.md, Squash details decided). The newest copy,
-    /// an opened tile, and a Q&A copy with questions still unanswered stay
-    /// until they're none of those. The notice's Undo, or ⌘Z, brings them
+    /// Copies roll off once Settings › Clipboard › Squash clipboard copies'
+    /// delay has passed since they were copied, as finished tasks do
+    /// (docs/design/clipboard.md, Squash details decided). An opened tile,
+    /// a copy with questions or triage items still to answer, and the newest
+    /// copy when it's from a session stay until they're none of those; a
+    /// copy that `stays` always does. A plain newest copy goes like any other. The notice's Undo, or ⌘Z, brings them
     /// back (question 71).
     func squashDue(now: Date = Date()) {
         guard !fixture, let newest = entries.first?.id else { return }
         let delay = Preferences.shared.squashCopies
         let due = entries.filter { entry in
-            entry.id != newest && entry.id != expanded && !entry.answering && !restored.contains(entry.id)
+            !(entry.id == newest && entry.fromSession) && entry.id != expanded && !entry.answering && !entry.stays
+                && !restored.contains(entry.id)
                 && delay.clears(doneAt: entry.date) <= now
         }
         guard !due.isEmpty else { return }
@@ -460,10 +481,6 @@ final class ClipboardController {
         let types = pasteboard.types ?? []
         // Password managers mark what they copy; it's never read or listed.
         let dropped = types.first { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }
-        #if DEBUG
-        CopyLog.record(pasteboard, types: types, kind: Self.kind(of: types), dropped: dropped?.rawValue,
-                       canRead: canRead, ownWrite: change == ownChange)
-        #endif
         if change == ownChange || dropped != nil { return }
         guard let kind = Self.kind(of: types) else { return }
         if canRead {
@@ -535,12 +552,20 @@ final class ClipboardController {
         // The same text copied again moves to the top, into the scope it's copied in now.
         entries.removeAll { $0.original == entry.original }
         entries.insert(entry, at: 0)
+        if let questions = entry.questions {
+            QuestionLog.arrived(entry.id, questions: questions, filedFolder: entry.project.map(library.folder(of:)), home: Self.home)
+        }
         trim()
     }
 
     /// The history's cap.
     private func trim() {
-        if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
+        // The oldest go first; a copy that stays never counts against the cap.
+        var over = entries.count { !$0.stays } - Self.historySize
+        while over > 0, let last = entries.lastIndex(where: { !$0.stays }) {
+            entries.remove(at: last)
+            over -= 1
+        }
         pruneImages()
     }
 
@@ -951,6 +976,7 @@ final class ClipboardController {
         if let project = entry.project { pasteboard.setString(library.folder(of: project), forType: Self.scopeType) }
         ownChange = pasteboard.changeCount
         lastChange = ownChange ?? lastChange
+        QuestionLog.answered(entry.id, by: .copyAnswers, questions: questions, answers: entry.answers)
         answersCopied = entry.id
         Task {
             try? await Task.sleep(for: .seconds(1.2))
@@ -992,6 +1018,9 @@ final class ClipboardController {
             return
         }
         sentAnswers[entry.id] = (drop.answers, file, true)
+        if let questions = entry.questions {
+            QuestionLog.answered(entry.id, by: .sendToSession, questions: questions, answers: entry.answers)
+        }
         Task { [weak self] in
             // Until the hook takes it, or it's replaced.
             while AnswerDrops.isWaiting(file) {
@@ -999,6 +1028,7 @@ final class ClipboardController {
             }
             guard let self, sentAnswers[entry.id]?.file == file else { return }
             sentAnswers[entry.id]?.waiting = false
+            QuestionLog.taken(entry.id)
         }
     }
 
@@ -1368,6 +1398,18 @@ final class ClipboardController {
                 filing.append((entry.id, scope))
             }
             return entry
+        }
+        // --squash-due: the roll-off run once on the fixture's copies, what's
+        // left printed, to check Squash clipboard copies offscreen.
+        if args.contains("--squash-due") {
+            fixture = false
+            let before = entries.map(\.text)
+            squashDue()
+            let after = Set(entries.map(\.text))
+            for text in before {
+                FileHandle.standardError.write(Data("[squash] \(after.contains(text) ? "kept" : "went"): \(text.prefix(40))\n".utf8))
+            }
+            fixture = true
         }
         if !filing.isEmpty {
             Task { [weak self] in

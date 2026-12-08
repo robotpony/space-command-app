@@ -107,7 +107,7 @@ A row shows its line as written, with each tag as a chip where you wrote it, `#t
 | `#principle` | A principle: an item of its own kind, beside tasks and ideas | `#principles` |
 | `#focus` | The top priority, first in every view | |
 | `#p0` `#p1` `#p2` `#p3` `#p4` | Priority tiers, `#p0` highest | |
-| `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
+| `#snooze` | Set aside until you take it off; `#snooze/2026-12-20` sets it aside until that day (see [Snooze](focus.md#snooze)) | `#future`, `#snoozed` |
 | `#triage` | A list to sort into your plan (see [Triage lists](triage.md)) | |
 
 ### Tags on a heading or a whole file
@@ -181,7 +181,7 @@ In Today and Tasks, click a project's name on its group's line to see that proje
 
 Under the focus card, two lines show where you left off, each with its age:
 
-- **Draft in progress**: the draft you changed last, within **Stale after**: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor. The line leaves after the delay in **Settings › Clipboard › Copies › Squash clipboard copies**, counted from your last edit, or on **Squash in Today**, and comes back when you edit it again. The draft itself stays.
+- **Draft in progress**: the draft you changed last, within **Stale after**: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor. The line leaves the day after your last edit, or on **Squash in Today**, and comes back when you edit it again. The draft itself stays.
 - **Latest copy**: the last thing you copied. Click it to open the copy on Clipboard.
 
 Turn either off in **Settings › General › Projects**. [Quiet](focus.md#quiet) hides both. With a project picked, both show whatever those say.
@@ -205,25 +205,26 @@ Items group by project. Folders that aren't projects group under their folder's 
 
 A file you're editing leads. For an hour after a file changes, its sections come first in their project and on Today, below your focus, the plan, and anything `#p0`, newest first. Once it's been quiet for an hour, it drops back to its usual place. While the pointer is over the list, the order holds still, so a file that keeps changing never moves a row out from under your click.
 
-Snoozed items stay out of every list. <kbd>⌘F</kbd> search still finds them, dimmed, with **Unsnooze** to bring them back.
+Snoozed items stay out of every list but **Snoozed** (see [The Snoozed list](#the-snoozed-list)). <kbd>⌘F</kbd> search still finds them, dimmed, with the moon button to bring them back.
 
 A project's health is on its card, with the project picked (see [Projects and health](projects.md)).
 
 ### Today's filter bar
 
-Today's filter bar holds search, then five choices. Only the choice that's on shows its name; point at the others for theirs.
+Today's filter bar holds search, then six choices. Only the choice that's on shows its name; point at the others for theirs.
 
 | Choice | Shows |
 | --- | --- |
 | **All** | Today as described above, or [what's next](projects.md#whats-next) with a project picked |
 | **Top** | Every `#p0` and `#p1`, however old, with no budget. A row older than two days says how old, such as "3 d" or "5 wk". |
 | **Drafts** | Every open draft: posts on the sites you show, and drafts in your vaults and folders you made projects, by place, the one edited last first. A live draft keeps its half-filled ring. Click a post to open it on its own, or a note to open it in your editor. |
-| **New** | Tasks and ideas added or changed since the start of the day, newest first, each with its time. Finished ones stay, struck through, until they clear. |
-| **Stale** | What's gone untouched, with a count beside its icon (see below) |
+| **New** | Tasks and ideas added or changed since the start of the day, newest first, each with its time. Finished ones stay, struck through, until they clear. When a dated snooze ended this morning, **Unsnoozed today** leads, with what came back, then **Changed today** |
+| **Stale** | What's gone untouched (see below) |
+| **Snoozed** | What wakes in the next seven days, and snoozes with no date that have sat past **Stale after** (see [The Snoozed list](#the-snoozed-list)) |
 
 ![Today with Top picked, titled "All today · Top". Under the focus card, sourdough-book's "Retest the rye starter at a cooler 21°C" with #p1 and "3 d", and starter-timer's "Feeding reminder fires twice after a time-zone change" with #p0 and "2 d".](shot:today-top "Top: every #p0 and #p1, however old.")
 
-![Today with New picked, titled "All today · New". Under the focus card, starter-timer's Release lists "Feeding reminder fires twice after a time-zone change" with #p0 and "Write the download page", and its Later lists two more tasks added earlier, each with the time it was added.](shot:today-new "New: what you added or changed today, newest first.")
+![Today with New picked, titled "All today · New". Under "Unsnoozed today", with a sunrise, dotfiles' "Move the shell prompt to starship" is tinted and marked Unsnoozed. Under "Changed today", starter-timer's Release lists "Feeding reminder fires twice after a time-zone change" with #p0 and "Write the download page", and its Later lists two more tasks added earlier, each with the time it was added.](shot:today-new "New: what came back from a snooze this morning, then what you added or changed today.")
 
 The focus card leads every choice. The draft and latest-copy lines, the progress line, and the `#p0` card show only on **All**. Anything but **All** shows in the title, as in "All today · Top".
 
@@ -232,14 +233,13 @@ The focus card leads every choice. The draft and latest-copy lines, the progress
 | Block | Lists | Action |
 | --- | --- | --- |
 | **Stale** | Open tasks, oldest first, with their age in Amber | **Snooze All** and **Squash Stale** |
-| **Snoozed long** | Snoozed tasks unchanged that long | **Squash Stale** |
 | **Gone cold** | Drafts with no edit that long | None |
 | **Failed tests** | Tests that failed | **Focus** (see [Failed tests as the focus](focus.md#failed-tests-as-the-focus)) |
 | **Finished** | Done tasks and old copies still showing | **Squash**, as **Squash in Today** does |
 
-![Today with Stale picked, its count reading 4. Under "Stale · over 30 days", with Snooze All and Squash Stale, starter-timer's "The feeding log's dates read in UTC", 5 wk in Amber. Under "Failed tests", with Focus, starter-timer's Release checks: 5 passed · 3 failed, with T3, T5, and T8 marked failed.](shot:today-stale "Stale, with its blocks and their actions.")
+![Today with Stale picked, titled "All today · Stale". Under "Stale · over 30 days", with Snooze All and Squash Stale, dotfiles' "Move the shell prompt to starship", its snooze date passed, 2 mo in Amber, and starter-timer's "The feeding log's dates read in UTC", 5 wk. Under "Failed tests", with Focus, starter-timer's Release checks: 5 passed · 3 failed, with T3, T5, and T8 marked failed.](shot:today-stale "Stale, with its blocks and their actions.")
 
-- **Snooze All** writes `#snooze` to each task's line, and one <kbd>⌘Z</kbd>, or the notice's **Undo**, takes them all back.
+- **Snooze All** snoozes every task in the block, with the same lengths as an item's **Snooze** (see [Snooze](focus.md#snooze)). One <kbd>⌘Z</kbd>, or the notice's **Undo**, takes them all back.
 - **Squash Stale** writes nothing: the tasks leave Today and Stale until their line changes. Its notice reads "Squashed 3 stale tasks", with **Undo**.
 
 Changing a task's text or tags, such as giving it a priority or snoozing it, counts as touching it, so it leaves Stale. On a fresh install, Stale fills only from files untouched longer than **Stale after**, and New starts empty.
@@ -253,6 +253,7 @@ On Tasks, the filter bar, under the header, holds search and what the list shows
 | **All** | Tasks and ideas |
 | **Tasks** | Tasks only |
 | **Ideas** | Ideas only |
+| **Snoozed** | Every snoozed task and idea (see [The Snoozed list](#the-snoozed-list)) |
 | **Plan** | Items from `PLAN.md`, with its phases |
 | **Tests** | Items from `TESTING.md`, `TESTS.md`, or `TEST.md` |
 | **Bugs** | Items from `BUGS.md` or `ISSUES.md` |
@@ -261,9 +262,35 @@ Plan, Tests, and Bugs narrow the list to one kind of file, tasks and ideas alike
 
 Anything but **All** shows in the title, as in "All tasks · Ideas" or "starter-timer · Bugs". The focus card still shows whatever you pick.
 
-To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. While you search, only the focus card and the results show. The other cards come back when you clear the search.
+To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. With nothing typed, its ⓧ also goes back to **All**. While you search, only the focus card and the results show. The other cards come back when you clear the search.
 
-To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. It stays hidden until you show it, even after you quit. While it's hidden, the title still names the choice.
+The small faint ⓧ at the bar's right end goes back to **All** when another choice is on. From **All**, it hides the bar. Press <kbd>⌘F</kbd> to show it again. It stays hidden until you show it, even after you quit. While it's hidden, the title still names the choice.
+
+### The Snoozed list
+
+**Snoozed**, on the filter bar after **Ideas**, lists every snoozed task and idea in the project, or in every project under All, in two blocks:
+
+| Block | Lists |
+| --- | --- |
+| **Waking** | Items snoozed until a day, soonest first, each with the day it comes back |
+| **No date** | Items snoozed with a bare `#snooze`, oldest first, each with how long it's sat |
+
+![Tasks with Snoozed picked, titled "dotfiles · Snoozed". Under "Waking · soonest first", three dotfiles tasks, each with a pressed moon button in its checkbox's place, its #snooze date tag, and the day it comes back (Tue, Fri, Dec 19). Under "No date · oldest first", "Sync the dotfiles to the new laptop" and the idea "A dotfile for the oven thermometer", each with the moon, #snooze, and "2 mo".](shot:snoozed "Tasks › Snoozed: what wakes soonest, then what has no date.")
+
+Each row shows the pressed moon button where its checkbox would be. Press it to unsnooze the item: the checkbox fades in, the row leaves, and an "Unsnoozed" line at the top of the list offers **Undo** until your next change. With nothing snoozed, the list says "Nothing snoozed."
+
+Today's **Snoozed** is a shorter look, at tasks only:
+
+| Block | Lists | Action |
+| --- | --- | --- |
+| **Waking this week** | What comes back in the next seven days | None |
+| **Snoozed long** | Snoozes with no date unchanged longer than **Stale after** | **Squash Stale** |
+
+![Today with Snoozed picked, titled "All today · Snoozed". Under "Waking this week ›", two dotfiles tasks coming back Tue and Fri. Under "Snoozed long › no date, over 30 days", with Squash Stale, "Sync the dotfiles to the new laptop", 2 mo.](shot:today-snoozed "Today › Snoozed: this week's wakings, and long snoozes with no date.")
+
+Click a block's title to open the full list on Tasks › **Snoozed**. **Squash Stale** writes nothing: the tasks leave Today's Snoozed until their line changes.
+
+The lists are read again when the day turns, so a snooze that ends overnight is back in its lists in the morning.
 
 ## Changing an item
 
@@ -274,7 +301,7 @@ To change a task:
 1. Click the task. Its actions open under it.
 2. Click one:
    - `p0` to `p4` set its priority. Clicking the current one clears it.
-   - **Snooze** sets it aside. On a snoozed item, found by search, it reads **Unsnooze**.
+   - **Snooze** sets it aside, until a day you choose or until you bring it back (see [Snooze](focus.md#snooze)). On a snoozed item it reads **Unsnooze**.
    - **Focus** makes it the focus. On the focus itself, it reads **Remove Focus**.
 
 A task that takes its focus from its heading, with no `#focus` of its own, is put aside with **Snooze** instead, where Remove Focus would be. <kbd>F</kbd> does the same as <kbd>S</kbd>. Snooze writes `#snooze` on the task's own line, so the heading's next task takes the focus, and **Unsnooze** (or <kbd>⌘Z</kbd>) brings it back. The heading is never changed. If the heading is snoozed too, Remove Focus stays and explains, such as "Its focus comes from its heading, Goals."
@@ -412,7 +439,7 @@ To clear the whole list's finished tasks:
 1. Click the ⋮ at the end of the panel's header.
 2. Choose **Squash Done**, as in "Squash Done in All tasks".
 
-On Today, the ⋮ has **Squash in Today** in its place, or **Squash in** and the project's name with a project picked. It clears Today's finished rows and old copies on the Clipboard tab together, for the same project or All. Your newest copy, a copy you've opened, and Q&A you haven't answered stay. It also clears Today's **Draft in progress** line, though the post stays on Posts and in Today's **Drafts**. What's on the system clipboard isn't touched. It's greyed out when there's nothing to squash.
+On Today, the ⋮ has **Squash in Today** in its place, or **Squash in** and the project's name with a project picked. It clears Today's finished rows and old copies on the Clipboard tab together, for the same project or All. Your newest copy, a copy you've opened, Q&A you haven't answered, and a project's questions, images, and files stay. It also clears Today's **Draft in progress** line, though the post stays on Posts and in Today's **Drafts**. What's on the system clipboard isn't touched. It's greyed out when there's nothing to squash.
 
 Squash Done takes every finished task in its reach, including ones Today's budget was holding back, so one squash is always enough. A slot it frees goes to an open task, never a finished one. Your files aren't changed. Press <kbd>⌘Z</kbd>, or the notice's **Undo**, to bring the rows back.
 

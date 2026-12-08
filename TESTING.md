@@ -54,6 +54,14 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [x] T255. A testing guide has no tests #p0
 - [x] T254. Tasks with a project picked counts as its page does #p0
 - [x] T253. A project's name opens its page on Today #p0
+- [ ] T264. A snoozed row's moon sits in the box's place
+- [ ] T262. Unsnoozed today leads New
+- [ ] T261. Today › Snoozed samples the week, and Stale no longer lists snoozes
+- [ ] T260. Tasks › Snoozed lists Waking and No date, and its moon unsnoozes
+- [ ] T259. A dated snooze, and S for a default length
+- [ ] T255. A testing guide has no tests #p0
+- [ ] T254. Tasks with a project picked counts as its page does #p0
+- [ ] T253. A project's name opens its page on Today #p0
 - [ ] T250. A bugs file's section is named by its file
 - [ ] T249. Project info and Site info start open
 - [x] T237. A filter on Tasks leaves Today alone
@@ -157,6 +165,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Clipboard and Q&A
 
+- [x] T263. Copies squash after 5 minutes, and a project's questions, images and files stay
 - [ ] T219. An open image's tile fits the image
 - [ ] T211. Copy for Claude on file and image tiles
 - [x] T204. Keep Images and a site's image folder
@@ -165,6 +174,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [x] T201. Save to Post into a page bundle
 - [x] T200. Screenshots and images get tiles
 - [ ] T189. Links underline on hover in an opened copy
+- [ ] T258. The question log counts how each questions copy is answered
 - [ ] T187. Send answers to a session
 - [ ] T176. A hard-wrapped intro above copied questions reads as one line
 - [ ] T171. An open copy's buttons are easy to hit; a near miss leaves it open
@@ -195,6 +205,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [x] T190. Install the Claude Code plugin from its zip
 - [x] T239. Integrations show a dot and a word #p0
 - [ ] T175. Claude sessions see your edits from the panel
+- [ ] T257. The plugin logs every check, empty ones too
 - [ ] T21. Opening in Obsidian without the plugin
 - [ ] T15. The Obsidian links
 
@@ -207,13 +218,6 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [ ] T10. Motion: Reduce Motion
 - [ ] T5. Motion: the pause after a completion
 - [ ] T119. Accessibility: the panel at a larger system text size
-- [ ] T67. Licensing: Alpha, Demo, and ignores a line each
+- [ ] T67. Licensing: off in version 1, and ignores a line each
 - [ ] T55. Licensing: a beta checks for updates on its own
 - [ ] T54. Licensing: the release script's dry run
-- [ ] T245. Licensing: the demo follows one project
-- [ ] T247. Licensing: the demo's card and chip
-- [ ] T248. Licensing: the demo keeps its project when a folder is added again
-- [ ] T53. Licensing: a beta's last days, and after it ends
-- [ ] T52. Licensing: a beta without a key is the demo
-- [ ] T51. Licensing: Settings › Licence and the licence link
-- [ ] T12. The usage log counts (Debug only)

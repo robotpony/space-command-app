@@ -129,7 +129,7 @@ final class PanelState {
     /// only with All picked, which the picker opens rather than the bar
     /// (docs/design/panel.md, All projects is a picker row).
     enum TodayShow: String, CaseIterable {
-        case all, top, drafts, new, stale, projects
+        case all, top, drafts, new, stale, snoozed, projects
 
         var title: String {
             switch self {
@@ -138,6 +138,7 @@ final class PanelState {
             case .drafts: "Drafts"
             case .new: "New"
             case .stale: "Stale"
+            case .snoozed: "Snoozed"
             case .projects: "Projects"
             }
         }
@@ -149,6 +150,7 @@ final class PanelState {
             case .drafts: "circle"
             case .new: "sparkle"
             case .stale: "hourglass"
+            case .snoozed: PanelState.snoozedSymbol
             case .projects: "folder"
             }
         }
@@ -203,6 +205,14 @@ final class PanelState {
     private(set) var fileChoice: ShowFile? {
         didSet { UserDefaults.app.set(fileChoice?.rawValue, forKey: Self.fileChoiceKey) }
     }
+    /// The Tasks tab's Snoozed choice, after Ideas: every snoozed item in
+    /// the scope, in place of the filters and the file choice
+    /// (docs/design/tasks.md, Snooze dates, round 2).
+    private(set) var snoozedChoice: Bool {
+        didSet { UserDefaults.app.set(snoozedChoice, forKey: Self.snoozedChoiceKey) }
+    }
+    /// The Snoozed choice's icon, which every snoozed row wears too.
+    nonisolated static let snoozedSymbol = "moon.zzz"
     /// Whether the Tasks scope in view has a file choice's files.
     @ObservationIgnored var hasFile: (ShowFile) -> Bool = { _ in true }
     /// The Posts tab's choice, kept with its scope.
@@ -217,8 +227,6 @@ final class PanelState {
     private(set) var todayShow: TodayShow {
         didSet { UserDefaults.app.set(todayShow.rawValue, forKey: Self.todayShowKey) }
     }
-    /// How much Stale lists in Today's scope: the count beside it.
-    @ObservationIgnored var staleCount: () -> Int = { 0 }
     /// The project card opened: one setting, so it stays open across tabs
     /// and from one project to the next.
     var projectCardOpen: Bool {
@@ -411,13 +419,14 @@ final class PanelState {
     private static let filtersKey = "panel.filters"
     private static let postsShowKey = "panel.postsShow"
     private static let fileChoiceKey = "panel.fileChoice"
+    private static let snoozedChoiceKey = "panel.snoozedChoice"
     private static let clipShowKey = "panel.clipShow"
     /// Where the bar was last left: cleared by Reset.
     private static let barShownKey = "panel.barShown"
     private static let projectCardKey = "panel.projectCardOpen"
     private static let todayShowKey = "panel.todayShow"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [tabKey, scopesKey, pickKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey,
+    static let keys = [tabKey, scopesKey, pickKey, filtersKey, postsShowKey, fileChoiceKey, snoozedChoiceKey, clipShowKey, barShownKey,
                        projectCardKey, todayShowKey]
 
     init() {
@@ -441,7 +450,9 @@ final class PanelState {
         defaults.removeObject(forKey: Self.oldRecentKey)
         let kept = Set((defaults.stringArray(forKey: Self.filtersKey) ?? []).compactMap(Filter.init(rawValue:)))
         filters = kept.isEmpty ? Set(Filter.allCases) : kept
-        fileChoice = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
+        let file = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
+        fileChoice = file
+        snoozedChoice = file == nil && defaults.bool(forKey: Self.snoozedChoiceKey)
         postsShow = defaults.string(forKey: Self.postsShowKey).flatMap(PostsShow.init(rawValue:)) ?? .both
         clipShow = defaults.string(forKey: Self.clipShowKey).flatMap(ClipShow.init(rawValue:)) ?? .all
         projectCardOpen = defaults.bool(forKey: Self.projectCardKey)
@@ -464,6 +475,7 @@ final class PanelState {
         serverReturn = nil
         filters = Set(Filter.allCases)
         fileChoice = nil
+        snoozedChoice = false
         postsShow = .both
         clipShow = .all
         projectCardOpen = false
@@ -476,16 +488,19 @@ final class PanelState {
     /// tasks and ideas alike, so a choice on Tasks never changes Today
     /// (docs/design/panel.md, Filters belong to their tab). A file choice
     /// shows tasks and ideas alike.
-    var showsTasks: Bool { tab != .tasks || fileChoice != nil || filters.contains(.tasks) }
-    var showsIdeas: Bool { tab != .tasks || fileChoice != nil || filters.contains(.ideas) }
+    var showsTasks: Bool { tab != .tasks || fileChoice != nil || snoozedChoice || filters.contains(.tasks) }
+    var showsIdeas: Bool { tab != .tasks || fileChoice != nil || snoozedChoice || filters.contains(.ideas) }
+    /// The Snoozed list is in view: Tasks' choice, or Today's.
+    var showsSnoozed: Bool { tab == .tasks ? snoozedChoice : tab == .today && todayShow == .snoozed }
     /// The file choice narrowing the list in view: Tasks' own, nil elsewhere.
     var listFile: ShowFile? { tab == .tasks ? fileChoice : nil }
 
     /// The filter bar's choice: both kinds, or one.
     func show(_ kinds: Set<Filter>) {
-        guard !kinds.isEmpty, kinds != filters || fileChoice != nil else { return }
+        guard !kinds.isEmpty, kinds != filters || fileChoice != nil || snoozedChoice else { return }
         filters = kinds
         fileChoice = nil
+        snoozedChoice = false
         leaveView()
     }
 
@@ -493,7 +508,23 @@ final class PanelState {
     func show(_ file: ShowFile) {
         guard file != fileChoice else { return }
         fileChoice = file
+        snoozedChoice = false
         leaveView()
+    }
+
+    /// The Tasks bar's Snoozed choice.
+    func showSnoozed() {
+        guard !snoozedChoice else { return }
+        snoozedChoice = true
+        fileChoice = nil
+        leaveView()
+    }
+
+    /// A Today › Snoozed block's title: the full list, Tasks › Snoozed,
+    /// for the same project.
+    func openSnoozedTasks() {
+        showSnoozed()
+        tab = .tasks
     }
 
     func show(_ posts: PostsShow) {
@@ -596,6 +627,7 @@ final class PanelState {
         case .today where todayShow != .all: return (name, todayShow.title)
         case .tasks:
             if let fileChoice { return (name, fileChoice.title) }
+            if snoozedChoice { return (name, "Snoozed") }
             guard filters.count == 1, let only = filters.first else { return (name, nil) }
             return (name, only.title)
         default: return (name, nil)
@@ -701,8 +733,31 @@ final class PanelState {
         barShown = true
     }
 
-    /// The bar's ⓧ, a third ⌘F, or Esc once search is away: the bar goes,
-    /// search with it. False when it was already hidden.
+    /// A filter bar choice other than All is on, on the tab in view.
+    var isNarrowed: Bool {
+        switch tab {
+        case .today: todayShow != .all && todayShow != .projects
+        case .tasks: fileChoice != nil || snoozedChoice || filters != Set(Filter.allCases)
+        case .posts: postsShow != .both
+        case .clipboard: clipShow != .all
+        }
+    }
+
+    /// The bar's ⓧ with a choice on: back to All. False when All was on.
+    @discardableResult
+    func showAll() -> Bool {
+        guard isNarrowed else { return false }
+        switch tab {
+        case .today: show(TodayShow.all)
+        case .tasks: show(Set(Filter.allCases))
+        case .posts: show(PostsShow.both)
+        case .clipboard: show(ClipShow.all)
+        }
+        return true
+    }
+
+    /// The bar's ⓧ at All, a third ⌘F, or Esc once search is away: the bar
+    /// goes, search with it. False when it was already hidden.
     @discardableResult
     func hideBar() -> Bool {
         guard barShown else { return false }
@@ -1420,8 +1475,6 @@ private struct FilterChoice: Identifiable {
     /// Posts' marks are solid shapes, which read larger than the line icons
     /// beside them, so they're drawn a little smaller.
     var scale: CGFloat = 1
-    /// Beside the icon, Faint: Today's Stale (question 36); none at 0.
-    var count: Int? = nil
     let pick: () -> Void
 }
 
@@ -1453,8 +1506,10 @@ private struct FilterBar: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    // Hides the bar: smaller and fainter than search's ⓧ.
-                    Button { state.hideBar() } label: {
+                    // Back to All with a choice on; at All, hides the bar.
+                    // Smaller and fainter than search's ⓧ.
+                    let narrowed = state.isNarrowed
+                    Button { if !state.showAll() { state.hideBar() } } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 12))
                             .foregroundStyle(Palette.faint)
@@ -1462,8 +1517,8 @@ private struct FilterBar: View {
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .help("Hide the filter bar (⌘F shows it)")
-                    .accessibilityLabel("Hide the filter bar")
+                    .help(narrowed ? "Show All" : "Hide the filter bar (⌘F shows it)")
+                    .accessibilityLabel(narrowed ? "Show All" : "Hide the filter bar")
                 }
             }
         }
@@ -1482,7 +1537,7 @@ private struct FilterBar: View {
                 ForEach(group) { choice in
                     BarButton(symbol: choice.symbol, title: choice.title,
                               named: choice.on && namesOn, on: choice.on, enabled: choice.enabled,
-                              scale: choice.scale, count: choice.count, action: choice.pick)
+                              scale: choice.scale, action: choice.pick)
                 }
             }
         }
@@ -1508,11 +1563,9 @@ private struct FilterBar: View {
         switch state.tab {
         case .today:
             if state.onBoard { return [] }
-            // Stale counts what it lists (question 36).
             return [state.todayChoices.map { show in
                 FilterChoice(title: show.title, symbol: show.symbol, on: state.todayShow == show,
-                             scale: show == .drafts ? Self.markScale : 1,
-                             count: show == .stale ? state.staleCount() : nil) { state.show(show) }
+                             scale: show == .drafts ? Self.markScale : 1) { state.show(show) }
             }]
         case .tasks:
             let kinds: [(String, String, Set<PanelState.Filter>)] = [
@@ -1520,11 +1573,14 @@ private struct FilterBar: View {
                 ("Tasks", "checkmark.square", [.tasks]),
                 ("Ideas", "lightbulb", [.ideas]),
             ]
+            let snoozed = FilterChoice(title: "Snoozed", symbol: PanelState.snoozedSymbol, on: state.snoozedChoice) {
+                state.showSnoozed()
+            }
             let files: [(ShowFile, String)] = [(.plan, "list.bullet"), (.tests, "flask"), (.bugs, "ladybug")]
             return [
                 kinds.map { title, symbol, set in
-                    FilterChoice(title: title, symbol: symbol, on: state.fileChoice == nil && state.filters == set) { state.show(set) }
-                },
+                    FilterChoice(title: title, symbol: symbol, on: state.fileChoice == nil && !state.snoozedChoice && state.filters == set) { state.show(set) }
+                } + [snoozed],
                 files.map { file, symbol in
                     FilterChoice(title: file.title, symbol: symbol, on: state.fileChoice == file,
                                  enabled: state.hasFile(file)) { state.show(file) }
@@ -1559,7 +1615,6 @@ private struct BarButton: View {
     let on: Bool
     var enabled = true
     var scale: CGFloat = 1
-    var count: Int? = nil
     let action: () -> Void
     @State private var hovering = false
 
@@ -1577,15 +1632,9 @@ private struct BarButton: View {
                         .font(Typeface.control())
                         .lineLimit(1)
                 }
-                if let count, count > 0 {
-                    Text("\(count)")
-                        .font(Typeface.meta())
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.faint)
-                }
             }
             .foregroundStyle(!enabled ? Palette.faint : on || hovering ? Palette.text : Palette.dim)
-            .padding(.horizontal, named || (count ?? 0) > 0 ? 6 : 0)
+            .padding(.horizontal, named ? 6 : 0)
             .frame(minWidth: 24, minHeight: 28)
             .background {
                 if on {
@@ -1599,7 +1648,7 @@ private struct BarButton: View {
         .disabled(!enabled)
         .onHover { hovering = $0 }
         .help(title)
-        .accessibilityLabel(count.map { $0 > 0 ? "\(title), \($0)" : title } ?? title)
+        .accessibilityLabel(title)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -1630,7 +1679,14 @@ private struct SearchField: View {
                 .onExitCommand { state.endSearch() }
             // The system's clear button, as a standard search field ends;
             // alone, the bar's ⓧ, smaller and fainter.
-            Button { if alone { state.hideBar() } else { state.endSearch() } } label: {
+            // With nothing typed and a choice on, it goes back to All too.
+            Button {
+                if alone { state.hideBar() } else {
+                    let typed = !state.query.isEmpty || !state.typed.isEmpty
+                    state.endSearch()
+                    if !typed { state.showAll() }
+                }
+            } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: alone ? 12 : 13))
                     .foregroundStyle(Palette.faint)

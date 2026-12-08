@@ -7,6 +7,22 @@ import SwiftUI
 import SpaceCommandLicence
 #endif
 
+/// The one switch for licensing. Version 1 is free with no limits (Bruce,
+/// 2026-12-08; `docs/architecture.md` › Platform): while it's off, every
+/// project is followed with no key, there's no demo, no Demo chip, no
+/// Settings › Licence, no beta or alpha expiry and no expiry banner. The
+/// code stays, so version 2 can turn it back on here. Debug builds take
+/// `--licensing` to run with it on.
+enum Licensing {
+    static let on: Bool = {
+        #if DEBUG
+        return CommandLine.arguments.contains("--licensing")
+        #else
+        return false
+        #endif
+    }()
+}
+
 /// The build: whether it's a beta or an alpha, and the day it was made. A
 /// release has its day stamped into `Info.plist` by `tools/release.sh`
 /// (`SC_BETA`, `SC_BUILD_DATE`); a local build goes by its executable's day,
@@ -25,7 +41,7 @@ enum BuildInfo {
     /// (`docs/design/licensing/proposal.md` › Alpha builds). The store build
     /// has no licensing, so it's never one.
     static let isAlpha: Bool = {
-        guard !isBeta else { return false }
+        guard Licensing.on, !isBeta else { return false }
         #if DEBUG
         if debugAlphaDays != nil { return true }
         // --test-keys stands for licensing being on: the demo, not an alpha,
@@ -125,6 +141,7 @@ final class LicenceStore {
     @ObservationIgnored var checkForUpdates: () -> Void = {}
 
     func access(on date: Date) -> Access {
+        guard Licensing.on else { return .full }
         if BuildInfo.isAlpha {
             // A key, of any edition, lifts the alpha's end.
             #if LICENSING
@@ -178,7 +195,7 @@ final class LicenceStore {
     /// can follow all of, nor in the store build.
     func followsOneProject(on date: Date = .now) -> Bool {
         #if LICENSING
-        guard !BuildInfo.isAlpha else { return false }
+        guard Licensing.on, !BuildInfo.isAlpha else { return false }
         guard let licence else { return true }
         return !KeyTerm.runs(licence, on: date, major: KeyTerm.major(of: SpaceCommandCore.version))
         #else
@@ -289,7 +306,7 @@ final class LicenceStore {
     /// `spacecommand://licence?key=…`: fills the field, and offers the key
     /// when it can be added. False for any other URL.
     func open(_ url: URL) -> Bool {
-        guard url.scheme?.lowercased() == "spacecommand", url.host()?.lowercased() == "licence" else { return false }
+        guard Licensing.on, url.scheme?.lowercased() == "spacecommand", url.host()?.lowercased() == "licence" else { return false }
         // The whole link, as pasted: the reader finds the key in it.
         draft = url.absoluteString.removingPercentEncoding ?? url.absoluteString
         offered = addable(draft)

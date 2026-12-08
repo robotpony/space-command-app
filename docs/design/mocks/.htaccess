@@ -13,3 +13,14 @@ AddDefaultCharset UTF-8
 # A missing page gets the site's own 404 page, still sent with a 404 status
 # (a local path, not a URL, so Apache doesn't redirect).
 ErrorDocument 404 /404.html
+
+# The beta page became the download page (2026-12-08). The app's Get a Beta Key…,
+# the signer's redirect and old links still point at /beta/, so send them on.
+RewriteRule ^beta/?$ /download/ [R=301,L]
+
+# Version 1 is free (2026-12-08), so the pricing page went; old links land on the
+# download page.
+RewriteRule ^pricing/?$ /download/ [R=301,L]
+
+# Find My Key needs the signer, offline until version 2 (2026-12-08).
+RewriteRule ^find-my-key\.html$ /download/ [R=301,L]

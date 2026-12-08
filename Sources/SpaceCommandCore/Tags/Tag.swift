@@ -28,7 +28,7 @@ public enum TagRole: Equatable, Sendable {
     case bug           // #bug, #bugs (an item kind in task files)
     case focus         // #focus
     case priority(Priority)
-    case snooze        // #snooze, read-alikes #snoozed and #future
+    case snooze        // #snooze, read-alikes #snoozed and #future, each with or without a /date
     case fail          // #fail: a test that failed, in a test file (an open box)
     case triage        // #triage: lines to sort, Plan · Later · Drop
     case category
@@ -44,6 +44,10 @@ public enum TagRole: Equatable, Sendable {
         case "snooze", "snoozed", "future": self = .snooze
         case "fail": self = .fail
         case "triage": self = .triage
+        // A dated snooze, `#snooze/2026-12-20`; a date that doesn't
+        // parse still reads as a snooze (`Tag.snoozeDay` is nil).
+        case let name where name.contains("/") && Self.snoozeNames.contains(String(name.prefix { $0 != "/" })):
+            self = .snooze
         default:
             if let priority = Priority(tag: name) {
                 self = .priority(priority)
@@ -52,6 +56,8 @@ public enum TagRole: Equatable, Sendable {
             }
         }
     }
+
+    static let snoozeNames: Set<String> = ["snooze", "snoozed", "future"]
 
     /// Lifecycle tags carry state, not meaning; they're left out of anchors
     /// so changing an item's state doesn't change its identity.

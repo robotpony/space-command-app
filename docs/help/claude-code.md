@@ -2,7 +2,7 @@
 
 Space Command for Claude Code is a Claude Code plugin that passes work between your sessions and Space Command. It copies a session's numbered questions to the Clipboard tab, and carries your answers back. It also tells a session which changes you made from the panel, and draws a map of your running sessions.
 
-**It's an early test.** Version 0.3.0 is for early testers, and these steps may change. Tell us what works and what doesn't.
+**It's an early test.** Version 0.3.1 is for early testers, and these steps may change. Tell us what works and what doesn't.
 
 **You don't need it.** Space Command reads your folders the same way with or without the plugin, and you can still copy questions and paste answers by hand.
 
@@ -12,7 +12,7 @@ You need Claude Code on a Mac, with `python3` installed. Your edits need Space C
 
 ## Download
 
-[Download Space Command for Claude Code 0.3.0](/help/downloads/space-command-claude-code-0.3.0.zip) (zip, 10 KB)
+[Download Space Command for Claude Code 0.3.1](/help/downloads/space-command-claude-code-0.3.1.zip) (zip, 11 KB)
 
 Its SHA-256 checksum is `5ea7590820d0102e8da6758fcce6d1fea796d7fd9c7c070d30688309d3ce78f4`.
 

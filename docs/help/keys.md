@@ -87,8 +87,8 @@ From the list, <kbd>⌘F</kbd> or <kbd>Esc</kbd> goes back to search's field fir
 You can click too:
 
 - The magnifier opens search, over the choices.
-- Search's ⓧ clears it and folds it back.
-- The small faint ⓧ at the bar's right end hides the bar.
+- Search's ⓧ clears it and folds it back. With nothing typed, it goes back to **All**.
+- The small faint ⓧ at the bar's right end goes back to **All** when another choice is on, and hides the bar from **All**.
 
 The bar stays as you left it, after you quit too. **Settings › Advanced › Reset the panel** brings it back. While it's hidden, the title still names the choice, as in "All tasks · Ideas".
 
@@ -111,7 +111,7 @@ With several words, an item must match them all. Case and accents don't matter, 
 | <kbd>Space</kbd> | Complete or reopen it (on an idea, Let Go) |
 | <kbd>0</kbd> to <kbd>4</kbd> | Set its priority, `#p0` to `#p4`. The same number again clears it. |
 | <kbd>F</kbd> | Make it the focus, or take its focus away |
-| <kbd>S</kbd> | Snooze or unsnooze it |
+| <kbd>S</kbd> | Snooze it until tomorrow, or for the length set in **Settings › Tasks › Snooze for**; on a snoozed item, unsnooze it |
 | <kbd>Return</kbd> | Open it at its line in your editor |
 | <kbd>⌥←</kbd> <kbd>⌥→</kbd> | Peek back and ahead through the focus queue on the card |
 | <kbd>Esc</kbd> | Fold an opened row, or clear the selection. While you peek, return the focus card to the front. |

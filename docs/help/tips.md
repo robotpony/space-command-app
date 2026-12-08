@@ -29,7 +29,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Pick a project | Click the title, then type part of its name, or choose it from Today or its folder. Press <kbd>⌥⌘1</kbd> for All. |
 | See a project's menu | Right-click the title. |
 | Show tasks or ideas, drafts or published posts, or links or saved references | Click a choice in the filter bar, under the header. |
-| Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
+| Hide the filter bar | With **All** on, click the small faint ⓧ at its right end. With another choice on, the ⓧ goes back to **All** first. Press <kbd>⌘F</kbd> to show it again. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet**. |
 | Bring the panel forward from anywhere | Open Space Command again. With **Settings › Appearance › Menu bar and Dock › Show in Dock and app switcher** on, click its Dock icon or choose it with <kbd>⌘Tab</kbd> too. |
 | Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected (see [Links to an item](#links-to-an-item)). |
@@ -139,7 +139,7 @@ About links to the Website, Help, the Changelog, and Privacy. After you follow a
 ## Habits that help
 
 - **Queue your focus.** Mark several tasks `#focus`, and the card shows one at a time. Tick it off and the card offers the next `#focus` in the same project, so a day can run down the queue. Click › on the card to peek at what's next, and **Skip** one until tomorrow. See [Focus and calm](focus.md).
-- **Snooze rather than delete.** `#snooze` keeps an item out of your lists without losing it. <kbd>⌘F</kbd> finds it, with **Unsnooze** to bring it back.
+- **Snooze rather than delete.** A snooze keeps an item out of your lists without losing it, until a day or until you want it. **Snoozed** on the filter bar lists them all, and the moon button brings one back.
 - **Tag notes for a project.** A line in your vault tagged with a project's name, such as `#starter-timer`, shows up in that project, under "Tagged `#starter-timer`".
 - **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, promotion, or squashed copy while the panel has the keyboard.
 - **Learn the keys from the menu.** The right-click menu shows each action's key, so <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>0</kbd> to <kbd>4</kbd>, <kbd>F</kbd>, and <kbd>S</kbd> come with use. See [Key commands](keys.md).

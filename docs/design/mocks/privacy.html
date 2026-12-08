@@ -75,7 +75,7 @@ footer span:last-child { margin-left:auto; }
 
   <main>
     <h1>Privacy policy</h1>
-    <p class="dated">Updated November 18, 2026</p>
+    <p class="dated">Updated December 8, 2026</p>
     <p class="short">Space Command collects nothing. Your files stay on your Mac.</p>
 
     <h2>What the app reads</h2>
@@ -89,9 +89,9 @@ footer span:last-child { margin-left:auto; }
       <li><b>The undo journal</b> keeps the lines the app changed, as they were before, so it can put them back.</li>
       <li><b>Clipboard copies</b> are kept in memory only, and are gone when you quit.</li>
       <li><b>A log of the app’s writes</b> lists which files and line numbers the app changed, for a week, in <code>writes.jsonl</code>. It holds no file contents.</li>
+      <li><b>Two usage logs</b> keep 30 days of how Space Command works with Claude Code: <code>hooks.jsonl</code>, written by Space Command for Claude Code, notes when it checked for your edits or answers and how many it found, and <code>questions.jsonl</code> notes when a questions copy arrived and how it was answered. They hold no questions, answers, or file contents, and are never sent anywhere.</li>
       <li><b>Your focus</b> is kept in <code>focus.json</code>: its title, project, file, and line.</li>
       <li><b>Answers you send to a session</b> wait in the <code>answers</code> folder until that session reads them, or for a week. They’re written only when you press Send to Session.</li>
-      <li><b>Your licence key</b>, once you buy one, is kept in <code>licence.txt</code> in the same folder. It holds your name, email address, and order number, signed so the app can check it.</li>
     </ul>
 
     <h2>What the app writes</h2>
@@ -102,22 +102,8 @@ footer span:last-child { margin-left:auto; }
     <p>If you allow it, the app checks space-command.ca for updates. The check sends the app’s version number, plus your IP address, as any web request does. It sends nothing about your files or your Mac. The app asks before the first check, and you can turn checking off again.</p>
     <p>Send to Session hands your answers to a Claude Code session on your Mac. The app sends them nowhere else, but that session works under Claude Code’s own terms, so what it sends on is up to Claude Code.</p>
 
-    <h2>Buying a licence</h2>
-    <p>Planned for launch: licences sold through <b>Paddle</b>, the merchant of record. Paddle is the seller on your receipt, and the charge shows under its name on your statement.</p>
-    <ul>
-      <li>At checkout you give Paddle your email address, payment details, and country (sometimes a postcode, for tax). Paddle controls that data, under <a href="https://www.paddle.com/legal/privacy">its privacy notice</a>. Your card details never reach me.</li>
-      <li>I receive your name, email address, order number, and what you bought, to make your licence key. The key is emailed to you through an email service, which sees your name, email address, and key.</li>
-      <li>For a team licence, I keep the order number, how many keys it has, and a scrambled fingerprint of each address it was sent to, never the address itself, so the buyer can add people and re-send keys. Paddle keeps the addresses typed at checkout with the order. Records are kept after a refund, marked refunded. Ask, and I’ll remove your address’s fingerprint. That key can’t be re-sent after that, so a new one comes through support.</li>
-      <li>Paddle sends your receipt, and I send one email with your key. No marketing email.</li>
-      <li>The app checks your key on your Mac, with no activation, device ID, or check-in. Licensing sends nothing.</li>
-      <li>Refunds go through Paddle. After a refund, a later version of the app goes back to the free demo. Nothing is deleted.</li>
-    </ul>
-
-    <h2 id="beta">Joining the beta</h2>
-    <p>The form on the <a href="beta/">beta page</a> asks for your name and email address, what you keep in plain text, how many projects you have, where you write, and anything else you’d like to add. Your answers are kept on this site’s own server, at <span style="white-space:nowrap">keys.space-command.ca</span>, not in a mailing list or another company’s service, only until your beta key is sent. Then they’re deleted. If I can’t take you this round, they’re deleted straight away, and I keep only a scrambled fingerprint of the address, never the address itself, so the same signup isn’t asked about again. The email with your key is the only one you get. It also holds an invitation to the testers’ Discord.</p>
-    <p>Discord is its own service, under <a href="https://discord.com/privacy">its own privacy policy</a>, and joining is your choice. I share nothing with it: not your signup, your key, or whether you have one. What you post there, and the account you post from, are between you and Discord.</p>
-    <p>To turn away spam without cookies, the form counts signups from each IP address, as a scrambled fingerprint, never the address itself, and drops the count after a day.</p>
-    <p>The key itself holds your name and email address, as every key does. I keep a record of each beta key I send, with the name and email it was made for, on my own Mac, so I can replace or revoke it. Ask, and I’ll delete that record; a new key then comes through support.</p>
+    <h2>Reporting bugs</h2>
+    <p>Space Command is free, with no account, key, or signup. Bugs and ideas go to its GitHub Issues and Discussions. GitHub is its own service, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">its own privacy statement</a>, and posting there is your choice. I share nothing with it. What you post in Issues or Discussions is public, under the GitHub account you post from.</p>
 
     <h2>Backups</h2>
     <p>If your Mac backs up with Time Machine or another tool, the app’s data is included like any other app’s.</p>
@@ -126,7 +112,7 @@ footer span:last-child { margin-left:auto; }
     <p>Quit the app and move it to the Trash. Then delete <code>~/Library/Application Support/Space Command/</code> and <code>~/Library/Preferences/ca.space-command.SpaceCommand.plist</code>. Your own files are untouched.</p>
 
     <h2>This website</h2>
-    <p>No cookies, analytics, or tracking scripts. Once licences are on sale, the buy page will load Paddle’s checkout, which may set Paddle’s own cookies there; the rest of the site stays cookie-free. Once you join the beta, your browser remembers that you have, so the beta page shows your thank-you rather than the form. That stays in your browser, and is never sent. The web host keeps standard server logs (IP address, page, time, and browser) to keep the site running.</p>
+    <p>No cookies, analytics, or tracking scripts. The web host keeps standard server logs (IP address, page, time, and browser) to keep the site running.</p>
 
     <h2>Contact</h2>
     <p>Questions or suggestions: <a href="mailto:support@space-command.ca">support@space-command.ca</a>. If you write, I’ll see your name and email address. I use them only to reply, never for a mailing list, and I’ll delete the thread if you ask.</p>
@@ -141,8 +127,7 @@ footer span:last-child { margin-left:auto; }
     <span>Built in Canada 🇨🇦</span>
     <span><a href="./">space-command.ca</a></span>
     <span><a href="help/">Help</a></span>
-    <span><a href="beta/">Beta</a></span>
-    <span><a href="pricing/">Pricing</a></span>
+    <span><a href="download/">Download</a></span>
     <span>No cookies, no tracking. <a href="privacy.html">Privacy policy</a></span>
   </footer>
 </div>

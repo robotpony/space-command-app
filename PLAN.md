@@ -6,7 +6,8 @@ Functionality first. Build the major components underneath, then a first usable 
 - **First light (phase 7):** a wide, rough slice through the engine and the shell on real folders, to test assumptions end to end before the tabs are finished.
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
-- **To launch (phases 17–23):** in order of work: wrap-up, playtest, before 1.0, beta, review, paid launch, launch site (Phase 20 moved ahead of Phase 19 on 2026-11-18, the user; both kept their numbers, as Phase 11 did). Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
+- **To launch (phases 17–23):** in order of work: wrap-up, playtest, before 1.0, beta, review, launch site, with the paid launch moved to version 2 (2026-12-08) (Phase 20 moved ahead of Phase 19 on 2026-11-18, the user; both kept their numbers, as Phase 11 did). Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
+- **Version 1 is free (the user, 2026-12-08).** No keys or limits; keys, the beta programme and selling move to version 2, with the MCP. **Beta date: 2026-12-08 (the user, 2026-12-07).** The first free build ships before the MCP work starts. The beta no longer waits for the hand tests or accessibility; they run beside it and before 1.0. Phase 20's other items finish before the first build is posted (the user, 2026-12-08). The must-do list is Phase 19's "For 2026-12-08" below, and `TODO.md` › Blocking the beta.
 - **Next (updated 2026-11-18):** Phases 24 and 25 have nothing decided left to build, the Settings pass is done (0.166.0–0.166.8, then the panel's colours in 0.168.2–0.168.5), and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests, Posts and Preview first (the user, 2026-11-07, question 96), and the long playtest on real roots. The free beta is decided and its app side built (0.169.0), and keygen has run (2026-11-18), so the beta waits on the playtest, `sc-licence signups`, Discord, the beta page and its words (Phase 19).
 
 ## Path to release
@@ -42,7 +43,7 @@ What's left once the free beta is out, from `TODO.md` (brought up to date 2026-1
 
 - Phase 18: the long playtest on real roots, and `BUGS.md` › Open empty at the end, with T230 and T241 passed.
 - Phase 21: the whole-app code and security review, every inference visible and overridable, and release readiness.
-- Phase 22: selling, if the beta shows the interest: the proposal's open questions, merchant research, pricing details, the buy page, per-email team keys, the key tests, and a BC lawyer's review of `LICENSE` and the terms.
+- Phase 22: selling, moved to version 2 (2026-12-08).
 - Phase 23: the full site, the teaser for four tabs, the download link for 1.0, a README for users, `/changelog/` by release, lighter screenshots, and links in.
 
 Already done since `TODO.md` listed them: Settings rationalized and search timed at scale (0.155.x), T155 (passed 2026-11-05), the demo limit (0.169.0), space-command.ca on Hugo (d10568d6), and Search Console (2026-11-18; Bing skipped).
@@ -77,24 +78,27 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 
 ## Phase 20 · Before 1.0
 
-What the beta and the 1.0 build need: fewer settings, no Debug-only scaffolding, and speed and accessibility checked. Done before the beta since 2026-11-18 (the user), so testers get the checked build.
+What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed and accessibility checked. It finishes before the first beta build is posted (the user, 2026-12-08), except accessibility, which moves to after the beta (Phase 21).
 
 - [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), search under a second a keystroke (question 60), and Settings rationalized in 0.155.0–0.155.1 (T191; `docs/design/settings.md` › The review).
 - [x] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review); gone in 0.169.2, its 34 counts judged too few to keep (the user, 2026-11-19)
-- [ ] Remove the copy log entirely before release, code and log file alike (`App/Sources/CopyLog.swift` and its call in `ClipboardController.check`; `docs/design/clipboard.md` › The copy log)
-- [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
+- [x] Remove the copy log entirely before release, code and log file alike (`App/Sources/CopyLog.swift` and its call in `ClipboardController.check`; `docs/design/clipboard.md` › The copy log); gone in 0.171.7, its file deleted at launch (Bruce, 2026-12-08)
+- [x] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
   - [x] Done (squashed): search at scale, off the main thread and accepted for 1.0 at 19–65 ms a keystroke on 4,000 items, in 0.155.2–0.155.5 (T192; `docs/design/tasks.md` › Search at scale, timed; rerun with `tools/search-bench.sh`)
-  - [ ] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release. Offscreen on 2026-11-19, Debug without the optimizer built lists 2–4× slower but within a frame (`tools/ui-timing.sh --onone`: 3.8 ms at the 95th percentile on 4,000 items), and a search keystroke settled no slower than the optimized build's; the hands-on comparison is left, waiting on the Developer ID certificate (Phase 19).
+  - [x] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release. Offscreen on 2026-11-19, Debug without the optimizer built lists 2–4× slower but within a frame (`tools/ui-timing.sh --onone`: 3.8 ms at the 95th percentile on 4,000 items), and a search keystroke settled no slower than the optimized build's; complete (the user, 2026-12-08), with no hands-on comparison.
   - [x] UI timing: signposts around the list build, search filtering and the completion hold, and a scripted run under `xctrace` on the demo world, with budgets set from the first runs; in 0.169.3, `tools/ui-timing.sh` on the demo world and 4,000 items, all within budget (list build 1.7 ms and search build 0.9 ms at the 95th percentile on 4,000 items, a hold 0.65 s in place and 1.03 s when its row moves). Each tick builds the list about 50 times during its hold, cheap at this size.
-- [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 
 ## Phase 19 · Beta
 
-A keyed beta for a few testers, before any merchant is set up (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. The licence agent leads the key steps, the content session the page.
+**Version 1 is free, with no limits (the user, 2026-12-08; `docs/architecture.md` › Platform).** The first builds are 0.x betas of version 1 on Sparkle's `beta` channel, downloaded from space-command.ca/download/ with no key, signup or expiry. Bugs and ideas go to GitHub Issues and Discussions on the public repo, `robotpony/space-command-app`. Keys, a beta programme and selling move to version 2, with the MCP server; the licence code stays in the app, switched off. This replaces the free beta of 2026-11-18 and the keyed beta of 2026-10-21, kept below as history.
 
-Delayed until there's a release candidate (the user, 2026-11-03). `tools/release.sh` publishes only to the `beta` channel; since keygen (7e2e3902, 2026-11-18) it no longer refuses.
+**Ships once Phase 20 is done (the user, 2026-12-08).** In order:
 
-**A free beta, to gauge interest (decided 2026-11-18, the user; `docs/architecture.md` › A free beta).** Anyone can download it. Without a key it follows one project; a beta key, free by request with an email address, follows all of them and comes with how to report bugs. A beta key lasts 1 year or until 2.0, and each beta build runs 90 days. Testers talk on Discord and by email. Selling (Phase 22) waits for after the beta.
+1. Licensing switched off in version 1 builds: no demo limit, Demo chip or banner, Settings › Licence or build expiry, and no /beta/ links (the coder).
+2. The Developer ID Application certificate in the login Keychain, its `.p12` backed up, and the `space-command` notarytool profile checked (Bruce; the item below).
+3. `tools/release.sh dry-run`, then a smoke test of that build on a test index: the welcome, every project followed with no key, Sparkle's first-run question and an update check.
+4. A narrow security check of what faces outward: the feed over HTTPS with its EdDSA signature, `SUEnableSystemProfiling` off, and the download page (the rest of Phase 21 stays before 1.0).
+5. Go live and ship: the release on /download/, the site deployed, and the first build announced.
 
 - [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/plan.md`; in full with `git show 897c2ffd:PLAN.md`): `SpaceCommandLicence` and `sc-licence`; the app side, with Settings › Licence, beta expiry and the read-only banner; alpha expiry; `tools/release.sh`, into the `beta` channel; beta signups on keys.space-command.ca and /pricing/ (2026-10-28, paused the same day); and the feed's address, `https://space-command.ca/appcast.xml`, in the app and the script, with the EdDSA key backed up (the file appears with the first release).
 - [x] Keychain access settled and `sc-licence keygen` run (the user, 2026-11-18; 7e2e3902): key pair 1's public key is in `LicenceKeys.published`, its private key in the login Keychain, backed up by the user with `export`. Direct builds are betas or the demo, no longer alphas.
@@ -105,18 +109,19 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 - [x] The key email says a late joiner's key ends at 2.0, with the tester note (3b22c071)
 - [x] Beta builds run 90 days and warn 7 days before, from day 83; an alpha keeps 3 (question 40) (0.169.0)
 - [x] Any valid key unlocks a beta build, comp now and paid later (question 39) (0.169.0)
-- [ ] Set up the Discord server for testers (replacing the Slack channel, the user, 2026-11-18)
-- [ ] `sc-licence signups`, parked on the `licence-signups` branch, and reopening beta signups, both after the Keychain answer (`docs/design/licensing/plan.md` step 6)
+- [x] Licensing switched off in version 1 builds, kept in the code for version 2: the demo limit, the Demo chip and banner, Settings › Licence, beta and alpha expiry, and Get a Beta Key… (the user, 2026-12-08); switched off in 0.172.0 by `Licensing.on` in `App/Sources/Licensing.swift` (Debug: `--licensing`)
 - [x] The beta page written (9772b249, not deployed): /beta/ with the download card and Discord invite as disabled placeholders and the signup form moved from /pricing/ (checked against the signer's redirect and fields); /pricing/ free during the beta, with the planned prices marked as for after it; the privacy page names Discord
-- [ ] Go live: the first release's download URL and the Discord invite on /beta/, the host's `beta_download_url` and `discord_url` set by hand, then /beta/ and the signer (3b22c071's tester note, 30658b02's redirect) deployed together, and a link to /beta/ from the teaser (the help footer's is in, 1a93887d)
+- [x] The download page: /download/ replaces /beta/ (301), free with no key form, with an On GitHub card; /pricing/ taken down (301 to /download/); the privacy page drops the beta signup and buying sections (26c6a5c0, 84c5db16, the user, 2026-12-08)
+- [ ] Go live: the first release's download URL on /download/, then the site deployed, linked from the teaser and the README
 - [x] Demo follow-ups (the user, 2026-11-18; 0.169.1, Get a Beta Key… opening /beta/ too): Settings › Sites lists every site in the demo, as Folders does, and the Reveal card's "Not followed in the demo" clears on a scope change
 - [x] The demo's banner: a Demo chip by every tab's scope title that brings the card back, and a Sage card under the focus card that ✕ hides until the next day, Amber when the demo falls back (the user, 2026-11-23; `docs/design/licensing/proposal.md` › 12, questions 42–45; `mocks/demo-banner.html`) (0.170.0; T247, T248)
-- [ ] The beta's words (/pricing/ and privacy done in 9772b249): `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), before the page goes up
+- [x] The beta's words (/pricing/ and privacy done in 9772b249): `LICENSE`'s beta changes (a beta key's end in §1, "except a beta key" in what a key covers, and a short beta clause: free, may have bugs, keep backups, may change or stop; proposal §16), before the page goes up (31402c65, 2026-11-23; the lawyer sees them at Phase 22)
 - [ ] A Developer ID Application certificate for team `7J49PFSP65` in the login Keychain, its `.p12` backed up (the user, from 2026-11-20): Release builds, `/debug-release` and `tools/release.sh` all sign with it, and this Mac has none (Xcode › Settings › Accounts › Manage Certificates…, Account Holder only)
-- [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`), keys issued with `sc-licence issue --edition beta`, and the tester note sent
+- [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`)
 
 ## Phase 21 · Review
 
+- [ ] Accessibility, after the beta (moved from Phase 20, the user, 2026-12-08): VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 - [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; planned 2026-11-11 in `docs/design/review.md`)
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
@@ -124,7 +129,9 @@ Delayed until there's a release candidate (the user, 2026-11-03). `tools/release
 - [x] Name check before 1.0 or an App Store listing: USPTO and CIPO searched for live "space command" marks in classes 9 and 42, and the name is clear (done weeks before 2026-11-19, the user; `docs/design/site.md` › Name check)
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
-## Phase 22 · Paid launch
+## Phase 22 · Paid launch (version 2)
+
+Moved to version 2, planned with the MCP server, with the keys and beta programme (the user, 2026-12-08). Nothing here blocks version 1. Discord and `sc-licence signups` (the `licence-signups` branch) wait here too.
 
 The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings, working the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (Principles in `docs/architecture.md`). The design and build order live in `docs/design/licensing/` (`proposal.md`, `plan.md`, and its `README.md`), owned by the "space-command license agent" session, which builds the licence library too (question 2). The user approved the approach and plan on 2026-10-19. A keyed beta comes first (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. keys.space-command.ca is live for beta signups only; Paddle and the signer's selling side (`plan.md` step 5) wait. After the free beta (the user, 2026-11-18): only the demo limit, moved to Phase 19, comes before it.
 
@@ -173,6 +180,9 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
 - [ ] Claude knows the user's own edits made in Space Command (`docs/design/claude.md` › The user's edits): built in 0.146.0, waiting on T175
+- [ ] An MCP server for Claude Code, in the plugin, in six phases: finish the spec, split out the engine, the engine process with reads and questions, file writes, the agent loop, then recap and presentation (`docs/design/mcp/architecture.md` › Build plan); spec in the MCP session
+- [ ] Space Command for Claude Code logs every `sc writes` and `sc answers` run, empty ones included (`docs/design/mcp/research.md` › Gaps the transcripts can't answer)
+- [ ] The app counts how each ␣⌘ Questions copy is answered: Copy Answers, Send to Session, or not at all (`docs/design/mcp/research.md` › Gaps the transcripts can't answer)
 
 **The tray** (out of scope since 2026-10-16; its design stays in `docs/design/panel.md`)
 
@@ -192,10 +202,15 @@ The small, decided items from Phase 24, built beside the local testing (the user
 - [x] Tasks with a project picked leads with the page's line and count (`docs/design/tasks.md` › One place for a project) (0.170.4, T254)
 - [x] The focus card stays on top everywhere, never folded into the header (`docs/design/focus.md` › The focus card stays on top in a project's view, › The focus card never folds) (0.170.5, T256)
 - [x] The copy log: Debug builds log every copy, its app, types and text, to find what the password filter misses (`docs/design/clipboard.md` › The copy log) (0.170.6)
+- [x] Snooze dates: `#snooze/<date>`, S for a default length, a Snoozed choice on Tasks and Today, and Unsnoozed today in Today › New (`docs/design/tasks.md` › Snooze dates, rounds 1 and 2; `mocks/snooze-dates.html`) (0.171.0, T259–T262)
+- [x] A snoozed row's moon in the checkbox's place (`docs/design/tasks.md` › The moon takes the box's place) (0.171.4, T264)
+- [ ] Snooze dates in Space Command for Obsidian and for VS Code, through the shared tag rules (`docs/design/tasks.md` › Snooze dates, round 1)
+- [x] Copies squash after 5 minutes by default; question copies tied to a project, and image or file copies filed under one, stay (`docs/design/clipboard.md` › Copies squash sooner) (0.171.1, T263)
 
 ## Future
 
-Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up. None yet.
+Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up.
+
 
 ## 2.0 candidates
 
@@ -204,3 +219,4 @@ Features to consider for 2.0, not committed and not before 1.0 (the user, 2026-1
 - [ ] System Reminders as a special project, read in with completion only (`docs/design/tasks.md` › System Reminders)
 - [ ] The current focus in VS Code's status bar: the app writes the file since 0.152.2, the extension's side is unbuilt (moved from Phase 25, the user, 2026-11-05; `docs/design/claude.md` › The focus file)
 - [ ] Send to a running Claude Code session through a channel (moved from Phase 24, the user, 2026-11-07; `docs/design/claude.md` › Channels)
+- [ ] Sleeper agents: Send to Agent queues a task for a session that isn't running, delivered when it next starts (the user, 2026-12-07; `docs/design/mcp/brief.md` › Decided › Send to agent)

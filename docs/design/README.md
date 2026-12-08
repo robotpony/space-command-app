@@ -41,7 +41,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/activity-span.html`: the board's activity bars, with a span that follows a project's age, beside the fixed eight weeks; B decided (2026-10-27).
 - `mocks/add-task.html`: adding from the panel: + on a group line and Add Task on health flags, written to `TODO.md` by default (2026-10-17).
 - `mocks/clipboard-agents.html`: `/agent-map` and the `␣⌘ Agents` copy, which opens as a map on Clipboard (2026-10-26).
-- `mocks/find-my-key.html`: the site's Find My Key page, shown disabled until licences go on sale (2026-10-22).
+- `mocks/find-my-key.html`: the site's Find My Key page, shown disabled until licences go on sale (2026-10-22); off the site until version 2, redirecting to /download/, since the signer is offline (2026-12-08).
 - `mocks/focus-a-group.html`: focus on a project's whole group and on a phase of `PLAN.md`, the blocks 0.113.0 left out (2026-10-25).
 - `mocks/focus-queue.html`: peek and skip on the focus card: A, ‹ › on the card (decided), or B, the queue opened under it (2026-10-26).
 - `mocks/live-drafts.html`: a third post mark for a draft whose page is built in the site's `public/` (2026-10-26).
@@ -51,7 +51,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/preview-stop.html`: Preview as start and stop (2026-11-13, round 1, questions 189–192): ▶ becomes a ⏹ that fades slowly while the server runs, the drop goes, and the server's details join the site's card on Posts as a Preview row; right-click › Show Server Details switches there from anywhere else. Questions 193–195 answered as mocked. Built in 0.167.0.
 - `mocks/preview-drop.html`: Preview's running server as one control (2026-11-12, questions 106–117): ▶ stays ▶ and pulses Sage, the site opens by itself, and a click opens a drop with the link, its details, Show Log and Stop; a failed start in the same drop, superseding `preview-errors.html`; decided. Built in 0.164.0, superseded by `preview-stop.html` (0.167.0).
 - `mocks/preview-errors.html`: Preview's failed start: one line on the card, and a popover with every error, Copy and Add as Task; decided (2026-11-03), superseded by `preview-drop.html` (2026-11-12).
-- `mocks/pricing.html`: the site's /pricing/ page: Personal and Team prices beside the beta signup form, paused for now (2026-10-28).
+- `mocks/pricing.html`: removed 2026-12-08, when version 1 became free; /pricing/ redirects to /download/, and the paid plans move to version 2 (in git history).
 - `mocks/project-picker.html`: round 2: the title as a project picker on every tab, with tabs Today, Projects, Tasks, Posts, Clipboard (2026-10-27). Its Projects tab was superseded by `project-filter.html` (0.150.0).
 - `mocks/settings-system-style.html`: Settings in System Settings' style (2026-11-12, questions 119–124): ‹ › before each pane's title, a header card and section explanations, Sites restyled, and three places for Never treat these as sites; decided (A, every pane, yes, C: folded in place). Built in 0.165.0.
 - `mocks/settings-general.html`: General slimmed from 13 settings to 9 by moves only, and Quiet Mode renamed Quiet (2026-10-28).
@@ -82,6 +82,7 @@ One file per area, so each stays short enough to read whole:
 - [`playtest.md`](playtest.md): decisions to try in the running app
 - [`review.md`](review.md): the code and security review before release (Phase 21), its steps, surfaces and severities
 - [`claude.md`](claude.md): working beside Claude Code sessions (the user's edits and the write log, Space Command for Claude Code, channels)
+- [`mcp/`](mcp/README.md): the MCP server for Claude Code, a folder since 2026-12-07: brief and decisions, use cases, research, requirements, architecture and build plan, the server's conventions and recipes, and its UI
 - [`licensing/`](licensing/README.md): buying, the licence key, the demo's limit and beta builds (Phases 19 and 22): the proposal in `licensing/proposal.md`, its build order in `licensing/plan.md`, and a Paddle account's setup in `licensing/paddle-setup.md`
 - [`obsidian-command.md`](obsidian-command.md): the optional Obsidian helper, cut down from warped-command
 - [`vscode-command.md`](vscode-command.md): the optional VS Code extension, approximating the Obsidian helper (started 2026-10-28)

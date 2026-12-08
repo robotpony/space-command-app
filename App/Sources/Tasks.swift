@@ -899,9 +899,19 @@ final class TasksController {
             return next(in: project)?.list
         }
         let scope = scope(named: state.tasksScope) ?? .today
+        // Snoozed lists in blocks, Waking then No date: Today's a sample,
+        // Tasks' every snoozed item in its scope.
+        if state.showsSnoozed {
+            let project: RootPath? = if case .project(let ref) = scope { ref } else { nil }
+            return snoozedList(within: state.tab == .today ? state.todayProject : project, sample: state.tab == .today,
+                               search: SearchQuery(state.query))
+        }
         let built = list(scope, tasks: state.showsTasks, ideas: state.showsIdeas,
              search: SearchQuery(state.query), files: state.listFile, within: state.todayProject,
              pick: state.tab == .today ? Self.pick(state.todayShow) : nil)
+        if state.tab == .today, state.todayShow == .new {
+            return withUnsnoozed(built, within: state.todayProject, search: SearchQuery(state.query))
+        }
         guard let built, Self.showsP0Card(scope, state: state) else { return built }
         return withP0(built, tasks: state.showsTasks, ideas: state.showsIdeas)
     }
@@ -939,7 +949,7 @@ final class TasksController {
     /// Drafts, which isn't tasks. Stale's blocks are built one by one.
     static func pick(_ show: PanelState.TodayShow, now: Date = Date()) -> TaskList.Pick? {
         switch show {
-        case .all, .drafts, .projects: nil
+        case .all, .drafts, .projects, .snoozed: nil
         case .top: .top
         case .new: .new(since: Calendar.current.startOfDay(for: now))
         case .stale: .stale(before: staleBefore(now))
@@ -1277,14 +1287,66 @@ final class TasksController {
             .sorted { ($0.root, $0.item.path, $0.item.lineNumber) < ($1.root, $1.item.path, $1.item.lineNumber) }
     }
 
-    /// Snooze, or Unsnooze on a snoozed item (S toggles).
+    /// Snooze for Settings › Tasks › Snooze for's length, or Unsnooze on a
+    /// snoozed item (S toggles; docs/design/tasks.md, Snooze dates, round 2).
     func toggleSnooze(_ item: IndexedItem) {
         if item.item.isSnoozed {
-            write("Unsnooze", item, .unsnooze)
+            unsnooze(item)
         } else {
-            write("Snooze", item, .snooze)
+            snooze(item, for: Preferences.shared.snoozeFor)
         }
     }
+
+    /// Snooze for a length from the Snooze menus.
+    func snooze(_ item: IndexedItem, for length: SnoozeLength) {
+        snooze(item, until: length.day())
+    }
+
+    /// Snooze until the start of `day`, or with nil until it's taken off.
+    /// A snooze already on the line is replaced.
+    func snooze(_ item: IndexedItem, until day: SnoozeDay?) {
+        write("Snooze", item, .snooze(until: day))
+    }
+
+    /// Unsnooze: the line's snooze tag goes, its date with it, and the row
+    /// leaves the snoozed lists with a line and Undo.
+    func unsnooze(_ item: IndexedItem) {
+        write("Unsnooze", item, .unsnooze) { [weak self] in
+            guard let self else { return }
+            unsnoozes += 1
+            unsnoozed = (item.item.anchor.text, unsnoozes)
+        }
+    }
+
+    /// The last Unsnooze, while it's the last write: its line's words, for
+    /// the "Unsnoozed" line and its Undo. Any later write takes it away.
+    private(set) var unsnoozed: (text: String, id: Int)?
+    @ObservationIgnored private var unsnoozes = 0
+
+    /// The Unsnoozed line's ✕, or the view it was in left behind.
+    func dismissUnsnoozed() { unsnoozed = nil }
+
+    /// The Unsnoozed line's Undo: the snooze back, as ⌘Z would.
+    func undoUnsnooze() {
+        unsnoozed = nil
+        undo(visible: [], elsewhere: { _, _ in NSSound.beep() })
+    }
+
+    /// The Snooze menu's lengths, the default (S) among them: Tomorrow, In
+    /// a Week, In a Month, then No Date; 2 Days only when it's the default.
+    static var snoozeLengths: [SnoozeLength] {
+        let fixed: [SnoozeLength] = [.oneDay, .oneWeek, .oneMonth]
+        let chosen = Preferences.shared.snoozeFor
+        return chosen == .twoDays ? [.oneDay, .twoDays, .oneWeek, .oneMonth] : fixed
+    }
+
+    /// The day a length wakes, as the Snooze menus show it: "Tue, Dec 8".
+    static func snoozeDayText(_ day: SnoozeDay) -> String {
+        day.start().formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    }
+
+    /// Pick a Date…'s popover is open on this row.
+    var pickingSnoozeDate: TaskList.Key?
 
     /// "Snooze" or "Unsnooze", or nil for an item snoozed only by its
     /// heading: the heading's `#snooze` is the one to take off.
@@ -2200,6 +2262,7 @@ final class TasksController {
     /// `shown` is the list in view, held while the undo is read back, and
     /// longer if it reopens or finishes a row that then moves.
     func undo(visible: [IndexedItem], shown: TaskList? = nil, elsewhere: @escaping (RootPath, RefusalText) -> Void) {
+        unsnoozed = nil
         refusal = nil
         retryOnLine = nil
         if let shown { holdInPlace(shown, flipping: nil) }
@@ -2295,10 +2358,11 @@ final class TasksController {
         }
     }
 
-    /// Snooze All: `#snooze` on each line, one write and one Undo (question 33).
-    func snoozeAll(_ items: [IndexedItem]) {
+    /// Snooze All: a snooze on each line, for a length from its menu, one
+    /// write and one Undo (question 33; Snooze dates, round 2).
+    func snoozeAll(_ items: [IndexedItem], until day: SnoozeDay?) {
         guard let first = items.first else { return }
-        perform("Snooze All", key: TaskList.Key(first), items.map { .item($0.item, in: $0.root, .snooze) })
+        perform("Snooze All", key: TaskList.Key(first), items.map { .item($0.item, in: $0.root, .snooze(until: day)) })
     }
 
     /// Focus on Stale's Failed tests: each test file's failures, kept as
@@ -2311,40 +2375,56 @@ final class TasksController {
         }
     }
 
-    /// Stale's other task blocks, in Today's scope (or the picked project):
-    /// snoozed tasks gone stale, and failed tests.
-    func staleBlocks(within project: RootPath?, now: Date = Date()) -> (snoozed: TaskList?, failed: TaskList?) {
-        guard let snapshot = library.snapshot else { return (nil, nil) }
-        func build(_ pick: TaskList.Pick) -> TaskList? {
-            let list = TaskList.build(snapshot, scope: .all, kept: kept, pick: pick, within: project, now: now)
-            return list.groups.isEmpty ? nil : list
-        }
-        return (build(.snoozedLong(before: Self.staleBefore(now))), build(.failed))
+    /// Stale's other task block, in Today's scope (or the picked project):
+    /// failed tests. Snoozed long moved to Today › Snoozed.
+    func failedBlock(within project: RootPath?, now: Date = Date()) -> TaskList? {
+        guard let snapshot = library.snapshot else { return nil }
+        let list = TaskList.build(snapshot, scope: .all, kept: kept, pick: .failed, within: project, now: now)
+        return list.groups.isEmpty ? nil : list
     }
+
+    /// The Snoozed choice's list, in two blocks: Waking (dated, soonest
+    /// first), then No date (`noDateBlock`, oldest first). Tasks' lists
+    /// every snoozed item in its scope; Today's is a sample, what wakes in
+    /// the next week and the undated snoozes past Stale after
+    /// (docs/design/tasks.md, Snooze dates, round 2). Nil when nothing's
+    /// snoozed there.
+    func snoozedList(within project: RootPath?, sample: Bool, search: SearchQuery = SearchQuery(""),
+                     now: Date = Date()) -> TaskList? {
+        guard let snapshot = library.snapshot else { return nil }
+        let stale = Self.staleBefore(now)
+        let week = Calendar.current.date(byAdding: .day, value: 7, to: Calendar.current.startOfDay(for: now))
+        func build(_ pick: TaskList.Pick) -> TaskList {
+            TaskList.build(snapshot, scope: .all, search: search, clearFinished: Preferences.shared.clearFinished, kept: kept,
+                           pick: pick, within: project, now: now)
+        }
+        let waking = build(.waking(before: sample ? week : nil))
+        // Nothing snoozed is an empty list, never nil, which reads as the first scan.
+        return TaskList.blocks([(nil, waking), (Self.noDateBlock, build(.undated(stale: stale, sample: sample)))]) ?? waking
+    }
+    static let noDateBlock = "no-date"
+
+    /// Today › New's list, led by its Unsnoozed today block: what woke from
+    /// a dated snooze today (Snooze dates, round 2, B).
+    func withUnsnoozed(_ new: TaskList?, within project: RootPath?, search: SearchQuery, now: Date = Date()) -> TaskList? {
+        guard let snapshot = library.snapshot else { return new }
+        let woke = TaskList.build(snapshot, scope: .all, search: search, clearFinished: Preferences.shared.clearFinished,
+                                  kept: kept, pick: .unsnoozed, within: project, now: now)
+        guard !woke.groups.isEmpty else { return new }
+        guard let new, !new.groups.isEmpty else { return TaskList.blocks([(Self.unsnoozedBlock, woke)]) }
+        // The first block's list keeps New's own fields; the woken groups lead.
+        var merged = TaskList.blocks([(nil, new), (Self.unsnoozedBlock, woke)]) ?? new
+        let woken = merged.groups.filter { $0.block == Self.unsnoozedBlock }
+        merged.groups = woken + merged.groups.filter { $0.block != Self.unsnoozedBlock }
+        return merged
+    }
+    static let unsnoozedBlock = "unsnoozed"
 
     /// A list's rows, each once, without the card.
     static func listRows(of list: TaskList) -> [IndexedItem] {
         var seen = Set<TaskList.Key>()
         return list.groups.flatMap { $0.sections.flatMap(\.rows) }.filter { seen.insert(TaskList.Key($0)).inserted }
     }
-
-    /// How much Stale lists in Today's scope, for the count beside it on
-    /// the filter bar: kept until the index or the scope changes.
-    func staleCount(within project: RootPath?, posts: PostsController?, clipboard: ClipboardController?) -> Int {
-        let key = "\(library.refreshes)|\(String(describing: project))|\(FocusPrompts.day(Date()))|\(clipboard?.entries.count ?? 0)"
-        if let cached = staleCountCache, cached.key == key { return cached.count }
-        guard let snapshot = library.snapshot else { return 0 }
-        let before = Self.staleBefore()
-        func count(_ pick: TaskList.Pick) -> Int {
-            Self.listRows(of: TaskList.build(snapshot, scope: .all, kept: kept, pick: pick, within: project)).count
-        }
-        let drafts = posts?.allDrafts(within: project, before: before).reduce(0) { $0 + $1.drafts.count } ?? 0
-        let total = count(.stale(before: before)) + count(.snoozedLong(before: before)) + count(.failed) + drafts
-            + todayFinished(within: project).count + (clipboard?.oldCopies(in: project).count ?? 0)
-        staleCountCache = (key, total)
-        return total
-    }
-    @ObservationIgnored private var staleCountCache: (key: String, count: Int)?
 
     /// Today's finished rows, for Stale's Finished block: as the ⋮'s
     /// Squash in Today would take them.
@@ -2810,7 +2890,8 @@ final class TasksController {
         Task { _ = await library.resolveInterrupted(write.id, restore: restore) }
     }
 
-    private func write(_ label: String, _ item: IndexedItem, _ mutation: Mutation, onRefusal: (() -> Void)? = nil) {
+    private func write(_ label: String, _ item: IndexedItem, _ mutation: Mutation, onRefusal: (() -> Void)? = nil,
+                       written: (() -> Void)? = nil) {
         let key = TaskList.Key(item)
         let after = finishingFocus(item, mutation)
         // A kept file's focus ends with its last task, in the same ⌘Z.
@@ -2819,6 +2900,7 @@ final class TasksController {
         let done: () -> Void = { [weak self] in
             if let ending { self?.changeKept(withWrite: true) { $0.files.remove(ending) } }
             if let ended { self?.blockEnded(ended) }
+            written?()
         }
         perform(label, key: key, [.item(item.item, in: item.root, mutation)] + after, onRefusal: onRefusal, onDone: done) { [weak self] line in
             // The same change, on the line picked.
@@ -2849,6 +2931,8 @@ final class TasksController {
         confirmingFocus = nil
         confirmingBlock = nil
         picking = nil
+        // Its Undo would take back this write instead.
+        unsnoozed = nil
         Task {
             guard let refused = await library.perform(label, changes) else { return onDone?() ?? () }
             hold = nil
@@ -2883,13 +2967,15 @@ struct TasksView: View {
     /// How many lines the list holds past the first `TaskLines.first`, for
     /// the view it was grown in: another scope, search or Show starts over.
     @State private var grown: (view: String, count: Int) = ("", 0)
+    /// Stale's Snooze All › Pick a Date…'s calendar.
+    @State private var pickingAllDate = false
     #if DEBUG
     @MainActor private static var openedAddTask = false
     #endif
 
     /// What the list's length is kept for: its scope, search and Show.
     private var lineView: String {
-        "\(state.tab)\u{0}\(state.tasksScope)\u{0}\(state.query)\u{0}\(String(describing: state.listFile))\u{0}\(state.showsTasks)\(state.showsIdeas)"
+        "\(state.tab)\u{0}\(state.tasksScope)\u{0}\(state.query)\u{0}\(String(describing: state.listFile))\u{0}\(state.showsTasks)\(state.showsIdeas)\(state.showsSnoozed)"
     }
 
     /// The lines laid out: the first `TaskLines.first`, plus however many
@@ -2937,11 +3023,14 @@ struct TasksView: View {
     @ViewBuilder private func content(_ scope: TaskList.Scope) -> some View {
         let search = SearchQuery(state.query)
         // Today's filter bar choice (docs/design/tasks.md, Today's filters).
-        let choice = scope == .today ? state.todayShow : .all
+        // Tasks' Snoozed choice draws as Today's does, in blocks.
+        let choice: PanelState.TodayShow = scope == .today ? state.todayShow : state.showsSnoozed ? .snoozed : .all
         // Today with a project picked: what's next, under its card.
         let home = choice == .all && search.isEmpty ? state.todayProject : nil
-        if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search,
-                                 files: state.listFile, within: state.todayProject, pick: TasksController.pick(choice))
+        // Snoozed, and New with its Unsnoozed today, are lists in blocks.
+        if let live = choice == .snoozed || choice == .new ? tasks.list(in: state)
+            : tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search,
+                         files: state.listFile, within: state.todayProject, pick: TasksController.pick(choice))
             .map({ TasksController.showsP0Card(scope, state: state) ? tasks.withP0($0, tasks: state.showsTasks, ideas: state.showsIdeas) : $0 }) {
             // A ticked row that moves holds its place a moment first, and a
             // row a file change took out fades before the list closes up.
@@ -2996,6 +3085,10 @@ struct TasksView: View {
                             todayDrafts()
                         case .stale:
                             staleBlocks(list, scope: scope, selection: selection)
+                        case .snoozed:
+                            snoozedBlocks(list, scope: scope, selection: selection)
+                        case .new where list.block(TasksController.unsnoozedBlock) != nil:
+                            newBlocks(list, scope: scope, selection: selection)
                         case .all, .top, .new, .projects:
                             // While catching up, last launch's lists can be short of
                             // what this one finds: no "nothing here" note (T218).
@@ -3165,28 +3258,29 @@ struct TasksView: View {
         let project = state.todayProject
         let why = "over \(Preferences.shared.staleDays) days"
         let stale = TasksController.listRows(of: list)
-        let (snoozed, failed) = tasks.staleBlocks(within: project)
+        let failed = tasks.failedBlock(within: project)
         let cold = posts?.allDrafts(within: project, before: TasksController.staleBefore()) ?? []
         let finished = tasks.todayFinished(within: project)
         let copies = clipboard?.oldCopies(in: project).count ?? 0
-        if stale.isEmpty, snoozed == nil, failed == nil, cold.isEmpty, finished.isEmpty, copies == 0,
+        if stale.isEmpty, failed == nil, cold.isEmpty, finished.isEmpty, copies == 0,
            !state.query.isEmpty || !tasks.library.catchingUp {
             EmptyNote(text: state.query.isEmpty ? "Nothing has gone stale." : "No matching tasks.")
         }
         if !stale.isEmpty {
             StaleBlockHead(title: "Stale", why: why, actions: [
-                Choice(title: "Snooze All", action: { tasks.snoozeAll(stale) }, help: "Snooze each of these tasks"),
+                Choice(title: "Snooze All", action: {}, help: "Snooze each of these tasks",
+                       menu: AnyView(SnoozeMenuItems(snooze: { tasks.snoozeAll(stale, until: $0) },
+                                                     pickDate: { pickingAllDate = true }))),
                 Choice(title: "Squash Stale", action: { tasks.squashStale(stale) },
                        help: "Hide these from Today until their lines change"),
             ])
+            .popover(isPresented: $pickingAllDate, arrowEdge: .bottom) {
+                SnoozeDatePicker { day in
+                    pickingAllDate = false
+                    if let day { tasks.snoozeAll(stale, until: day) }
+                }
+            }
             groupLines(list, scope: scope, selection: selection)
-        }
-        if let snoozed {
-            let rows = TasksController.listRows(of: snoozed)
-            StaleBlockHead(title: "Snoozed long", why: why, actions: [
-                Choice(title: "Squash Stale", action: { tasks.squashStale(rows) }, help: "Hide these from Stale until their lines change"),
-            ])
-            groupLines(snoozed, scope: scope, selection: nil)
         }
         if let posts, !cold.isEmpty {
             // A draft is never squashed (question 17): no action.
@@ -3208,6 +3302,50 @@ struct TasksView: View {
                 Choice(title: "Squash", action: { tasks.squashToday(finished, clipboard: clipboard, in: project) },
                        help: "Squash these, as Squash in Today does"),
             ])
+        }
+    }
+
+    /// Snoozed, in two blocks (docs/design/tasks.md, Snooze dates, round 2):
+    /// Waking, dated, soonest first, each with its day; then No date,
+    /// oldest first, each with its age, in Amber past Stale after. On
+    /// Today it's a sample, and each block's title goes to Tasks › Snoozed.
+    @ViewBuilder private func snoozedBlocks(_ list: TaskList, scope: TaskList.Scope, selection: TasksController.Row?) -> some View {
+        let today = state.tab == .today
+        let waking = list.block(nil)
+        let undated = list.block(TasksController.noDateBlock)
+        let open: (() -> Void)? = today ? { state.openSnoozedTasks() } : nil
+        if let text = tasks.unsnoozed?.text {
+            UnsnoozedLine(text: text, tasks: tasks)
+        }
+        if waking == nil, undated == nil, !state.query.isEmpty || !tasks.library.catchingUp {
+            EmptyNote(text: !state.query.isEmpty ? "No matching tasks."
+                      : "Nothing snoozed.")
+        }
+        if let waking {
+            StaleBlockHead(title: today ? "Waking this week" : "Waking", why: today ? nil : "soonest first", actions: [], open: open)
+            groupLines(waking, scope: scope, selection: selection)
+        }
+        if let undated {
+            let rows = TasksController.listRows(of: undated)
+            StaleBlockHead(title: today ? "Snoozed long" : "No date",
+                           why: today ? "no date, over \(Preferences.shared.staleDays) days" : "oldest first",
+                           actions: today ? [Choice(title: "Squash Stale", action: { tasks.squashStale(rows) },
+                                                    help: "Hide these from Snoozed until their lines change")] : [],
+                           open: open)
+            groupLines(undated, scope: scope, selection: selection)
+        }
+    }
+
+    /// New, led by Unsnoozed today: what woke from a dated snooze this
+    /// morning, then what changed today (Snooze dates, round 2, B).
+    @ViewBuilder private func newBlocks(_ list: TaskList, scope: TaskList.Scope, selection: TasksController.Row?) -> some View {
+        if let woke = list.block(TasksController.unsnoozedBlock) {
+            StaleBlockHead(title: "Unsnoozed today", why: nil, actions: [], symbol: "sunrise", tint: Palette.sage)
+            groupLines(woke, scope: scope, selection: selection)
+        }
+        if let changed = list.block(nil) {
+            StaleBlockHead(title: "Changed today", why: nil, actions: [])
+            groupLines(changed, scope: scope, selection: selection)
         }
     }
 
@@ -4083,9 +4221,18 @@ private struct TaskRow: View {
     /// Only search lists a snoozed row, which reads as set aside.
     private var snoozed: Bool { item.item.isSnoozed }
 
-    /// Snooze, or Unsnooze once it's snoozed.
+    /// Snooze, with its menu of lengths, or Unsnooze once it's snoozed.
     private var snoozeChoice: [Choice] {
-        tasks.snoozeTitle(item).map { title in [Choice(title: title, help: "\(title) (S)") { tasks.toggleSnooze(item) }] } ?? []
+        guard let title = tasks.snoozeTitle(item) else { return [] }
+        guard title == "Snooze" else { return [Choice(title: title, help: "\(title) (S)") { tasks.unsnooze(item) }] }
+        return [Choice(title: title, action: {}, help: "Snooze until a day (S snoozes for \(Preferences.shared.snoozeFor.title.lowercased()))",
+                       menu: AnyView(SnoozeMenuItems(snooze: { tasks.snooze(item, until: $0) },
+                                                     pickDate: { tasks.pickingSnoozeDate = TaskList.Key(item) })))]
+    }
+
+    /// The pressed `moon.zzz` on a row snoozed by its own tag.
+    private var unsnooze: (() -> Void)? {
+        snoozed && tasks.snoozeTitle(item) == "Unsnooze" ? { tasks.unsnooze(item) } : nil
     }
 
     var body: some View {
@@ -4123,7 +4270,7 @@ private struct TaskRow: View {
                 // write as completing, matching the file.
                 // Let Go holds as a tick does (One completion everywhere).
                 ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
-                        selected: selected, onSelect: select, dim: snoozed) {
+                        selected: selected, onSelect: select, dim: snoozed, onUnsnooze: unsnooze) {
                     if onCard { CardSource(item: item, tasks: tasks) }
                     RowActions(item: item, tasks: tasks, choices: snoozeChoice + [
                         Choice(title: "Let Go", help: "Let this idea go (Space)") { tasks.finishRow(item, in: group, of: list) },
@@ -4138,7 +4285,7 @@ private struct TaskRow: View {
             } else {
                 ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
                         onPick: tasks.picking == nil ? nil : { tasks.pick(item) },
-                        selected: selected, onSelect: select, dim: snoozed) {
+                        selected: selected, onSelect: select, dim: snoozed, onUnsnooze: unsnooze) {
                     if onCard { CardSource(item: item, tasks: tasks) }
                     // The focus question takes the actions' place while it's asked.
                     if tasks.confirmingFocus != key {
@@ -4168,6 +4315,15 @@ private struct TaskRow: View {
             }
         }
         .environment(\.rowStamp, list.stamps[key])
+        // Pick a Date…, from its Snooze menus.
+        .popover(isPresented: Binding(get: { tasks.pickingSnoozeDate == key },
+                                      set: { if !$0, tasks.pickingSnoozeDate == key { tasks.pickingSnoozeDate = nil } }),
+                 arrowEdge: .bottom) {
+            SnoozeDatePicker { day in
+                tasks.pickingSnoozeDate = nil
+                if let day { tasks.snooze(item, until: day) }
+            }
+        }
         // The item the card peeks at is tinted where it lives.
         .background(tasks.peeked(in: list).map(TaskList.Key.init) == key ? Palette.leaf.opacity(0.1) : .clear,
                     in: .rect(cornerRadius: 7))
@@ -4390,6 +4546,21 @@ private struct ItemMenu: View {
 
     private var isIdea: Bool { item.item.kind == .idea }
 
+    /// Snooze ▸ with every length, or Unsnooze (S) once it's snoozed.
+    @ViewBuilder private var snoozeItem: some View {
+        if let title = tasks.snoozeTitle(item) {
+            if title == "Snooze" {
+                Menu("Snooze") {
+                    SnoozeMenuItems(snooze: { tasks.snooze(item, until: $0) },
+                                    pickDate: { tasks.pickingSnoozeDate = TaskList.Key(item) }, keys: true)
+                }
+            } else {
+                Button(title) { tasks.unsnooze(item) }
+                    .keyboardShortcut("s", modifiers: [])
+            }
+        }
+    }
+
     var body: some View {
         if isIdea && !item.item.isDone {
             Button("Make a Task") { tasks.makeTask(item) }
@@ -4403,9 +4574,8 @@ private struct ItemMenu: View {
         // An idea is never the focus; make it a task first.
         // Focused by its heading: Snooze in Remove Focus's place (F or S).
         let aside = tasks.asideTitle(item)
-        if let aside {
-            Button(aside) { tasks.toggleSnooze(item) }
-                .keyboardShortcut("s", modifiers: [])
+        if aside != nil {
+            snoozeItem
         } else if item.item.isFocus {
             Button("Remove Focus") { tasks.unfocus(item) }
                 .keyboardShortcut("f", modifiers: [])
@@ -4423,10 +4593,7 @@ private struct ItemMenu: View {
             Button("None") { tasks.setPriority(item, nil) }
                 .disabled(item.item.priority == nil)
         }
-        if aside == nil, let title = tasks.snoozeTitle(item) {
-            Button(title) { tasks.toggleSnooze(item) }
-                .keyboardShortcut("s", modifiers: [])
-        }
+        if aside == nil { snoozeItem }
         Divider()
         Button("Open") { tasks.open(item) }
             .keyboardShortcut(.return, modifiers: [])
@@ -5040,12 +5207,38 @@ private struct StaleBlockHead: View {
     let title: String
     let why: String?
     let actions: [Choice]
+    /// A symbol before the title, and the title's colour: Unsnoozed
+    /// today's sunrise, in Sage.
+    var symbol: String? = nil
+    var tint: Color = Palette.dim
+    /// A title that goes somewhere, with a › after it: Today › Snoozed's
+    /// blocks go to Tasks › Snoozed.
+    var open: (() -> Void)? = nil
+    @State private var hovering = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(title)
+            if let open {
+                Button(action: open) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(title).underline(hovering)
+                        Text("›").foregroundStyle(Palette.dim)
+                    }
+                    .font(Typeface.meta(.semibold))
+                    .foregroundStyle(hovering ? Palette.sage : tint)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .onHover { hovering = $0 }
+                .help("Show every snoozed task in Tasks")
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    if let symbol { Image(systemName: symbol) }
+                    Text(title)
+                }
                 .font(Typeface.meta(.semibold))
-                .foregroundStyle(Palette.dim)
+                .foregroundStyle(tint)
+            }
             if let why {
                 Text(why)
                     .font(Typeface.meta())
@@ -5054,8 +5247,7 @@ private struct StaleBlockHead: View {
             }
             Spacer(minLength: 8)
             ForEach(actions) { action in
-                Button(action.title, action: action.action)
-                    .buttonStyle(.plain)
+                ChoiceButton(choice: action) { Text($0) }
                     .font(Typeface.control())
                     .foregroundStyle(Palette.sage)
                     .help(action.help ?? action.title)
@@ -5820,5 +6012,88 @@ struct FocusMenu: View {
         } else {
             ItemMenu(item: item, tasks: tasks, focus: item, toggle: finish)
         }
+    }
+}
+
+/// The Snooze menus' items (docs/design/tasks.md, Snooze dates, round 2):
+/// Tomorrow, In a Week, In a Month, each with its day, then Pick a Date…
+/// and No Date, the default marked S, and at the foot what S writes.
+struct SnoozeMenuItems: View {
+    let snooze: (SnoozeDay?) -> Void
+    /// Pick a Date…'s calendar; nil leaves it out.
+    var pickDate: (() -> Void)?
+    /// In a right-click menu, S shows as the default's key; in a pop-up
+    /// menu, where a key would act while it's closed, it's in the words.
+    var keys = false
+
+    var body: some View {
+        let chosen = Preferences.shared.snoozeFor
+        ForEach(TasksController.snoozeLengths, id: \.self) { length in
+            if let day = length.day() {
+                item(length.menuTitle, TasksController.snoozeDayText(day), isDefault: length == chosen) { snooze(day) }
+            }
+        }
+        if let pickDate { Button("Pick a Date…", action: pickDate) }
+        item("No Date", "Until you unsnooze it", isDefault: chosen == .noDate) { snooze(nil) }
+        Divider()
+        Text("S writes #\(chosen.day()?.tag ?? "snooze")")
+    }
+
+    @ViewBuilder private func item(_ title: String, _ detail: String, isDefault: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+            Text(isDefault && !keys ? "\(detail) · S" : detail)
+        }
+        .keyboardShortcut(isDefault && keys ? KeyboardShortcut("s", modifiers: []) : nil)
+    }
+}
+
+/// Pick a Date…: a calendar from tomorrow on, then Snooze or Cancel.
+struct SnoozeDatePicker: View {
+    /// The day picked, or nil for Cancel.
+    let done: (SnoozeDay?) -> Void
+    @State private var date = Calendar.current.date(byAdding: .day, value: 7, to: Calendar.current.startOfDay(for: .now)) ?? .now
+
+    var body: some View {
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now
+        VStack(alignment: .leading, spacing: 8) {
+            DatePicker("Snooze until", selection: $date, in: tomorrow..., displayedComponents: .date)
+                .datePickerStyle(.graphical)
+                .labelsHidden()
+            Text("Writes #\(SnoozeDay(date).tag)")
+                .font(Typeface.meta())
+                .foregroundStyle(Palette.faint)
+            ChoiceRow(choices: [Choice(title: "Cancel") { done(nil) },
+                                Choice(title: "Snooze") { done(SnoozeDay(date)) }])
+        }
+        .padding(12)
+        .frame(width: 240)
+    }
+}
+
+/// The line an Unsnooze leaves in the Snoozed list, with Undo, until the
+/// next write (docs/design/mocks/snooze-dates.html).
+private struct UnsnoozedLine: View {
+    let text: String
+    let tasks: TasksController
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Unsnoozed")
+                .foregroundStyle(Palette.dim)
+            Text(text)
+                .foregroundStyle(Palette.faint)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 4)
+            Button("Undo") { tasks.undoUnsnooze() }
+                .buttonStyle(.plain)
+                .font(Typeface.control())
+                .foregroundStyle(Palette.sage)
+                .help("Snooze it again (⌘Z)")
+        }
+        .font(Typeface.meta())
+        .padding(.horizontal, 12)
+        .transition(Motion.reveal)
     }
 }

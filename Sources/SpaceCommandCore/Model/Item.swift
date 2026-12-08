@@ -1,3 +1,5 @@
+import Foundation
+
 /// What an item is.
 public enum ItemKind: String, Sendable, Codable, CaseIterable {
     case todo, idea, principle, bug
@@ -136,8 +138,33 @@ public struct Item: Sendable, Equatable {
         return character
     }
 
-    /// Snoozed itself, or under a snoozed heading.
-    public var isSnoozed: Bool { (tags + inheritedTags).contains { $0.role == .snooze } }
+    /// Snoozed itself, or under a snoozed heading, and not yet woken: a
+    /// bare `#snooze` holds until it's taken off, a dated one until the
+    /// start of its day (docs/design/tasks.md, Snooze dates).
+    public var isSnoozed: Bool { isSnoozed(at: Date()) }
+
+    public func isSnoozed(at now: Date, calendar: Calendar = .current) -> Bool {
+        guard let tag = snoozeTag else { return false }
+        guard let day = tag.snoozeDay else { return true }
+        return now < day.start(calendar)
+    }
+
+    /// The snooze tag that rules the item: its own, else the nearest
+    /// heading's or the file's. Its own wins, spent or not.
+    public var snoozeTag: Tag? {
+        tags.first { $0.role == .snooze } ?? inheritedTags.first { $0.role == .snooze }
+    }
+
+    /// The day a dated snooze wakes, past or to come; nil when the item
+    /// isn't snoozed with a date.
+    public var snoozeDay: SnoozeDay? { snoozeTag?.snoozeDay }
+
+    /// Whether the item's dated snooze wakes on the day `now` falls on: it
+    /// counts as open from that morning, and shows in Today › New's
+    /// Unsnoozed today block for the day.
+    public func wakesToday(_ now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        snoozeDay == SnoozeDay(now, calendar: calendar)
+    }
 
     /// The `@handle`s on the item's line, each once, as first written.
     public var mentions: [String] {

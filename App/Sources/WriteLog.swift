@@ -31,41 +31,17 @@ enum WriteLog {
         var files: [File]
     }
 
-    private static let encoder: JSONEncoder = {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        return encoder
-    }()
-
     /// A write that landed, its files by where they are on disk.
     static func record(_ receipt: WriteReceipt, url: (RootID) -> URL?, at date: Date = .now) {
         let files = receipt.files.compactMap { written in
             url(written.file.root).map { Entry.File(path: $0.appending(path: written.file.path).path, lines: written.lines.map { $0 + 1 }) }
         }
-        guard !files.isEmpty, var line = try? encoder.encode(Entry(at: date, label: receipt.label, files: files)) else { return }
-        line.append(0x0A)
-        try? FileManager.default.createDirectory(at: Self.url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if let handle = try? FileHandle(forWritingTo: Self.url) {
-            defer { try? handle.close() }
-            _ = try? handle.seekToEnd()
-            try? handle.write(contentsOf: line)
-        } else {
-            try? line.write(to: Self.url)
-        }
+        guard !files.isEmpty else { return }
+        JSONLines.append(Entry(at: date, label: receipt.label, files: files), to: Self.url)
     }
 
     /// Drops what's older than a week; run at launch.
     static func prune(now: Date = .now) {
-        guard let data = try? Data(contentsOf: url) else { return }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        let lines = data.split(separator: 0x0A)
-        let recent = lines.filter { line in
-            (try? decoder.decode(Entry.self, from: Data(line))).map { now.timeIntervalSince($0.at) < kept } ?? false
-        }
-        guard recent.count < lines.count else { return }
-        let kept = recent.reduce(into: Data()) { $0.append(contentsOf: $1); $0.append(0x0A) }
-        try? kept.write(to: url, options: .atomic)
+        JSONLines.prune(url, olderThan: kept, now: now)
     }
 }

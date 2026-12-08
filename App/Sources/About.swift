@@ -48,7 +48,7 @@ struct AboutView: View {
                     .padding(.top, 6)
                 versionButton
                 #if LICENSING
-                AboutLicenceLine()
+                if Licensing.on { AboutLicenceLine() }
                 #endif
             }
             blurb

@@ -240,7 +240,7 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     }
 
     /// Lifecycle and priority tags, which mean nothing outside Space Command.
-    static var appTags: Regex<Substring> { /\s*#(?:todos?|todones?|ideas?|ideation|principle|p[0-4]|focus|snoozed?|future|moved)\b/ }
+    static var appTags: Regex<Substring> { /\s*#(?:todos?|todones?|ideas?|ideation|principle|p[0-4]|focus|(?:snoozed?|future)(?:\/[\w-]+)?|moved)\b/ }
 
     /// Obsidian's syntax, for pasting into Notion (from warped-command's
     /// Notion converter): wiki links become their text, embeds go, callouts

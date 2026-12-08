@@ -49,6 +49,11 @@ export function tagRole(tag: string): TagRole {
   if (name === FOCUS_TAG) return "focus";
   if ((PRIORITY_TAGS as readonly string[]).includes(name)) return "priority";
   if ((SNOOZE_TAGS as readonly string[]).includes(name)) return "snooze";
+  // A dated snooze, `#snooze/2026-12-20`, as Space Command reads it (0.171.0);
+  // a date that doesn't parse is still a snooze. Waking on the day is the
+  // integrations' to build (docs/design/tasks.md, Snooze dates, round 1).
+  const slash = name.indexOf("/");
+  if (slash > 0 && (SNOOZE_TAGS as readonly string[]).includes(name.slice(0, slash))) return "snooze";
   if (name === FAIL_TAG) return "fail";
   return "category";
 }

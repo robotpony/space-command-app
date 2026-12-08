@@ -15,6 +15,17 @@ copy (docs/design/claude.md, question 90): a JSON file each in `answers/` beside
 the index. It takes the files for this git folder and this session, naming the
 session from the hook's input, and deletes each one it prints, so the app can
 tell it's been read.
+
+Every run of either, from a hook or a terminal, adds a line to `hooks.jsonl`
+beside the index, printed or not, since Claude Code doesn't record a hook
+that prints nothing (docs/design/mcp/research.md › Gaps the transcripts can't answer):
+`{"at": "2026-12-05T17:42:05Z", "command": "writes", "hook": "SessionStart",
+"source": "startup", "session": "<session id>", "folder": "/Users/…/repo",
+"printed": false, "count": 0}`. `hook`, `source` and `session` come from the
+hook's input, null in a terminal; `count` is the edits or answers printed;
+`skipped` says why it looked at nothing ("home"), and `error` names a failure.
+It never leaves the Mac, is written only where Space Command keeps its index,
+and keeps 30 days.
 """
 import argparse
 import json
@@ -29,6 +40,8 @@ LOGS = [
     "~/Library/Containers/ca.space-command.SpaceCommand.store/Data/Library/Application Support/Space Command/writes.jsonl",
 ]
 ANSWERS = [os.path.join(os.path.dirname(path), "answers") for path in LOGS]
+RUNS = [os.path.join(os.path.dirname(path), "hooks.jsonl") for path in LOGS]
+RUNS_KEPT = timedelta(days=30)
 SPAN = re.compile(r"^(\d+)([mhd])$")
 
 
@@ -76,11 +89,13 @@ def ago(delta):
     return f"{hours // 24} d ago"
 
 
-def writes(args):
+def writes(args, run):
     now = datetime.now(timezone.utc)
     top = folder(args.folder)
+    run["folder"] = top
     # The home folder holds every project: too wide to say anything useful.
     if top == os.path.realpath(os.path.expanduser("~")):
+        run["skipped"] = "home"
         return
     lines = []
     for entry in sorted(entries(LOGS), key=lambda e: e["at"]):
@@ -95,6 +110,7 @@ def writes(args):
                 files.append(where + (f" (line{'s' if len(nums) > 1 else ''} {', '.join(map(str, nums))})" if nums else ""))
         if files:
             lines.append(f"- {ago(now - entry['at'])}: {entry.get('label', 'A write')} in {'; '.join(files)}")
+    run["count"] = len(lines)
     if lines:
         print("The user made these edits from Space Command's panel, so these changes are theirs, "
               "not another session's:")
@@ -124,17 +140,20 @@ def hook_input():
     if sys.stdin is None or sys.stdin.isatty():
         return {}
     try:
-        return json.load(sys.stdin)
+        data = json.load(sys.stdin)
+        return data if isinstance(data, dict) else {}
     except ValueError:
         return {}
 
 
-def answers(args):
+def answers(args, run, hook):
     top = folder(args.folder)
+    run["folder"] = top
     if top == os.path.realpath(os.path.expanduser("~")):
+        run["skipped"] = "home"
         return
     # A session without a name is headed by its folder's name.
-    name = session_name(hook_input().get("transcript_path")) or os.path.basename(top)
+    name = session_name(hook.get("transcript_path")) or os.path.basename(top)
     found = []
     for directory in ANSWERS:
         try:
@@ -161,6 +180,7 @@ def answers(args):
             except OSError:
                 continue
             found.append((at, drop.get("caption"), text))
+    run["count"] = len(found)
     now = datetime.now(timezone.utc)
     for at, caption, text in sorted(found, key=lambda f: f[0]):
         print(f"The user answered your questions from Space Command's panel, {ago(now - at)}. "
@@ -179,10 +199,59 @@ def main():
     a = sub.add_parser("answers", help="answers the user sent this session; prints each once, then deletes it")
     a.add_argument("--in", dest="folder", default=os.getcwd(), help="the folder (its git folder); the current one by default")
     args = parser.parse_args()
-    if args.command == "writes":
-        writes(args)
-    elif args.command == "answers":
-        answers(args)
+    hook = hook_input()
+    run = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "command": args.command,
+           "hook": hook.get("hook_event_name"), "source": hook.get("source"),
+           "session": hook.get("session_id"), "folder": None, "printed": False, "count": 0}
+    try:
+        if args.command == "writes":
+            writes(args, run)
+        elif args.command == "answers":
+            answers(args, run, hook)
+    except Exception as error:
+        run["error"] = type(error).__name__
+        raise
+    finally:
+        run["printed"] = run["count"] > 0
+        log_run(run)
+
+
+def log_run(run):
+    """Adds the run to hooks.jsonl beside the index Space Command keeps, the
+    first that's there; drops lines past 30 days once the oldest is."""
+    for path in RUNS:
+        path = os.path.expanduser(path)
+        if not os.path.isdir(os.path.dirname(path)):
+            continue
+        try:
+            prune_runs(path)
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(run, sort_keys=True) + "\n")
+        except OSError:
+            pass
+        return
+
+
+def prune_runs(path):
+    cutoff = datetime.now(timezone.utc) - RUNS_KEPT
+    def old(line):
+        try:
+            return datetime.fromisoformat(json.loads(line)["at"].replace("Z", "+00:00")) < cutoff
+        except (ValueError, KeyError, TypeError):
+            return True
+    try:
+        with open(path, encoding="utf-8") as f:
+            first = f.readline()
+            if not first or not old(first):
+                return
+            f.seek(0)
+            kept = [line for line in f if not old(line)]
+    except OSError:
+        return
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.writelines(kept)
+    os.replace(tmp, path)
 
 
 if __name__ == "__main__":

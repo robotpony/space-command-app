@@ -161,10 +161,6 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.postsBack = { [posts] in posts.back(from: $0) }
         state.detailSite = { [posts] in $0 == posts.detailScope ? posts.detailPost?.site.name : nil }
         state.detailTitle = { [posts] in posts.detailScope }
-        // The count beside Today's Stale (question 36).
-        state.staleCount = { [state, tasks, posts, clipboard] in
-            tasks.staleCount(within: state.todayProject, posts: posts, clipboard: clipboard)
-        }
         state.hasFile = { [state, tasks] file in
             guard let snapshot = tasks.library.snapshot else { return false }
             return TaskList.has(file, in: snapshot, scope: tasks.scope(named: state.tasksScope) ?? .today)
@@ -915,6 +911,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             if let file = ShowFile(rawValue: name) { state.show(file) }
             else if let kind = PanelState.Filter(rawValue: name) { state.show([kind]) }
             else if name == "all" { state.show(Set(PanelState.Filter.allCases)) }
+            else if name == "snoozed" { state.showSnoozed() }
         case .posts:
             state.show(name == "all" ? .both : PanelState.PostsShow(rawValue: name) ?? .both)
         case .clipboard:

@@ -686,6 +686,34 @@ printf '# To do\n\n- [ ] Write the parser\n- [ ] Name the rooms\n- [x] Pick a li
 git -C "$T/testing-guide" add .
 git -C "$T/testing-guide" commit -q -m "Start"
 
+# snooze-dates: dated snoozes, relative to the reset: one waking tomorrow, in
+# five days and in three weeks, one that woke this morning, one spent three
+# days ago, bare snoozes, and a heading snoozed for a week. TODO.md is dated
+# 45 days back, so its undated snoozes read as long (0.171.0, T259-T262).
+R="$T/snooze-dates"
+mkdir -p "$R"
+git -C "$R" init -q
+cat > "$R/TODO.md" <<EOF
+# Bakery
+
+- [ ] Send the beta to the bakery group #todo #snooze/$(date -v+1d +%F)
+- [ ] Write the press note #todo #p2 #snooze/$(date -v+5d +%F)
+- [ ] Ask the mill about winter rye #todo #snooze/$(date -v+21d +%F)
+- [ ] Price the starter kits #todo #snooze/$(date +%F)
+- [ ] Order flour #todo #snooze/$(date -v-3d +%F)
+- [ ] Index the glossary #todo #snooze
+- [ ] A chapter on wild yeast water #idea #future
+- [ ] Fix the oven timer #todo
+- [ ] Label the jars #todo
+
+## Packaging #snooze/$(date -v+7d +%F)
+
+- [ ] Order the boxes #todo
+EOF
+git -C "$R" add TODO.md
+git -C "$R" commit -q -m "Snooze dates case"
+touch -t "$(date -v-45d +%Y%m%d%H%M)" "$R/TODO.md"
+
 # editors: one file per editor, for ticking while Obsidian, VS Code or iA Writer has it open (0.118.1, T113).
 mkdir -p "$T/editors"
 git -C "$T/editors" init -q
@@ -1529,6 +1557,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - \`search/\` (0.64.0): in Tasks › All tasks, press ⌘F and type \`marmalade\`. Expect all four tasks, the finished one struck through and the snoozed one dimmed, each with "marmalade" marked in Sage, and the long one starting with "…" a few words before its match. Expect no progress line, and "No matching tasks." for \`zzz\`. Then the keyboard: with \`marmalade\` typed, press ↓. Expect the first row selected; press 2 and expect \`#p2\` on it, not a "2" in the field. Click another row, then press F: expect it to become the focus. Press Esc: expect the field to take the keyboard, with the query kept. Press Esc again: expect search to close. Open it again, click a row, then press ⌘F: expect the field back. Press 2 again on the first task to put back \`#p1\`.
 - \`focus-queue/\` (0.65.0): in its scope, expect the card on "Front of the queue" with "1 of 2". Click "Plain task one", then Focus: expect Focus Now · Cancel · Focus Next under it and no explainer. Press Return: expect "1 of 3", the card unchanged, and only that line gaining \`#focus\`. Press ⌘Z: expect "1 of 2" again. Click "Plain task two", Focus, then Focus Now: expect it on the card, and tick it off: expect the offer to name "Front of the queue". Press F on a row and then Esc: expect the choice to go with nothing written. Afterwards, \`git -C ~/projects/test/focus-queue diff\` should show only \`#focus\` added, never removed.
 - \`bugs-grouped/\` (0.118.1): BUGS.md groups its open bugs under "### Search" and "### To fix". Its scope lists three open bugs, one per checkbox, under Search and To fix, and the Fixed line as done. Tick "Search is slow a keystroke": only its box changes, and the Search section stays under Open. Right-click the Search heading › Focus Section: "### Search #focus", in place. \`git -C ~/projects/test/bugs-grouped diff\` shows only those two lines.
+- \`snooze-dates/\` (0.171.0, T259–T262): dated snoozes, written relative to the reset: tomorrow, in five days, in three weeks, this morning (woken), three days ago (spent), two with no date, and a Packaging heading snoozed for a week. Steps in TESTING-STEPS.md › T259–T262.
 - \`testing-guide/\` (0.170.4, T253–T255): its TESTING.md is a guide, cargo commands under \`##\` headings. Show › Tests lists nothing for it. Its page on Today and its Tasks view both count 2 open tasks. Steps in TESTING-STEPS.md › T253–T255.
 - \`editors/\` (0.118.1, T113): obsidian.md, vscode.md and ia-writer.md, three tasks each, for ticking in the panel while that editor has the file open. Steps and what to record are in TESTING-STEPS.md › T113.
 - Copy (0.126.0): in \`focus-heading/\`, right-click "Ship the heading test" and pick Copy (after Open, Open With and Show in Finder): the Clipboard tab files a copy under focus-heading reading "Ship the heading test", with no box or tags. Right-click the Goals heading and pick Copy: "Goals", a blank line, then "- Ship the heading test" and "- Then the next goal". Right-click the project's name: Copy gives its name and its open items. Right-click the focus card: Copy is there too.

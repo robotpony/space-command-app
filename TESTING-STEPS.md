@@ -502,6 +502,56 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T264. A snoozed row's moon sits in the box's place
+
+Since 0.171.4. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Tasks › Snoozed. Every row has the pressed moon where its box would be (an idea's too), and only its day or age at the right.
+2. Click the moon on "Send the beta…": it lifts, a box fades in where it was, and the row leaves with "Unsnoozed … Undo". Undo.
+3. Select "Write the press note" and press Space: it's completed, though snoozed. ⌘Z. Right-click it: Complete is there and ticks it too. ⌘Z.
+4. Pick All and search for `glossary`: its row shows the moon in the box's place too.
+
+### T262. Unsnoozed today leads New
+
+Since 0.171.0. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Today › New. At the top, a Sage "Unsnoozed today" head with a sunrise, then "Price the starter kits" in a faint Sage wash, with a sunrise and "Unsnoozed" where the time would be.
+2. Its `#snooze/<today>` chip is drawn solid and Faint, not dashed. So is "Order flour"'s, three days back, but "Order flour" isn't in New: its day wasn't today.
+3. On Tasks with `snooze-dates` picked, both are open rows, and the progress line counts them.
+4. Edit any other line in `TODO.md` and save: a "Changed today" head now sits under Unsnoozed today, over that line.
+5. Tick "Price the starter kits": the line reads `- [x] Price the starter kits #todone #snooze/<today>`, the date kept. ⌘Z.
+
+### T261. Today › Snoozed samples the week, and Stale no longer lists snoozes
+
+Since 0.171.0. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Today. The bar ends with Stale, then the moon (Snoozed).
+2. Pick Snoozed: "Waking this week ›" lists "Send the beta…" (tomorrow's weekday) and "Write the press note" (its weekday), not the winter rye, three weeks out, nor Packaging's "Order the boxes", a week out. "Snoozed long ›" reads "no date, over 30 days" and lists "Index the glossary", not the idea.
+3. Click "Waking this week ›": Tasks opens on Snoozed, with `snooze-dates` still picked. Back on Today, click "Snoozed long ›": the same.
+4. Back on Today › Snoozed, click Squash Stale: "Index the glossary" leaves. ⌘Z brings it back.
+5. Pick Stale: no Snoozed long block, and Stale's count on the bar doesn't count the snoozes. Its Stale block's Snooze All opens the Snooze menu; press Esc.
+
+### T260. Tasks › Snoozed lists Waking and No date, and its moon unsnoozes
+
+Since 0.171.0. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Tasks. The bar reads All, Tasks, Ideas, the moon, a rule, then Plan, Tests, Bugs. Pick the moon: the title reads "snooze-dates · Snoozed".
+2. "Waking · soonest first" lists the beta (tomorrow's weekday), the press note (its weekday), "Order the boxes" (a week out, its date) and the winter rye (its date), each with a pressed moon after its day. "No date · oldest first" lists "Index the glossary" and the idea, each with its age in Amber.
+3. Arrow down from the first row: the selection goes through every Waking row and on into No date.
+4. Click the beta's moon: it lifts and fades, the row leaves, and "Unsnoozed Send the beta…" shows at the top with Undo. The line in `TODO.md` has no snooze tag at all. Click Undo: it's back, with its date.
+5. Select the winter rye and press S: unsnoozed the same way. ⌘Z.
+6. Pick All: none of these rows show, but "Order flour" (spent) and "Price the starter kits" (woken) do. Search for `glossary`: it shows, dimmed, with its moon.
+
+### T259. A dated snooze, and S for a default length
+
+Since 0.171.0. Run `/reset-tests`, then `/debug`.
+
+1. Pick `snooze-dates` and open Tasks › All. Select "Fix the oven timer" and press S: it leaves, and its line ends `#snooze/<tomorrow>`.
+2. Click "Label the jars", then Snooze ▾: Tomorrow, In a Week and In a Month, each with its day, Tomorrow marked S, then Pick a Date…, No Date, and "S writes `#snooze/<tomorrow>`" at the foot. Pick In a Week: the line ends `#snooze/<a week out>`.
+3. Right-click "Index the glossary" in Snoozed: Unsnooze. In All, right-click a row › Snooze ▸: the same lengths, S on Tomorrow. Pick a Date…: a calendar opens on the row from tomorrow on; pick a day and Snooze: the date is written. Snoozing a line that already has `#snooze` or `#future` replaces that tag, written `#snooze/…`.
+4. In Settings › Tasks › Snooze, set Snooze for to 1 Week. Press S on a row: it writes a week out, and the menu now marks In a Week with S. Set No Date: S writes a bare `#snooze`. Set it back to 1 Day.
+5. Leave the panel open past midnight (or set the Mac's clock a day ahead): the beta shows again, in Unsnoozed today, with nothing written.
+
 ### T255. A testing guide has no tests
 
 Since 0.170.4. Run `/reset-tests`, then `/debug`.
@@ -1530,6 +1580,28 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 
 ## Clipboard and Q&A
 
+### T263. Copies squash after 5 minutes, and a project's questions, images and files stay
+
+Since 0.171.5. Run `/debug-test --folder ~/projects/test` (a fresh index and settings).
+
+1. Settings › Clipboard › Squash clipboard copies reads After 5 minutes.
+2. With All copies in view, copy one line of text from any app, and nothing else. Wait five minutes with the panel shown: it goes, with the "Squashed 1 old copy" notice, though it was the newest. ⌘V still pastes it.
+3. Copy three lines of text, a minute apart. Pick `today-filters` in the panel and copy a fourth line, then copy a screenshot or a file in Finder.
+4. Copy a block of questions from a Claude Code session whose ␣⌘ line names a project (or hand-write one, as the Q&A help shows).
+5. Wait five minutes with the panel shown: every plain text copy goes, the newest too. The image or file filed under `today-filters` and the questions copy stay, past 20 newer copies too. Open a text copy before its five minutes are up: it stays while it's open.
+6. The notice's Undo brings the text copies back. Squash Clipboard Copies in the ⋮ still takes everything in view.
+7. In your own copy of the app (`/debug`), a Squash clipboard copies choice you saved before is unchanged.
+
+### T258. The question log counts how each questions copy is answered
+
+Since 0.170.7. Run `/debug`. The log is `~/Library/Application Support/Space Command/questions.jsonl`; open it in a text editor, or `tail -f` it.
+
+1. Have a Claude Code session ask you numbered questions, so a ␣⌘ Questions copy reaches the Clipboard tab. The log gains an `arrived` line with the copy's id, how many questions, the session's folder and its name. No question's text is in it.
+2. Answer one and press Copy Answers: a `copy-answers` line with the same id, `answered` 1.
+3. Have it ask again, answer, and press Send to Session: a `send-to-session` line. Type a prompt to that session: a `taken` line follows within a few seconds.
+4. Have it ask a third time and don't answer: only the `arrived` line is there.
+5. Copy plain text with no questions: no line.
+
 ### T219. An open image's tile fits the image
 
 Since 0.161.2. Any folders. Take three screenshots: a wide strip of the menu bar (⌘⇧4 across the screen, a few rows tall), an ordinary window, and a tall narrow one (a sidebar).
@@ -1878,6 +1950,16 @@ Since 0.71.0. Uses `~/projects/test/clipboard/links.txt`.
 
 ## Integrations
 
+### T257. The plugin logs every check, empty ones too
+
+Since plugin 0.3.1, installed from this repo's marketplace (the zip on the site is still 0.3.0). The log is `~/Library/Application Support/Space Command/hooks.jsonl`.
+
+1. Start a new Claude Code session in a project with no recent edits from the panel: the log gains a `writes` line and an `answers` line, both `"hook": "SessionStart"`, `"source": "startup"`, `"printed": false`, with the session's id and the project's git folder.
+2. Type a prompt: an `answers` line with `"hook": "UserPromptSubmit"`.
+3. Tick a task in that project from the panel, then `/clear`: the `writes` line has `"source": "clear"`, `"printed": true` and `"count": 1`, and the session is told about the edit.
+4. Run `sc writes` in Terminal from that project: a line with `"hook": null`.
+5. Start a session in your home folder: its lines say `"skipped": "home"`.
+
 ### T239. Integrations show a dot and a word
 
 Since 0.166.5. `/debug`, your own folders. Best with Space Command for Obsidian in a vault, the VS Code extension installed, and the Claude Code plugin installed.
@@ -2025,13 +2107,12 @@ Since 0.122.1. Run `/debug`, and test on your own copy.
 6. Note whether the panel should be wider at this size.
 7. With the same larger text size, open Settings: check that the panel and Settings have grown by the same amount. Put the text size back.
 
-### T67. Licensing: Alpha, Demo, and ignores a line each
+### T67. Licensing: off in version 1, and ignores a line each
 
-Since 0.100.0.
+Since 0.172.0 (licensing switched off; Alpha and Demo lines since 0.100.0).
 
-1. Run `/debug`. Settings › Licence reads "Alpha", "An early build, for testing. It runs until <14 days from today>, then asks for an update.", with What's New…. Click it: the changelog opens in your browser. About's line under the version reads "Alpha".
+1. Run `/debug`. Settings has no Licence tab, and About has no line under the version. Today's board lists every project, with no "more projects" line, no Demo chip after the title and no card or banner under the focus card.
 2. In your own copy, Settings › Folders: Leave Out a project in `~/projects/test`. Open `~/projects/.spacecommand.toml` in vim: `ignore = [` then one entry a line, your earlier entries kept as written. Revert it with git, or ⌘Z.
-3. Ask me (or the commander) for snapshots with `--alpha 12` and `--alpha 15` to see the warning and ended banners, and `--test-keys` for Demo; no need to wait two weeks.
 
 ### T55. Licensing: a beta checks for updates on its own
 
@@ -2047,93 +2128,17 @@ Since 0.94.3. Do it with T54's dry-run build, which is a beta. Its settings are 
 
 Since 0.94.0. Needs `tools/config.toml`. It builds and signs with Developer ID, and signs an appcast with the Sparkle key, so macOS may ask for your Keychain password once or twice. It notarizes and uploads nothing.
 
-1. Run `tools/release.sh dry-run`. It refuses if HEAD isn't pushed, and warns that `LicenceKeys.published` is empty until `sc-licence keygen`'s public key is committed.
+1. Run `tools/release.sh dry-run`. It refuses if HEAD isn't pushed. Since 0.172.0 it says nothing about keys.
 2. Check that it ends with "Dry run complete", and that `.build/release/archives/` holds `Space-Command-<version>.zip`, its `.md` notes, and `appcast.xml` with a `<sparkle:channel>beta</sparkle:channel>` item.
 3. Check that the rsync lines at the end list only the zip (into `releases/`) and `appcast.xml`.
-4. Unzip the zip and run the app inside: it's the demo, following one project, with Get a Beta Key… in Settings › Licence (since 0.169.0; no key works until the real public key ships).
-
-### T53. Licensing: a beta's last days, and after it ends
-
-Since 0.94.0 (90 days and the week's warning since 0.169.0). Quit Space Command first, so only the test copy runs. Uses the beta key from T51.
-
-1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 83 --licence <beta key> --show-panel`. Under the focus card: "This beta ends next <today's weekday>. Update to keep going." in amber, with Check for Updates. Ticking still works.
-2. Quit it, then run the same with `--beta 88`: "This beta ends <the day after tomorrow's weekday>." Then with `--beta 90`: "This beta ends today."
-3. Quit it, then run it with `--beta 91`: "This beta has ended. Update to make changes." in red. A tick is refused in place with the same words. Settings › Licence says "This build ended on …", under the key's own "Your beta key runs until …".
-4. Click Check for Updates: Sparkle checks (there's no feed yet, so it says it couldn't, or that you're up to date). Note what it says.
-5. Quit it, run `rm /tmp/sc-licence.*`, then `/debug`.
-
-### T52. Licensing: a beta without a key is the demo
-
-Since 0.169.0 (until then a keyless beta was read-only). Run `/reset-tests`, then `/debug`, then quit that copy, so only the test copy runs. Uses the keys from T51, and a test comp key for Ada Lovelace, `SPACECOMMAND-1-U0MBAQQAAQAAUQsPY29tcC0yMDI2MTAyMS0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb21756An-UEAckvFknAI95GeO5qwt-bQSyba8mwLfABbd7DoMugCxNZNPqyMfF84OLcgFn0JwKYD3xMh-oLzDacB`.
-
-1. Run `rm -f /tmp/sc-licence.licence.txt`, then `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 0 --show-panel`. No banner under the focus card. Today's board lists one project, then "N more projects, followed with a beta key".
-2. Tick a task in that project: it's written. Revert it with git if you like.
-3. Open Settings › Licence: "Demo", "Follows one project. A beta key follows all of them.", "This build runs until <90 days from today>", and Get a Beta Key…, which opens space-command.ca/beta/ (since 0.169.1). About's line reads "Demo · follows one project".
-4. Paste the personal key from T51: "Personal · Ada Lovelace" shows, and Add Key wakes. Don't add it yet.
-5. Paste the beta key from T51 and click Add Key: "Beta key · Ada Lovelace", "Your beta key runs until Oct 21, 2027" and "This build runs until …". The board lists every project at once, with no "more projects" line.
-6. Quit, then run step 1's command with `--licence <comp key>` added: the board lists every project, and Settings › Licence reads "Licensed to Ada Lovelace", "Complimentary · …", with "This build runs until …" under it.
-7. Quit the test copy, run `rm /tmp/sc-licence.*`, then `/debug`.
-
-### T245. Licensing: the demo follows one project
-
-Since 0.169.0. Quit Space Command first, so only the test copy runs. Run `/reset-tests` first. `--demo` runs as the demo, whatever key is saved.
-
-1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-demo.sqlite --grant ~/projects/test --demo --show-panel`. Today's board lists one project, your most active in `~/projects/test`, then "N more projects, followed with a licence" in Dim.
-2. Click that line: it opens on the other projects by name, each with Follow Instead, then Buy a Licence… in Sage. Switch tabs and come back: it's closed again.
-3. Open it and click Follow Instead on another project: the board shows that one in place of the first, and the first joins the list. Tasks, Posts and the scope menu show only the new one, plus loose items outside any project.
-4. Quit and run step 1's command again: it still follows the project you picked.
-5. In Terminal, run `open "spacecommand://reveal?path=<the full path of a PLAN.md or TODO.md in a project the demo doesn't follow>"`: the panel opens on All tasks, led by a card with that project's name and health, "Not followed in the demo…", Follow Instead and Buy a Licence…. Click Follow Instead: the panel follows it and lands on the link's file. On another run, Not Now puts the card away, and so does picking another project from the Tasks tab's scope menu (since 0.169.1).
-6. Settings › Folders still lists every project, and Settings › Sites every site (since 0.169.1); nothing in your files changed (`git status` in `~/projects/test`).
-7. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
-
-### T247. Licensing: the demo's card and chip
-
-Since 0.170.0. Quit Space Command first, so only the test copy runs. Run `/reset-tests` first.
-
-1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-demo.sqlite --grant ~/projects/test --demo --show-panel`. Today, under the focus card: a Sage card, "The demo follows one project, <name>, and your loose notes. N more are listed on All projects.", with Choose Another…, Buy a Licence… and ✕. A Sage "Demo" chip sits after the title's ▾.
-2. Switch to Projects, Tasks and Posts: the same card under the focus card (or the filter bar) on each. Clipboard has no card, only the chip.
-3. Click Choose Another… and pick another project: the card names it, and the lists follow it.
-4. Click ✕: the card goes, the chip stays. Switch tabs: it stays hidden. Click the chip: the card comes back.
-5. Hide it again, go to Clipboard and click the chip: Today opens with the card.
-6. Hide it, quit, and run step 1's command again: still hidden today.
-7. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
-
-### T248. Licensing: the demo keeps its project when a folder is added again
-
-Since 0.170.0. Quit Space Command first, so only the test copy runs. Run `/reset-tests` first.
-
-1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-demo.sqlite --grant ~/projects/test --demo --show-panel`. With Choose Another… on the card, pick a project that isn't the first in the list.
-2. In Settings › Folders, remove `~/projects/test`, then add it again. The card still names the project you picked, in Sage, and Today shows its tasks.
-3. In Settings › Folders, ignore that project's folder. The card and the Demo chip turn Amber: "<name> isn't here any more. The demo follows <another> for now.", with Choose Another… and no ✕.
-4. Un-ignore it: the card goes back to Sage, following your pick again.
-5. Ignore it again, then pick a project with Choose Another…: the card turns Sage with ✕.
-6. Quit the test copy, run `rm /tmp/sc-demo.*`, then `/debug`.
-
-### T51. Licensing: Settings › Licence and the licence link
-
-Since 0.94.0. Run `/reset-tests`, then `/debug`, then quit that copy, so only the test copy runs. These runs use a test index and the licence library's test keys (`--test-keys`), so your own folders and settings are left alone. The keys below are test keys for "Ada Lovelace": a personal one, `SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4`, and a beta one, `SPACECOMMAND-1-U0MBAQMAAQAAUQsPYmV0YS0yMDI2MTAyMS0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb20TOhPCGrc9Hp1Z7b84RkLpOSEmzV2EpCOf2Faw2rwc0BgYAHRHAYSKIelStb2v2R-rEqm_Fng4HRVdeWrrXGQE`.
-
-1. In Terminal, from the repo, run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --show-panel`. Open Settings › Licence: a key field, with Add Licence greyed.
-2. Paste the personal key with a word changed in the middle: one red line says the key has changed, and Add Licence stays greyed.
-3. Paste the personal key inside a few lines of email text, with a line break in the middle of the key: "Personal · Ada Lovelace" shows, and Add Licence wakes. Click it: the tab reads "Licensed to Ada Lovelace", with Copy Key and Remove Licence…, at once.
-4. Open About: "Licensed to Ada Lovelace" is under the version.
-5. Click Copy Key, and paste it somewhere: only the key, on one line.
-6. Click Remove Licence…: it asks first, with Cancel as the default. Remove it: the key field is back.
-7. In another Terminal, run `open "spacecommand://licence?key=SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4"`: Settings › Licence comes forward asking "Add the licence for Ada Lovelace?". Click Cancel: nothing is added. Run it again and click Add Licence.
-8. Quit the test copy, and start it again with the same command: still licensed. Then run `rm /tmp/sc-licence.*` and `/debug` to get back to your own copy.
-
-### T12. The usage log counts (Debug only)
-
-Since 0.71.2, Debug only.
-
-1. Run `/debug`.
-2. Pick a few menu items, a row choice and a Clipboard chip.
-3. Quit it, then run `"…/Space Command" --usage` from the built app.
-4. Check that what you picked is listed.
+4. Unzip the zip and run the app inside: it follows every project, with no Demo chip, no expiry banner and no Settings › Licence (since 0.172.0, licensing off).
 
 ## Retired
 
 Tests that are finished, with where their steps went. No boxes here, so New Round leaves them alone.
+
+- Moved to version 2 (2026-12-08; steps with `git show abe8ecb0:TESTING-STEPS.md`): licensing is switched off in version 1, which is free with no limits (0.172.0), so these wait until version 2 turns it back on; a Debug build runs with it on under `--licensing`. T51 Settings › Licence and the licence link; T52 A beta without a key is the demo; T53 A beta's last days, and after it ends; T245 The demo follows one project; T247 The demo's card and chip; T248 The demo keeps its project when a folder is added again.
+- Superseded (2026-12-08; steps with `git show abe8ecb0:TESTING-STEPS.md`): T12 The usage log counts, since the usage log went in 0.169.2.
 
 - Passed (squashed 2026-11-03; steps and results with `git show 821d592b:TESTING.md`): T178 Preview's error popover, and the empty-theme hint ("passed, looks good", the user, 2026-11-03); T177 Preview's log explains why a server didn't start ("passed, shows good detail", the user, 2026-11-03).
 - Superseded (2026-11-25, question 7; steps with `git show 88cf055f:TESTING-STEPS.md`): T222 The focus folds into the header inside it, and T223 The header's focus flashes going inside, since the focus card never folds in 0.170.5 (T256).

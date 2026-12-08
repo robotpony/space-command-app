@@ -12,6 +12,9 @@ Grouped by what's next, then in area order within each group.
 
 ## Fixed
 
+- 2026-12-07 (0.171.1–0.171.5, 6f5867de, 1354d8e6): clipboard copies roll off after 5 minutes by default, the newest plain copy too; session notifications, open copies and a project's questions, images and files stay. T263 passed.
+- 2026-12-07 (0.171.3, 36ec1e21): an empty Snoozed choice keeps the focus card and says "Nothing snoozed.", where it read "Reading your folders…".
+- 2026-12-07 (0.171.3, 36ec1e21): the filter bar's ⓧ goes back to All when a choice is on, and hides the bar only from All.
 - 2026-11-25 (0.170.4, 723c0016): a testing guide (headings with no T-numbers and no checkboxes) gives no tests; thwarter's `TESTING.md` no longer shows five not-run tests. T255.
 - 2026-11-25 (0.170.3, 57f092f4): a focused project's count matches its page; the card counted `TESTING.md`'s `##` headings as five not-run tests (thwarter: 38 + 5 = 43), and its box would have passed them. A project's focus now leaves test files out, as the page does, and the page skips tagged headings, as the card did. T252.
 - 2026-11-25 (0.170.2, 28019779): a bugs file's section is named after the file (`BUGS.md`, `ISSUES.md`) rather than "Open". T250.
