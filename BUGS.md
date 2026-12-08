@@ -8,7 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Clipboard copies don't squash soon enough: the list fills with copies nobody saved, which should clear out on their own** (0.170.8, the user, 2026-12-07; still fails on 0.171.2 with the setting at After 5 minutes, while Squash Clipboard Copies works; the selection is right offscreen, so the live poll is suspect, and Debug builds log each overdue copy's decision to `clipboard-log.jsonl` since 0.171.4, for a rerun; T263; `docs/design/clipboard.md` › Copies squash sooner)
+- [ ] **Clipboard copies don't squash soon enough: the list fills with copies nobody saved, which should clear out on their own** (0.170.8, the user, 2026-12-07; still fails on 0.171.2 with the setting at After 5 minutes, while Squash Clipboard Copies works; the copy log showed the cause on 0.171.4: the only copy was kept as the newest, by design; the newest copy now rolls off too (`docs/design/clipboard.md` › Copies squash sooner); T263; `docs/design/clipboard.md` › Copies squash sooner)
 
 
 ## Fixed
