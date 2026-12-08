@@ -4,6 +4,13 @@ Space Command is a macOS sidebar and menu bar app. It scans the folders you choo
 
 **Smart, but never presumptuous.** The app notices and suggests. Nothing in your files is written, linked, or changed without your say.
 
+<picture>
+  <source srcset="docs/design/mocks/shots/today-dark.png" media="(prefers-color-scheme: dark)">
+  <img src="docs/design/mocks/shots/today-light.png" width="380" alt="Space Command's panel on Today: the focus card, a top-priority (p0) task, then the tasks and ideas from the most recently changed project.">
+</picture>
+
+Version 1 is free, with no limits, for macOS 26. [Download it](https://space-command.ca/beta/), report bugs in [Issues](https://github.com/robotpony/space-command-app/issues), and ask questions in [Discussions](https://github.com/robotpony/space-command-app/discussions). Help is at [space-command.ca/help](https://space-command.ca/help/).
+
 ## Features
 
 1. **Focus.** Mark one line `#focus` and it leads every view. Tick it off and the app offers what's next, without picking for you. Priorities sort the rest, `#snooze` hides what can wait, and Today gathers your focus, your top priorities, and what changed recently.

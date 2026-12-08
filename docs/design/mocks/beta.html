@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beta · Space Command</title>
-<meta name="description" content="Space Command is free during the beta, for macOS 26. Download it and follow 5 projects, or ask for a free beta key to follow them all.">
+<title>Download · Space Command</title>
+<meta name="description" content="Download Space Command for macOS 26. Version 1 is free, with no limits. Its source, issues and discussions are on GitHub.">
 <link rel="canonical" href="https://space-command.ca/beta/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#1398b9">
 <style>
-/* The beta page for space-command.ca (the user, 2026-11-18), from pricing.html: the teaser's palette, header, stripe and footer,
-   in two columns that fit one screen: the download and what the beta is on the left, the key form on the right.
-   The app's Get a Beta Key… opens this page, so the form shows without scrolling on a laptop.
-   Its fieldset is disabled (faded, not usable) while signups are paused on keys.space-command.ca. */
+/* The download page for space-command.ca, at /beta/ (the user, 2026-11-18; a download page since 2026-12-08, when version 1
+   became free with no limits and keys moved to version 2): the teaser's palette, header, stripe and footer, with the download
+   and the GitHub repo side by side. The key form's styles stay below, unused, for version 2's keys. */
 :root {
   --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
   --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895;
@@ -64,6 +63,7 @@ p b, li b { color:var(--text); font-weight:600; }
 .cols { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); gap:28px; margin-top:22px; align-items:start; }
 @media (max-width: 820px) { .cols { grid-template-columns:1fr; } }
 .side h2 + p, .side p + h2 { margin-top:0; }
+.after { max-width:620px; margin-top:26px; }
 .side h2:not(:first-child) { margin-top:22px; }
 .plans { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 @media (max-width: 420px) { .plans { grid-template-columns:1fr; } }
@@ -108,8 +108,9 @@ button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color
 [hidden] { display:none !important; }
 .note { margin:10px 0 0; font-size:12.5px; color:var(--faint); }
 /* The download, a card with one button; disabled until the first beta build is out. */
-.get { padding:16px 18px; background:var(--surface); border:1px solid var(--edge); border-radius:12px; margin-bottom:22px; }
-.get h2 { font-size:17px; }
+.get, .repo { padding:16px 18px; background:var(--surface); border:1px solid var(--edge); border-radius:12px; margin-bottom:22px; }
+.get h2, .repo h2 { font-size:17px; }
+.repo ul { margin-top:6px; }
 .get p { margin-top:4px; }
 a.button { display:inline-flex; align-items:center; gap:8px; margin-top:12px; font-weight:600; font-size:14.5px; color:#fff; background:#1398b9; border-radius:8px; padding:7px 16px; text-decoration:none; }
 a.button svg { flex:none; }
@@ -126,107 +127,33 @@ a.button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; pointer-events
   </a>
 
   <main>
-    <h1>The beta</h1>
-    <p class="short">Space Command is free while it’s in beta, for macOS 26.</p>
+    <h1>Download Space Command</h1>
+    <p class="short">Version 1 is free, with no limits, for macOS 26.</p>
 
     <div class="cols">
-      <div class="side">
-        <section class="get">
-          <h2>Download</h2>
-          <p>Anyone can download the beta. It’s notarized by Apple, and offers its own updates. The beta build is free for 5 projects.</p>
-          <!-- DOWNLOAD: the URL comes with the first tools/release.sh. Put it in href, and remove aria-disabled and the line under the button. -->
-          <a class="button" id="download" href="#" aria-disabled="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download Space Command</a>
-          <p class="note">The first beta build isn’t out yet.</p>
-        </section>
+      <section class="get">
+        <h2>Download</h2>
+        <p>Every project you follow, every feature, no key. It’s notarized by Apple, and offers its own updates.</p>
+        <!-- DOWNLOAD: the URL comes with the first tools/release.sh. Put it in href, and remove aria-disabled and the line under the button. -->
+        <a class="button" id="download" href="#" aria-disabled="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download Space Command</a>
+        <p class="note">The first build isn’t out yet.</p>
+      </section>
 
-        <h2>Beta builds</h2>
-        <p>Each beta build runs for 90 days. A week before it ends, it says so and offers you the next one. Updates come through the app, so you can keep going without coming back here.</p>
-
-        <h2>Reporting bugs</h2>
-        <p>Report bugs in <a href="https://github.com/robotpony/warped-space-command/issues">GitHub Issues</a>, and talk with other testers in <a href="https://github.com/robotpony/warped-space-command/discussions">GitHub Discussions</a>.</p>
-
-        <h2>Your email address</h2>
-        <p>Your request is kept on this site’s own server, at <span style="white-space:nowrap">keys.space-command.ca</span>, never in a mailing list or another company’s service, and only until your key is sent. Then it’s deleted. The email with your key is the only one you get. See the <a href="/privacy.html#beta">privacy policy</a>.</p>
-      </div>
-
-      <div>
-      <form id="beta" action="https://keys.space-command.ca/beta/signup" method="post">
-        <div class="joined" id="beta-joined" hidden>
-          <h2>Thanks for asking</h2>
-          <p class="big">Your beta key comes by email once I’ve looked at your request, usually within a day or two. Meanwhile, the download works on 5 projects.</p>
-          <p class="note">Asking for someone else? <button type="button" id="beta-again">Show the form</button></p>
-        </div>
-        <div id="beta-ask">
-        <h2>Get a beta key</h2>
-        <p>Free, for following every project. The name and email go in the key; the other questions are optional, and tell me who’s using it.</p>
-        <!-- Signups paused (Bruce, 2026-10-28): remove disabled, and the paused line under the card, to open them again (after signer/deploy.sh open). -->
-        <fieldset disabled>
-          <div class="two q">
-            <div><label class="lbl" for="name">Name</label><input id="name" type="text" name="name" autocomplete="name" maxlength="100" required></div>
-            <div><label class="lbl" for="email">Email</label><input id="email" type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div>
-          </div>
-          <fieldset class="q">
-            <legend>What do you keep in plain text? <small>Optional</small></legend>
-            <div class="chips">
-              <label><input type="checkbox" name="keeps[]" value="tasks">TODO.md or PLAN.md</label>
-              <label><input type="checkbox" name="keeps[]" value="notes">Notes, in Obsidian or a folder</label>
-              <label><input type="checkbox" name="keeps[]" value="hugo">A Hugo blog</label>
-              <label><input type="checkbox" name="keeps[]" value="docs">Docs in code repos</label>
-              <label><input type="checkbox" name="keeps[]" value="none">None of these yet</label>
-            </div>
-          </fieldset>
-          <fieldset class="q">
-            <legend>How many projects would it follow? <small>Optional</small></legend>
-            <div class="chips">
-              <label><input type="radio" name="projects" value="1-5">1 to 5</label>
-              <label><input type="radio" name="projects" value="6-20">6 to 20</label>
-              <label><input type="radio" name="projects" value="20+">More than 20</label>
-            </div>
-          </fieldset>
-          <fieldset class="q">
-            <legend>Where do you write? <small>Optional</small></legend>
-            <div class="chips">
-              <label><input type="checkbox" name="editors[]" value="vscode">VS Code or Cursor</label>
-              <label><input type="checkbox" name="editors[]" value="obsidian">Obsidian</label>
-              <label><input type="checkbox" name="editors[]" value="other">Another editor</label>
-            </div>
-          </fieldset>
-          <div class="q"><label for="use">Anything else? <small>Optional</small></label><input id="use" type="text" name="use" maxlength="1000"></div>
-          <div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
-          <input type="hidden" name="t" id="t">
-          <button type="submit">Request a Beta Key</button>
-        </fieldset>
-        <p class="result" id="beta-check" hidden>Please add your name and a working email address.</p>
-        <p class="result" id="beta-error" hidden>That didn’t go through. Please try again in a while.</p>
-        </div>
-      </form>
-      <p class="note" id="beta-paused">Key requests are paused for now, and open again soon.</p>
-      <noscript><p class="note">The form needs JavaScript. Without it, write to support at space-command.ca for a key.</p></noscript>
-      </div>
+      <section class="repo">
+        <h2>On GitHub</h2>
+        <p>Space Command’s source, its changelog, and where to talk about it:</p>
+        <a class="button" href="https://github.com/robotpony/space-command-app">robotpony/space-command-app</a>
+        <ul>
+          <li><a href="https://github.com/robotpony/space-command-app/issues">Issues</a>, to report a bug</li>
+          <li><a href="https://github.com/robotpony/space-command-app/discussions">Discussions</a>, for questions and ideas</li>
+        </ul>
+      </section>
     </div>
-    <script>
-      // The signup redirects back with ?beta=thanks, check or error; show that line.
-      // After a signup, the form gives way to the thank-you, and this browser remembers it (on this Mac only, never sent).
-      const result = new URLSearchParams(location.search).get('beta');
-      const remember = joined => { try { joined ? localStorage.setItem('beta-joined', '1') : localStorage.removeItem('beta-joined'); } catch {} };
-      const remembered = () => { try { return localStorage.getItem('beta-joined') === '1'; } catch { return false; } };
-      const showJoined = joined => {
-        document.getElementById('beta-joined').hidden = !joined;
-        document.getElementById('beta-ask').hidden = joined;
-      };
-      if (result === 'thanks') remember(true);
-      if (['check', 'error'].includes(result)) document.getElementById('beta-' + result).hidden = false;
-      showJoined(result === 'thanks' || (!result && remembered()));
-      document.getElementById('beta-again').addEventListener('click', () => { remember(false); showJoined(false); document.getElementById('name').focus(); });
-      // When the page was opened, so the script can turn away a form sent back in under a few seconds.
-      document.getElementById('t').value = Date.now();
-      // The support address is put together here, not written in the page, to slow down address-harvesting bots.
-      for (const link of document.querySelectorAll('a.mail')) {
-        const address = link.dataset.user + '@' + ['space-command', 'ca'].join('.');
-        link.href = 'mailto:' + address + (link.dataset.subject ? '?subject=' + encodeURIComponent(link.dataset.subject) : '');
-        link.textContent = address;
-      }
-    </script>
+
+    <div class="side after">
+      <h2>Beta builds</h2>
+      <p>Each beta build runs for 90 days. A week before it ends, it says so and offers you the next one. Updates come through the app, so you can keep going without coming back here.</p>
+    </div>
   </main>
 
   <div class="stripe thin" aria-hidden="true"></div>
@@ -235,7 +162,7 @@ a.button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; pointer-events
     <span>Built in Canada 🇨🇦</span>
     <span><a href="/">space-command.ca</a></span>
     <span><a href="/help/">Help</a></span>
-    <span><a href="/beta/">Beta</a></span>
+    <span><a href="/beta/">Download</a></span>
     <span>No cookies, no tracking. <a href="/privacy.html">Privacy policy</a></span>
   </footer>
 </div>
