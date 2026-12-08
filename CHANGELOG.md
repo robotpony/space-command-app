@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.171.5 — 2026-12-07
+
+### Fixed
+
+- Your newest clipboard copy now clears out after the delay like the rest, so a lone copy no longer stays on the Clipboard tab. It's still on the clipboard to paste. The newest copy from a Claude Code session, such as a list of questions, still stays.
+
 ## 0.171.4 — 2026-12-07
 
 ### Changed

@@ -80,6 +80,13 @@ final class ClipboardController {
             }
         }
 
+        /// A notification from a session, its ␣⌘ line first (Questions,
+        /// Triage, Agents): it keeps the newest copy's exemption from roll-off,
+        /// which a plain copy, the newest included, no longer has; the system
+        /// clipboard still holds that one (docs/design/clipboard.md, Copies
+        /// squash sooner; the user, 2026-12-07).
+        var fromSession: Bool { CopyMarker.parse(original) != nil }
+
         var answering: Bool {
             if let triage { return triage.items.indices.contains { decided[$0] == nil } }
             guard qa, let questions else { return false }
@@ -395,15 +402,17 @@ final class ClipboardController {
 
     /// Copies roll off once Settings › Clipboard › Squash clipboard copies'
     /// delay has passed since they were copied, as finished tasks do
-    /// (docs/design/clipboard.md, Squash details decided). The newest copy,
-    /// an opened tile, and a Q&A copy with questions still unanswered stay
-    /// until they're none of those; a copy that `stays` always does. The notice's Undo, or ⌘Z, brings them
+    /// (docs/design/clipboard.md, Squash details decided). An opened tile,
+    /// a copy with questions or triage items still to answer, and the newest
+    /// copy when it's from a session stay until they're none of those; a
+    /// copy that `stays` always does. A plain newest copy goes like any other. The notice's Undo, or ⌘Z, brings them
     /// back (question 71).
     func squashDue(now: Date = Date()) {
         guard !fixture, let newest = entries.first?.id else { return }
         let delay = Preferences.shared.squashCopies
         let due = entries.filter { entry in
-            entry.id != newest && entry.id != expanded && !entry.answering && !entry.stays && !restored.contains(entry.id)
+            !(entry.id == newest && entry.fromSession) && entry.id != expanded && !entry.answering && !entry.stays
+                && !restored.contains(entry.id)
                 && delay.clears(doneAt: entry.date) <= now
         }
         #if DEBUG
@@ -425,7 +434,7 @@ final class ClipboardController {
     private func traceSquash(due: [Entry], delay: ClearFinished, newest: UUID, now: Date) {
         let going = Set(due.map(\.id))
         for entry in entries where delay.clears(doneAt: entry.date) <= now {
-            let why = going.contains(entry.id) ? "went" : entry.id == newest ? "kept: newest" : entry.id == expanded ? "kept: open"
+            let why = going.contains(entry.id) ? "went" : entry.id == newest && entry.fromSession ? "kept: newest" : entry.id == expanded ? "kept: open"
                 : entry.answering ? "kept: unanswered" : entry.stays ? "kept: stays" : restored.contains(entry.id) ? "kept: undone" : "kept: ?"
             guard traced.insert("\(entry.id)|\(why)").inserted else { continue }
             let media: String? = switch entry.media { case .image?: "image"; case .files?: "files"; case .tooLarge?: "tooLarge"; case nil: entry.qa ? "qa" : nil }
