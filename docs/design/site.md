@@ -101,7 +101,7 @@ What's worth taking: the product told as playful HTML objects rather than only s
 | Today | Proposed |
 |---|---|
 | `/` teaser | `/`: the whole site. Hero with the download button, what it does, how it works, the integrations, the promise, a short FAQ, and the footer. |
-| `/download/` | A section of `/` (`/#download`): the button, system requirements and the checksum. `/download/` redirects there (301), as `/beta/` and `/pricing/` already do. |
+| `/download/` | A section of `/` (`/#download`): the button, system requirements and the checksum. `/download/` redirects there (301, with Apache's `NE` flag so the `#` isn't escaped), and the `/beta/`, `/pricing/` and `/find-my-key.html` rules point straight at `/#download` rather than making two hops. |
 | `/privacy.html` | Stays its own page. A privacy policy needs a stable URL, and the app and the help link it. This is the "or two". |
 | `/help/`, `/changelog/` | Unchanged, restyled to match. |
 
@@ -111,9 +111,9 @@ The `#download` section starts from the designer's `mocks/site-download.html` (2
 
 Each is a full-length mock of `/` in light and dark, using only the palette above and self-hosted fonts.
 
-1. **Paper desk** (after HappyHQ). The hero is a desk of real-looking Markdown files, `TODO.md`, `PLAN.md`, a recipe note, tilted and overlapping, with tag stickers on them. On scroll (or at once with Reduce Motion) they slide into the panel and become rows. A rounded display face for the headings.
+1. **Paper desk** (after HappyHQ). The hero is a desk of real-looking Markdown files, `TODO.md`, `PLAN.md`, a recipe note, tilted and overlapping, with tag stickers on them. On scroll the files drop onto the panel, or crossfade into its shot (the website dev, 2026-12-08: animating each file to its row needs JS and costs the most of any idea here; dropping or crossfading gives most of the effect). A rounded display face for the headings.
 2. **Stickers and buttons** (after Powerplant). Warm paper ground, chunky outlined buttons that press down, tags as tilted stickers beside each feature, and the product told in HTML vignettes: a "Done today" receipt of ticked tasks, a phase bar filling, a clipboard copy being cleaned up. Real shots in a window frame with stoplights.
-3. **Wild card: mission control.** "Space Command" taken literally: a retro control panel where projects are stations and tasks are blinking lights, in the same palette. Probably too far; included so we know where the edge is.
+3. **Wild card: mission control.** "Space Command" taken literally: a retro control panel where projects are stations and tasks are blinking lights, in the same palette. Probably too far; included so we know where the edge is, and mocked as a hero only, since it needs custom illustration throughout to build and keep.
 
 ### Steps
 
@@ -122,6 +122,17 @@ Each is a full-length mock of `/` in light and dark, using only the palette abov
 3. The user picks a direction; the commander records it here.
 4. The designer finishes the full mock; the website dev builds it in `site/` and the theme, and deploys.
 5. The content session restyles nothing, but checks the help still reads well in the new theme.
+
+### Build notes (the website dev's review, 2026-12-08)
+
+- **Home becomes a Hugo layout.** `hugo.toml` enables the home and 404 kinds and drops the static mounts for `index.html`, `404.html` and `download/`. Home is `site/layouts/home.html`, one partial per section, on the theme's `baseof` with one new `header` block so home can put its hero there. Privacy becomes a content page that keeps the URL `/privacy.html`, which About and the help link. The campy styles (tilts, chunky buttons, stickers) go in the site's own CSS, not the theme, which Scorekeep shares.
+- **`teaser-site.html` stops being the live site** once home is built. Proposed: freeze it as a mock of the old teaser, and the website dev edits `site/layouts/` from then on (CLAUDE.md › Sessions follows).
+- **One release value.** The download button's zip link is edited by hand in `download.html` today. It moves to one value, such as `site/data/release.toml`, that `tools/release.sh` writes and the button and the checksum read. `release.sh` also needs to write `Space-Command-<version>.zip.sha256`, as the plugin zips have; that's the coder's.
+- **GitHub and the plugins.** GitHub becomes one line in the download section (source, issues, discussions) and a footer link. The plugin zips stay in their help pages (`claude-code.md`, `obsidian.md`, `vscode.md`), and the home page's integrations link to those, so each version is updated in one place.
+- **Fonts.** `ui-rounded` and `ui-monospace`: no font files, no licence. `ui-rounded` works only in Safari, so every mock must still look right in the plain system sans that Chrome and Firefox show. If a hosted face is ever wanted: an OFL font with its licence beside it, Latin subset, one woff2 of about 20–40 KB, `font-display: swap` with fallback metrics. The ␣⌘ stays an SVG.
+- **Images.** The 12 shots (760×1040 PNGs, about 1.8 MB) mount into Hugo's assets, which makes fingerprinted WebP at 1x and 2x; hero shots load eagerly, the rest lazily. Fingerprinting replaces `deploy.sh`'s `?v=` stamps for them.
+- **Motion** is CSS only, inside `prefers-reduced-motion: no-preference`. The markup is the end state, so Reduce Motion and no JavaScript both see the finished page.
+- **Deploy.** `.htaccess` gets the redirects and a year's `immutable` cache for fingerprinted files. `deploy.sh`'s sitemap source moves to the home layout, its stamping shrinks to what Hugo doesn't fingerprint, and its check looks for `id="download"`. The first deploy's `rsync --delete` removes the host's `/download/`, which the redirect wants.
 
 ### Constraints
 
