@@ -8,11 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- **Squash Phase folds an open item into the done line** (0.172.4, the user, 2026-12-08): Phase 19's squash took in Go live, still open. Not a fold of an open line: the write log shows Go live ticked from the app 10 s before the squash (23:43:42 Complete on line 95, 23:43:52 Squash Phase), and the squash refuses while any box is open. Fixed in 0.172.6: the squash dropped the earlier squash's note (`in full with git show …`), which it now keeps. Items without a colon still go in whole, as designed. T266.
 
 
 ## Fixed
 
+- 2026-12-08 (0.172.6, b686b079): Squash Phase keeps an earlier squash's note (its `git show` pointer) in the new done line. The reported fold of an open item was a tick from the app 10 s before the squash; the squash refuses while any box is open. T266.
 - 2026-12-07 (0.171.1–0.171.5, 6f5867de, 1354d8e6): clipboard copies roll off after 5 minutes by default, the newest plain copy too; session notifications, open copies and a project's questions, images and files stay. T263 passed.
 - 2026-12-07 (0.171.3, 36ec1e21): an empty Snoozed choice keeps the focus card and says "Nothing snoozed.", where it read "Reading your folders…".
 - 2026-12-07 (0.171.3, 36ec1e21): the filter bar's ⓧ goes back to All when a choice is on, and hides the bar only from All.

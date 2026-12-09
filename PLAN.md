@@ -22,7 +22,7 @@ Where things stand on 2026-12-08, at 0.172.x: version 1 is free, every feature p
 
 Each line points to its phase, where the items live.
 
-- Phase 26: the beta's bugs and minor features, starting with the Squash Phase bug and snooze dates in the integrations.
+- Phase 26: the beta's bugs and minor features, starting with snooze dates in the integrations.
 - Phase 18: the long playtest on real roots, and `BUGS.md` › Open empty at the end, with T230 and T241 passed.
 - Phase 21: accessibility, the whole-app code and security review, every inference visible and overridable, and release readiness.
 - Phase 23: the full site, the teaser for four tabs, the download link for 1.0, `/changelog/` by release, lighter screenshots, and links in.
@@ -87,7 +87,7 @@ What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed a
 
 Bugs and minor features found during the beta, built before 1.0 (the user, 2026-12-08). Each is one line: a bug points to its `BUGS.md` entry, a feature to its design-log entry. A feature too big for a line goes to Phase 24 or 25 instead.
 
-- [ ] Squash Phase folds an open item into the done line (`BUGS.md` › Open)
+- [x] Squash Phase folds an open item into the done line: not a fold, a tick 10 s before; the squash now keeps an earlier note (0.172.6; `BUGS.md` › Fixed, T266)
 - [ ] Snooze dates in Space Command for Obsidian and for VS Code, through the shared tag rules (moved from Phase 25; `docs/design/tasks.md` › Snooze dates in the integrations)
 
 ## Phase 21 · Review
