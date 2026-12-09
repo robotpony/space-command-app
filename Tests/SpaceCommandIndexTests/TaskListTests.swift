@@ -221,20 +221,20 @@ import SpaceCommandCore
     /// the current one (questions 79 and 80).
     @Test func aFocusedPhaseOpensBesideTheCurrentOne() async throws {
         let (snapshot, root, _) = try await snapshot([
-            "app/PLAN.md": "# Plan\n\n## Phase 1 · Setup\n\n- [x] Done\n\n## Phase 2 · Build\n\n- [x] A\n- [ ] B\n\n## Phase 3 · Licensing #focus\n\n- [ ] Keys\n- [ ] Store\n",
+            "app/PLAN.md": "# Plan\n\n## Phase 1 · Setup\n\n- [x] Done\n\n## Phase 2 · Build\n\n- [x] A\n- [ ] B\n\n## Phase 3 · Beta #focus\n\n- [ ] Notarize\n- [ ] Appcast\n",
         ])
         let focus = TaskList.build(snapshot, scope: .all).focus?.fileFocus
-        #expect(focus?.title == "Phase 3 · Licensing")
+        #expect(focus?.title == "Phase 3 · Beta")
         #expect(focus?.open == 2)
-        #expect(focus?.next == "Keys")
+        #expect(focus?.next == "Notarize")
         let plan = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app"))).groups.first?.sections.first
-        #expect(plan?.phases?.map(\.name) == ["Phase 1 · Setup", "Phase 2 · Build", "Phase 3 · Licensing"])
+        #expect(plan?.phases?.map(\.name) == ["Phase 1 · Setup", "Phase 2 · Build", "Phase 3 · Beta"])
         #expect(plan?.currentPhase == 1)
         #expect(plan?.focusedPhases == [2])
         #expect(plan?.openPhases == [1, 2])
         // Folded by hand, it stays folded.
         let folded = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")),
-                                    phaseStates: [RootPath(root: root, path: "app/PLAN.md"): ["Phase 3 · Licensing": false]])
+                                    phaseStates: [RootPath(root: root, path: "app/PLAN.md"): ["Phase 3 · Beta": false]])
         #expect(folded.groups.first?.sections.first?.openPhases == [1])
     }
 

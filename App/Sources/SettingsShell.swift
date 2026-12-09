@@ -522,7 +522,7 @@ struct SettingsSidebar: View {
             }
             // Set once but they matter: pinned to the bottom under a rule, so
             // the list above keeps to everyday panes (docs/design/settings.md,
-            // Advanced and Licence pinned).
+            // Advanced pinned to the sidebar's foot).
             Spacer(minLength: SettingsType.scaled(16))
             Rectangle().fill(Palette.edge).frame(height: 1)
                 .padding(.horizontal, SettingsType.scaled(6))

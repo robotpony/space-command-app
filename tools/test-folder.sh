@@ -1161,10 +1161,10 @@ cat > "$S/PLAN.md" <<'EOF'
 - [x] Sketch it
 - [ ] Wire it up
 
-## Licensing
+## Beta
 
-- [ ] Keys
-- [ ] The store
+- [ ] Notarize
+- [ ] The appcast
 EOF
 git -C "$S" init -q && git -C "$S" add -A && git -C "$S" commit -qm "Start"
 

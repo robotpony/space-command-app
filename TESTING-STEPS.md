@@ -1013,8 +1013,8 @@ Since 0.115.0. Run `/reset-tests`, then `/debug`.
 3. Quit and relaunch with `/debug`: the project is still the focus. Settings › Advanced › Reset, then look again: it's still the focus.
 4. Right-click the group line: it reads Remove Focus. Pick it: the card goes. Press ⌘Z: it's back.
 5. In `focus-a-group`'s own scope, right-click its name in the title: Focus Project, or Remove Focus, leads that menu too.
-6. In its plan, right-click the "Licensing" phase line: Focus Phase leads the menu. Pick it, then Focus Now. The phase opens beside "Build", which stays open, with a `#focus` chip after its name, and PLAN.md's "## Licensing" heading ends in `#focus`. The card shows "Licensing", "focus-a-group · PLAN.md · 2 open tasks" and "Next: Keys".
-7. Tick both Licensing tasks: the second tick takes `#focus` off the heading. Press ⌘Z once: the task and the tag come back.
+6. In its plan, right-click the "Beta" phase line: Focus Phase leads the menu. Pick it, then Focus Now. The phase opens beside "Build", which stays open, with a `#focus` chip after its name, and PLAN.md's "## Beta" heading ends in `#focus`. The card shows "Beta", "focus-a-group · PLAN.md · 2 open tasks" and "Next: Notarize".
+7. Tick both Beta tasks: the second tick takes `#focus` off the heading. Press ⌘Z once: the task and the tag come back.
 8. Right-click the "notes.md" heading › Focus File: nothing is written to notes.md, and the card shows it. Tick its task: the focus ends. Press ⌘Z once: the task and the focus come back.
 9. On Posts, in `focus-bare-line`, pick Remove Focus on the draft: its `#focus` line goes from the file, as before.
 
