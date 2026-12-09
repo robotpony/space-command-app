@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site v2 · Plain (mock)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Site v2, simple concept: Plain. The website designer, 2026-12-08; docs/design/site.md › A campier site, round 3.
+   As close to a plain text file as a page gets: one narrow column of type and whitespace, a small screenshot beside the opening
+   (tops aligned), dash lists, and the palette only as accents: the stripe, the links, one button.
+   Headings in the current site's sans (700, -.02em) at a modest size. System fonts, no motion. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
+  --page:#f6f1ea; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8;
+  --b-sage:#1398b9; --b-amber:#f5ae2e; --b-terracotta:#ff645a; --b-moss:#85c54c;
+  --shadow:0 12px 32px rgba(80,60,30,.14);
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731; --shadow:0 12px 32px rgba(0,0,0,.45); color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731; --shadow:0 12px 32px rgba(0,0,0,.45); color-scheme:dark; }
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); font-size:17px; line-height:1.65; -webkit-font-smoothing:antialiased; }
+a { color:var(--sage); text-underline-offset:3px; }
+:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:4px; }
+code { font-family:var(--mono); font-size:.86em; }
+.stripe { --b:12px; height:4px; background:linear-gradient(to right,
+  var(--b-moss) 0 var(--b), var(--b-amber) 0 calc(var(--b)*2), #d0633d 0 calc(var(--b)*3), var(--b-terracotta) 0 calc(var(--b)*4),
+  var(--b-sage) 0 calc(100% - var(--b)*4), var(--b-terracotta) 0 calc(100% - var(--b)*3), #d0633d 0 calc(100% - var(--b)*2),
+  var(--b-amber) 0 calc(100% - var(--b)), var(--b-moss) 0); }
+
+.col { max-width:860px; margin:0 auto; padding:0 24px; }
+h1, h2 { font-family:var(--ui); font-weight:700; letter-spacing:-.02em; line-height:1.05; }
+
+/* The opening: words on the left, a small panel on the right, tops aligned. */
+#hero { display:grid; grid-template-columns:minmax(0, 1fr) 220px; gap:56px; align-items:start; padding:80px 0 0; }
+@media (max-width: 720px) { #hero { grid-template-columns:1fr; gap:32px; padding-top:52px; } }
+h1 { margin:0; font-size:28px; text-box:trim-start cap alphabetic; }
+#hero p { margin:18px 0 0; max-width:32em; color:var(--dim); }
+#hero p:first-of-type { color:var(--text); }
+.shot { border-radius:10px; box-shadow:var(--shadow); overflow:hidden; }
+.shot img { display:block; width:100%; height:auto; }
+@media (max-width: 720px) { .shot { width:200px; } }
+
+section.part { margin-top:56px; max-width:36em; }
+h2 { margin:0; font-size:17px; letter-spacing:-.01em; }
+section.part p { margin:10px 0 0; color:var(--dim); }
+ul.dash { list-style:none; margin:10px 0 0; padding:0; color:var(--dim); }
+ul.dash li { position:relative; padding-left:1.3em; }
+ul.dash li + li { margin-top:4px; }
+ul.dash li::before { content:"–"; position:absolute; left:0; color:var(--faint); }
+ul.dash code { color:var(--text); }
+
+.get { display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px; margin-top:14px; }
+.btn { display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:7px; font-weight:600; font-size:15px; color:#fff; background:var(--b-sage); text-decoration:none; }
+.btn:hover { background:color-mix(in srgb, var(--b-sage) 88%, #000); }
+.get small { font-size:14px; color:var(--faint); }
+
+footer { margin:80px 0 0; padding:20px 0 48px; border-top:1px solid var(--rule); font-size:14px; color:var(--faint); }
+footer a { color:var(--dim); }
+
+/* Mock-only: a theme switch for reviewing. Not part of the design. */
+.mockbar { position:fixed; right:14px; bottom:14px; z-index:9; display:flex; gap:2px; padding:3px; font:12px var(--ui); background:var(--surface);
+  border:1px solid var(--rule); border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+.mockbar span { padding:4px 8px; color:var(--faint); }
+.mockbar button { font:inherit; border:0; background:none; color:var(--dim); padding:4px 10px; border-radius:999px; cursor:pointer; }
+.mockbar button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<main class="col">
+  <section id="hero">
+    <div>
+      <h1>Space Command</h1>
+      <p>A Mac sidebar for people who keep their work in plain text.</p>
+      <p>It reads the plans, lists and notes already in your folders, and shows you the one thing to do next. Nothing to import; your files stay where they are. It writes to a file only when you tick something.</p>
+    </div>
+    <div class="shot"><!-- shot: above the fold -->
+      <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
+        alt="Space Command’s panel on Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
+    </div>
+  </section>
+
+  <section class="part" id="features" aria-labelledby="reads-h">
+    <h2 id="reads-h">What it reads</h2>
+    <ul class="dash">
+      <li>Repos, note folders and Hugo sites under <code>~/projects</code>, as projects.</li>
+      <li><code>PLAN.md</code> phases, <code>TODO.md</code>, <code>BUGS.md</code>, and checkboxes in any note.</li>
+      <li>Tags in your lines: <code>#focus</code> leads every view, <code>#p0</code> to <code>#p4</code> sort the rest, <code>#idea</code> sets a thought aside.</li>
+    </ul>
+  </section>
+
+  <section class="part" aria-labelledby="writes-h">
+    <h2 id="writes-h">What it writes</h2>
+    <p>Only the line you ticked: <code>[ ]</code> becomes <code>[x]</code>. It checks the file hasn’t changed first, and ⌘Z puts it back.</p>
+  </section>
+
+  <section class="part" id="download" aria-labelledby="get-h">
+    <h2 id="get-h">Get it</h2>
+    <!-- Version and size: stamped at build from site/data/release.toml (the website dev). -->
+    <p>Free, with no limits, for macOS 26 or later.</p>
+    <div class="get">
+      <a class="btn" href="https://space-command.ca/releases/Space-Command-0.172.3.zip">Download for Mac</a>
+      <small><span data-release="version">Beta 0.172.3</span> · <span data-release="size">18 MB</span> · notarized</small>
+    </div>
+    <p>The source, issues and discussions are on <a href="https://github.com/robotpony/space-command-app">GitHub</a>.</p>
+  </section>
+
+  <footer>
+    <a href="/help/">Help</a> · <a href="/changelog/">Changelog</a> · <a href="/privacy.html">Privacy</a> · <a href="https://github.com/robotpony/space-command-app">GitHub</a> · No cookies, no tracking. · Built in Canada.
+  </footer>
+</main>
+
+<div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+<script>
+// Mock-only theme switch: sets data-theme and points each <picture>'s dark source at the forced theme.
+const bar = document.querySelector('.mockbar');
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('source[data-dark]').forEach(s => s.media = t === 'dark' ? 'all' : t === 'light' ? 'not all' : '(prefers-color-scheme: dark)');
+  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t || ''))));
+}
+bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
+setTheme(new URLSearchParams(location.search).get('theme') || '');
+</script>
+</body>
+</html>
