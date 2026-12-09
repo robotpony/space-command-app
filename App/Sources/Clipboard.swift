@@ -1489,8 +1489,6 @@ struct ClipboardView: View {
         let place = project.map { clipboard.isSite($0) ? "site" : "project" } ?? ""
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                // A beta's last days, its end, or its missing key, first under focus.
-                BetaBanner()
                 // Only once macOS has asked: before that, the app isn't in
                 // Paste from Other Apps to change.
                 if clipboard.access == .alwaysDeny {

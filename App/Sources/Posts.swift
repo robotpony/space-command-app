@@ -942,9 +942,6 @@ struct PostsView: View {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        // A beta's last days or its end, first under focus; else
-                        // the demo's card (proposal §12).
-                        DemoBanner(library: library)
                         ObsidianHintCard()
                         if let (post, site) = posts.detailPost, state.scope(of: .posts) == post.title {
                             PostDetail(post: post, site: site, posts: posts, state: state)

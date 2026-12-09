@@ -86,15 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
         prefs.onPanelLevelChange = { [unowned self] in panel.updateLevel() }
         prefs.onDockingChange = { [unowned self] in panel.dockingChanged() }
-        // A beta or alpha that's ended writes nothing; without a key that
-        // runs today, the panel follows one project (the demo).
-        let licence = LicenceStore.shared
-        library.readOnly = { licence.readOnlyReason }
-        library.followsOneProject = { licence.followsOneProject() }
-        licence.onChange = { [library] in library.licenceChanged() }
         Tour.shared.library = library
-        licence.showSettings = { [unowned self] in settings.show(.licence) }
-        licence.checkForUpdates = { [updates] in updates.checkNow() }
         library.start(settings: prefs.indexSettings, forgettingFolders: forgettingFolders)
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didMountNotification, object: nil,
                                                           queue: .main) { [library] _ in
@@ -193,15 +185,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let (path, line) = Self.pathAndLine(CommandLine.arguments[flag + 1])
             opener.open(URL(filePath: path), root: nil, line: line)
         }
-        #if LICENSING
-        // `--licence-link <url>`: a spacecommand://licence link, waiting for
-        // Add Licence, for `--snapshot --settings licence`.
-        if let flag = args.firstIndex(of: "--licence-link"), flag + 1 < args.count, let url = URL(string: args[flag + 1]) {
-            _ = LicenceStore.shared.open(url)
-        }
         // `--increase-contrast`: draws as Increase Contrast does, for `--snapshot`.
         if args.contains("--increase-contrast") { Palette.forcesContrast = true }
-        #endif
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         if CommandLine.arguments.contains("--light") { NSApp.appearance = NSAppearance(named: .aqua) }
         if let flag = CommandLine.arguments.firstIndex(of: "--tab"), flag + 1 < CommandLine.arguments.count {
@@ -424,15 +409,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// `spacecommand://reveal?path=&line=&text=&heading=`, from the
-    /// Obsidian plugin's Open in Space Command, and
-    /// `spacecommand://licence?key=`, from a key's email, which opens
-    /// Settings › Licence to confirm it.
+    /// Obsidian plugin's Open in Space Command.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
             if let link = ObsidianLink.reveal(url) { panel.reveal(link) }
-            #if LICENSING
-            if LicenceStore.shared.open(url) { settings.show(.licence) }
-            #endif
         }
     }
 

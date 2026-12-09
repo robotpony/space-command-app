@@ -159,19 +159,6 @@ final class Preferences {
         }
     }
 
-    /// The project the demo follows (`docs/design/licensing/proposal.md` ›
-    /// The demo): the most active at first, then the user's Follow Instead.
-    /// Kept through Settings › Advanced › Reset, as a licence is. Kept with
-    /// its folder's path and name, so a folder granted again keeps it.
-    var demoFollowed: [DemoPick] {
-        didSet { defaults.set(try? JSONEncoder().encode(demoFollowed), forKey: Key.demoFollowed) }
-    }
-
-    /// The day the demo's card was closed with ✕: it stays hidden that day.
-    var demoCardClosed: Date? {
-        didSet { defaults.set(demoCardClosed, forKey: Key.demoCardClosed) }
-    }
-
     /// Nested repos called yours (true) or someone else's (false) in their ⓘ.
     var ownership: [RootPath: Bool] {
         didSet {
@@ -489,8 +476,6 @@ final class Preferences {
         static let newPostLayouts = "newPostLayouts"
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
-        static let demoFollowed = "demoFollowed"
-        static let demoCardClosed = "demoCardClosed"
         static let keepInFront = "keepInFront"
         static let dockToEdges = "dockToEdges"
         static let reopenWhereLeft = "panel.reopenWhereLeft"
@@ -565,9 +550,6 @@ final class Preferences {
         reopenWhereLeft = defaults.bool(forKey: Key.reopenWhereLeft)
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
-        demoFollowed = defaults.data(forKey: Key.demoFollowed)
-            .flatMap { try? JSONDecoder().decode([DemoPick].self, from: $0) } ?? []
-        demoCardClosed = defaults.object(forKey: Key.demoCardClosed) as? Date
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
         quietMode = defaults.bool(forKey: Key.quietMode)
         #if DEBUG

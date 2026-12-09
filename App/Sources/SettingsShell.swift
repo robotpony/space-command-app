@@ -198,7 +198,7 @@ struct SettingsEntry: Hashable {
 
 extension SettingsTab {
     /// The panes pinned to the sidebar's bottom, in order.
-    static let pinned: [SettingsTab] = [.advanced, .licence]
+    static let pinned: [SettingsTab] = [.advanced]
 
     /// Each pane's colour, as the teaser's feature cards have them; Dim
     /// for the app-wide panes. Terracotta is kept for #p0.
@@ -206,7 +206,7 @@ extension SettingsTab {
         switch self {
         case .general, .advanced: Palette.dim
         case .appearance: Palette.clay
-        case .folders, .licence: Palette.sage
+        case .folders: Palette.sage
         case .openIn: Palette.leaf
         case .integrations: Palette.sage
         case .tasks: Palette.moss
@@ -394,7 +394,6 @@ extension SettingsTab {
         case .hugoSites: "Show your sites' posts on the Posts tab, and preview them as they'll look."
         case .clipboard: "Choose what the Clipboard tab keeps, and the clean-ups it offers."
         case .advanced: "Skip folders everywhere, bring back what you've hidden, or start over."
-        case .licence: "Manage your licence and updates."
         }
     }
 
@@ -407,7 +406,7 @@ extension SettingsTab {
         case .tasks: "tasks/"
         case .hugoSites: "posts/"
         case .clipboard: "clipboard/"
-        case .general, .appearance, .openIn, .advanced, .licence: "setup/"
+        case .general, .appearance, .openIn, .advanced: "setup/"
         }
         return URL(string: "https://space-command.ca/help/\(topic)")!
     }
@@ -493,7 +492,7 @@ struct GroupExplanation: View {
     }
 }
 
-/// Search at the top, then the panes, Licence apart at the bottom.
+/// Search at the top, then the panes, Advanced apart at the bottom.
 struct SettingsSidebar: View {
     @Bindable var nav: SettingsNav
     @FocusState private var searchFocused: Bool

@@ -7,16 +7,10 @@ import SwiftUI
 /// greys, and Sage as the accent (docs/design/settings.md, Settings). Posts
 /// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
-    case general, appearance, folders, openIn = "open-in", integrations, tasks, hugoSites = "hugo-sites", clipboard, advanced, licence
+    case general, appearance, folders, openIn = "open-in", integrations, tasks, hugoSites = "hugo-sites", clipboard, advanced
 
-    /// The tabs this build has: the store build has no licence keys.
-    static var shown: [SettingsTab] {
-        #if LICENSING
-        Licensing.on ? allCases : allCases.filter { $0 != .licence }
-        #else
-        allCases.filter { $0 != .licence }
-        #endif
-    }
+    /// The tabs this build has.
+    static var shown: [SettingsTab] { allCases }
 
     var title: String {
         switch self {
@@ -29,7 +23,6 @@ enum SettingsTab: String, CaseIterable {
         case .hugoSites: "Sites"
         case .clipboard: "Clipboard"
         case .advanced: "Advanced"
-        case .licence: "Licence and Updates"
         }
     }
 
@@ -44,7 +37,6 @@ enum SettingsTab: String, CaseIterable {
         case .hugoSites: "globe"
         case .clipboard: "clipboard"
         case .advanced: "slider.horizontal.3"
-        case .licence: "key"
         }
     }
 }
@@ -186,17 +178,8 @@ final class SettingsWindow {
         case .hugoSites: AnyView(HugoSitesSettings(sites: sites, nav: nav, library: library))
         case .clipboard: AnyView(ClipboardSettings(library: library))
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
-        case .licence: licenceView
         }
         return content
-    }
-
-    private var licenceView: AnyView {
-        #if LICENSING
-        AnyView(LicenceSettings(updates: updates))
-        #else
-        AnyView(EmptyView())
-        #endif
     }
 
     #if DEBUG
@@ -238,7 +221,7 @@ final class SettingsWindow {
     func snapshotAddFormat(to path: String, done: @escaping () -> Void) {
         Task {
             // The first scan, before the counts are read.
-            for _ in 0..<100 where library.full == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            for _ in 0..<100 where library.snapshot == nil { try? await Task.sleep(for: .milliseconds(100)) }
             guard let root = library.roots.first else { return done() }
             let paths = await library.paths(in: root.id)
             let args = CommandLine.arguments
@@ -307,16 +290,7 @@ extension SettingsTab {
         case .hugoSites: HugoSitesSettings.search
         case .clipboard: ClipboardSettings.search
         case .advanced: AdvancedSettings.search
-        case .licence: licenceEntries
         }
-    }
-
-    private var licenceEntries: [SettingsEntry] {
-        #if LICENSING
-        Licensing.on ? LicenceSettings.search : []
-        #else
-        []
-        #endif
     }
 }
 
@@ -336,11 +310,10 @@ private struct GeneralSettings: View {
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
     ]
-    /// Updates' entries, while it's here: with licensing off (version 1),
-    /// so never in the store build, which has no Sparkle.
+    /// Updates' entries: never in the store build, which has no Sparkle.
     static var updatesSearch: [SettingsEntry] {
-        #if LICENSING
-        Licensing.on ? [] : UpdatesSection.search
+        #if canImport(Sparkle)
+        UpdatesSection.search
         #else
         []
         #endif
@@ -351,8 +324,7 @@ private struct GeneralSettings: View {
     /// How the app runs (docs/design/settings.md, Settings regroup, B): the
     /// panel with its hotkey, Quiet with its own beside its switch, and
     /// Stale after. Squash went to Tasks and Clipboard, the docs threshold
-    /// to Advanced, and Updates to Licence and Updates (0.136.3), and back
-    /// here at the end while licensing is off (0.172.1). How things look
+    /// to Advanced, and Updates is here at the end. How things look
     /// is on Appearance.
     var body: some View {
         Form {
@@ -413,8 +385,7 @@ private struct GeneralSettings: View {
                     ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }
                 }
             }
-            // Version 1 has no Licence tab, so Updates comes home (0.172.1).
-            if !Licensing.on { UpdatesSection(updates: updates) }
+            UpdatesSection(updates: updates)
         }
         .formStyle(.grouped)
         .fillsPane()
@@ -427,8 +398,7 @@ private struct GeneralSettings: View {
 
 }
 
-/// Updates: automatic checks, the version and Check Now. On Licence and
-/// Updates since 0.136.3 (the user, 2026-10-28; PLAN › Phase 22).
+/// Updates: automatic checks, the version and Check Now, in General.
 struct UpdatesSection: View {
     static let search: [SettingsEntry] = [
         SettingsEntry("Check for updates automatically", group: "Updates", also: "sparkle version check now"),
@@ -513,7 +483,7 @@ private struct IntegrationsSettings: View {
     /// On, with "3 vaults" in the tooltip; Update available when one is too
     /// old to open notes at their line; or Not installed.
     private var pluginStatus: IntegrationStatus {
-        let vaults = (library.full?.vaults ?? []).compactMap { vault in
+        let vaults = (library.snapshot?.vaults ?? []).compactMap { vault in
             library.url(of: vault.root).map { vault.path.isEmpty ? $0 : $0.appending(path: vault.path) }
         }
         let plugins = vaults.map(Opener.plugin(in:)).filter { $0 != .missing }
@@ -1417,7 +1387,7 @@ private struct ProjectsSection: View {
         // A project being left out goes at once, before the index has it.
         let edit = library.ignoreEdits[root.id]
         let leaving = edit?.adding.map(IgnoreRules.folder(ofEntry:)) ?? []
-        let projects = (library.full?.projects ?? [])
+        let projects = (library.snapshot?.projects ?? [])
             // The folder's own project is the card, not a row (question 180).
             .filter { $0.ref.root == root.id && !$0.ref.path.isEmpty }
             .filter { project in !leaving.contains { project.ref.path == $0 || project.ref.path.hasPrefix($0 + "/") } }
@@ -1488,7 +1458,7 @@ private struct ProjectsSection: View {
     /// controls and the same note as the panel's card.
     private func renameRow(_ project: ProjectInfo, under group: String?) -> some View {
         let path = project.ref.path
-        let check = ProjectRename.check(draft, for: project, in: library.full)
+        let check = ProjectRename.check(draft, for: project, in: library.snapshot)
         let rename = {
             guard check.canRename else { return }
             library.renameProject(project.ref, to: draft)
@@ -1891,7 +1861,7 @@ private struct SiteSection: View {
             }
             if site.isChosen, let library {
                 // How to undo Treat as Blog, where it's kept (question 150).
-                if library.full?.configBlogs.contains(site.ref) == true {
+                if library.snapshot?.configBlogs.contains(site.ref) == true {
                     LabeledContent("Kept in") {
                         Text(".spacecommand.toml").font(SettingsType.mono)
                     }
@@ -2122,7 +2092,7 @@ private struct IgnoresSection: View {
         let pending = library.ignoreEdits[root.id]
         let ignores = pending?.applied(to: root.info.ignores) ?? root.info.ignores
         // A submodule that's a project is offered on its project row instead.
-        let projects = Set((library.full?.projects ?? []).filter { $0.ref.root == root.id }.map(\.ref.path))
+        let projects = Set((library.snapshot?.projects ?? []).filter { $0.ref.root == root.id }.map(\.ref.path))
         let submodules = root.info.submodules.filter { !projects.contains($0) && !ignores.contains(IgnoreRules.entry(forFolder: $0)) }
         Section {
             Group {
@@ -2397,14 +2367,14 @@ private struct FolderCard: View {
     }
 
     /// The folder itself, when it's a project: its name is the project's.
-    private var project: ProjectInfo? { library.full?.project(RootPath(root: root.id, path: "")) }
+    private var project: ProjectInfo? { library.snapshot?.project(RootPath(root: root.id, path: "")) }
 
     /// What the folder is, when it's a project: a site at its top by its
     /// tool ("Jekyll site", "Markdown blog"), git repo or not (question
     /// 181), so never "Site inside a project"; otherwise ProjectKind's words.
     private var kind: String? {
         guard let project else { return nil }
-        if let site = library.full?.sites.first(where: { $0.ref == project.ref }) {
+        if let site = library.snapshot?.sites.first(where: { $0.ref == project.ref }) {
             return site.system == .markdown ? "Markdown blog" : "\(site.system.title) site"
         }
         let label = ProjectKind.kind(project.project).label
@@ -2447,7 +2417,7 @@ private struct FolderCard: View {
 
     private var renameField: some View {
         // A project's rename has the project's checks and note.
-        let check = project.map { ProjectRename.check(draft, for: $0, in: library.full) }
+        let check = project.map { ProjectRename.check(draft, for: $0, in: library.snapshot) }
         return VStack(alignment: .leading, spacing: SettingsType.scaled(6)) {
             TextField("Name", text: $draft, prompt: Text(root.info.url.lastPathComponent))
                 .textFieldStyle(.roundedBorder)
@@ -2481,7 +2451,7 @@ private struct FolderCard: View {
     /// An empty name, or the folder's own, goes back to the folder's name.
     private func rename() {
         if let project {
-            guard ProjectRename.check(draft, for: project, in: library.full).canRename else { return }
+            guard ProjectRename.check(draft, for: project, in: library.snapshot).canRename else { return }
             library.renameProject(project.ref, to: draft)
         } else {
             let name = draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -2604,7 +2574,7 @@ private struct OpenInSettings: View {
 
     /// Every project and vault by its folder, named as the scope menu names them.
     private var projectNames: [String: String] {
-        guard let snapshot = library.full else { return [:] }
+        guard let snapshot = library.snapshot else { return [:] }
         var names: [String: String] = [:]
         for entry in TaskList.scopes(in: snapshot) {
             switch entry.scope {
@@ -2679,7 +2649,7 @@ private struct HiddenSection: View {
     let library: Library
 
     var body: some View {
-        let hidden = library.full?.hidden ?? HiddenItems()
+        let hidden = library.snapshot?.hidden ?? HiddenItems()
         Section {
             Group {
                 if hidden.isEmpty {
@@ -2696,14 +2666,14 @@ private struct HiddenSection: View {
 
     @ViewBuilder private func entries(_ hidden: HiddenItems) -> some View {
             ForEach(hidden.suggestions, id: \.folder) { suggestion in
-                entry(library.full.map { ProjectSuggestionCard.name(suggestion.folder, in: $0) } ?? suggestion.folder.path,
+                entry(library.snapshot.map { ProjectSuggestionCard.name(suggestion.folder, in: $0) } ?? suggestion.folder.path,
                       "Treat as project?", "Show Again") { library.dismissSuggestion(suggestion.folder, false) }
             }
             ForEach(hidden.fixtureSites, id: \.self) { site in
                 entry(siteName(site), "A test site, not a project", "Treat as Project") { library.promote(site) }
             }
             ForEach(hidden.blogSuggestions, id: \.folder) { suggestion in
-                entry(suggestion.folder.path.isEmpty ? BlogSuggestionCard.name(suggestion.folder, in: library.full) : suggestion.folder.path,
+                entry(suggestion.folder.path.isEmpty ? BlogSuggestionCard.name(suggestion.folder, in: library.snapshot) : suggestion.folder.path,
                       "Looks like a blog", "Show Again") { library.dismissBlogSuggestion(suggestion.folder, false) }
             }
             ForEach(hidden.testFolders, id: \.self) { project in
@@ -2738,12 +2708,12 @@ private struct HiddenSection: View {
     }
 
     private func name(_ project: RootPath) -> String {
-        library.full?.project(project)?.project.name ?? (project.path as NSString).lastPathComponent
+        library.snapshot?.project(project)?.project.name ?? (project.path as NSString).lastPathComponent
     }
 
     /// A fixture site by its path from its project, as Posts names it.
     private func siteName(_ site: RootPath) -> String {
-        library.full?.sites.first { $0.ref == site }?.name ?? site.path
+        library.snapshot?.sites.first { $0.ref == site }?.name ?? site.path
     }
 
     /// "Docs may be out of date", or "No LICENSE" for one file.

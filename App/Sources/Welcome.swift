@@ -246,7 +246,7 @@ struct WelcomeView: View {
         } else {
             let total = roots.reduce(0) { $0 + $1.projects }
             let lot = total > WelcomeFlow.lot
-            let sites = (library.full?.sites ?? []).count { site in roots.contains { $0.id == site.ref.root } }
+            let sites = (library.snapshot?.sites ?? []).count { site in roots.contains { $0.id == site.ref.root } }
             Title(lot ? "That's a lot of projects" : "Found \(Self.count(total, "project"))",
                   sub: lot ? "\(total) projects across \(Self.count(roots.count, "folder")), with \(Self.count(sites, "Hugo site")). "
                              + "Space Command handles that fine, but the lists will be long."
@@ -431,7 +431,7 @@ struct WelcomeView: View {
 
     /// A vault in this folder whose Space Command plugin isn't there to open notes at their line.
     private func needsPlugin(_ root: Library.Root) -> Bool {
-        (library.full?.vaults ?? []).contains { vault in
+        (library.snapshot?.vaults ?? []).contains { vault in
             vault.root == root.id
                 && Opener.plugin(in: vault.path.isEmpty ? root.info.url : root.info.url.appending(path: vault.path)) != .opensLines
         }

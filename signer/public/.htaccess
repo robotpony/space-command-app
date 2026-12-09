@@ -1,9 +1,0 @@
-# HTTPS only, then every path goes to index.php, which routes it.
-Options -Indexes
-RewriteEngine On
-
-RewriteCond %{HTTPS} !=on
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
-
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^ index.php [L]

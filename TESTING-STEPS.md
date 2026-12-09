@@ -295,7 +295,7 @@ Since 0.168.2 (the separators in step 2 since 0.168.4, the outline since 0.168.5
 5. Search: the field is a warm fill, and its matches sit on a warm card.
 6. Settings › Tasks: click + under Your formats. The sheet is on the same warm background.
 7. Switch to light mode (Settings › Appearance › Theme, or the Mac's) and check steps 1 to 6 again: cream window, near-white cards.
-8. Click through every pane, General's Updates section too (Licence only with licensing on), and a site's and a folder's own page: none is left grey.
+8. Click through every pane, General's Updates section too, and a site's and a folder's own page: none is left grey.
 
 ### T233. Settings in System Settings' style: ‹ ›, header cards and group headings
 
@@ -2126,27 +2126,21 @@ Since 0.122.1. Run `/debug`, and test on your own copy.
 6. Note whether the panel should be wider at this size.
 7. With the same larger text size, open Settings: check that the panel and Settings have grown by the same amount. Put the text size back.
 
-### T67. Licensing: off in version 1, and ignores a line each
-
-Since 0.172.0 (licensing switched off; Alpha and Demo lines since 0.100.0).
-
-1. Run `/debug`. Settings has no Licence tab, and About has no line under the version. Today's board lists every project, with no "more projects" line, no Demo chip after the title and no card or banner under the focus card.
-2. In your own copy, Settings › Folders: Leave Out a project in `~/projects/test`. Open `~/projects/.spacecommand.toml` in vim: `ignore = [` then one entry a line, your earlier entries kept as written. Revert it with git, or ⌘Z.
-
-### T54. Licensing: the release script's dry run
+### T54. Release: the release script's dry run
 
 Since 0.94.0. Needs `tools/config.toml`. It builds and signs with Developer ID, and signs an appcast with the Sparkle key, so macOS may ask for your Keychain password once or twice. It notarizes and uploads nothing.
 
-1. Run `tools/release.sh dry-run`. It refuses if HEAD isn't pushed. Since 0.172.0 it says nothing about keys.
+1. Run `tools/release.sh dry-run`. It refuses if HEAD isn't pushed.
 2. Check that it ends with "Dry run complete", and that `.build/release/archives/` holds `Space-Command-<version>.zip`, its `.md` notes, and `appcast.xml` with a `<sparkle:channel>beta</sparkle:channel>` item.
 3. Check that the rsync lines at the end list only the zip (into `releases/`) and `appcast.xml`.
-4. Unzip the zip and run the app inside: it follows every project, with no Demo chip, no expiry banner and no Settings › Licence (since 0.172.0, licensing off).
+4. Unzip the zip and run the app inside: it opens on your folders, and Settings › General has Updates.
 
 ## Retired
 
 Tests that are finished, with where their steps went. No boxes here, so New Round leaves them alone.
 
 - Moved to version 2 (2026-12-08; steps with `git show abe8ecb0:TESTING-STEPS.md`): licensing is switched off in version 1, which is free with no limits (0.172.0), so these wait until version 2 turns it back on; a Debug build runs with it on under `--licensing`. T55 A beta checks for updates on its own (since 0.172.2 a version 1 beta asks first, as T244 checks; steps with `git show c3622046:TESTING-STEPS.md`); T51 Settings › Licence and the licence link; T52 A beta without a key is the demo; T53 A beta's last days, and after it ends; T245 The demo follows one project; T247 The demo's card and chip; T248 The demo keeps its project when a folder is added again.
+- Retired with licensing (2026-12-08; steps with `git show f8bbf30b:TESTING-STEPS.md`): licensing left main for branch `licensing` in 0.173.0. T67 Licensing: off in version 1, and ignores a line each (passed 2026-12-08).
 - Superseded (2026-12-08; steps with `git show abe8ecb0:TESTING-STEPS.md`): T12 The usage log counts, since the usage log went in 0.169.2.
 
 - Passed (squashed 2026-11-03; steps and results with `git show 821d592b:TESTING.md`): T178 Preview's error popover, and the empty-theme hint ("passed, looks good", the user, 2026-11-03); T177 Preview's log explains why a server didn't start ("passed, shows good detail", the user, 2026-11-03).

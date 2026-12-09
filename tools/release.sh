@@ -8,9 +8,8 @@
 # files, and refuses when HEAD isn't pushed. The build is a clean Release
 # build of the SpaceCommand scheme, signed with Developer ID, stamped as a
 # beta (SC_BETA, SC_BUILD_DATE), with the commit count as its build number,
-# since Sparkle compares those. Licensing is off in version 1 (Licensing.on),
-# so a beta never expires and needs no key; the stamp only puts it on
-# Sparkle's beta channel.
+# since Sparkle compares those. A beta never expires and needs no key; the
+# stamp only puts it on Sparkle's beta channel.
 # After the build, Sparkle's nested helpers, the framework and the app are
 # re-signed inside out with Developer ID and a secure timestamp, and verify
 # checks each one; a notarization that isn't Accepted prints its log and stops.

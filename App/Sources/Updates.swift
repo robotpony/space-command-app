@@ -1,3 +1,12 @@
+import Foundation
+
+/// Whether this build is a beta: a release made by `tools/release.sh`, which
+/// stamps `SCBeta` into `Info.plist`. A beta also takes Sparkle's `beta`
+/// channel.
+enum BuildInfo {
+    static let isBeta = Bundle.main.infoDictionary?["SCBeta"] as? String == "YES"
+}
+
 #if canImport(Sparkle)
 import Observation
 import Sparkle
@@ -16,14 +25,8 @@ final class Updates {
         controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: channels, userDriverDelegate: nil)
         // Every build has no SUEnableAutomaticChecks in Info.plist, so
         // Sparkle asks the user on the second launch (docs/architecture.md,
-        // Update checks are opt-in); the privacy page promises it. With
-        // licensing on (version 2), a beta checks on its own instead, so the
-        // next beta is offered before this one's last days (question 68),
-        // until the tester turns it off in Settings. Version 1's public betas
-        // never expire, so they ask like a release (Bruce, 2026-12-08).
-        if Licensing.on, BuildInfo.isBeta, UserDefaults.standard.object(forKey: "SUEnableAutomaticChecks") == nil {
-            controller?.updater.automaticallyChecksForUpdates = true
-        }
+        // Update checks are opt-in); the privacy page promises it. Betas ask
+        // like a release (Bruce, 2026-12-08).
         automaticallyChecks = controller?.updater.automaticallyChecksForUpdates ?? true
     }
 

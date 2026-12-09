@@ -220,5 +220,4 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [x] T10. Motion: Reduce Motion
 - [x] T5. Motion: the pause after a completion
 - [x] T119. Accessibility: the panel at a larger system text size
-- [x] T67. Licensing: off in version 1, and ignores a line each
-- [x] T54. Licensing: the release script's dry run
+- [x] T54. Release: the release script's dry run

@@ -829,8 +829,7 @@ struct PanelView: View {
         let _ = TaggedText.bodies["PanelView", default: 0] += 1
         #endif
         VStack(alignment: .leading, spacing: 12) {
-            PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode,
-                        demo: tasks.library.demo)
+            PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode)
                 .zIndex(1)
             // Search and the tab's filters, on every tab (docs/design/panel.md,
             // The filter bar), unless hidden.
@@ -939,8 +938,6 @@ private struct PanelHeader: View {
     let state: PanelState
     /// An unopened "␣⌘ Questions" copy waits on the Clipboard tab.
     var clipboardDot = false
-    /// The demo, for the Demo chip after the title (proposal §12).
-    var demo: Library.Demo?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -958,13 +955,6 @@ private struct PanelHeader: View {
             // The title takes the room it needs before the empty space does.
             ScopeTitle(state: state)
                 .layoutPriority(1)
-            if let demo {
-                DemoChip(fellBack: demo.fellBackFrom != nil) {
-                    // On Clipboard, which has no card, it opens Today with it.
-                    if state.tab == .clipboard { state.tab = .today }
-                }
-                .padding(.leading, -2)
-            }
             Color.clear
                 .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 28)
                 .overlay(PanelDragSpace())
