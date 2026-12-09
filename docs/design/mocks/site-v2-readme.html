@@ -7,10 +7,12 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-/* Site v2, simple concept: README. The website designer, 2026-12-08; docs/design/site.md › A campier site, round 3.
-   One centred column, like a good project README: the name and one line, Download and Source, one screenshot, three short
-   features, how it works in three lines, and footer links. Headings in the current site's sans (700, -.02em) at a modest size.
-   System fonts, the palette, no motion beyond the hover colour. */
+/* Site v2: README, the picked direction, full page. The website designer, 2026-12-08; docs/design/site.md › Decided: README.
+   One centred column, like a good project README. The whole one-page site, top to bottom:
+   #hero · #features · #how · #download · #promise · #faq · footer.
+   Build: each <section> is one partial of site/layouts/home.html, with one id each; the deploy check looks for id="download".
+   Values marked data-release="…" come from site/data/release.toml. Headings in the current site's sans (700, -.02em) at a
+   modest size. System fonts, the palette, no motion beyond hover colours; <details> needs no JavaScript. */
 :root {
   --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
   --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8; --moss:#5c9a2a; --clay:#b04e2b;
@@ -71,6 +73,36 @@ ol.how li + li { margin-top:6px; }
 ol.how li::marker { color:var(--faint); font-variant-numeric:tabular-nums; }
 ol.how b { color:var(--text); font-weight:600; }
 
+/* Download: the button again with what it needs, then first steps, the editors and GitHub. */
+.get { margin-top:22px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+.get .meta { margin:0; }
+.trust { margin:12px 0 0; font-size:15px; color:var(--dim); max-width:36em; }
+h3.sub { margin:36px 0 0; font-size:16px; }
+ol.steps { margin:12px 0 0; padding:0; list-style:none; counter-reset:s; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:18px; }
+@media (max-width: 640px) { ol.steps { grid-template-columns:1fr 1fr; } }
+ol.steps li { counter-increment:s; font-size:14.5px; color:var(--dim); line-height:1.45; }
+ol.steps li::before { content:counter(s); display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:var(--faint); font-variant-numeric:tabular-nums; }
+ol.steps b { display:block; color:var(--text); font-weight:600; }
+ul.rows { list-style:none; margin:12px 0 0; padding:0; border-top:1px solid var(--rule); }
+ul.rows li { display:grid; grid-template-columns:7.5em minmax(0, 1fr) auto; gap:4px 16px; align-items:baseline; padding:11px 0; border-bottom:1px solid var(--rule); font-size:15px; }
+ul.rows b { font-weight:600; }
+ul.rows span { color:var(--dim); }
+ul.rows a { white-space:nowrap; font-size:14px; }
+@media (max-width: 560px) { ul.rows li { grid-template-columns:1fr auto; } ul.rows span { grid-column:1 / -1; grid-row:2; } }
+.note { margin:10px 0 0; font-size:14px; color:var(--faint); }
+.gh { margin:28px 0 0; font-size:15px; color:var(--dim); }
+
+/* The promise and the FAQ. */
+.lead { margin:16px 0 0; font-size:17px; color:var(--dim); max-width:36em; }
+#promise .three { margin-top:22px; }
+details { border-bottom:1px solid var(--rule); }
+details:first-of-type { margin-top:8px; }
+summary { padding:13px 0; cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap:16px; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:"+"; color:var(--faint); font-weight:400; }
+details[open] summary::after { content:"–"; }
+details p { margin:0 0 14px; color:var(--dim); max-width:38em; }
+
 footer.col { margin:80px auto 0; padding:24px 0 48px; border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; justify-content:center; gap:6px 22px; font-size:14px; color:var(--faint); }
 footer a { color:var(--dim); text-decoration:none; }
 footer a:hover { color:var(--text); text-decoration:underline; }
@@ -90,7 +122,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     <img class="mark" src="favicon.svg" alt="␣⌘">
     <h1>Space Command</h1>
     <p class="one">A Mac sidebar that reads the Markdown you already keep, and shows you the one thing to do next.</p>
-    <div class="buttons" id="download">
+    <div class="buttons">
       <a class="btn primary" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
       <a class="btn secondary" href="https://github.com/robotpony/space-command-app"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Source on GitHub</a>
     </div>
@@ -111,7 +143,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     </div>
   </section>
 
-  <section class="part" aria-labelledby="how-h">
+  <section class="part" id="how" aria-labelledby="how-h">
     <h2 id="how-h">How it works</h2>
     <ol class="how">
       <li><b>Choose your folders.</b> The app reads them where they are; nothing is imported.</li>
@@ -119,9 +151,66 @@ footer a:hover { color:var(--text); text-decoration:underline; }
       <li><b>Tick a task in the panel.</b> The app writes the <code>x</code> into that one line, and ⌘Z undoes it.</li>
     </ol>
   </section>
+
+  <section class="part" id="download" aria-labelledby="dl-h">
+    <h2 id="dl-h">Download</h2>
+    <div class="get">
+      <a class="btn primary" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
+      <p class="meta"><span data-release="version">Beta 0.172.3</span><span data-release="size">18 MB zip</span><span>macOS 26 or later</span></p>
+    </div>
+    <p class="trust">Free, with no limits. Notarized by Apple. Once you allow update checks, new builds come through the app.</p>
+
+    <h3 class="sub">After you download</h3>
+    <ol class="steps">
+      <li><b>Unzip it</b>Open the zip from your Downloads folder.</li>
+      <li><b>Move it</b>Drag Space Command to Applications.</li>
+      <li><b>Open it</b>The ␣⌘ mark appears in the menu bar.</li>
+      <li><b>Choose folders</b>The welcome asks which to read. <a href="/help/setup/">Setup help</a></li>
+    </ol>
+
+    <h3 class="sub">For your editors</h3>
+    <ul class="rows">
+      <li><b>Obsidian</b><span>Suggests tags as you type, and jumps between a note and the panel.</span><a href="/help/obsidian/">Plugin →</a></li>
+      <li><b>VS Code</b><span>The same tag help in VS Code, and a way back to the panel.</span><a href="/help/vscode/">Extension →</a></li>
+      <li><b>Claude Code</b><span>Tells a session what you changed in the panel, and hands it your answers.</span><a href="/help/claude-code/">Plugin →</a></li>
+    </ul>
+    <p class="note">Optional. Space Command reads your files the same way without them.</p>
+
+    <p class="gh">Source, bugs and questions: <a href="https://github.com/robotpony/space-command-app">robotpony/space-command-app</a> · <a href="https://github.com/robotpony/space-command-app/issues">Issues</a> · <a href="https://github.com/robotpony/space-command-app/discussions">Discussions</a></p>
+  </section>
+
+  <section class="part" id="promise" aria-labelledby="pr-h">
+    <h2 id="pr-h">Smart, but never presumptuous</h2>
+    <p class="lead">The app notices and suggests, but changes nothing until you say so.</p>
+    <div class="three">
+      <div><h3>Your files, your format</h3><p>Tasks and priorities are tags in your files, so they go wherever your files go.</p></div>
+      <div><h3>Safe edits</h3><p>It checks the file hasn’t changed before writing. Only the line you ticked changes, and you can undo it.</p></div>
+      <div><h3>Nothing leaves your Mac</h3><p>No account and no cloud. If you allow update checks, it sends only its version number.</p></div>
+    </div>
+  </section>
+
+  <section class="part" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <details>
+      <summary>Is it really free?</summary>
+      <p>Yes. Version 1 is free, with every project and every feature, and no key. The source is on GitHub.</p>
+    </details>
+    <details>
+      <summary>Which files does it read?</summary>
+      <p>Markdown and plain text in the folders you choose: <code>PLAN.md</code>, <code>TODO.md</code>, <code>BUGS.md</code>, checkboxes and tagged lines in any note, and Hugo posts. <a href="/help/">The help</a> lists them all.</p>
+    </details>
+    <details>
+      <summary>Will it change my files?</summary>
+      <p>Only when you do something in the panel, such as ticking a task or setting a priority. Then it writes that one line, and ⌘Z puts it back. Scanning never writes.</p>
+    </details>
+    <details>
+      <summary>Is there a Windows or iPhone version?</summary>
+      <p>No. Space Command is a Mac app, for macOS 26 or later.</p>
+    </details>
+  </section>
 </main>
 <footer class="col">
-  <a href="/help/">Help</a><a href="/changelog/">Changelog</a><a href="/privacy.html">Privacy</a><a href="https://github.com/robotpony/space-command-app">GitHub</a><span>No cookies, no tracking.</span>
+  <a href="/help/">Help</a><a href="/changelog/">Changelog</a><a href="/privacy.html">Privacy</a><a href="https://github.com/robotpony/space-command-app">GitHub</a><span>No cookies, no tracking. · Built in Canada</span>
 </footer>
 
 <div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
