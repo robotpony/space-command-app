@@ -78,7 +78,8 @@ ol.how b { color:var(--text); font-weight:600; }
    Plugins panel sit side by side; they stack below 820 px, card first. GitHub runs under both. */
 #download { margin-inline:calc(50% - min(500px, 50vw - 20px)); }
 .dl { display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); align-items:stretch; }
-.card { position:relative; z-index:1; }
+.card { position:relative; z-index:1; display:flex; flex-direction:column; }
+.card .after { flex:1; }
 /* Plugins: a quieter panel tucked behind the card's right edge, like a drawer pulled out of it: inset top and bottom, the
    deeper tint, a hairline with no edge where it meets the card, no shadow, smaller type. */
 .plugins { margin:22px 0; padding:20px 24px 18px 26px; background:color-mix(in srgb, var(--surface) 55%, var(--page));
@@ -128,6 +129,9 @@ details p { margin:0 0 14px; color:var(--dim); max-width:38em; }
 footer.col { margin:80px auto 0; padding:24px 0 48px; border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; justify-content:center; gap:6px 22px; font-size:14px; color:var(--faint); }
 footer a { color:var(--dim); text-decoration:none; }
 footer a:hover { color:var(--text); text-decoration:underline; }
+
+/* Mock-only: ?nosum hides the SHA-256 line, as the live page does until release.sh writes one. */
+.nosum .sum { display:none; }
 
 /* Mock-only: a theme switch for reviewing. Not part of the design. */
 .mockbar { position:fixed; right:14px; bottom:14px; z-index:9; display:flex; gap:2px; padding:3px; font:12px var(--ui); background:var(--surface);
@@ -250,6 +254,7 @@ function setTheme(t) {
 }
 bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
 setTheme(new URLSearchParams(location.search).get('theme') || '');
+if (new URLSearchParams(location.search).has('nosum')) document.documentElement.classList.add('nosum');
 </script>
 </body>
 </html>
