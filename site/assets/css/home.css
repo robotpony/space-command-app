@@ -16,6 +16,7 @@ body.home footer { max-width:760px; margin:80px auto 0; padding:24px 0 48px; bor
 body.home footer span:last-child { margin-left:0; }
 /* Class names the theme also styles, for the help pages, reset before the mock's own rules. */
 body.home .steps { background:none; border:0; border-radius:0; padding:0; }
+body.home ul.rows li + li { margin-top:0; }
 body.home { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased; }
 body.home a { color:var(--sage); text-underline-offset:3px; }
 body.home :focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
@@ -58,8 +59,14 @@ body.home ol.how li + li { margin-top:6px; }
 body.home ol.how li::marker { color:var(--faint); font-variant-numeric:tabular-nums; }
 body.home ol.how b { color:var(--text); font-weight:600; }
 
-/* Download: one card with the button, what it is and the first steps; the editors and GitHub below it. */
-body.home .card { margin-top:22px; background:var(--surface); border:1px solid var(--rule); border-radius:16px; box-shadow:0 10px 30px rgba(80,60,30,.08); overflow:hidden; }
+/* Download: no title (the big button says it). The section breaks out of the 760 px column to 1000 px so the card and the
+   editors sit side by side; they stack below 820 px, card first. GitHub runs under both. */
+body.home #download { margin-inline:calc(50% - min(500px, 50vw - 20px)); }
+body.home .dl { display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); gap:44px; align-items:start; }
+@media (max-width: 820px) { body.home .dl { grid-template-columns:1fr; gap:36px; } }
+body.home h2.sub { margin:0; padding:0; border:0; font-size:16px; letter-spacing:-.01em; }
+body.home .editors h2.sub { padding-top:4px; }
+body.home .card { background:var(--surface); background:var(--surface); border:1px solid var(--rule); border-radius:16px; box-shadow:0 10px 30px rgba(80,60,30,.08); overflow:hidden; }
 body.home .card .top { padding:30px 32px 26px; }
 body.home .card .get { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
 body.home .btn.big { padding:14px 26px; font-size:17px; border-radius:10px; }
@@ -70,21 +77,20 @@ body.home .sum { margin:6px 0 0; font-size:12.5px; color:var(--faint); overflow-
 body.home .sum code { font-size:11.5px; background:none; padding:0; color:var(--dim); }
 body.home .card .after { padding:22px 32px 26px; border-top:1px solid var(--rule); background:color-mix(in srgb, var(--surface) 55%, var(--page)); }
 @media (max-width: 560px) { body.home .card .top, body.home .card .after { padding-left:20px; padding-right:20px; } }
-body.home h3.sub { margin:36px 0 0; font-size:16px; }
-body.home .card h3.sub { margin:0; }
 body.home ol.steps { margin:12px 0 0; padding-left:1.4em; color:var(--dim); font-size:15px; }
 body.home ol.steps li { padding-left:4px; }
 body.home ol.steps li + li { margin-top:5px; }
 body.home ol.steps li::marker { color:var(--faint); font-variant-numeric:tabular-nums; }
 body.home ol.steps b { color:var(--text); font-weight:600; }
+body.home ol.steps a { white-space:nowrap; }
 body.home ul.rows { list-style:none; margin:12px 0 0; padding:0; border-top:1px solid var(--rule); }
-body.home ul.rows li { display:grid; grid-template-columns:7.5em minmax(0, 1fr) auto; gap:4px 16px; align-items:baseline; padding:11px 0; border-bottom:1px solid var(--rule); font-size:15px; }
+body.home ul.rows li { display:grid; grid-template-columns:1fr auto; gap:2px 16px; align-items:baseline; padding:11px 0; border-bottom:1px solid var(--rule); font-size:15px; }
 body.home ul.rows b { font-weight:600; }
 body.home ul.rows span { color:var(--dim); }
 body.home ul.rows a { white-space:nowrap; font-size:14px; }
-@media (max-width: 560px) { body.home ul.rows li { grid-template-columns:1fr auto; } body.home ul.rows span { grid-column:1 / -1; grid-row:2; } }
+body.home ul.rows span { grid-column:1 / -1; grid-row:2; font-size:14.5px; line-height:1.5; }
 body.home .note { margin:10px 0 0; font-size:14px; color:var(--faint); }
-body.home .gh { margin:28px 0 0; font-size:15px; color:var(--dim); }
+body.home .gh { margin:36px 0 0; font-size:15px; color:var(--dim); }
 
 /* The FAQ. */
 body.home details { border-bottom:1px solid var(--rule); }
