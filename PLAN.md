@@ -14,7 +14,7 @@ Functionality first. Build the major components underneath, then a first usable 
 Where things stand on 2026-12-08, at 0.172.x: version 1 is free, every feature planned for it is built, and Phase 20 is done. The 2026-11-18 version of this section, with keys, signups and a paid launch, is in git history (`git show fd5c7b17:PLAN.md`).
 
 1. The first free beta (Phase 19): the release blockers below, the dry run and smoke test, a narrow outward security check, then `tools/release.sh` and the site deployed.
-2. Beside the beta, before 1.0: the hand tests triaged and run (Phase 18), accessibility, then the whole-app review (Phase 21).
+2. Beside the beta, before 1.0: the beta's bugs and minor features (Phase 26), the hand tests triaged and run (Phase 18), accessibility, then the whole-app review (Phase 21).
 3. 1.0, and the launch site (Phase 23).
 4. Version 2, with the MCP server: keys, a beta programme and selling (Phase 22).
 
@@ -22,6 +22,7 @@ Where things stand on 2026-12-08, at 0.172.x: version 1 is free, every feature p
 
 Each line points to its phase, where the items live.
 
+- Phase 26: the beta's bugs and minor features, starting with the Squash Phase bug and snooze dates in the integrations.
 - Phase 18: the long playtest on real roots, and `BUGS.md` › Open empty at the end, with T230 and T241 passed.
 - Phase 21: accessibility, the whole-app code and security review, every inference visible and overridable, and release readiness.
 - Phase 23: the full site, the teaser for four tabs, the download link for 1.0, `/changelog/` by release, lighter screenshots, and links in.
@@ -81,6 +82,13 @@ What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed a
 
 - [x] Done (squashed): `SpaceCommandLicence` and `sc-licence`; the app side, with Settings › Licence, beta expiry and the read-only banner; alpha expiry; `tools/release.sh`, into the `beta` channel; beta signups on keys.space-command.ca and /pricing/ (2026-10-28, paused the same day); and the feed's address, `https://space-command.ca/appcast.xml`, in the app and the script, with the EdDSA key backed up (the file appears with the first release).; Keychain access settled and `sc-licence keygen` run (the user, 2026-11-18; 7e2e3902); Licensing design updated for the free beta (8a0564a2; `docs/design/licensing/proposal.md` §12a, §13, §16, questions 37–41). The order; The demo limit in the app, one project without a key, for beta builds (moved from Phase 22; the library's `DemoLimit` exists; `docs/design/licensing/plan.md` step 4) (0.169.0); A keyless beta build is the demo, writable; A beta key lasts a year from its own issue date or until 2.0, whichever comes first (the user, 2026-11-18, questions 37–38); The key email says a late joiner's key ends at 2.0, with the tester note (3b22c071); Beta builds run 90 days and warn 7 days before, from day 83; an alpha keeps 3 (question 40) (0.169.0); Any valid key unlocks a beta build, comp now and paid later (question 39) (0.169.0); Licensing switched off in version 1 builds, kept in the code for version 2; The beta page written (9772b249, not deployed); The download page; `LICENSE` rewritten as free to use, not open source; Demo follow-ups (the user, 2026-11-18; 0.169.1, Get a Beta Key… opening /beta/ too); The demo's banner; The beta's words (/pricing/ and privacy done in 9772b249); A Developer ID Application certificate for team `7J49PFSP65` in the login Keychain, its `.p12` backed up (the user, from 2026-11-20); The first beta
 - [x] Go live: the first release's download URL on /download/, then the site deployed, linked from the teaser and the README
+
+## Phase 26 · Beta fixes
+
+Bugs and minor features found during the beta, built before 1.0 (the user, 2026-12-08). Each is one line: a bug points to its `BUGS.md` entry, a feature to its design-log entry. A feature too big for a line goes to Phase 24 or 25 instead.
+
+- [ ] Squash Phase folds an open item into the done line (`BUGS.md` › Open)
+- [ ] Snooze dates in Space Command for Obsidian and for VS Code, through the shared tag rules (moved from Phase 25; `docs/design/tasks.md` › Snooze dates in the integrations)
 
 ## Phase 21 · Review
 
@@ -167,7 +175,6 @@ The small, decided items from Phase 24, built beside the local testing (the user
 - [x] The copy log: Debug builds log every copy, its app, types and text, to find what the password filter misses (`docs/design/clipboard.md` › The copy log) (0.170.6; removed in 0.171.7)
 - [x] Snooze dates: `#snooze/<date>`, S for a default length, a Snoozed choice on Tasks and Today, and Unsnoozed today in Today › New (`docs/design/tasks.md` › Snooze dates, rounds 1 and 2; `mocks/snooze-dates.html`) (0.171.0, T259–T262)
 - [x] A snoozed row's moon in the checkbox's place (`docs/design/tasks.md` › The moon takes the box's place) (0.171.4, T264)
-- [ ] Snooze dates in Space Command for Obsidian and for VS Code, through the shared tag rules (`docs/design/tasks.md` › Snooze dates in the integrations)
 - [x] One order for every filter bar, Snoozed last (`docs/design/panel.md` › One order for every filter bar) (0.172.5)
 - [x] Copies squash after 5 minutes by default; question copies tied to a project, and image or file copies filed under one, stay (`docs/design/clipboard.md` › Copies squash sooner) (0.171.1, T263)
 
