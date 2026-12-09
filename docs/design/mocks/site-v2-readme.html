@@ -9,7 +9,7 @@
 <style>
 /* Site v2: README, the picked direction, full page. The website designer, 2026-12-08; docs/design/site.md › Decided: README.
    One centred column, like a good project README. The whole one-page site, top to bottom:
-   #hero · #features · #how · #download · #promise · #faq · footer.
+   #hero · #features · #how · #download · #faq · footer.
    Footer: the theme's (© and Built in Canada first, then the site's links). Header: the theme's header block, holding only the stripe on home.
    Build: each <section> is one partial of site/layouts/home.html, with one id each; the deploy check looks for id="download".
    Values marked data-release="…" come from site/data/release.toml. Headings in the current site's sans (700, -.02em) at a
@@ -95,9 +95,7 @@ ul.rows a { white-space:nowrap; font-size:14px; }
 .note { margin:10px 0 0; font-size:14px; color:var(--faint); }
 .gh { margin:28px 0 0; font-size:15px; color:var(--dim); }
 
-/* The promise and the FAQ. */
-.lead { margin:16px 0 0; font-size:17px; color:var(--dim); max-width:36em; }
-#promise .three { margin-top:22px; }
+/* The FAQ. */
 details { border-bottom:1px solid var(--rule); }
 details:first-of-type { margin-top:8px; }
 summary { padding:13px 0; cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap:16px; }
@@ -182,16 +180,6 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     <p class="note">Optional. Space Command reads your files the same way without them.</p>
 
     <p class="gh">Source, bugs and questions: <a href="https://github.com/robotpony/space-command-app">robotpony/space-command-app</a> · <a href="https://github.com/robotpony/space-command-app/issues">Issues</a> · <a href="https://github.com/robotpony/space-command-app/discussions">Discussions</a></p>
-  </section>
-
-  <section class="part" id="promise" aria-labelledby="pr-h">
-    <h2 id="pr-h">Smart, but never presumptuous</h2>
-    <p class="lead">The app notices and suggests, but changes nothing until you say so.</p>
-    <div class="three">
-      <div><h3>Your files, your format</h3><p>Tasks and priorities are tags in your files, so they go wherever your files go.</p></div>
-      <div><h3>Safe edits</h3><p>It checks the file hasn’t changed before writing. Only the line you ticked changes, and you can undo it.</p></div>
-      <div><h3>Nothing leaves your Mac</h3><p>No account and no cloud. If you allow update checks, it sends only its version number.</p></div>
-    </div>
   </section>
 
   <section class="part" id="faq" aria-labelledby="faq-h">
