@@ -502,6 +502,15 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T266. Squash Phase keeps an earlier squash's note, and an open item stops it
+
+Since 0.172.6 (BUGS.md › Squash Phase folds an open item). `/debug`, your own folders. Make a scratch project in `~/projects/test`: a folder `squash-check` with `git init`, and a `PLAN.md` holding a `## Phase 1 · Check` heading, then these four lines: `- [x] Done (squashed; 0.1.0; in full with git show abc123:PLAN.md): a; b`, `- [x] Keychain settled: the key pair`, `- [ ] Go live: the release`, `- [x] Fourth`.
+
+1. On Tasks, scope `squash-check`, show Plan. Phase 1's heading offers no Squash Phase while Go live is open.
+2. Tick Go live. Squash Phase is offered: open it. The line reads "Done (squashed; 0.1.0; in full with git show abc123:PLAN.md): a; b; Keychain settled; Go live; Fourth", the earlier note kept.
+3. Press Cancel, then untick Go live: the offer goes again.
+4. Afterwards, move `~/projects/test/squash-check` to the Trash.
+
 ### T265. Every filter bar in one order, Snoozed last
 
 Since 0.172.5. `/debug`, your own folders.

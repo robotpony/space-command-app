@@ -56,6 +56,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [x] T253. A project's name opens its page on Today #p0
 - [x] T264. A snoozed row's moon sits in the box's place
 - [x] T265. Every filter bar in one order, Snoozed last
+- [ ] T266. Squash Phase keeps an earlier squash's note, and an open item stops it
 - [x] T262. Unsnoozed today leads New
 - [x] T261. Today › Snoozed samples the week, and Stale no longer lists snoozes
 - [x] T260. Tasks › Snoozed lists Waking and No date, and its moon unsnoozes

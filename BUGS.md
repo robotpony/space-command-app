@@ -8,7 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- **Squash Phase folds an open item into the done line** (0.172.4, the user, 2026-12-08): Phase 19's squash took in Go live, still open. Hand test to come from the coder.
+- **Squash Phase folds an open item into the done line** (0.172.4, the user, 2026-12-08): Phase 19's squash took in Go live, still open. Not a fold of an open line: the write log shows Go live ticked from the app 10 s before the squash (23:43:42 Complete on line 95, 23:43:52 Squash Phase), and the squash refuses while any box is open. Fixed in 0.172.6: the squash dropped the earlier squash's note (`in full with git show …`), which it now keeps. Items without a colon still go in whole, as designed. T266.
 
 
 ## Fixed

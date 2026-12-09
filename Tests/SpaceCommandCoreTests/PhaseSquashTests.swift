@@ -57,6 +57,21 @@ import Testing
             == doc("## One", "- [x] Done (squashed): a; b; Fourth"))
     }
 
+    @Test func anEarlierSquashKeepsItsNote() throws {
+        // Its versions and its pointer to the full list stay (953e05bf).
+        let text = doc("## One", "- [x] Done (squashed; 0.94.0–0.100.0; in full with `git show 897c2ffd:PLAN.md`): a; b",
+                       "- [x] Keychain settled: the key pair", "- [x] Fourth")
+        let preview = try #require(PhaseSquash.preview(text, phase: "One", near: 0))
+        #expect(preview.line == "Done (squashed; 0.94.0–0.100.0; in full with `git show 897c2ffd:PLAN.md`): a; b; Keychain settled; Fourth")
+    }
+
+    @Test func anOpenLineRefusesTheSquash() {
+        // The phase isn't finished, so nothing is offered or written.
+        let text = doc("## One", "- [x] A", "- [ ] Go live: the release", "- [x] B")
+        #expect(PhaseSquash.preview(text, phase: "One", near: 0) == nil)
+        #expect(throws: Refusal.self) { try PhaseSquash.squash(text, phase: "One", near: 0, to: "Done (squashed): A; B").get() }
+    }
+
     @Test func itsOfferedOnlyForAFinishedPhaseWithMoreThanOneDoneLine() {
         #expect(PhaseSquash.preview(plan, phase: "Phase 19 · Beta", near: 15) == nil)
         #expect(PhaseSquash.preview(doc("## One", "- [x] Only"), phase: "One", near: 0) == nil)

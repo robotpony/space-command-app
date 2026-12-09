@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.172.6 — 2026-12-08
+
+### Fixed
+
+- Squash Phase keeps a phase's earlier squashed line's note, such as where the full list is, rather than dropping it.
+
 ## 0.172.5 — 2026-12-08
 
 ### Changed

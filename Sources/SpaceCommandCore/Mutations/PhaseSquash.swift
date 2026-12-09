@@ -22,7 +22,11 @@ public enum PhaseSquash {
         let blocks = doneBlocks(in: range, of: document)
         guard blocks.count > 1, !hasOpenBox(in: range, of: document) else { return nil }
         let parts = blocks.map { part(document[$0.lowerBound]) }
-        return Preview(line: prefix + parts.joined(separator: "; "), replaces: blocks.count)
+        // An earlier squash's note (its versions, its pointer to the full
+        // list in git) carries over, so the line still says where the rest is.
+        let note = blocks.lazy.compactMap { note(of: document[$0.lowerBound]) }.first
+        let lead = note.map { "Done (squashed\($0)): " } ?? prefix
+        return Preview(line: lead + parts.joined(separator: "; "), replaces: blocks.count)
     }
 
     /// The text with the phase's done lines, and what's nested under them,
@@ -60,6 +64,16 @@ public enum PhaseSquash {
     }
 
     static let prefix = "Done (squashed): "
+
+    /// An earlier squash's note, as written after "squashed" inside its
+    /// parentheses ("; 0.94.0–0.100.0; in full with `git show …`"), or nil
+    /// for a plain done line or a squash without one.
+    static func note(of line: MarkdownLine) -> String? {
+        let content = ItemText.display(line)
+        guard let match = content.firstMatch(of: /(?i)\bdone \(squashed([^)]*)\)/) else { return nil }
+        let note = String(match.1)
+        return note.trimmingWhitespace().isEmpty ? nil : note
+    }
 
     /// One done line's part: an earlier squash's list as it stands, else its
     /// text without tags, cut at its first colon.
