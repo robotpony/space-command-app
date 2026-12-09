@@ -12,3 +12,6 @@ integrations/obsidian/dist/
 site/.hugo_build.lock
 site/resources/
 site/public/
+
+# Claude Code: personal settings stay local.
+.claude/settings.local.json
