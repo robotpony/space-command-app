@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site v2 · Paper desk (mock)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Site v2, direction 1: Paper desk (after HappyHQ). The website designer, 2026-12-08; docs/design/site.md › A campier site.
+   The hero is a desk of the plain-text files the app reads, tilted and overlapping, with tag stickers on them, and the real
+   panel set down in front. They drop into place on load; with Reduce Motion they're simply there.
+   Fonts: system only (ui-rounded for display, ui-monospace for files), so no font requests. Colours: tokens.css plus the
+   teaser's greens. Hero plus one feature section, as the brief asks. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
+  --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8;
+  --terracotta:#d63a31; --clay:#b04e2b; --amber:#b57609; --moss:#5c9a2a; --oak:#3d7a3f; --leaf:#5f9a12;
+  --b-sage:#1398b9; --b-amber:#f5ae2e; --b-terracotta:#ff645a; --b-moss:#85c54c; --b-leaf:#98e036;
+  --sticky:color-mix(in srgb, #f5ae2e 30%, #fffdf9);
+  --paper-shadow:0 1px 0 rgba(60,40,20,.06), 0 10px 24px rgba(80,60,30,.14);
+  --shadow:0 24px 60px rgba(80,60,30,.22);
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731;
+  --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; --moss:#85c54c; --oak:#509552; --leaf:#98e036;
+  --sticky:color-mix(in srgb, #f5ae2e 22%, #322d27);
+  --paper-shadow:0 1px 0 rgba(0,0,0,.3), 0 12px 28px rgba(0,0,0,.45); --shadow:0 24px 60px rgba(0,0,0,.55); color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731;
+  --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; --moss:#85c54c; --oak:#509552; --leaf:#98e036;
+  --sticky:color-mix(in srgb, #f5ae2e 22%, #322d27);
+  --paper-shadow:0 1px 0 rgba(0,0,0,.3), 0 12px 28px rgba(0,0,0,.45); --shadow:0 24px 60px rgba(0,0,0,.55); color-scheme:dark; }
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+a { color:var(--sage); }
+:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
+code { font-family:var(--mono); font-size:.9em; }
+
+/* The stripe, as on the teaser. */
+.stripe { --b:18px; height:8px; background:linear-gradient(to right,
+  var(--b-moss) 0 var(--b), var(--b-amber) 0 calc(var(--b)*2), #d0633d 0 calc(var(--b)*3), var(--b-terracotta) 0 calc(var(--b)*4),
+  var(--b-sage) 0 calc(100% - var(--b)*4), var(--b-terracotta) 0 calc(100% - var(--b)*3), #d0633d 0 calc(100% - var(--b)*2),
+  var(--b-amber) 0 calc(100% - var(--b)), var(--b-moss) 0); }
+
+header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:24px 0; }
+.brand { display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; font-family:var(--display); font-weight:700; font-size:21px; }
+.brand img { width:30px; height:30px; display:block; }
+nav { display:flex; align-items:center; gap:22px; font-size:15px; }
+nav a { color:var(--dim); text-decoration:none; }
+nav a:hover { color:var(--text); }
+@media (max-width: 560px) { nav a:not(.btn) { display:none; } }
+
+/* Buttons: rounded, chunky, a soft press. */
+.btn { display:inline-flex; align-items:center; gap:10px; font-family:var(--display); font-weight:700; font-size:18px; color:#fff; text-decoration:none;
+  background:var(--b-sage); padding:14px 24px 14px 20px; border-radius:999px;
+  box-shadow:0 4px 0 color-mix(in srgb, var(--b-sage) 60%, #000), 0 10px 24px color-mix(in srgb, var(--b-sage) 30%, transparent);
+  transition:transform .12s, box-shadow .12s; }
+.btn:hover { transform:translateY(-1px); }
+.btn:active { transform:translateY(3px); box-shadow:0 1px 0 color-mix(in srgb, var(--b-sage) 60%, #000); }
+.btn.small { font-size:14px; padding:7px 14px; box-shadow:0 3px 0 color-mix(in srgb, var(--b-sage) 60%, #000); }
+
+/* Hero. */
+.hero { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); gap:40px; align-items:center; padding:36px 0 72px; }
+@media (max-width: 900px) { .hero { grid-template-columns:1fr; } }
+h1 { margin:0; font-family:var(--display); font-weight:800; font-size:clamp(40px, 6vw, 68px); line-height:1.02; letter-spacing:-.025em; }
+h1 .mark { position:relative; white-space:nowrap; }
+h1 .mark::after { content:""; position:absolute; left:-2%; right:-2%; bottom:.06em; height:.32em; z-index:-1; border-radius:.2em;
+  background:color-mix(in srgb, var(--b-amber) 45%, transparent); transform:rotate(-1.2deg); }
+.then { margin:20px 0 0; font-size:clamp(18px, 2.1vw, 21px); line-height:1.45; color:var(--dim); max-width:28em; }
+.then b { color:var(--text); font-weight:600; }
+.cta { display:flex; flex-wrap:wrap; align-items:center; gap:14px 18px; margin-top:30px; }
+.cta small { font-size:13.5px; color:var(--dim); line-height:1.4; }
+.cta small b { display:block; color:var(--text); font-weight:600; }
+
+/* The desk: files, a sticky note and stickers, with the real panel in front. */
+.desk { position:relative; height:560px; }
+@media (max-width: 900px) { .desk { height:520px; max-width:560px; width:100%; margin:0 auto; } }
+@media (max-width: 520px) { .desk { height:470px; } }
+.file { position:absolute; width:250px; padding:0 0 14px; background:var(--surface); border-radius:6px; box-shadow:var(--paper-shadow);
+  font-family:var(--mono); font-size:12px; line-height:1.75; color:var(--dim); }
+.file .tab { display:flex; justify-content:space-between; padding:7px 12px; border-bottom:1px solid var(--rule); font-size:11px; color:var(--faint); }
+.file .tab b { color:var(--text); font-weight:600; }
+.file ul { list-style:none; margin:8px 0 0; padding:0 12px; }
+.file li { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.file .h { color:var(--text); font-weight:700; }
+.file .done { text-decoration:line-through; color:var(--faint); }
+.file .t { color:var(--sage); } .file .t.p0 { color:var(--terracotta); } .file .t.f { color:var(--leaf); } .file .t.i { color:var(--sage); }
+/* Ruled paper on the notes file. */
+.file.ruled ul { background:repeating-linear-gradient(to bottom, transparent 0 20px, color-mix(in srgb, var(--sage) 12%, transparent) 20px 21px); }
+.f-todo  { left:0;    top:40px;  --r:-6deg; }
+.f-plan  { right:0;   top:0;     --r:5deg; }
+.f-notes { left:22px; bottom:6px; --r:3deg; width:230px; }
+.sticky { z-index:3; }
+.sticky { position:absolute; right:14px; bottom:40px; width:150px; padding:14px 14px 18px; background:var(--sticky); --r:-4deg;
+  font-family:var(--display); font-weight:600; font-size:15px; line-height:1.3; color:var(--text); box-shadow:var(--paper-shadow);
+  border-radius:2px 2px 14px 2px; }
+.sticky small { display:block; margin-top:6px; font-family:var(--mono); font-size:11px; font-weight:400; color:var(--dim); }
+.panel { position:absolute; left:50%; top:50%; width:270px; margin:-185px 0 0 -135px; --r:-1.5deg; border-radius:14px; box-shadow:var(--shadow); z-index:2; }
+.panel img { display:block; width:100%; height:auto; border-radius:14px; }
+@media (max-width: 520px) { .file { width:200px; font-size:11px; } .f-notes { width:190px; } .sticky { width:130px; font-size:13px; }
+  .panel { width:220px; margin:-150px 0 0 -110px; } }
+.sticker { position:absolute; z-index:3; font-family:var(--display); font-weight:700; font-size:15px; padding:5px 12px; border-radius:999px; color:#fff;
+  box-shadow:0 0 0 3px var(--surface), 0 6px 14px rgba(0,0,0,.18); }
+.s-focus { background:var(--b-leaf); color:#1f2a0c; left:44%; top:2px; --r:-10deg; }
+.s-p0    { background:var(--b-terracotta); right:-6px; top:45%; --r:8deg; }
+.s-idea  { background:var(--b-sage); left:-8px; bottom:150px; --r:-6deg; }
+.file, .sticky, .panel, .sticker { transform:rotate(var(--r)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk > * { animation:drop .7s cubic-bezier(.2,.9,.3,1.15) both; }
+  .f-plan { animation-delay:.08s; } .f-todo { animation-delay:.16s; } .f-notes { animation-delay:.24s; } .sticky { animation-delay:.32s; }
+  .panel { animation:rise .8s .45s cubic-bezier(.2,.9,.3,1.1) both; }
+  .sticker { animation:slap .4s cubic-bezier(.3,1.6,.5,1) both; }
+  .s-focus { animation-delay:1.05s; } .s-p0 { animation-delay:1.15s; } .s-idea { animation-delay:1.25s; }
+  @keyframes drop { from { opacity:0; transform:translateY(-60px) rotate(calc(var(--r) * -2)); } }
+  @keyframes rise { from { opacity:0; transform:translateY(40px) rotate(4deg) scale(.96); } }
+  @keyframes slap { from { opacity:0; transform:scale(1.6) rotate(0deg); } }
+}
+
+/* A feature: the file on the left, a drawn arrow, the panel on the right. */
+.feature { padding:72px 0 96px; border-top:2px dashed var(--rule); }
+.feature header { display:block; padding:0; max-width:640px; }
+.kicker { display:inline-block; font-family:var(--mono); font-size:12.5px; color:var(--moss); background:color-mix(in srgb, var(--moss) 14%, transparent);
+  padding:3px 10px; border-radius:999px; transform:rotate(-2deg); }
+h2 { margin:14px 0 0; font-family:var(--display); font-weight:800; font-size:clamp(30px, 4vw, 44px); line-height:1.05; letter-spacing:-.02em; }
+.feature p { margin:14px 0 0; font-size:17px; color:var(--dim); max-width:34em; }
+.feature p .aside { color:var(--faint); }
+.pair { display:grid; grid-template-columns:minmax(0, 1fr) 130px minmax(0, 1fr); align-items:center; margin-top:44px; }
+@media (max-width: 820px) { .pair { grid-template-columns:1fr; gap:10px; justify-items:center; } .pair .arrow { transform:rotate(90deg); width:90px; } .pair .label { display:none; } }
+.pair .file { position:relative; width:auto; max-width:380px; justify-self:end; font-size:13px; --r:-2deg; }
+@media (max-width: 820px) { .pair .file { justify-self:center; width:100%; } }
+.pair .file li { white-space:normal; }
+.pair .arrow { width:130px; color:var(--clay); }
+.pair .shot { max-width:320px; border-radius:14px; box-shadow:var(--shadow); transform:rotate(1.5deg); }
+.pair .shot img { display:block; width:100%; height:auto; border-radius:14px; }
+.tick { display:inline-block; width:1.1em; }
+.label { font-family:var(--display); font-size:14px; font-weight:600; color:var(--clay); text-align:center; margin-top:-4px; }
+
+/* Mock-only: a theme switch for reviewing. Not part of the design. */
+.mockbar { position:fixed; right:14px; bottom:14px; z-index:9; display:flex; gap:2px; padding:3px; font:12px var(--ui); background:var(--surface);
+  border:1px solid var(--rule); border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+.mockbar span { padding:4px 8px; color:var(--faint); }
+.mockbar button { font:inherit; border:0; background:none; color:var(--dim); padding:4px 10px; border-radius:999px; cursor:pointer; }
+.mockbar button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="favicon.svg" alt="">Space Command</a>
+    <nav aria-label="Site">
+      <a href="#features">What it does</a>
+      <a href="/help/">Help</a>
+      <a class="btn small" href="#download">Download</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div>
+        <h1>Your to-do list is <span class="mark">already a file.</span></h1>
+        <p class="then">Space Command reads the notes, plans and <code>TODO.md</code> files you already keep, and shows you <b>the one thing to do next.</b> Nothing to import, nothing to sync.</p>
+        <div class="cta">
+          <a class="btn" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
+          <!-- Version and size: stamped at build from the latest release (the website dev), not hand-written. -->
+          <small><b>Free, with no limits.</b>macOS 26 · <span data-release="version">beta 0.172.3</span> · <span data-release="size">18 MB</span></small>
+        </div>
+      </div>
+
+      <div class="desk" aria-label="Plain-text files on a desk, with the Space Command panel in front of them">
+        <div class="file f-plan" aria-hidden="true">
+          <div class="tab"><b>PLAN.md</b><span>sourdough-book</span></div>
+          <ul>
+            <li class="h">## 3. Drafting</li>
+            <li class="done">- [x] Chapter 5, Flour</li>
+            <li class="done">- [x] Chapter 6, Water</li>
+            <li>- [ ] Chapter 3, Starters</li>
+            <li>- [ ] Chapter 8, Shaping</li>
+            <li class="h">## 4. Photos</li>
+          </ul>
+        </div>
+        <div class="file f-todo" aria-hidden="true">
+          <div class="tab"><b>TODO.md</b><span>starter-timer</span></div>
+          <ul>
+            <li>- [ ] Feeding reminder fires <span class="t p0">#p0</span></li>
+            <li>- [ ] Dark mode icon</li>
+            <li class="done">- [x] Rye preset</li>
+            <li>- [ ] Export to CSV <span class="t">#p3</span></li>
+            <li>- [ ] Widget?</li>
+          </ul>
+        </div>
+        <div class="file ruled f-notes" aria-hidden="true">
+          <div class="tab"><b>ideas.md</b><span>kitchen-notes</span></div>
+          <ul>
+            <li>Flat loaves chart <span class="t i">#idea</span></li>
+            <li>Ask the market baker</li>
+            <li>Starter at 21°C <span class="t f">#focus</span></li>
+          </ul>
+        </div>
+        <div class="sticky" aria-hidden="true">Finish the starters chapter<small>#focus, obviously</small></div>
+        <div class="panel"><!-- shot: above the fold -->
+          <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
+            alt="Space Command’s panel on Today: the focus, a #p0 bug, and sourdough-book’s next tasks and ideas, gathered from those files."></picture>
+        </div>
+        <span class="sticker s-focus" aria-hidden="true">#focus</span>
+        <span class="sticker s-p0" aria-hidden="true">#p0</span>
+        <span class="sticker s-idea" aria-hidden="true">#idea</span>
+      </div>
+    </section>
+
+    <section class="feature" id="features" aria-labelledby="f-plans">
+      <header>
+        <span class="kicker">PLAN.md · TODO.md · BUGS.md</span>
+        <h2 id="f-plans">Tick it here. It’s ticked there.</h2>
+        <p>Phases from <code>PLAN.md</code>, lists from <code>TODO.md</code> and <code>BUGS.md</code>, and tagged lines from your notes, gathered per project. Tick a box in the panel and the app writes the <code>x</code> into the file. <span class="aside">Your editor will notice. It’s a file.</span></p>
+      </header>
+      <div class="pair">
+        <div class="file" aria-hidden="true">
+          <div class="tab"><b>PLAN.md</b><span>sourdough-book</span></div>
+          <ul>
+            <li class="h">## 3. Drafting · 6 of 9</li>
+            <li class="done">- [x] Chapter 6, Water</li>
+            <li class="done">- [x] Chapter 7, Time</li>
+            <li>- [<b class="tick" style="color:var(--moss)">x</b>] Chapter 3, Starters <span class="t f">#focus</span></li>
+            <li>- [ ] Chapter 8, Shaping</li>
+            <li>- [ ] Retest the rye starter at 21°C <span class="t">#p1</span></li>
+          </ul>
+        </div>
+        <div>
+          <svg class="arrow" viewBox="0 0 130 60" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 38c22-20 52-26 80-14 10 4 18 10 26 16"/><path d="M100 26l15 14-20 4"/>
+          </svg>
+          <div class="label" aria-hidden="true">same file</div>
+        </div>
+        <div class="shot"><!-- shot: below the fold, lazy -->
+          <picture><source data-dark srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
+            alt="The sourdough-book project in the panel: its focus, Active today with its activity bars, and its next tasks."></picture>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+<script>
+// Mock-only theme switch: sets data-theme and points each <picture>'s dark source at the forced theme.
+const bar = document.querySelector('.mockbar');
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('source[data-dark]').forEach(s => s.media = t === 'dark' ? 'all' : t === 'light' ? 'not all' : '(prefers-color-scheme: dark)');
+  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t || ''))));
+}
+bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
+setTheme(new URLSearchParams(location.search).get('theme') || '');
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site v2 · Mission control (mock)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Site v2, direction 3: Mission control, the wild card. The website designer, 2026-12-08; docs/design/site.md › A campier site.
+   "Space Command" taken literally: a console where projects are stations with status lights, the focus is the mission readout,
+   and the download is the launch button. Hero only, per the build notes: it's here to find the edge.
+   Fonts: system only (ui-rounded for display, ui-monospace for the readouts). Colours: tokens.css plus the teaser's greens. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
+  --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8;
+  --terracotta:#d63a31; --clay:#b04e2b; --amber:#b57609; --moss:#5c9a2a; --oak:#3d7a3f; --leaf:#5f9a12;
+  --b-sage:#1398b9; --b-amber:#f5ae2e; --b-terracotta:#ff645a; --b-moss:#85c54c; --b-leaf:#98e036;
+  /* The console: a raised panel on the page, and a darker screen well inside it. */
+  --console:#e6ddd0; --console-edge:#cfc3b3; --well:#2f2a24; --well-text:#e5c7a9; --screw:#b3a594;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731;
+  --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; --moss:#85c54c; --oak:#509552; --leaf:#98e036;
+  --console:#292520; --console-edge:#3c3731; --well:#1f1c18; --well-text:#e5c7a9; --screw:#6f6255; color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731;
+  --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; --moss:#85c54c; --oak:#509552; --leaf:#98e036;
+  --console:#292520; --console-edge:#3c3731; --well:#1f1c18; --well-text:#e5c7a9; --screw:#6f6255; color-scheme:dark; }
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+a { color:var(--sage); }
+:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
+.wrap { max-width:1160px; margin:0 auto; padding:0 20px; }
+code { font-family:var(--mono); font-size:.9em; }
+
+/* Header: a label strip, like the top of a rack. */
+header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 0; font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+.brand { display:flex; align-items:center; gap:10px; color:var(--text); text-decoration:none; font-family:var(--display); font-weight:800; font-size:19px; letter-spacing:0; text-transform:none; }
+.brand img { width:28px; height:28px; display:block; }
+header nav { display:flex; gap:22px; }
+header nav a { color:var(--dim); text-decoration:none; }
+header nav a:hover { color:var(--text); }
+.live { display:inline-flex; align-items:center; gap:7px; }
+.live::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--b-moss); box-shadow:0 0 8px var(--b-moss); }
+@media (max-width: 640px) { header nav a:not(:last-child), .live { display:none; } }
+
+.hero { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); gap:44px; align-items:center; padding:40px 0 96px; }
+@media (max-width: 960px) { .hero { grid-template-columns:1fr; } }
+.callsign { font-family:var(--mono); font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--clay); }
+h1 { margin:14px 0 0; font-family:var(--display); font-weight:800; font-size:clamp(44px, 6.6vw, 80px); line-height:.96; letter-spacing:-.03em; text-wrap:balance; }
+.then { margin:20px 0 0; font-size:clamp(17px, 2vw, 20px); line-height:1.45; color:var(--dim); max-width:28em; }
+.then em { font-style:normal; color:var(--text); }
+
+/* The launch button: a hazard-striped guard around a big lit button. */
+.launch { display:inline-flex; flex-direction:column; gap:10px; margin-top:32px; padding:10px; border-radius:20px;
+  background:repeating-linear-gradient(-45deg, var(--b-amber) 0 12px, #2f2a24 12px 24px); }
+.launch a { display:flex; align-items:center; gap:12px; padding:16px 26px 16px 20px; border-radius:12px; text-decoration:none; color:#fff;
+  font-family:var(--display); font-weight:800; font-size:20px; letter-spacing:.01em;
+  background:radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--b-terracotta) 75%, #fff), var(--b-terracotta) 55%, color-mix(in srgb, var(--b-terracotta) 70%, #000));
+  box-shadow:0 5px 0 color-mix(in srgb, var(--b-terracotta) 50%, #000), inset 0 1px 0 rgba(255,255,255,.35); transition:transform .08s, box-shadow .08s; }
+.launch a:active { transform:translateY(4px); box-shadow:0 1px 0 color-mix(in srgb, var(--b-terracotta) 50%, #000); }
+.launch a small { display:block; font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; opacity:.85; }
+.specs { margin:14px 0 0; font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:var(--dim); text-transform:uppercase; }
+.specs span + span::before { content:"/"; margin:0 9px; color:var(--faint); }
+
+/* The console. */
+.console { position:relative; padding:22px; border-radius:26px; background:var(--console);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 var(--console-edge), 0 24px 50px rgba(60,40,20,.18); }
+.console::before, .console::after { content:""; position:absolute; top:12px; width:9px; height:9px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, var(--surface), var(--screw)); }
+.console::before { left:12px; } .console::after { right:12px; }
+.readout { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; background:var(--well); color:var(--b-leaf);
+  font-family:var(--mono); font-size:13px; letter-spacing:.06em; text-transform:uppercase; overflow:hidden; white-space:nowrap;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.4); }
+.readout b { color:var(--well-text); font-weight:500; opacity:.6; }
+.readout span { overflow:hidden; text-overflow:ellipsis; text-shadow:0 0 10px color-mix(in srgb, var(--b-leaf) 60%, transparent); }
+.bays { display:grid; grid-template-columns:240px minmax(0, 1fr); gap:18px; margin-top:16px; align-items:start; }
+.hero > *, .bays > * { min-width:0; }
+@media (max-width: 560px) { .bays { grid-template-columns:minmax(0, 1fr); } .bays > div:first-child { justify-self:center; width:min(100%, 260px); } .console { padding:16px; } }
+.monitor { padding:8px; border-radius:18px; background:var(--well); box-shadow:inset 0 2px 8px rgba(0,0,0,.4); width:100%; }
+.monitor img { display:block; width:100%; height:auto; border-radius:12px; }
+.label { margin:8px 0 0; font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); text-align:center; }
+
+/* Stations: one row per project, a status light, a readout, a switch. */
+.stations { list-style:none; margin:0; padding:0; display:grid; gap:8px; width:100%; }
+.stations li { display:grid; grid-template-columns:14px minmax(0, 1fr) auto 34px; align-items:center; gap:10px; padding:10px 12px; border-radius:10px;
+  background:var(--surface); box-shadow:inset 0 -2px 0 var(--console-edge); }
+.light { width:12px; height:12px; border-radius:50%; background:var(--c); box-shadow:0 0 0 2px color-mix(in srgb, var(--c) 25%, transparent), 0 0 10px var(--c); }
+.light.off { --c:var(--faint); box-shadow:0 0 0 2px var(--edge); }
+.name { font-family:var(--display); font-weight:700; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.name small { display:block; font-family:var(--mono); font-size:10.5px; font-weight:400; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+.count { font-family:var(--mono); font-size:13px; font-variant-numeric:tabular-nums; color:var(--text); padding:2px 7px; border-radius:6px; background:var(--well); color:var(--well-text); }
+.switch { position:relative; width:34px; height:20px; border-radius:999px; background:var(--overlay); box-shadow:inset 0 1px 3px rgba(0,0,0,.2); }
+.switch::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,.3); }
+.switch.on { background:var(--b-moss); } .switch.on::after { left:16px; }
+.alarm { margin-top:10px; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:color-mix(in srgb, var(--b-terracotta) 16%, var(--surface));
+  font-size:13px; color:var(--text); }
+.alarm b { font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--terracotta); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .blink { animation:blink 1.6s steps(1) infinite; }
+  .blink.slow { animation-duration:2.8s; animation-delay:.4s; }
+  @keyframes blink { 50% { opacity:.35; } }
+  .readout span { animation:type 2.2s steps(46) both .3s; display:inline-block; max-width:100%; }
+  @keyframes type { from { max-width:0; } }
+}
+
+/* Mock-only: a theme switch for reviewing. Not part of the design. */
+.mockbar { position:fixed; right:14px; bottom:14px; z-index:9; display:flex; gap:2px; padding:3px; font:12px var(--ui); background:var(--surface);
+  border:1px solid var(--rule); border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+.mockbar span { padding:4px 8px; color:var(--faint); }
+.mockbar button { font:inherit; border:0; background:none; color:var(--dim); padding:4px 10px; border-radius:999px; cursor:pointer; }
+.mockbar button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="favicon.svg" alt="">Space Command</a>
+    <span class="live">All stations nominal</span>
+    <nav aria-label="Site"><a href="#features">Systems</a><a href="/help/">Manual</a><a href="#download">Download</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div>
+        <div class="callsign">Houston, we have a TODO.md</div>
+        <h1>Every project, one console.</h1>
+        <p class="then">Each repo, vault and blog is a station. Each task is a light. Space Command watches your plain-text files and <em>tells you which light to deal with next.</em> Nothing leaves your Mac.</p>
+        <div class="launch">
+          <!-- Version and size: stamped at build from the latest release (the website dev), not hand-written. -->
+          <a href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg><span>Download for Mac<small>Free · no limits</small></span></a>
+        </div>
+        <p class="specs"><span>macOS 26+</span><span data-release="version">Beta 0.172.3</span><span data-release="size">18 MB</span></p>
+      </div>
+
+      <div class="console" role="group" aria-label="A console: the focus as the mission, the panel on a monitor, and five projects as stations">
+        <div class="readout"><b>Mission</b><span>Finish the chapter on sourdough starters</span></div>
+        <div class="bays">
+          <div>
+            <div class="monitor"><!-- shot: above the fold -->
+              <picture><source data-dark srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
+                alt="The projects board in Space Command’s panel: the focus, then five projects, busiest first, with their plans’ phases and activity bars."></picture>
+            </div>
+            <div class="label">Main viewer · all projects</div>
+          </div>
+          <div aria-hidden="true">
+            <ul class="stations">
+              <li><span class="light blink slow" style="--c:var(--b-moss)"></span><span class="name">sourdough-book<small>Drafting</small></span><span class="count">6/9</span><span class="switch on"></span></li>
+              <li><span class="light" style="--c:var(--b-terracotta)"></span><span class="name">starter-timer<small>Release · 1 bug</small></span><span class="count">5/7</span><span class="switch on"></span></li>
+              <li><span class="light" style="--c:var(--b-moss)"></span><span class="name">kitchen-notes<small>Active today</small></span><span class="count">12</span><span class="switch on"></span></li>
+              <li><span class="light" style="--c:var(--b-amber)"></span><span class="name">crumb-notes.blog<small>1 draft</small></span><span class="count">3</span><span class="switch on"></span></li>
+              <li><span class="light off"></span><span class="name">dotfiles<small>Quiet since Sep</small></span><span class="count">0</span><span class="switch"></span></li>
+            </ul>
+            <div class="alarm"><span class="light blink" style="--c:var(--b-terracotta)"></span><span><b>P0</b> Feeding reminder fires twice after a time-zone change</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+<script>
+// Mock-only theme switch: sets data-theme and points each <picture>'s dark source at the forced theme.
+const bar = document.querySelector('.mockbar');
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('source[data-dark]').forEach(s => s.media = t === 'dark' ? 'all' : t === 'light' ? 'not all' : '(prefers-color-scheme: dark)');
+  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t || ''))));
+}
+bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
+setTheme(new URLSearchParams(location.search).get('theme') || '');
+</script>
+</body>
+</html>
