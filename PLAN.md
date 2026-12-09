@@ -28,7 +28,7 @@ Each line points to its phase, where the items live.
 
 ## Phases 1–16 · Built
 
-Every phase from design to docs, squashed to a line each (in full with `git show 897c2ffd:PLAN.md`, and in git history before that). Phase 11 kept its number when it moved after the teaser site, so references to it still hold.
+Every phase from design to docs, squashed to a line each (in full with `git show 4c1c40a4:PLAN.md`, and in git history before that). Phase 11 kept its number when it moved after the teaser site, so references to it still hold.
 
 - [x] Phase 1 · Design: architecture, palette and colour roles, every view mocked in dark and light, the scope menu, the menu bar dot, the affordance floor, the ␣⌘ icon, and type (SF Pro Rounded, SF Mono).
 - [x] Phase 2 · Platform spikes (outcomes in `docs/architecture.md`, code in `spikes/`): both builds notarized, folder bookmarks, FSEvents replay, Sparkle, running `hugo`, clipboard privacy, the menu bar dot, editor URL schemes. Re-test clipboard privacy on each macOS update.
@@ -45,20 +45,20 @@ Every phase from design to docs, squashed to a line each (in full with `git show
 
 Finish what's open cleanly, with nothing half-built, so the playtest starts from a settled build (the user, 2026-10-19; no deadline).
 
-- [x] Done (squashed; 0.131.2–0.137.0; in full with `git show 897c2ffd:PLAN.md`): a post's buttons and menus, Edit on the Open button, Posts listing every project's writing, Squash in Today, Focus the failed tests, the filter bar setting, the Settings wording pass, and Settings › Integrations.
+- [x] Done (squashed; 0.131.2–0.137.0; in full with `git show 4c1c40a4:PLAN.md`): a post's buttons and menus, Edit on the Open button, Posts listing every project's writing, Squash in Today, Focus the failed tests, the filter bar setting, the Settings wording pass, and Settings › Integrations.
 - [x] Motion review in the running app with the user (T70), last, once every other open item and bug is closed (`docs/design/motion.md`)
 
 ## Phase 18 · Playtest
 
 Weeks of use on real folders, testing Space Command against this plan. Each test is one line in `TESTING.md`, ticked or failed in Show › Tests, with its steps under the same number in `TESTING-STEPS.md`; a failure goes in `BUGS.md` as one line with its T-number, and the coder fixes it before the phase ends.
 
-- [x] Done (squashed): Local testing; Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`; the Writer under real editors saving at once (f5b83d2; T113 passed 2026-10-29), the help pass to 0.150.0 (0a4a6f80, deploy-2026-11-05), and VS Code updates on demand with `tools/vscode-update.sh` (T155 passed 2026-11-05; df9f21e2); `BUGS.md` › Open is empty at the phase's end
+- [x] Done (squashed): Local testing; Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`; the Writer under real editors saving at once (1941569; T113 passed 2026-10-29), the help pass to 0.150.0 (d624ae43, deploy-2026-11-05), and VS Code updates on demand with `tools/vscode-update.sh` (T155 passed 2026-11-05; 184e2d10); `BUGS.md` › Open is empty at the phase's end
 
 ## Phase 20 · Before 1.0
 
 What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed and accessibility checked. It finishes before the first beta build is posted (the user, 2026-12-08), except accessibility, which moves to after the beta (Phase 21).
 
-- [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), search under a second a keystroke (question 60), and Settings rationalized in 0.155.0–0.155.1 (T191; `docs/design/settings.md` › The review).
+- [x] Done (squashed; in full with `git show 4c1c40a4:PLAN.md` and `git show 48b207c3:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), search under a second a keystroke (question 60), and Settings rationalized in 0.155.0–0.155.1 (T191; `docs/design/settings.md` › The review).
 - [x] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review); gone in 0.169.2, its 34 counts judged too few to keep (the user, 2026-11-19)
 - [x] Remove the copy log entirely before release, code and log file alike (`App/Sources/CopyLog.swift` and its call in `ClipboardController.check`; `docs/design/clipboard.md` › The copy log); gone in 0.171.7, its file deleted at launch (Bruce, 2026-12-08)
 - [x] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
@@ -78,7 +78,7 @@ What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed a
 4. A narrow security check of what faces outward: the feed over HTTPS with its EdDSA signature, `SUEnableSystemProfiling` off, and the download page (the rest of Phase 21 stays before 1.0).
 5. Go live and ship: the release on /download/, the site deployed, and the first build announced.
 
-- [x] Done (squashed): `tools/release.sh`, into the `beta` channel; the feed's address, `https://space-command.ca/appcast.xml`, in the app and the script, with the EdDSA key backed up (the file appears with the first release); The beta page written (9772b249, not deployed); The download page; `LICENSE` rewritten as free to use, not open source; A Developer ID Application certificate for team `7J49PFSP65` in the login Keychain, its `.p12` backed up (the user, from 2026-11-20); The first beta
+- [x] Done (squashed): `tools/release.sh`, into the `beta` channel; the feed's address, `https://space-command.ca/appcast.xml`, in the app and the script, with the EdDSA key backed up (the file appears with the first release); The beta page written (f1039399, not deployed); The download page; `LICENSE` rewritten as free to use, not open source; A Developer ID Application certificate for team `7J49PFSP65` in the login Keychain, its `.p12` backed up (the user, from 2026-11-20); The first beta
 - [x] Go live: the first release's download URL on /download/, then the site deployed, linked from the teaser and the README
 
 ## Phase 26 · Beta fixes
@@ -93,7 +93,7 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 - [ ] Accessibility, after the beta (moved from Phase 20, the user, 2026-12-08): VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 - [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; planned 2026-11-11 in `docs/design/review.md`)
 - [ ] Every inference visible and overridable, nothing written without the user's say
-- [x] Done (squashed): the doc pass on what the app reads (question 6): the privacy page and the teaser's "Nothing leaves your Mac" line cover "Keep copies while the panel is closed" (b1d242e, deploy-2026-10-21-3)
+- [x] Done (squashed): the doc pass on what the app reads (question 6): the privacy page and the teaser's "Nothing leaves your Mac" line cover "Keep copies while the panel is closed" (3264d7e, deploy-2026-10-21-3)
 - [x] Name check before 1.0 or an App Store listing: USPTO and CIPO searched for live "space command" marks in classes 9 and 42, and the name is clear (done weeks before 2026-11-19, the user; `docs/design/site.md` › Name check)
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
@@ -101,17 +101,17 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
 - [ ] Teaser for four tabs, once the layout settles in testing: redraw its shots, then its tab hit areas, `projects` and `project` alt text, and script's Projects views (0.150.0; `docs/design/panel.md` › Projects is a filter)
-- [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (8d11af67), and space-command.ca built with Hugo (d10568d6), first deployed as deploy-2026-11-05 (`docs/design/site.md` › Hugo conversion). The teaser, privacy, 404 and download pages are still whole HTML files (pricing and find-my-key came down 2026-12-08), not on the theme.
+- [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (5d09b46f), and space-command.ca built with Hugo (ba6939e7), first deployed as deploy-2026-11-05 (`docs/design/site.md` › Hugo conversion). The teaser, privacy, 404 and download pages are still whole HTML files (pricing and find-my-key came down 2026-12-08), not on the theme.
 - [ ] hugo-warped-product: its own repo once a second brochure site would share it, not before (the user, 2026-11-18; `docs/design/site.md` › Hugo conversion) #snooze
 - [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29). The appcast's move is Phase 19's, for the beta.
-- [x] The series on warpedvisions.org, live at /projects/space-command/ with its feed, where the teaser's Follow along and feed links point (ec326a0c, checked 2026-11-09)
+- [x] The series on warpedvisions.org, live at /projects/space-command/ with its feed, where the teaser's Follow along and feed links point (c8e5b2d6, checked 2026-11-09)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
-- [x] README rewritten for users, as a short public summary with links (26c6a5c0, 84c5db16, 2026-12-08) (`CHANGELOG.md` is kept current with every build since 2026-10-24)
+- [x] README rewritten for users, as a short public summary with links (9a5a7cfa, f9c5fbc7, 2026-12-08) (`CHANGELOG.md` is kept current with every build since 2026-10-24)
 
 
 **Search and sharing (reviewed 2026-10-18; to settle with the user once the www redirect is tested)**
 
-- [x] Done (squashed; b1d242e, deploy-2026-10-21-3): the www redirect, canonical links, `robots.txt` and `sitemap.xml`, page titles and descriptions, Open Graph and Twitter tags, `WebSite` JSON-LD (`SoftwareApplication` waits for launch), a 404 page, and help descriptions per doc.
+- [x] Done (squashed; 3264d7e, deploy-2026-10-21-3): the www redirect, canonical links, `robots.txt` and `sitemap.xml`, page titles and descriptions, Open Graph and Twitter tags, `WebSite` JSON-LD (`SoftwareApplication` waits for launch), a 404 page, and help descriptions per doc.
 - [ ] At launch, `/changelog/` lists releases rather than builds (`docs/changelog-style.md`)
 - [x] Google Search Console: domain verified by DNS TXT and the sitemap submitted (the user, 2026-11-18). Bing Webmaster Tools skipped as unimportant (the user, 2026-11-18); if wanted later, import the site from Search Console.
 - [ ] Lighter screenshots: WebP in the existing `<picture>`, `loading="lazy"` below the fold, and a long cache for `shots/` and the icons (now `max-age=600`)
@@ -127,7 +127,7 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 
 What was Future, made a phase of its own (the user, 2026-10-29) so each item can be discussed and mocked where needed, starting now, beside the playtest. Each is built once it's decided, and none blocks Phases 18–23. Accessibility isn't here: it's Phase 21, after the beta and before 1.0.
 
-- [x] Done (squashed; 0.80.0–0.161.0; in full with `git show 897c2ffd:PLAN.md` and `git show 6e2f8b93:PLAN.md`, steps in `git show f8637cb4:PLAN.md`): triage lists, simpler focus blocks, Focus the `#p0`s, Pick anything, Preview with a site's own config, Squash Phase, the one edit card, Today's filters, test rounds, Today's budget, the focus queue's peek, focusing a group, tag levels, Space Command for VS Code (from 2026-10-28, in its own session), blogs other than Hugo (plain Markdown, Jekyll, Hexo, Eleventy and Astro, 0.156.1–0.161.0; `docs/design/posts.md`), and images and files on the Clipboard tab with Save to Post (0.157.0; `docs/design/clipboard.md`).
+- [x] Done (squashed; 0.80.0–0.161.0; in full with `git show 4c1c40a4:PLAN.md` and `git show 48b207c3:PLAN.md`, steps in `git show 8b004e21:PLAN.md`): triage lists, simpler focus blocks, Focus the `#p0`s, Pick anything, Preview with a site's own config, Squash Phase, the one edit card, Today's filters, test rounds, Today's budget, the focus queue's peek, focusing a group, tag levels, Space Command for VS Code (from 2026-10-28, in its own session), blogs other than Hugo (plain Markdown, Jekyll, Hexo, Eleventy and Astro, 0.156.1–0.161.0; `docs/design/posts.md`), and images and files on the Clipboard tab with Save to Post (0.157.0; `docs/design/clipboard.md`).
 
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
@@ -146,7 +146,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 The small, decided items from Phase 24, built beside the local testing (the user, 2026-10-30).
 
-- [x] Done (squashed; 0.147.0–0.168.5; in full with `git show 0baf2957:PLAN.md`, `git show 420ad0e2:PLAN.md`, `git show 6e2f8b93:PLAN.md` and `git show ec326a0c:PLAN.md`): Projects as a filter, with four tabs (questions 131–134); a project's page showing what's next (0.149.0); renaming a project without its folder (0.151.0–0.153.0); Space Command for Claude Code, plugin 0.3.0 from its zip on the site (T190 passed 2026-11-05); answers sent straight to a session (0.152.0); the `CLAUDE.md` snippet for reveal links (`docs/help/tips.md`); links that underline on hover (0.153.5, T189); Copy for Claude on file and image tiles (0.159.0); no second click on a tab; a click on a post opening its detail (0.162.0); the focus folding into the header, and its flash on entering; the Sites settings covering every kind of site, each with its own page (0.163.2–0.163.3, T227, T228); ▶ on every site's group and project card (0.163.4, T229); Preview's running server as one control (0.164.0, T232; `docs/design/posts.md`); Settings in System Settings' style, with watched folders on pages of their own (0.165.0–0.165.1, T233, T234); and Settings said in fewer words: folder names, Ignored paths, no counts, a line under every group, status as a dot and a word, and no "This folder" row (0.166.0–0.166.8, T238, T239; `docs/design/settings.md` › A folder's page, reworded, and › Settings said in fewer words); Preview as start and stop, Site info and When Preview starts (0.167.0–0.168.1, T232, T241, T242; `docs/design/posts.md` › Preview as start and stop, › Site info, line by line); and Settings in the panel's colours (0.168.2–0.168.5, T243; `docs/design/settings.md` › Window colours).
+- [x] Done (squashed; 0.147.0–0.168.5; in full with `git show 97873a2b:PLAN.md`, `git show fabcefac:PLAN.md`, `git show 48b207c3:PLAN.md` and `git show c8e5b2d6:PLAN.md`): Projects as a filter, with four tabs (questions 131–134); a project's page showing what's next (0.149.0); renaming a project without its folder (0.151.0–0.153.0); Space Command for Claude Code, plugin 0.3.0 from its zip on the site (T190 passed 2026-11-05); answers sent straight to a session (0.152.0); the `CLAUDE.md` snippet for reveal links (`docs/help/tips.md`); links that underline on hover (0.153.5, T189); Copy for Claude on file and image tiles (0.159.0); no second click on a tab; a click on a post opening its detail (0.162.0); the focus folding into the header, and its flash on entering; the Sites settings covering every kind of site, each with its own page (0.163.2–0.163.3, T227, T228); ▶ on every site's group and project card (0.163.4, T229); Preview's running server as one control (0.164.0, T232; `docs/design/posts.md`); Settings in System Settings' style, with watched folders on pages of their own (0.165.0–0.165.1, T233, T234); and Settings said in fewer words: folder names, Ignored paths, no counts, a line under every group, status as a dot and a word, and no "This folder" row (0.166.0–0.166.8, T238, T239; `docs/design/settings.md` › A folder's page, reworded, and › Settings said in fewer words); Preview as start and stop, Site info and When Preview starts (0.167.0–0.168.1, T232, T241, T242; `docs/design/posts.md` › Preview as start and stop, › Site info, line by line); and Settings in the panel's colours (0.168.2–0.168.5, T243; `docs/design/settings.md` › Window colours).
 
 - [x] Project info and Site info open by default on every card (`docs/design/projects.md` › Project info and Site info open by default) (0.170.1, T249)
 - [x] A project's focus is its project page, with the focus's box, Remove Focus and every task by phase (`docs/design/focus.md` › A project's focus is its project page) (0.170.3, T251)

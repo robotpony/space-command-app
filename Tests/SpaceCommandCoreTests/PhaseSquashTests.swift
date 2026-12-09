@@ -58,11 +58,11 @@ import Testing
     }
 
     @Test func anEarlierSquashKeepsItsNote() throws {
-        // Its versions and its pointer to the full list stay (953e05bf).
-        let text = doc("## One", "- [x] Done (squashed; 0.94.0–0.100.0; in full with `git show 897c2ffd:PLAN.md`): a; b",
+        // Its versions and its pointer to the full list stay (9b8372e8).
+        let text = doc("## One", "- [x] Done (squashed; 0.94.0–0.100.0; in full with `git show 4c1c40a4:PLAN.md`): a; b",
                        "- [x] Keychain settled: the key pair", "- [x] Fourth")
         let preview = try #require(PhaseSquash.preview(text, phase: "One", near: 0))
-        #expect(preview.line == "Done (squashed; 0.94.0–0.100.0; in full with `git show 897c2ffd:PLAN.md`): a; b; Keychain settled; Fourth")
+        #expect(preview.line == "Done (squashed; 0.94.0–0.100.0; in full with `git show 4c1c40a4:PLAN.md`): a; b; Keychain settled; Fourth")
     }
 
     @Test func anOpenLineRefusesTheSquash() {

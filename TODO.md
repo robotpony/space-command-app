@@ -29,4 +29,4 @@ Phase 20 is done (0.171.7, 2026-12-08); accessibility moved after the beta.
 - Phase 21: accessibility, code and security review, every inference visible and overridable, and release readiness.
 - Phase 23: the full site, the teaser for four tabs, the download link, and /changelog/ by release. Lighter screenshots are for later.
 
-Done since the last version of this list: the name check (the name is okay), the tester note (3b22c071), the /beta/ page written (9772b249), the usage log removed (0.169.2), search timed at scale, the Settings cut, T155, the Claude Code plugin, the help pass to 0.150.0, the Hugo site and Search Console.
+Done since the last version of this list: the name check (the name is okay), the tester note (ff795332), the /beta/ page written (f1039399), the usage log removed (0.169.2), search timed at scale, the Settings cut, T155, the Claude Code plugin, the help pass to 0.150.0, the Hugo site and Search Console.

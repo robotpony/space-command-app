@@ -185,7 +185,7 @@ describe("a #triage file", () => {
   });
 });
 
-// Space Command 0.141.0 (3677f3e6): TriageTests.aTriageFileTakesItsBulletsAndBoxes,
+// Space Command 0.141.0 (90105ffb): TriageTests.aTriageFileTakesItsBulletsAndBoxes,
 // for both header forms. Outer bullets are items, nested ones notes on them.
 describe("a #triage file, as Space Command 0.141.0 reads it", () => {
   const body = [

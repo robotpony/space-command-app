@@ -4,11 +4,11 @@ Two updates while you were away:
      code review's suspected problems were checked in 0.63.4 and didn't happen. The
      commit confirms it: a first click with Finder in front opens the menu and it stays
      open, and Advanced fits its tab correctly. The entry is now in Fixed as "no change"
-     (09507bb).
+     (e4b04ab).
   2. The help is deployed. The content session finished the new content and added
      0.69.1–0.69.2, including Unsnooze. It also fixed an old error: the help said snoozed
      items show dimmed in their project, but they only show in search. I've marked it all
-     deployed in the plan (eb4976b).
+     deployed in the plan (21f0f20).
 
   Neither session has work waiting now. The coder's next tasks depend on your answers to
   75–85, which are still on your clipboard. Claude integration is ready whenever you are:
