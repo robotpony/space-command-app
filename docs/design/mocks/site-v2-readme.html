@@ -75,12 +75,20 @@ ol.how li::marker { color:var(--faint); font-variant-numeric:tabular-nums; }
 ol.how b { color:var(--text); font-weight:600; }
 
 /* Download: no title (the big button says it). The section breaks out of the 760 px column to 1000 px so the card and the
-   editors sit side by side; they stack below 820 px, card first. GitHub runs under both. */
+   Plugins panel sit side by side; they stack below 820 px, card first. GitHub runs under both. */
 #download { margin-inline:calc(50% - min(500px, 50vw - 20px)); }
-.dl { display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); gap:44px; align-items:start; }
-@media (max-width: 820px) { .dl { grid-template-columns:1fr; gap:36px; } }
+.dl { display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); align-items:stretch; }
+.card { position:relative; z-index:1; }
+/* Plugins: a quieter panel tucked behind the card's right edge, like a drawer pulled out of it: inset top and bottom, the
+   deeper tint, a hairline with no edge where it meets the card, no shadow, smaller type. */
+.plugins { margin:22px 0; padding:20px 24px 18px 26px; background:color-mix(in srgb, var(--surface) 55%, var(--page));
+  border:1px solid var(--rule); border-left:0; border-radius:0 12px 12px 0; }
+@media (max-width: 820px) {
+  .dl { grid-template-columns:1fr; }
+  .plugins { margin:0 18px; padding:18px 20px 16px; border-left:1px solid var(--rule); border-top:0; border-radius:0 0 12px 12px; }
+}
 h2.sub { margin:0; padding:0; border:0; font-size:16px; letter-spacing:-.01em; }
-.editors h2.sub { padding-top:4px; }
+.plugins h2.sub { font-size:14px; }
 .card { background:var(--surface); background:var(--surface); border:1px solid var(--rule); border-radius:16px; box-shadow:0 10px 30px rgba(80,60,30,.08); overflow:hidden; }
 .card .top { padding:30px 32px 26px; }
 .card .get { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
@@ -98,13 +106,14 @@ ol.steps li + li { margin-top:5px; }
 ol.steps li::marker { color:var(--faint); font-variant-numeric:tabular-nums; }
 ol.steps b { color:var(--text); font-weight:600; }
 ol.steps a { white-space:nowrap; }
-ul.rows { list-style:none; margin:12px 0 0; padding:0; border-top:1px solid var(--rule); }
-ul.rows li { display:grid; grid-template-columns:1fr auto; gap:2px 16px; align-items:baseline; padding:11px 0; border-bottom:1px solid var(--rule); font-size:15px; }
+ul.rows { list-style:none; margin:8px 0 0; padding:0; }
+ul.rows li:last-child { border-bottom:0; }
+ul.rows li { display:grid; grid-template-columns:1fr auto; gap:2px 16px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--rule); font-size:14px; }
 ul.rows b { font-weight:600; }
 ul.rows span { color:var(--dim); }
-ul.rows a { white-space:nowrap; font-size:14px; }
-ul.rows span { grid-column:1 / -1; grid-row:2; font-size:14.5px; line-height:1.5; }
-.note { margin:10px 0 0; font-size:14px; color:var(--faint); }
+ul.rows a { white-space:nowrap; font-size:13px; }
+ul.rows span { grid-column:1 / -1; grid-row:2; font-size:13.5px; line-height:1.5; }
+.note { margin:10px 0 0; font-size:13px; color:var(--faint); }
 .gh { margin:36px 0 0; font-size:15px; color:var(--dim); }
 
 /* The FAQ. */
@@ -188,8 +197,8 @@ footer a:hover { color:var(--text); text-decoration:underline; }
       </div>
     </div>
 
-    <div class="editors">
-    <h2 class="sub">For your editors</h2>
+    <div class="plugins">
+    <h2 class="sub">Plugins</h2>
     <ul class="rows">
       <li><b>Obsidian</b><span>Suggests tags as you type, and jumps between a note and the panel.</span><a href="/help/obsidian/">Plugin →</a></li>
       <li><b>VS Code</b><span>The same tag help in VS Code, and a way back to the panel. An early test.</span><a href="/help/vscode/">Extension →</a></li>
