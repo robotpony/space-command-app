@@ -10,6 +10,7 @@
 /* Site v2: README, the picked direction, full page. The website designer, 2026-12-08; docs/design/site.md › Decided: README.
    One centred column, like a good project README. The whole one-page site, top to bottom:
    #hero · #features · #how · #download · #promise · #faq · footer.
+   Footer: the theme's (© and Built in Canada first, then the site's links). Header: the theme's header block, holding only the stripe on home.
    Build: each <section> is one partial of site/layouts/home.html, with one id each; the deploy check looks for id="download".
    Values marked data-release="…" come from site/data/release.toml. Headings in the current site's sans (700, -.02em) at a
    modest size. System fonts, the palette, no motion beyond hover colours; <details> needs no JavaScript. */
@@ -76,6 +77,8 @@ ol.how b { color:var(--text); font-weight:600; }
 /* Download: the button again with what it needs, then first steps, the editors and GitHub. */
 .get { margin-top:22px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
 .get .meta { margin:0; }
+.sum { margin:8px 0 0; font-size:12.5px; color:var(--faint); overflow-wrap:anywhere; }
+.sum code { font-size:11.5px; background:none; padding:0; color:var(--dim); }
 .trust { margin:12px 0 0; font-size:15px; color:var(--dim); max-width:36em; }
 h3.sub { margin:36px 0 0; font-size:16px; }
 ol.steps { margin:12px 0 0; padding:0; list-style:none; counter-reset:s; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:18px; }
@@ -137,7 +140,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
   <section class="part" id="features" aria-labelledby="f-h">
     <h2 id="f-h">What it does</h2>
     <div class="three">
-      <div><h3>Finds your projects</h3><p>Point it at <code>~/projects</code>. Repos, note folders and Hugo sites show up, each with its plan’s progress.</p></div>
+      <div><h3>Finds your projects</h3><p>Point it at <code>~/projects</code>. Repos, note folders and blogs show up, each with its plan’s progress.</p></div>
       <div><h3>Gathers the work</h3><p><code>PLAN.md</code>, <code>TODO.md</code>, <code>BUGS.md</code> and tagged lines from your notes, per project.</p></div>
       <div><h3>Puts one thing first</h3><p>Tag a line <code>#focus</code> and it leads every view. Priorities sort the rest.</p></div>
     </div>
@@ -156,8 +159,10 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     <h2 id="dl-h">Download</h2>
     <div class="get">
       <a class="btn primary" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
-      <p class="meta"><span data-release="version">Beta 0.172.3</span><span data-release="size">18 MB zip</span><span>macOS 26 or later</span></p>
+      <p class="meta"><span data-release="version">0.172.3 beta</span><span data-release="size">18 MB</span><span>macOS 26 or later</span></p>
     </div>
+    <!-- Shown only when release.toml has a sha256 (the website dev). -->
+    <p class="sum">SHA-256 <code data-release="sha256">stamped at build from release.toml</code></p>
     <p class="trust">Free, with no limits. Notarized by Apple. Once you allow update checks, new builds come through the app.</p>
 
     <h3 class="sub">After you download</h3>
@@ -171,7 +176,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     <h3 class="sub">For your editors</h3>
     <ul class="rows">
       <li><b>Obsidian</b><span>Suggests tags as you type, and jumps between a note and the panel.</span><a href="/help/obsidian/">Plugin →</a></li>
-      <li><b>VS Code</b><span>The same tag help in VS Code, and a way back to the panel.</span><a href="/help/vscode/">Extension →</a></li>
+      <li><b>VS Code</b><span>The same tag help in VS Code, and a way back to the panel. An early test.</span><a href="/help/vscode/">Extension →</a></li>
       <li><b>Claude Code</b><span>Tells a session what you changed in the panel, and hands it your answers.</span><a href="/help/claude-code/">Plugin →</a></li>
     </ul>
     <p class="note">Optional. Space Command reads your files the same way without them.</p>
@@ -197,11 +202,11 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     </details>
     <details>
       <summary>Which files does it read?</summary>
-      <p>Markdown and plain text in the folders you choose: <code>PLAN.md</code>, <code>TODO.md</code>, <code>BUGS.md</code>, checkboxes and tagged lines in any note, and Hugo posts. <a href="/help/">The help</a> lists them all.</p>
+      <p>Markdown and plain text in the folders you choose: <code>PLAN.md</code>, <code>TODO.md</code>, <code>BUGS.md</code>, checkboxes and tagged lines in any note, and the posts of your Hugo, Jekyll, Hexo, Eleventy and Astro sites. <a href="/help/">The help</a> lists them all.</p>
     </details>
     <details>
       <summary>Will it change my files?</summary>
-      <p>Only when you do something in the panel, such as ticking a task or setting a priority. Then it writes that one line, and ⌘Z puts it back. Scanning never writes.</p>
+      <p>Only when you do something in the panel, such as ticking a task or publishing a post. It changes only what you asked for, checks the file hasn’t changed first, and ⌘Z puts it back. Scanning never writes.</p>
     </details>
     <details>
       <summary>Is there a Windows or iPhone version?</summary>
@@ -210,7 +215,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
   </section>
 </main>
 <footer class="col">
-  <a href="/help/">Help</a><a href="/changelog/">Changelog</a><a href="/privacy.html">Privacy</a><a href="https://github.com/robotpony/space-command-app">GitHub</a><span>No cookies, no tracking. · Built in Canada</span>
+  <span>© 2026 Bruce Alderson</span><span>Built in Canada 🇨🇦</span><a href="/help/">Help</a><a href="/changelog/">Changelog</a><a href="/privacy.html">Privacy</a><a href="https://github.com/robotpony/space-command-app">GitHub</a><span>No cookies, no tracking.</span>
 </footer>
 
 <div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
