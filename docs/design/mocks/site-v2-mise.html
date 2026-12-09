@@ -8,10 +8,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 /* Site v2, concept 5: Mise en place. The website designer, 2026-12-08; docs/design/site.md › A campier site.
-   A cook's prep: everything gathered, measured and in its place before you start. Ruled index cards hold the prep lists,
-   quantities set in a column like a recipe's, and the real panel is the station they all feed. Calm, kitchen-warm, a little dry.
-   Type: the system serif at regular weight for headings and cards, the system sans for small labels. No display face.
-   Colours: tokens.css plus the teaser's greens; Terracotta is the index card's top rule, Sage its lines. */
+   Everything in its place before you start, told in words only. Round 3 (Bruce: "show, don't tell"): the hero is the headline
+   and the real panel, tops aligned; the proof is the real files the app reads, from the demo world the screenshot shows,
+   as plain mono text headed by their paths. Headlines in the current site's sans; the serif for the prose.
+   Colours: tokens.css plus the teaser's greens. */
 :root {
   --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
   --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8;
@@ -52,13 +52,14 @@ header nav a { color:var(--dim); text-decoration:none; }
 header nav a:hover { color:var(--text); }
 @media (max-width: 560px) { header nav a:not(:last-child) { display:none; } }
 
-/* Hero: the words on the left; on the right, the station with its prep card beside it. */
-.hero { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); gap:56px; align-items:center; padding:64px 0 88px; }
-@media (max-width: 920px) { .hero { grid-template-columns:1fr; padding-top:44px; } }
-/* Round 2: the headlines take the current site's h1 face (teaser-site.html: system sans, 700, -.02em, 1.05); the serif stays for the rest. */
+/* Headlines: the current site's h1 face (teaser-site.html: system sans, 700, -.02em, 1.05), at a modest size; the serif stays for the prose. */
 h1, h2 { font-family:var(--ui); font-weight:700; letter-spacing:-.02em; line-height:1.05; text-wrap:balance; }
-h1 { margin:14px 0 0; font-size:clamp(32px, 4vw, 46px); }
+h1 { font-size:clamp(32px, 4vw, 46px); }
 h1 em { font-style:italic; color:var(--clay); }
+/* Hero: the words on the left, the panel on the right, their tops aligned. */
+.hero { display:grid; grid-template-columns:minmax(0, 1fr) 300px; gap:72px; align-items:start; padding:72px 0 88px; }
+@media (max-width: 860px) { .hero { grid-template-columns:1fr; gap:44px; padding-top:44px; } }
+.hero h1 { margin:0; text-box:trim-start cap alphabetic; }
 .lede { margin:22px 0 0; font-size:clamp(18px, 2vw, 20px); line-height:1.5; color:var(--dim); max-width:29em; }
 .get { margin-top:32px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
 .btn { display:inline-flex; align-items:center; gap:10px; padding:13px 22px; border-radius:6px; font-family:var(--ui); font-weight:600; font-size:16px;
@@ -66,43 +67,27 @@ h1 em { font-style:italic; color:var(--clay); }
 .btn:hover { background:color-mix(in srgb, var(--oak) 85%, #000); }
 .get small { font-family:var(--ui); font-size:13px; color:var(--dim); line-height:1.45; }
 .get small b { display:block; color:var(--text); font-weight:600; }
-
-.station { position:relative; display:grid; grid-template-columns:minmax(0, 1fr) 270px; align-items:start; gap:0; }
-@media (max-width: 560px) { .station { grid-template-columns:1fr; justify-items:center; } }
-.station .shot { grid-column:2; grid-row:1; border-radius:14px; box-shadow:var(--shadow); overflow:hidden; position:relative; z-index:1; }
-.station .shot img { display:block; width:100%; height:auto; }
-.station .card { grid-column:1; grid-row:1; margin:56px -28px 0 0; position:relative; z-index:2; align-self:start; }
-@media (max-width: 560px) { .station .shot { grid-column:1; width:min(100%, 270px); } .station .card { grid-row:2; margin:-40px 0 0; width:min(100%, 300px); } }
-
-/* The index card: a Terracotta top rule, Sage lines, quantities in a column. */
-.card { background:var(--surface); border-radius:3px; box-shadow:var(--card-shadow); padding:14px 18px 18px;
-  background-image:linear-gradient(var(--card-top), var(--card-top)), repeating-linear-gradient(to bottom, transparent 0 27px, var(--card-line) 27px 28px);
-  background-size:100% 1.5px, 100% 100%; background-position:0 44px, 0 31px; background-repeat:no-repeat, repeat; }
-.card h3 { margin:0; height:30px; font-weight:400; font-size:18px; font-style:italic; }
-.card ul { list-style:none; margin:14px 0 0; padding:0; }
-.card li { display:grid; grid-template-columns:2.6em minmax(0, 1fr); height:28px; align-items:end; padding-bottom:3px; font-size:15.5px; color:var(--text); }
-.card li b { font-weight:400; font-variant-numeric:tabular-nums oldstyle-nums; color:var(--clay); }
-.card li span { color:var(--dim); }
-.card .serves { margin:10px 0 0; font-family:var(--ui); font-size:12px; color:var(--faint); }
-@media (prefers-reduced-motion: no-preference) {
-  .station .card { animation:slide .7s .2s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes slide { from { transform:translateX(-18px); opacity:.0; } }
-}
+.get .gh { font-family:var(--ui); font-size:14px; }
+.hero .shot { border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
+.hero .shot img { display:block; width:100%; height:auto; }
+@media (max-width: 860px) { .hero .shot { justify-self:center; width:min(100%, 300px); } }
 
 /* Feature: the prep, four cards around the board. */
 .prep { padding:80px 0 110px; border-top:1px solid var(--rule); }
 .prep .intro { max-width:640px; }
 h2 { margin:12px 0 0; font-size:clamp(24px, 2.6vw, 30px); }
 .prep .intro p { margin:16px 0 0; font-size:18px; color:var(--dim); }
-.board { margin-top:48px; }
-.cards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:22px; }
-@media (max-width: 820px) { .cards { grid-template-columns:1fr; max-width:480px; } }
-.cards .card { padding-bottom:22px; }
-.cards .card p { margin:14px 0 0; font-size:15.5px; line-height:28px; color:var(--dim); }
-.cards .card p code { color:var(--text); }
-.cards .card dl { margin:10px 0 0; display:grid; grid-template-columns:auto 1fr; column-gap:10px; font-family:var(--ui); font-size:12.5px; line-height:1.7; }
-.cards .card dt { color:var(--faint); text-transform:uppercase; letter-spacing:.1em; font-size:11px; font-weight:600; padding-top:1px; }
-.cards .card dd { margin:0; color:var(--dim); }
+/* The proof: the real files, as text, headed by their paths. */
+.files { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:22px; margin-top:44px; }
+@media (max-width: 860px) { .files { grid-template-columns:1fr; max-width:520px; } }
+.file { margin:0; background:var(--surface); border:1px solid var(--edge); border-radius:10px; overflow:hidden; }
+.file figcaption { padding:9px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:12px; color:var(--dim); }
+.file pre { margin:0; padding:14px 14px 16px; font-family:var(--mono); font-size:12.5px; line-height:1.75; color:var(--text); white-space:pre-wrap; }
+.file .h { color:var(--dim); }
+.file .x { color:var(--moss); }
+.file .done { color:var(--faint); }
+.file .t { color:var(--sage); } .file .t.focus { color:var(--leaf); } .file .t.p0 { color:var(--terracotta); } .file .t.p1 { color:var(--clay); }
+.prep .note { margin:10px 2px 0; font-family:var(--ui); font-size:13px; color:var(--faint); }
 figure { margin:0; }
 
 /* Mock-only: a theme switch for reviewing. Not part of the design. */
@@ -117,66 +102,64 @@ figure { margin:0; }
 <div class="wrap">
   <header>
     <a class="brand" href="#"><img src="favicon.svg" alt="">Space Command</a>
-    <nav aria-label="Site"><a href="#prep">The prep</a><a href="/help/">Help</a><a href="#download">Download</a></nav>
+    <nav aria-label="Site"><a href="#prep">Your files</a><a href="/help/">Help</a><a href="#download">Download</a></nav>
   </header>
 
   <main>
     <section class="hero" id="hero">
       <div>
-        <div class="label">For people who keep their work in plain text</div>
         <h1>Everything in its place, <em>before</em> you start.</h1>
-        <p class="lede">Space Command gathers the plans, lists and notes already in your folders, sorts them, and sets the one thing to do next at the front of the station.</p>
+        <p class="lede">For people who keep their work in plain text. Space Command gathers the plans, lists and notes already in your folders, sorts them, and puts the one thing to do next at the top.</p>
         <div class="get">
           <a class="btn" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
           <!-- Version and size: stamped at build from site/data/release.toml (the website dev). -->
           <small><b>Free, with no limits</b>macOS 26 · <span data-release="version">beta 0.172.3</span> · <span data-release="size">18 MB</span></small>
+          <a class="gh" href="https://github.com/robotpony/space-command-app">Source on GitHub</a>
         </div>
       </div>
-
-      <div class="station">
-        <div class="shot"><!-- shot: above the fold -->
-          <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
-            alt="Space Command’s panel on Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
-        </div>
-        <div class="card" role="img" aria-label="A prep card: 5 projects found, 23 tasks sorted, 4 ideas set aside, 1 draft warming, 1 focus. Serves one, at a desk.">
-          <h3>Mise en place</h3>
-          <ul>
-            <li><b>5</b><span>projects, found</span></li>
-            <li><b>23</b><span>tasks, sorted</span></li>
-            <li><b>4</b><span>ideas, set aside</span></li>
-            <li><b>1</b><span>draft, warming</span></li>
-            <li><b>1</b><span>focus, up front</span></li>
-          </ul>
-          <p class="serves">Serves one, at a desk.</p>
-        </div>
+      <div class="shot"><!-- shot: above the fold -->
+        <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
+          alt="Space Command’s panel on Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
       </div>
     </section>
 
     <section class="prep" id="prep" aria-labelledby="prep-h">
       <div class="intro">
-        <div class="label">The prep</div>
+        <div class="label">Your files</div>
         <h2 id="prep-h">Nothing to import. It’s all already on the shelf.</h2>
-        <p>Space Command reads the files you already keep, in the formats you already write. Here’s what it sets out, and where it finds it.</p>
+        <p>Space Command reads the files you already keep, in the formats you already write.</p>
       </div>
-      <div class="board">
-        <div class="cards">
-          <div class="card">
-            <h3>Projects, found</h3>
-            <p>Point it at <code>~/projects</code>. Repos, vaults and Hugo sites come up as projects, stale docs marked.</p>
-            <dl><dt>From</dt><dd>your folders, as they are</dd></dl>
-          </div>
-          <div class="card">
-            <h3>Plans, lists and ideas</h3>
-            <p><code>PLAN.md</code> phases beside <code>TODO.md</code>, <code>BUGS.md</code> and tagged lines from your notes, and ideas tagged <code>#idea</code> waiting beside them.</p>
-            <dl><dt>From</dt><dd>the files you already write</dd></dl>
-          </div>
-          <div class="card">
-            <h3>One thing first</h3>
-            <p>Mark a line <code>#focus</code> and it leads every view. Priorities sort the rest; <code>#snooze</code> holds what can wait.</p>
-            <dl><dt>From</dt><dd>a tag, in the line itself</dd></dl>
-          </div>
-        </div>
+      <div class="files">
+        <figure class="file">
+          <figcaption>sourdough-book/PLAN.md</figcaption>
+<pre><span class="h">## Drafting</span>
+
+<span class="done">- <span class="x">[x]</span> Chapter 2 · Water and salt</span>
+- [ ] Chapter 3 · Starters
+<span class="done">- <span class="x">[x]</span> Chapter 4 · Mixing and folding</span>
+<span class="done">- <span class="x">[x]</span> Chapter 7 · Proofing in the fridge</span>
+- [ ] Chapter 8 · Baking in a Dutch oven
+- [ ] Chapter 9 · When it goes wrong</pre>
+        </figure>
+        <figure class="file">
+          <figcaption>starter-timer/PLAN.md</figcaption>
+<pre><span class="h">## Release</span>
+
+<span class="done">- <span class="x">[x]</span> Reminder sound</span>
+<span class="done">- <span class="x">[x]</span> First-run window</span>
+- [ ] Feeding reminder fires twice after a time-zone change <span class="t p0">#p0</span>
+- [ ] Write the download page</pre>
+        </figure>
+        <figure class="file">
+          <figcaption>sourdough-book/chapters/03-starters.md</figcaption>
+<pre><span class="h">### Chapter 3 · Starters <span class="t">#todo</span></span>
+
+- [ ] Finish the chapter on sourdough starters <span class="t focus">#focus</span>
+- [ ] Retest the rye starter at a cooler 21°C <span class="t p1">#p1</span>
+<span class="done">- <span class="x">[x]</span> Write the "is it dead?" sidebar</span></pre>
+        </figure>
       </div>
+      <p class="note">The Today panel above is drawn from these files.</p>
     </section>
   </main>
 </div>
