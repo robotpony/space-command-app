@@ -131,6 +131,10 @@ Each is a full-length mock of `/` in light and dark, using only the palette abov
 
 All three use system fonts only, the palette, CSS motion inside `prefers-reduced-motion: no-preference`, and light and dark, checked in Chrome at 1280 and 390 px. The designer's read: Stickers is the strongest and cheapest to build; Paper desk is the most on-subject but busy, and costliest on a phone, so a hybrid (Paper's hero, Stickers' buttons and sections) could work; Mission control restates the panel beside the real shot, and its "launch" and "alarm" misdescribe a calm tool. A fourth, not mocked: **Annotated file**, the page itself read as a Markdown file with its `#` and `- [ ]` marks in the margin and the panel pinned beside it, ticking as you scroll.
 
+### Round 2: four more concepts (the user, 2026-12-08)
+
+The user's notes on the first three: Stickers looks too close to one of the references (Powerplant), and the heavy rounded title face is too playful or derivative. Four more concepts, each its own idea rather than a cousin of either reference, with headings in what the system already has (`ui-serif`, `ui-monospace`, SF condensed or light) rather than a heavy rounded display: **Annotated file**, **Mise en place** (a cook's prep list), **Block print / riso** (overprinted palette colours, the stripe as the colour bar), and **Pixel / bitmap** (pixel-art ␣⌘ and tags, the rest quiet), any of which the designer may swap for a better idea. All seven sit side by side in `mocks/site-v2-concepts.html`, with Yes, Maybe or No and a notes box each, kept in the browser, and Copy Notes as Markdown.
+
 ### Build notes (the website dev's review, 2026-12-08)
 
 - **Home becomes a Hugo layout.** `hugo.toml` enables the home and 404 kinds and drops the static mounts for `index.html`, `404.html` and `download/`. Home is `site/layouts/home.html`, one partial per section, on the theme's `baseof` with one new `header` block so home can put its hero there. Privacy becomes a content page that keeps the URL `/privacy.html`, which About and the help link. The campy styles (tilts, chunky buttons, stickers) go in the site's own CSS, not the theme, which Scorekeep shares.
