@@ -105,7 +105,7 @@ What's worth taking: the product told as playful HTML objects rather than only s
 | `/privacy.html` | Stays its own page. A privacy policy needs a stable URL, and the app and the help link it. This is the "or two". |
 | `/help/`, `/changelog/` | Unchanged, restyled to match. |
 
-Open: whether the download page's GitHub card and the plugin downloads stay a section of their own or move into the help.
+The `#download` section starts from the designer's `mocks/site-download.html` (2da1960d), made as a page before the one-page plan: one button with the version, size and macOS 26 under it, four first steps ending at the setup help, the three integrations as rows to their help pages, and GitHub as links. Open: whether the integrations' rows stay on the page or move into the help.
 
 ### Three directions for the mocks
 
