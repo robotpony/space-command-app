@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site v2 · Riso print (mock)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Site v2, concept 6: Riso print. The website designer, 2026-12-08; docs/design/site.md › A campier site.
+   A two- and three-ink print: Sage, Terracotta and Amber overprinted (multiply on light paper, screen on dark), a little out of
+   register, with crop marks, registration targets and the stripe as the printer's colour bar. Craft rather than cute.
+   Type: Avenir Next Condensed for the big lines (it ships with every Mac, so no request; Chrome uses it too), the system sans
+   and mono for the rest. Colours: the palette's bright inks; nothing outside tokens.css and the teaser's greens. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
+  --page:#f2ece3; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8;
+  --ink-a:#1398b9; --ink-b:#ff645a; --ink-c:#f5ae2e; --blend:multiply; --reg:#2f2a24;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --poster: "Avenir Next Condensed", "Helvetica Neue", -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731; --blend:normal; --reg:#e5c7a9;
+  --ink-a:color-mix(in srgb, #1398b9 85%, #000); --ink-b:color-mix(in srgb, #ff645a 80%, #000); --ink-c:color-mix(in srgb, #f5ae2e 75%, #000); color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731; --blend:normal; --reg:#e5c7a9;
+  --ink-a:color-mix(in srgb, #1398b9 85%, #000); --ink-b:color-mix(in srgb, #ff645a 80%, #000); --ink-c:color-mix(in srgb, #f5ae2e 75%, #000); color-scheme:dark; }
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+a { color:var(--sage); }
+:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:4px; }
+code { font-family:var(--mono); font-size:.88em; }
+.wrap { max-width:1160px; margin:0 auto; padding:0 20px; }
+
+/* The colour bar, after the stripe: ink patches at full, half and quarter strength, with a target at each end. */
+.colorbar { display:flex; align-items:center; gap:14px; padding:18px 0 0; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; color:var(--faint); text-transform:uppercase; }
+.patches { display:flex; height:14px; flex:1; }
+.patches i { flex:1; mix-blend-mode:var(--blend); }
+.patches i:nth-child(1) { background:var(--ink-a); } .patches i:nth-child(2) { background:color-mix(in srgb, var(--ink-a) 50%, transparent); }
+.patches i:nth-child(3) { background:color-mix(in srgb, var(--ink-a) 25%, transparent); }
+.patches i:nth-child(4) { background:var(--ink-b); } .patches i:nth-child(5) { background:color-mix(in srgb, var(--ink-b) 50%, transparent); }
+.patches i:nth-child(6) { background:color-mix(in srgb, var(--ink-b) 25%, transparent); }
+.patches i:nth-child(7) { background:var(--ink-c); } .patches i:nth-child(8) { background:color-mix(in srgb, var(--ink-c) 50%, transparent); }
+.patches i:nth-child(9) { background:color-mix(in srgb, var(--ink-c) 25%, transparent); }
+.patches i:nth-child(10) { background:linear-gradient(var(--ink-a), var(--ink-a)), var(--ink-b); background-blend-mode:var(--blend); flex:2; }
+.target { width:16px; height:16px; flex:none; border-radius:50%; border:1px solid var(--reg);
+  background:linear-gradient(var(--reg), var(--reg)) center / 1px 100% no-repeat, linear-gradient(var(--reg), var(--reg)) center / 100% 1px no-repeat; opacity:.7; }
+@media (max-width: 560px) { .colorbar span { display:none; } }
+
+header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 0 0; }
+.brand { display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; font-family:var(--poster); font-weight:700; font-size:22px; letter-spacing:.01em; }
+.brand img { width:26px; height:26px; display:block; }
+header nav { display:flex; gap:22px; font-size:14px; font-weight:500; }
+header nav a { color:var(--dim); text-decoration:none; }
+header nav a:hover { color:var(--text); }
+@media (max-width: 560px) { header nav a:not(:last-child) { display:none; } }
+
+/* On dark paper the inks print normally, Terracotta over Sage: a screen blend washes their overlap to pink. */
+/* The sheet: the hero printed on a page, with crop marks at its corners. */
+.sheet { position:relative; margin:34px 0 0; padding:56px 48px 64px; }
+@media (max-width: 640px) { .sheet { padding:44px 4px 56px; } }
+.crop { position:absolute; width:22px; height:22px; border-color:var(--reg); border-style:solid; opacity:.55; }
+.crop.tl { top:0; left:0; border-width:1px 0 0 1px; } .crop.tr { top:0; right:0; border-width:1px 1px 0 0; }
+.crop.bl { bottom:0; left:0; border-width:0 0 1px 1px; } .crop.br { bottom:0; right:0; border-width:0 1px 1px 0; }
+.hero { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr); gap:48px; align-items:center; }
+@media (max-width: 920px) { .hero { grid-template-columns:1fr; } }
+
+.plate-note { font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); }
+/* The headline in two inks: Sage, with Terracotta overprinted a few pixels out of register. */
+h1 { position:relative; margin:16px 0 0; font-family:var(--poster); font-weight:700; font-size:clamp(48px, 7.2vw, 96px); line-height:.9; letter-spacing:-.01em;
+  text-transform:uppercase; color:var(--ink-a); }
+h1::after { content:"Your plans,\A in register."; white-space:pre; position:absolute; inset:0; color:var(--ink-b); mix-blend-mode:var(--blend); transform:translate(.04em, .03em); pointer-events:none; }
+h1 span { display:block; white-space:nowrap; }
+.lede { margin:26px 0 0; font-size:clamp(17px, 2vw, 20px); line-height:1.5; color:var(--dim); max-width:29em; }
+.lede code { color:var(--text); }
+
+/* The download: a flat ink block with its second ink a little off. No outline, no press. */
+.get { display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; margin-top:32px; }
+.btn { position:relative; display:inline-flex; align-items:center; gap:10px; padding:14px 24px; font-weight:700; font-size:16px; letter-spacing:.02em; color:#fff;
+  text-decoration:none; background:var(--ink-b); isolation:isolate; }
+.btn::before { content:""; position:absolute; inset:0; background:var(--ink-a); transform:translate(5px, 5px); z-index:-1; mix-blend-mode:var(--blend); }
+.btn:hover::before { transform:translate(3px, 3px); }
+.get small { font-family:var(--mono); font-size:12px; color:var(--dim); line-height:1.6; text-transform:uppercase; letter-spacing:.06em; }
+.get small b { display:block; color:var(--text); font-weight:500; }
+
+/* The print: the real shot, with a halftone Amber plate and a Sage block printed behind it, off register. */
+.print { position:relative; justify-self:center; width:min(100%, 330px); margin:20px 0; }
+.print::before { content:""; position:absolute; inset:-26px 40px 50px -30px; mix-blend-mode:var(--blend);
+  background:radial-gradient(var(--ink-c) 38%, transparent 40%) 0 0 / 9px 9px; }
+.print::after { content:""; position:absolute; inset:60px -26px -24px 70px; background:var(--ink-a); opacity:.9; mix-blend-mode:var(--blend); z-index:-1; }
+.print .shot { position:relative; z-index:1; border-radius:14px; overflow:hidden; box-shadow:0 18px 40px rgba(40,30,20,.22); }
+.print img { display:block; width:100%; height:auto; }
+.print { isolation:isolate; }
+@media (prefers-reduced-motion: no-preference) {
+  h1::after { animation:register 1.1s .2s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes register { from { transform:translate(.22em, -.12em); } }
+  .print::after { animation:plate 1s .3s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes plate { from { transform:translate(24px, 18px); opacity:0; } }
+}
+
+/* Feature: three plates make one picture. */
+.plates { padding:72px 0 110px; }
+.plates h2 { margin:10px 0 0; font-family:var(--poster); font-weight:700; text-transform:uppercase; font-size:clamp(40px, 5.6vw, 72px); line-height:.92; color:var(--text); max-width:12em; }
+.plates .sub { margin:18px 0 0; font-size:18px; color:var(--dim); max-width:34em; }
+.press { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr); gap:22px; margin-top:52px; align-items:stretch; }
+@media (max-width: 980px) { .press { grid-template-columns:1fr 1fr 1fr; } .press .proof { grid-column:1 / -1; justify-self:center; width:min(100%, 330px); } }
+@media (max-width: 620px) { .press { grid-template-columns:1fr; } }
+.plate { position:relative; padding:20px 20px 24px; background:var(--surface); border-top:6px solid var(--ink); overflow:hidden; isolation:isolate; }
+.plate::after { content:""; position:absolute; right:-30px; bottom:-30px; width:150px; height:150px; border-radius:50%; mix-blend-mode:var(--blend); opacity:.85;
+  background:radial-gradient(var(--ink) 34%, transparent 36%) 0 0 / 8px 8px; z-index:-1; }
+.plate:nth-child(1) { --ink:var(--ink-a); } .plate:nth-child(2) { --ink:var(--ink-b); } .plate:nth-child(3) { --ink:var(--ink-c); }
+.plate .n { font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); }
+.plate h3 { margin:10px 0 0; font-family:var(--poster); font-weight:700; font-size:26px; line-height:1; text-transform:uppercase; color:var(--text); }
+.plate p { margin:10px 0 0; font-size:15px; color:var(--dim); }
+.plate p code { color:var(--text); }
+.proof { position:relative; }
+.proof .shot { border-radius:14px; overflow:hidden; box-shadow:0 18px 40px rgba(40,30,20,.22); }
+.proof img { display:block; width:100%; height:auto; }
+.proof .n { position:absolute; top:-22px; left:0; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); }
+
+/* Mock-only: a theme switch for reviewing. Not part of the design. */
+.mockbar { position:fixed; right:14px; bottom:14px; z-index:9; display:flex; gap:2px; padding:3px; font:12px var(--ui); background:var(--surface);
+  border:1px solid var(--rule); border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+.mockbar span { padding:4px 8px; color:var(--faint); }
+.mockbar button { font:inherit; border:0; background:none; color:var(--dim); padding:4px 10px; border-radius:999px; cursor:pointer; }
+.mockbar button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="colorbar" aria-hidden="true"><span class="target"></span><div class="patches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Sage · Terracotta · Amber</span><span class="target"></span></div>
+  <header>
+    <a class="brand" href="#"><img src="favicon.svg" alt="">Space Command</a>
+    <nav aria-label="Site"><a href="#plates">How it works</a><a href="/help/">Help</a><a href="#download">Download</a></nav>
+  </header>
+
+  <main>
+    <section class="sheet" id="hero">
+      <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span><span class="crop bl" aria-hidden="true"></span><span class="crop br" aria-hidden="true"></span>
+      <div class="hero">
+        <div>
+          <div class="plate-note">Edition of one · printed on your Mac</div>
+          <h1><span>Your plans,</span> <span>in register.</span></h1>
+          <p class="lede">Space Command reads the Markdown you already keep, <code>PLAN.md</code>, <code>TODO.md</code>, tagged notes, and lines it up: the one thing to do next, then the rest.</p>
+          <div class="get">
+            <a class="btn" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
+            <!-- Version and size: stamped at build from site/data/release.toml (the website dev). -->
+            <small><b>Free, no limits</b>macOS 26 · <span data-release="version">0.172.3 beta</span> · <span data-release="size">18 MB</span></small>
+          </div>
+        </div>
+        <div class="print">
+          <div class="shot"><!-- shot: above the fold -->
+            <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
+              alt="Space Command’s panel on Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="plates" id="plates" aria-labelledby="plates-h">
+      <div class="plate-note">How it works</div>
+      <h2 id="plates-h">Three plates. One picture.</h2>
+      <p class="sub">Each kind of thing in your files prints on its own plate. The panel is all of them, pulled together and in register.</p>
+      <div class="press">
+        <div class="plate">
+          <div class="n">Plate 1 · Sage</div>
+          <h3>Projects, found</h3>
+          <p>Repos, vaults and Hugo sites under <code>~/projects</code>, each with its plan’s phase and how active it’s been.</p>
+        </div>
+        <div class="plate">
+          <div class="n">Plate 2 · Terracotta</div>
+          <h3>What’s urgent</h3>
+          <p>One line tagged <code>#focus</code> leads every view, and <code>#p0</code> bugs sit right behind it.</p>
+        </div>
+        <div class="plate">
+          <div class="n">Plate 3 · Amber</div>
+          <h3>Ideas and drafts</h3>
+          <p>Thoughts tagged <code>#idea</code> beside the work, and each blog’s drafts waiting to go out.</p>
+        </div>
+        <div class="proof">
+          <div class="n">Proof</div>
+          <div class="shot"><!-- shot: below the fold, lazy -->
+            <picture><source data-dark srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
+              alt="The projects board: the focus, then five projects, busiest first, each with its plan’s phase and its activity bars."></picture>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+<script>
+// Mock-only theme switch: sets data-theme and points each <picture>'s dark source at the forced theme.
+const bar = document.querySelector('.mockbar');
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('source[data-dark]').forEach(s => s.media = t === 'dark' ? 'all' : t === 'light' ? 'not all' : '(prefers-color-scheme: dark)');
+  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t || ''))));
+}
+bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
+setTheme(new URLSearchParams(location.search).get('theme') || '');
+</script>
+</body>
+</html>
