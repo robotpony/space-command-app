@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site v2 · Annotated file (mock)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Site v2, concept 4: Annotated file. The website designer, 2026-12-08; docs/design/site.md › A campier site.
+   The page reads as the Markdown file it would be: its marks (#, ##, - [ ], >) sit in a margin, its frontmatter carries the
+   release, and the real panel is pinned beside it. As the task list scrolls into view, its boxes tick, in the text and in the
+   margin. The markup is the ticked end state; with Reduce Motion, or without scroll-driven animations, it's simply ticked.
+   Type: the system serif for prose and headings (New York in Safari; Charter, then Georgia, in Chrome), the system mono for the
+   marks. No display face. Colours: tokens.css plus the teaser's greens. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
+  --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8;
+  --terracotta:#d63a31; --clay:#b04e2b; --amber:#b57609; --moss:#5c9a2a; --oak:#3d7a3f; --leaf:#5f9a12;
+  --b-sage:#1398b9; --b-amber:#f5ae2e; --b-terracotta:#ff645a; --b-moss:#85c54c;
+  --shadow:0 24px 60px rgba(80,60,30,.18);
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --serif: ui-serif, "New York", Charter, "Iowan Old Style", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --gutter:88px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731;
+  --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; --moss:#85c54c; --oak:#509552; --leaf:#98e036;
+  --shadow:0 24px 60px rgba(0,0,0,.5); color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731;
+  --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; --moss:#85c54c; --oak:#509552; --leaf:#98e036;
+  --shadow:0 24px 60px rgba(0,0,0,.5); color-scheme:dark; }
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font-family:var(--serif); line-height:1.55; -webkit-font-smoothing:antialiased; }
+a { color:var(--sage); text-underline-offset:3px; }
+:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:4px; }
+code { font-family:var(--mono); font-size:.82em; padding:1px 5px; border-radius:4px; background:var(--overlay); }
+
+/* The window: a file tab bar across the top, like an editor. */
+.tabs { display:flex; align-items:stretch; gap:0; padding:0 max(20px, calc(50% - 600px)); border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:12.5px; }
+.tabs a, .tabs span { display:flex; align-items:center; gap:8px; padding:12px 16px; color:var(--dim); text-decoration:none; border-right:1px solid var(--rule); }
+.tabs .on { color:var(--text); background:var(--surface); box-shadow:inset 0 2px 0 var(--b-sage); }
+.tabs img { width:16px; height:16px; }
+.tabs .dot::after { content:""; width:6px; height:6px; border-radius:50%; background:var(--faint); }
+.tabs .fill { flex:1; border:0; }
+@media (max-width: 640px) { .tabs .hide { display:none; } }
+
+.layout { display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:56px; max-width:1200px; margin:0 auto; padding:0 20px 120px; }
+@media (max-width: 960px) { .layout { grid-template-columns:1fr; gap:0; } }
+
+/* The document, with a margin for the Markdown marks. */
+.doc { padding:48px 0 0 var(--gutter); position:relative; max-width:720px; }
+.doc::before { content:""; position:absolute; top:0; bottom:0; left:calc(var(--gutter) - 22px); border-left:1px solid var(--rule); }
+[data-md] { position:relative; }
+[data-md]::before { content:attr(data-md); position:absolute; right:calc(100% + 34px); top:var(--mt, .35em); font-family:var(--mono); font-size:13px; font-weight:400;
+  line-height:1.5; letter-spacing:0; color:var(--faint); white-space:pre; }
+h1[data-md]::before, h2[data-md]::before { color:var(--sage); }
+@media (max-width: 640px) {
+  :root { --gutter:0px; } .doc::before { display:none; }
+  [data-md]::before { position:static; display:block; margin-bottom:4px; font-size:12px; }
+}
+
+/* Frontmatter: the release, as a file would carry it. */
+.front { margin:0; font-family:var(--mono); font-size:13px; line-height:1.75; color:var(--dim); }
+.front div { white-space:pre-wrap; }
+.front .fence { color:var(--faint); }
+.front b { font-weight:400; color:var(--clay); }
+.front span { color:var(--text); }
+
+h1 { margin:28px 0 0; font-weight:500; font-size:clamp(36px, 5.2vw, 60px); line-height:1.06; letter-spacing:-.015em; text-wrap:balance; --mt:1.05em; }
+.lede { margin:22px 0 0; font-size:clamp(18px, 2vw, 21px); line-height:1.5; color:var(--dim); max-width:31em; }
+.lede em { color:var(--text); }
+
+/* The download: a Markdown link that is also a button. Its brackets show, quietly. */
+.get { display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; margin-top:30px; font-family:var(--mono); font-size:14px; color:var(--faint); }
+.get a.btn { display:inline-flex; align-items:center; gap:10px; padding:12px 20px; border-radius:8px; font-family:var(--ui); font-weight:600; font-size:16px;
+  color:#fff; background:var(--b-sage); text-decoration:none; }
+.get a.btn:hover { background:color-mix(in srgb, var(--b-sage) 88%, #000); }
+.get .md { letter-spacing:-.02em; }
+.get small { font:inherit; }
+@media (max-width: 640px) { .get .md { display:none; } }
+
+h2 { margin:96px 0 0; font-weight:500; font-size:clamp(28px, 3.4vw, 38px); line-height:1.12; letter-spacing:-.01em; text-wrap:balance; --mt:.55em; }
+.doc p { font-size:18px; color:var(--dim); max-width:34em; }
+
+/* The task list: each box ticks as it scrolls into view, here and in the margin. */
+ul.tasks { list-style:none; margin:26px 0 0; padding:0; }
+ul.tasks li { --mt:.2em; display:flex; gap:14px; align-items:baseline; padding:10px 0; font-size:19px; border-bottom:1px dashed var(--rule); }
+ul.tasks li::before { content:"- [x]"; color:var(--moss); }
+ul.tasks .box { position:relative; flex:none; width:18px; height:18px; border:1.5px solid var(--moss); border-radius:5px; background:var(--moss); top:3px; }
+ul.tasks .box::after { content:""; position:absolute; left:5px; top:1px; width:5px; height:10px; border:solid var(--surface); border-width:0 2px 2px 0; transform:rotate(45deg); }
+ul.tasks .t { text-decoration:line-through; text-decoration-color:color-mix(in srgb, var(--dim) 60%, transparent); color:var(--dim); }
+ul.tasks small { display:block; font-size:15px; color:var(--faint); text-decoration:none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    ul.tasks li { view-timeline:--row; }
+    ul.tasks .box { animation:fill linear both; animation-timeline:--row; animation-range:entry 100% cover 45%; }
+    ul.tasks .box::after { animation:mark linear both; animation-timeline:--row; animation-range:entry 100% cover 45%; }
+    ul.tasks .t { animation:strike linear both; animation-timeline:--row; animation-range:entry 100% cover 45%; }
+    ul.tasks li::before { animation:mark-md steps(1) both; animation-timeline:--row; animation-range:entry 100% cover 45%; }
+    @keyframes fill { 0%, 70% { background:transparent; border-color:var(--faint); } }
+    @keyframes mark { 0%, 70% { opacity:0; } }
+    @keyframes strike { 0%, 70% { text-decoration-color:transparent; color:var(--text); } }
+    @keyframes mark-md { 0% { content:"- [ ]"; color:var(--faint); } 75% { content:"- [x]"; color:var(--moss); } }
+  }
+}
+
+blockquote { margin:56px 0 0; padding:0; font-size:22px; font-style:italic; color:var(--text); --mt:.3em; max-width:28em; }
+blockquote cite { display:block; margin-top:6px; font-size:15px; font-style:normal; color:var(--faint); }
+
+/* The panel, pinned beside the file. */
+.pin { padding-top:48px; }
+.pin .stick { position:sticky; top:24px; }
+.pin .shot { border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
+.pin img { display:block; width:100%; height:auto; }
+.pin .cap { margin:12px 2px 0; font-family:var(--mono); font-size:12px; color:var(--faint); }
+.pin .cap b { color:var(--dim); font-weight:400; }
+@media (max-width: 960px) { .pin { padding-top:40px; order:0; } .pin .stick { position:static; max-width:320px; margin:0 auto; } }
+
+/* Mock-only: a theme switch for reviewing. Not part of the design. */
+.mockbar { position:fixed; right:14px; bottom:14px; z-index:9; display:flex; gap:2px; padding:3px; font:12px var(--ui); background:var(--surface);
+  border:1px solid var(--rule); border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+.mockbar span { padding:4px 8px; color:var(--faint); }
+.mockbar button { font:inherit; border:0; background:none; color:var(--dim); padding:4px 10px; border-radius:999px; cursor:pointer; }
+.mockbar button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+</style>
+</head>
+<body>
+<nav class="tabs" aria-label="Site">
+  <a class="on" href="#"><img src="favicon.svg" alt="">space-command.md</a>
+  <a class="hide" href="/help/">help/</a>
+  <a class="hide" href="/changelog/">CHANGELOG.md</a>
+  <a href="/privacy.html">privacy.md</a>
+  <span class="fill"></span>
+</nav>
+
+<div class="layout">
+  <main class="doc">
+    <section id="hero">
+      <!-- Version and size: stamped at build from site/data/release.toml (the website dev). -->
+      <div class="front">
+        <div class="fence">---</div>
+        <div><b>app:</b> <span>Space Command</span></div>
+        <div><b>for:</b> <span>macOS 26 or later</span></div>
+        <div><b>price:</b> <span>free, no limits</span></div>
+        <div><b>version:</b> <span data-release="version">0.172.3 (beta)</span></div>
+        <div class="fence">---</div>
+      </div>
+
+      <h1 data-md="#">Your projects already live in plain text.</h1>
+      <p class="lede">Space Command reads your notes, plans and <code>TODO.md</code> files where they are, and shows you <em>the one thing to do next</em>. This page is one of those files. The marks in the margin are the Markdown.</p>
+
+      <div class="get">
+        <span class="md" aria-hidden="true">[</span>
+        <a class="btn" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
+        <span class="md" aria-hidden="true">](.zip, <span data-release="size">18 MB</span>)</span>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="f-tick">
+      <h2 id="f-tick" data-md="##">Tick it in the panel. It’s ticked in the file.</h2>
+      <p>Phases from <code>PLAN.md</code>, lists from <code>TODO.md</code> and <code>BUGS.md</code>, and tagged lines from your notes, gathered per project. When you tick a box, the app writes the <code>x</code> into the line it came from, and only that line.</p>
+      <ul class="tasks">
+        <li data-md=""><span class="box" aria-hidden="true"></span><span class="txt"><span class="t">Point it at <code>~/projects</code></span><small>Repos, vaults and Hugo sites show up as projects.</small></span></li>
+        <li data-md=""><span class="box" aria-hidden="true"></span><span class="txt"><span class="t">Tag one line <code>#focus</code></span><small>It leads every view. Priorities sort the rest.</small></span></li>
+        <li data-md=""><span class="box" aria-hidden="true"></span><span class="txt"><span class="t">Tick it off in the panel</span><small>The app checks the file hasn’t changed, then writes one character.</small></span></li>
+        <li data-md=""><span class="box" aria-hidden="true"></span><span class="txt"><span class="t">Undo, if you didn’t mean it</span><small>⌘Z puts the space back.</small></span></li>
+      </ul>
+      <blockquote data-md=">">Smart, but never presumptuous.<cite>The app notices and suggests, and changes nothing until you say so.</cite></blockquote>
+    </section>
+  </main>
+
+  <aside class="pin" aria-label="The Space Command panel">
+    <div class="stick">
+      <div class="shot"><!-- shot: above the fold -->
+        <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
+          alt="Space Command’s panel on Today: the focus, a #p0 bug, and sourdough-book’s next tasks and ideas."></picture>
+      </div>
+      <p class="cap"><b>The panel</b>, reading a folder like this one.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+<script>
+// Mock-only theme switch: sets data-theme and points each <picture>'s dark source at the forced theme.
+const bar = document.querySelector('.mockbar');
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('source[data-dark]').forEach(s => s.media = t === 'dark' ? 'all' : t === 'light' ? 'not all' : '(prefers-color-scheme: dark)');
+  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t || ''))));
+}
+bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
+setTheme(new URLSearchParams(location.search).get('theme') || '');
+</script>
+</body>
+</html>
