@@ -99,3 +99,23 @@ target = "static/social.png"
 source = "../docs/design/mocks"
 target = "static/mocks"
 files = ["! .htaccess"]
+
+# The preview server doesn't read .htaccess, so it mirrors its redirects for local
+# review only (tools/preview.sh v2). The host's are in site/v2/static/.htaccess.
+[server]
+[[server.redirects]]
+from = "/download/**"
+to = "/#download"
+status = 301
+[[server.redirects]]
+from = "/beta/**"
+to = "/#download"
+status = 301
+[[server.redirects]]
+from = "/pricing/**"
+to = "/#download"
+status = 301
+[[server.redirects]]
+from = "/find-my-key.html"
+to = "/#download"
+status = 301
