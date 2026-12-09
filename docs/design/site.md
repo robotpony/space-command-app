@@ -145,6 +145,8 @@ The user picked **Mise en place**, with **Annotated file** still in the running,
 
 **Mise en place's cards (the user, 2026-12-08):** the real files as text, "show, don't tell": snippets of `PLAN.md`, `TODO.md` or `BUGS.md` and a tagged note from the demo world, headed by their path, with no recipe styling or explaining lines; the hero's index card becomes a real file or goes.
 
+**As mocked, round 3 (2026-12-08):** Mise en place shows three real demo-world files as mono text headed by their path, with one caption ("The Today panel above is drawn from these files."); the hero's index card is gone, so the shot carries the hero. README: one centred column, three in a row, How it works in three lines. Release: "Space Command 0.172.3 · Latest", What's new in three bullets from `CHANGELOG.md`, an assets box with the zip, its size, notarization and SHA-256; its notes need a source at build (the release's changelog entries, or a notes field in `release.toml`). Plain: one narrow column, "What it reads", "What it writes" ("Only the line you ticked…"), "Get it", the palette only as accents. Copy: "no sync" is dropped across them, since it could read as not working with iCloud or Dropbox.
+
 ### Build notes (the website dev's review, 2026-12-08)
 
 - **Home becomes a Hugo layout.** `hugo.toml` enables the home and 404 kinds and drops the static mounts for `index.html`, `404.html` and `download/`. Home is `site/layouts/home.html`, one partial per section, on the theme's `baseof` with one new `header` block so home can put its hero there. Privacy becomes a content page that keeps the URL `/privacy.html`, which About and the help link. The campy styles (tilts, chunky buttons, stickers) go in the site's own CSS, not the theme, which Scorekeep shares.
