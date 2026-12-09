@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site v2 · Concepts and notes</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* The site v2 concepts side by side, with a notes box each, for Bruce to compare and annotate
+   (the commander, 2026-12-08; docs/design/site.md › A campier site, on one page).
+   Each concept is a live mock in an iframe, scaled down. Notes stay in this browser's
+   localStorage (per origin, so open it from /preview-mocks at localhost:1315 every time);
+   Copy Notes puts them all on the clipboard as Markdown. Add a concept to CONCEPTS below. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --rule:#e2d9cc;
+  --sage:#0d7895; --terracotta:#d63a31; --amber:#b57609; --moss:#5c9a2a;
+  --ui: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --rule:#3c3731;
+  --sage:#1398b9; --terracotta:#ff645a; --amber:#f5ae2e; --moss:#85c54c; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--base); color: var(--text); font: 15px/1.45 var(--ui); }
+header { position: sticky; top: 0; z-index: 2; background: var(--base); border-bottom: 1px solid var(--rule);
+  padding: 14px 28px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+h1 { font-size: 17px; margin: 0 auto 0 0; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--dim); font: inherit; padding: 5px 11px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; }
+.act { border: 1px solid var(--rule); background: var(--surface); color: var(--text); font: inherit; padding: 5px 12px; border-radius: 8px; cursor: pointer; }
+.act.done { color: var(--moss); }
+main { padding: 22px 28px 60px; }
+.overall { max-width: 900px; margin-bottom: 26px; }
+.overall label, .note label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-bottom: 5px; }
+textarea { width: 100%; min-height: 70px; resize: vertical; font: 14px/1.45 var(--ui); color: var(--text);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 9px 11px; }
+textarea:focus { outline: 2px solid var(--sage); outline-offset: -1px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 26px; }
+body.phone .grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.card h2 { font-size: 16px; margin: 0; }
+.top { display: flex; align-items: baseline; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+.top .n { font: 600 12px var(--mono); color: var(--faint); }
+.top .what { color: var(--dim); font-size: 13px; flex: 1; }
+.top a { color: var(--sage); font-size: 13px; white-space: nowrap; }
+.frame { position: relative; overflow: hidden; background: var(--base); }
+.frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.frame:hover iframe { pointer-events: auto; }
+.wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font-size: 14px; }
+.note { padding: 12px 14px 14px; border-top: 1px solid var(--rule); }
+.verdict { display: flex; gap: 6px; margin-bottom: 8px; }
+.verdict button { border: 1px solid var(--rule); background: transparent; color: var(--dim); font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 999px; cursor: pointer; }
+.verdict button[aria-pressed="true"][data-v="yes"] { background: var(--moss); border-color: var(--moss); color: #fff; }
+.verdict button[aria-pressed="true"][data-v="maybe"] { background: var(--amber); border-color: var(--amber); color: #fff; }
+.verdict button[aria-pressed="true"][data-v="no"] { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
+.hint { color: var(--faint); font-size: 12px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Site v2 · Concepts and notes</h1>
+  <span class="seg" role="group" aria-label="Theme">
+    <button data-theme="light" aria-pressed="true">Light</button><button data-theme="dark" aria-pressed="false">Dark</button>
+  </span>
+  <span class="seg" role="group" aria-label="Width">
+    <button data-width="desktop" aria-pressed="true">Desktop</button><button data-width="phone" aria-pressed="false">Phone</button>
+  </span>
+  <button class="act" id="copy">Copy Notes</button>
+</header>
+<main>
+  <div class="overall">
+    <label for="n-overall">Overall notes</label>
+    <textarea id="n-overall" data-key="overall" placeholder="What you like across them, what to avoid, what to try next…"></textarea>
+    <p class="hint">Notes save as you type, in this browser. Point at a preview to scroll it; Open shows it full size.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+// The concepts, in the order they were made. Add new ones here as the designer delivers them.
+const CONCEPTS = [
+  { file: "site-v2-stickers.html", name: "Stickers and buttons", what: "Chunky buttons, tag stickers, four steps, a receipt" },
+  { file: "site-v2-paper.html",    name: "Paper desk",           what: "Tilted Markdown files on a desk, the panel set down in front" },
+  { file: "site-v2-mission.html",  name: "Mission control",      what: "Projects as stations with lights (hero only)" },
+  { file: "site-v2-annotated.html", name: "Annotated file",      what: "The page read as a Markdown file, the panel pinned beside it" },
+  { file: "site-v2-mise.html",     name: "Mise en place",        what: "A cook's prep list; the panel as the station" },
+  { file: "site-v2-riso.html",     name: "Block print / riso",   what: "Overprinted palette colours, the stripe as the colour bar" },
+  { file: "site-v2-pixel.html",    name: "Pixel / bitmap",       what: "Pixel-art ␣⌘ and tags, the rest quiet and typographic" },
+];
+const STORE = "site-v2-notes";
+const notes = JSON.parse(localStorage.getItem(STORE) || "{}");
+const save = () => localStorage.setItem(STORE, JSON.stringify(notes));
+let theme = "light", width = "desktop";
+
+function frameSrc(c) { return `${c.file}?theme=${theme}`; }
+
+function layout() {
+  for (const box of document.querySelectorAll(".frame")) {
+    const f = box.querySelector("iframe");
+    const w = width === "phone" ? 390 : 1280, h = width === "phone" ? 1300 : 1500;
+    const scale = box.clientWidth / w;
+    if (f) { f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = `scale(${scale})`; }
+    box.style.height = Math.round(Math.min(h * scale, width === "phone" ? 620 : 640)) + "px";
+  }
+}
+
+async function exists(file) {
+  try { return (await fetch(file, { method: "HEAD", cache: "no-store" })).ok; } catch { return false; }
+}
+
+async function render() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  for (const [i, c] of CONCEPTS.entries()) {
+    const n = notes[c.file] || (notes[c.file] = { verdict: "", text: "" });
+    const card = document.createElement("section");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="top"><span class="n">${i + 1}</span><h2></h2><span class="what"></span><a target="_blank">Open ↗</a></div>
+      <div class="frame"><div class="wait">In progress with the designer…</div></div>
+      <div class="note">
+        <div class="verdict" role="group" aria-label="Verdict">
+          <button data-v="yes">Yes</button><button data-v="maybe">Maybe</button><button data-v="no">No</button>
+        </div>
+        <label>Notes</label><textarea placeholder="Notes on ${c.name}…"></textarea>
+      </div>`;
+    card.querySelector("h2").textContent = c.name;
+    card.querySelector(".what").textContent = c.what;
+    card.querySelector("a").href = frameSrc(c);
+    const ta = card.querySelector("textarea");
+    ta.value = n.text;
+    ta.addEventListener("input", () => { n.text = ta.value; save(); });
+    for (const b of card.querySelectorAll(".verdict button")) {
+      b.setAttribute("aria-pressed", String(n.verdict === b.dataset.v));
+      b.addEventListener("click", () => {
+        n.verdict = n.verdict === b.dataset.v ? "" : b.dataset.v; save();
+        for (const o of card.querySelectorAll(".verdict button")) o.setAttribute("aria-pressed", String(n.verdict === o.dataset.v));
+      });
+    }
+    grid.append(card);
+    if (await exists(c.file)) {
+      const box = card.querySelector(".frame");
+      box.innerHTML = `<iframe loading="lazy" title="${c.name}" src="${frameSrc(c)}"></iframe>`;
+    }
+  }
+  layout();
+}
+
+const overall = document.getElementById("n-overall");
+overall.value = notes.overall || "";
+overall.addEventListener("input", () => { notes.overall = overall.value; save(); });
+
+for (const b of document.querySelectorAll("[data-theme]")) b.addEventListener("click", () => {
+  theme = b.dataset.theme;
+  for (const o of document.querySelectorAll("[data-theme]")) o.setAttribute("aria-pressed", String(o === b));
+  render();
+});
+for (const b of document.querySelectorAll("[data-width]")) b.addEventListener("click", () => {
+  width = b.dataset.width; document.body.classList.toggle("phone", width === "phone");
+  for (const o of document.querySelectorAll("[data-width]")) o.setAttribute("aria-pressed", String(o === b));
+  render();
+});
+addEventListener("resize", layout);
+
+document.getElementById("copy").addEventListener("click", async (e) => {
+  const label = { yes: "Yes", maybe: "Maybe", no: "No" };
+  let md = "# Site v2 concepts: notes\n\n";
+  if (notes.overall) md += notes.overall.trim() + "\n\n";
+  for (const c of CONCEPTS) {
+    const n = notes[c.file] || {};
+    if (!n.text && !n.verdict) continue;
+    md += `## ${c.name}${n.verdict ? ` (${label[n.verdict]})` : ""}\n\n${(n.text || "").trim()}\n\n`;
+  }
+  await navigator.clipboard.writeText(md.trim() + "\n");
+  e.target.textContent = "Copied"; e.target.classList.add("done");
+  setTimeout(() => { e.target.textContent = "Copy Notes"; e.target.classList.remove("done"); }, 1500);
+});
+
+render();
+</script>
+</body>
+</html>
