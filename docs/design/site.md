@@ -72,3 +72,57 @@ Converting space-command.ca to Hugo (`PLAN.md` › Phase 23).
 ## Name check
 
 keeping "Space Command" (decided 2026-10-17). A cursory search found no live project or mark it would disrupt: the namesakes are US Space Command, a Python satellite tool (`space-command` on PyPI) and old games; a "SpaceCommand" desktop manager has no repo or download behind it; the one USPTO "SPACE COMMAND" record (Zenith, Reg. No. 1337635, likely the TV remote) was cancelled in 2006. The direct search of USPTO (tmsearch.uspto.gov) and CIPO for live "space command" marks in classes 9 and 42, left for before 1.0 or an App Store listing, is done, and the name is clear (the user, recorded 2026-11-19).
+
+## A campier site, on one page (the user, 2026-12-08)
+
+**Decision (the user):** the site leans into a campier, more playful look, after [HappyHQ](https://happyhq.com/) and [Powerplant](https://usepowerplant.com/), and the main site shrinks to one page (two at most) plus help. Plan and mocks come first; nothing ships until the user picks a direction. The website designer makes the mocks, the website dev owns the build and deploy, and the commander records decisions here.
+
+### What the references do (read 2026-12-08, from their HTML and CSS)
+
+| | HappyHQ | Powerplant |
+|---|---|---|
+| Palette | Pink `#eeb5f0`, plum `#562c5a`, deep teal `#032b3b`, coral `#f95f7c`, on white | Warm paper `#f2eee7` / `#ede5d7`, orange `#ffa600` / `#d87423`, macOS stoplights |
+| Type | Coiny (rounded display, used sparingly) over Nunito | Stack Sans Headline and Notch |
+| Shapes | 10 px and pill radii; elements tilted 6° and −4° | One `--radius` everywhere, pills, 1 px lines; chunky buttons with a `0 4px 0` shadow that press down |
+| Devices | A paper-and-sticky-note collage that falls into place (`paper-fall`, `paper-drift`), pop-up notifications, a mascot, sentence headings with periods | The product rebuilt as HTML vignettes (a chat thread, a PR card, a receipt), numbered steps ending in "Profit", tilted cards, dry jokes in the copy |
+| Pages | One long home page; about, blog, docs, legal | One long home page; pricing, docs, blog, legal |
+
+What's worth taking: the product told as playful HTML objects rather than only screenshots; a few tilted, sticker-like elements; chunky buttons; oversized friendly headings; copy that's allowed a joke. What to leave: mascots and stock illustration (we'd have to commission them), web fonts from Google (the privacy page promises no third-party requests), and motion that ignores Reduce Motion.
+
+### What we already have to play with
+
+- **The palette** (`site/assets/css/tokens.css`, from the app): warm paper `#f6f1ea` and `#fffdf9`, Sage `#1398b9`, Terracotta `#ff645a`, Clay `#d0633d`, Amber `#f5ae2e`, and the greens Leaf, Moss and Oak, with a dark set. It's already as bright as either reference, and closest to Powerplant's warm paper.
+- **Shapes from the app:** the ␣⌘ badge, the panel's rounded window, tag chips, the idea ring, priority dots, checkboxes that tick and strike, phase progress bars, the stripe of colour blocks.
+- **The subject itself:** plain-text files. `TODO.md`, `PLAN.md` and a note with tags are the paper-and-sticky-note collage HappyHQ draws, and they're real. Tags (`#todo`, `#focus`, `#idea`, `#p0`) make natural stickers.
+- **Real shots** from the demo world (`tools/screenshots.sh`), light and dark, and the `<picture>` crossfade the teaser already has.
+
+### Site map: one page plus help
+
+| Today | Proposed |
+|---|---|
+| `/` teaser | `/`: the whole site. Hero with the download button, what it does, how it works, the integrations, the promise, a short FAQ, and the footer. |
+| `/download/` | A section of `/` (`/#download`): the button, system requirements and the checksum. `/download/` redirects there (301), as `/beta/` and `/pricing/` already do. |
+| `/privacy.html` | Stays its own page. A privacy policy needs a stable URL, and the app and the help link it. This is the "or two". |
+| `/help/`, `/changelog/` | Unchanged, restyled to match. |
+
+Open: whether the download page's GitHub card and the plugin downloads stay a section of their own or move into the help.
+
+### Three directions for the mocks
+
+Each is a full-length mock of `/` in light and dark, using only the palette above and self-hosted fonts.
+
+1. **Paper desk** (after HappyHQ). The hero is a desk of real-looking Markdown files, `TODO.md`, `PLAN.md`, a recipe note, tilted and overlapping, with tag stickers on them. On scroll (or at once with Reduce Motion) they slide into the panel and become rows. A rounded display face for the headings.
+2. **Stickers and buttons** (after Powerplant). Warm paper ground, chunky outlined buttons that press down, tags as tilted stickers beside each feature, and the product told in HTML vignettes: a "Done today" receipt of ticked tasks, a phase bar filling, a clipboard copy being cleaned up. Real shots in a window frame with stoplights.
+3. **Wild card: mission control.** "Space Command" taken literally: a retro control panel where projects are stations and tasks are blinking lights, in the same palette. Probably too far; included so we know where the edge is.
+
+### Steps
+
+1. The designer mocks the three directions as `docs/design/mocks/site-v2-*.html`, the hero plus one feature section each first, then the full page for the one the user picks.
+2. The website dev reviews them for the build: the Hugo layout split (the teaser is a hand-written HTML file mounted as `index.html` today), font hosting, image weight, motion and Reduce Motion, light and dark, and the redirects.
+3. The user picks a direction; the commander records it here.
+4. The designer finishes the full mock; the website dev builds it in `site/` and the theme, and deploys.
+5. The content session restyles nothing, but checks the help still reads well in the new theme.
+
+### Constraints
+
+No cookies, tracking or third-party requests (the privacy page). Light and dark, following the system. Reduce Motion respected. Real screenshots stay the proof of the product; vignettes add to them, never replace them. Canadian spelling, and the copy style above.
