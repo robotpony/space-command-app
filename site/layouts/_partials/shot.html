@@ -1,0 +1,16 @@
+{{- /* One of docs/design/mocks/shots' light and dark pairs as WebP at 1x and 2x, drawn
+   at 380×520. (dict "name" "today" "alt" "…" "eager" true): only the shot above the
+   fold loads eagerly; the rest wait until they're near. The light PNG is the fallback. */ -}}
+{{- $light := resources.Get (printf "shots/%s-light.png" .name) -}}
+{{- $dark := resources.Get (printf "shots/%s-dark.png" .name) -}}
+{{- $w := 380 -}}
+{{- $h := div (mul $light.Height $w) $light.Width -}}
+{{- $opt := "webp q85 drawing" -}}
+{{- $src := dict -}}
+{{- range slice $light $dark -}}
+{{- $one := .Process (printf "resize %dx %s" $w $opt) -}}
+{{- $two := .Process (printf "resize %dx %s" (mul $w 2) $opt) -}}
+{{- $src = merge $src (dict .Name (printf "%s 1x, %s 2x" $one.RelPermalink $two.RelPermalink)) -}}
+{{- end -}}
+<picture><source type="image/webp" media="(prefers-color-scheme: dark)" srcset="{{ index $src $dark.Name }}"><source type="image/webp" srcset="{{ index $src $light.Name }}"><img src="{{ ($light | fingerprint).RelPermalink }}" width="{{ $w }}" height="{{ $h }}" alt="{{ .alt }}"{{ if .eager }} fetchpriority="high"{{ else }} loading="lazy" decoding="async"{{ end }}></picture>
+{{- /**/ -}}

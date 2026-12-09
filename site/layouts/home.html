@@ -1,0 +1,14 @@
+{{- /* The one-page site, one partial per section in the mock's order (tools/site-v2-sync.py). */ -}}
+{{ define "head" }}
+<style>
+{{ (resources.Get "css/home.css").Content | safeCSS }}
+</style>
+{{ end }}
+{{ define "header" }}<div class="stripe" aria-hidden="true"></div>{{ end }}
+{{ define "main" }}
+<main class="col">
+{{ range slice "hero" "features" "how" "download" "faq" }}
+{{ partial (printf "home/%s.html" .) $ }}
+{{ end }}
+</main>
+{{ end }}

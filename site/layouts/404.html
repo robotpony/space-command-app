@@ -1,0 +1,5 @@
+{{ define "main" }}
+{{- $html := (resources.Get "pages/404.html").Content -}}
+{{- $inner := index (findRESubmatch `(?s)<main[^>]*>(.*)</main>` $html 1) 0 1 -}}
+  <main>{{ $inner | safeHTML }}</main>
+{{ end }}

@@ -1,0 +1,8 @@
+# The latest release, for the home page's download button, meta line and checksum.
+# Written by hand until tools/release.sh writes it at each release (queued for the coder).
+version = "0.172.3"
+channel = "beta"
+url = "https://space-command.ca/releases/Space-Command-0.172.3.zip"
+size = 18265882   # bytes, from the host's Content-Length
+sha256 = ""       # shown only when set
+date = 2026-12-08

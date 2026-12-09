@@ -26,13 +26,15 @@
 </style>
 {{- block "head" . }}{{ end }}
 </head>
-<body>
+<body{{ with .Params.bodyClass | default (cond .IsHome "home" "") }} class="{{ . }}"{{ end }}>
+{{ block "header" . }}
 <header class="site-head">
 <div class="stripe" aria-hidden="true"></div>
 <div class="wrap">
   {{ partial "header.html" . }}
 </div>
 </header>
+{{ end }}
 <div class="wrap">
 
   {{ block "main" . }}{{ end }}

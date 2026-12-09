@@ -5,6 +5,7 @@
 #
 #   tools/deploy.sh            build, check, deploy, tag the deploy and push the tag
 #   tools/deploy.sh build      stage .build/site/ only, from the working tree
+#   tools/deploy.sh build v2   the same for the one-page site (site/config/v2/), never deployed
 #   tools/deploy.sh check      sanity-check the current .build/site/
 #   tools/deploy.sh dry-run    build, check, show what rsync would change
 #
@@ -109,7 +110,8 @@ build() {
   rm -rf "$OUT"
   mkdir -p "$OUT"
   # No --minify: it can drop attribute quotes, which stamp() and check() match on.
-  (cd "$SRC/site" && "$ROOT/tools/check-hugo.sh" && hugo --quiet --noBuildLock --cleanDestinationDir --destination "$ROOT/$OUT")
+  # HUGO_ENV: `build v2` stages the one-page site (site/config/v2/) for checking; deploys stay on the default.
+  (cd "$SRC/site" && "$ROOT/tools/check-hugo.sh" && hugo --quiet --noBuildLock --cleanDestinationDir --environment "${HUGO_ENV:-production}" --destination "$ROOT/$OUT")
   echo "Built site/ into $OUT, $(find "$OUT" -name '*.html' -not -path "$OUT/mocks/*" | wc -l | tr -d ' ') pages and $(find "$OUT/mocks" -name '*.html' | wc -l | tr -d ' ') mocks."
   sitemap
   stamp
@@ -282,7 +284,7 @@ deploy() {
 
 case "${1:-all}" in
   all)     lock; from_head; build; check; deploy ;;
-  build)   lock; build ;;
+  build)   if [[ "${2:-}" == "v2" ]]; then HUGO_ENV=v2; fi; lock; build ;;
   check)   lock; check ;;
   dry-run) lock; from_head; build; check; deploy --dry-run ;;
   -h|--help|help) usage ;;

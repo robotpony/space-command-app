@@ -1,0 +1,30 @@
+# Apache settings for space-command.ca, shipped by tools/deploy.sh (the one-page
+# site's copy, built with --environment v2; docs/design/mocks/.htaccess is the live one).
+
+# One address for the site: www.space-command.ca redirects to space-command.ca,
+# keeping the path, so search engines see one copy. (DreamHost already sends
+# http:// to https://.)
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.space-command\.ca$ [NC]
+RewriteRule ^(.*)$ https://space-command.ca/$1 [R=301,L]
+
+# Text pages are UTF-8, so the ␣⌘ and 🇨🇦 survive any server default.
+AddDefaultCharset UTF-8
+
+# A missing page gets the site's own 404 page, still sent with a 404 status
+# (a local path, not a URL, so Apache doesn't redirect).
+ErrorDocument 404 /404.html
+
+# The download page became the home page's Download section (2026-12-08, the one-page
+# site). Old links to /download/, /beta/, /pricing/ and /find-my-key.html land there in
+# one hop. NE keeps Apache from escaping the # to %23, which would break the anchor.
+RewriteRule ^download/?$ /#download [R=301,NE,L]
+RewriteRule ^beta/?$ /#download [R=301,NE,L]
+RewriteRule ^pricing/?$ /#download [R=301,NE,L]
+RewriteRule ^find-my-key\.html$ /#download [R=301,NE,L]
+
+# Fingerprinted files (a hash in the name, from Hugo's pipeline) never change, so
+# browsers may keep them for a year. Other images keep the host's 30 days.
+<FilesMatch "\.[0-9a-f]{32,64}\.(webp|png|css|js|woff2)$|_hu_[0-9a-f]+[^/]*\.(webp|png)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>

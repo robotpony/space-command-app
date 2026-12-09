@@ -1,0 +1,7 @@
+{{- /* A page whose words live in a whole HTML file (front matter `source`, a path under
+   assets/): its <main> goes into the theme's frame, so the text keeps one source. */ -}}
+{{ define "main" }}
+{{- $html := (resources.Get .Params.source).Content -}}
+{{- $inner := index (findRESubmatch `(?s)<main[^>]*>(.*)</main>` $html 1) 0 1 -}}
+  <main>{{ $inner | safeHTML }}</main>
+{{ end }}
