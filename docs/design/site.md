@@ -137,6 +137,10 @@ The user's notes on the first three: Stickers looks too close to one of the refe
 
 **As mocked (2026-12-08):** Annotated file ("Tick it in the panel. It's ticked in the file."; the release as front matter, the download a link with its brackets showing, the system serif and mono); Mise en place ("Everything in its place, before you start."; an index card that ends "Serves one, at a desk.", recipe cards with a From line); Riso print ("Your plans, in register."; Sage and Terracotta plates slightly out of register, a printer's colour bar, Avenir Next Condensed, which ships on every Mac but not elsewhere); Pixel (a pixel-art ␣⌘ on an 11×11 grid, pixel-cornered tag chips, SF at weight 300, checkboxes that tick like a sprite). All inline SVG and system fonts, no requests. If one of the first three is kept, its headings are retyped without `ui-rounded`.
 
+### Round 3: Mise en place, with Annotated file (the user, 2026-12-08)
+
+The user picked **Mise en place**, with **Annotated file** still in the running, to review both again. Mise en place: drop the second screenshot (redundant beside the first) and cut the proof cards to three in one row; its headlines use the current site's face (the teaser's h1: the system sans at 700, −0.02em), in this mock only. Annotated file: the screenshot moves down so its top lines up with the main headline.
+
 ### Build notes (the website dev's review, 2026-12-08)
 
 - **Home becomes a Hugo layout.** `hugo.toml` enables the home and 404 kinds and drops the static mounts for `index.html`, `404.html` and `download/`. Home is `site/layouts/home.html`, one partial per section, on the theme's `baseof` with one new `header` block so home can put its hero there. Privacy becomes a content page that keeps the URL `/privacy.html`, which About and the help link. The campy styles (tilts, chunky buttons, stickers) go in the site's own CSS, not the theme, which Scorekeep shares.
