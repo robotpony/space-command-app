@@ -81,9 +81,10 @@ h1 .mark::after { content:""; position:absolute; left:-2%; right:-2%; bottom:.06
 .cta small b { display:block; color:var(--text); font-weight:600; }
 
 /* The desk: files, a sticky note and stickers, with the real panel in front. */
-.desk { position:relative; height:560px; }
-@media (max-width: 900px) { .desk { height:520px; max-width:560px; width:100%; margin:0 auto; } }
-@media (max-width: 520px) { .desk { height:470px; } }
+/* The desk grows with its content: the panel is in the flow and sets the height; the files and stickers sit around it. */
+.desk { position:relative; display:grid; place-items:center; min-height:560px; padding:48px 0; }
+@media (max-width: 900px) { .desk { min-height:520px; max-width:560px; width:100%; margin:0 auto; } }
+@media (max-width: 520px) { .desk { min-height:470px; } }
 .file { position:absolute; width:250px; padding:0 0 14px; background:var(--surface); border-radius:6px; box-shadow:var(--paper-shadow);
   font-family:var(--mono); font-size:12px; line-height:1.75; color:var(--dim); }
 .file .tab { display:flex; justify-content:space-between; padding:7px 12px; border-bottom:1px solid var(--rule); font-size:11px; color:var(--faint); }
@@ -103,25 +104,26 @@ h1 .mark::after { content:""; position:absolute; left:-2%; right:-2%; bottom:.06
   font-family:var(--display); font-weight:600; font-size:15px; line-height:1.3; color:var(--text); box-shadow:var(--paper-shadow);
   border-radius:2px 2px 14px 2px; }
 .sticky small { display:block; margin-top:6px; font-family:var(--mono); font-size:11px; font-weight:400; color:var(--dim); }
-.panel { position:absolute; left:50%; top:50%; width:270px; margin:-185px 0 0 -135px; --r:-1.5deg; border-radius:14px; box-shadow:var(--shadow); z-index:2; }
+.panel { position:relative; width:270px; --r:-1.5deg; border-radius:14px; box-shadow:var(--shadow); z-index:2; }
 .panel img { display:block; width:100%; height:auto; border-radius:14px; }
 @media (max-width: 520px) { .file { width:200px; font-size:11px; } .f-notes { width:190px; } .sticky { width:130px; font-size:13px; }
-  .panel { width:220px; margin:-150px 0 0 -110px; } }
+  .panel { width:220px; } }
 .sticker { position:absolute; z-index:3; font-family:var(--display); font-weight:700; font-size:15px; padding:5px 12px; border-radius:999px; color:#fff;
   box-shadow:0 0 0 3px var(--surface), 0 6px 14px rgba(0,0,0,.18); }
 .s-focus { background:var(--b-leaf); color:#1f2a0c; left:44%; top:2px; --r:-10deg; }
 .s-p0    { background:var(--b-terracotta); right:-6px; top:45%; --r:8deg; }
 .s-idea  { background:var(--b-sage); left:-8px; bottom:150px; --r:-6deg; }
+.vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .file, .sticky, .panel, .sticker { transform:rotate(var(--r)); }
 
 @media (prefers-reduced-motion: no-preference) {
   .desk > * { animation:drop .7s cubic-bezier(.2,.9,.3,1.15) both; }
   .f-plan { animation-delay:.08s; } .f-todo { animation-delay:.16s; } .f-notes { animation-delay:.24s; } .sticky { animation-delay:.32s; }
-  .panel { animation:rise .8s .45s cubic-bezier(.2,.9,.3,1.1) both; }
+  .panel { animation:rise .6s cubic-bezier(.2,.9,.3,1.1) both; } /* No delay and no fade: the hero shot is the largest paint. */
   .sticker { animation:slap .4s cubic-bezier(.3,1.6,.5,1) both; }
   .s-focus { animation-delay:1.05s; } .s-p0 { animation-delay:1.15s; } .s-idea { animation-delay:1.25s; }
   @keyframes drop { from { opacity:0; transform:translateY(-60px) rotate(calc(var(--r) * -2)); } }
-  @keyframes rise { from { opacity:0; transform:translateY(40px) rotate(4deg) scale(.96); } }
+  @keyframes rise { from { transform:translateY(14px) rotate(1deg); } }
   @keyframes slap { from { opacity:0; transform:scale(1.6) rotate(0deg); } }
 }
 
@@ -176,7 +178,8 @@ h2 { margin:14px 0 0; font-family:var(--display); font-weight:800; font-size:cla
         </div>
       </div>
 
-      <div class="desk" aria-label="Plain-text files on a desk, with the Space Command panel in front of them">
+      <div class="desk">
+        <p class="vh">Plain-text files on a desk, TODO.md, PLAN.md and ideas.md, with tags stuck on them and the Space Command panel in front.</p>
         <div class="file f-plan" aria-hidden="true">
           <div class="tab"><b>PLAN.md</b><span>sourdough-book</span></div>
           <ul>

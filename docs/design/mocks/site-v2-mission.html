@@ -108,8 +108,9 @@ h1 { margin:14px 0 0; font-family:var(--display); font-weight:800; font-size:cla
   .blink { animation:blink 1.6s steps(1) infinite; }
   .blink.slow { animation-duration:2.8s; animation-delay:.4s; }
   @keyframes blink { 50% { opacity:.35; } }
-  .readout span { animation:type 2.2s steps(46) both .3s; display:inline-block; max-width:100%; }
-  @keyframes type { from { max-width:0; } }
+  /* A wipe, not typing: clip-path does not reflow and is not tied to the line length or the font. */
+  .readout span { animation:wipe 1.4s linear both .3s; }
+  @keyframes wipe { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
 }
 
 /* Mock-only: a theme switch for reviewing. Not part of the design. */
