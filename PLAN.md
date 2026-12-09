@@ -103,7 +103,7 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 - [ ] Teaser for four tabs, once the layout settles in testing: redraw its shots, then its tab hit areas, `projects` and `project` alt text, and script's Projects views (0.150.0; `docs/design/panel.md` › Projects is a filter)
 - [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (5d09b46f), and space-command.ca built with Hugo (ba6939e7), first deployed as deploy-2026-11-05 (`docs/design/site.md` › Hugo conversion). The teaser, privacy, 404 and download pages are still whole HTML files (pricing and find-my-key came down 2026-12-08), not on the theme.
 - [ ] hugo-warped-product: its own repo once a second brochure site would share it, not before (the user, 2026-11-18; `docs/design/site.md` › Hugo conversion) #snooze
-- [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29). The appcast's move is Phase 19's, for the beta.
+- [ ] Add the download link to the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29); the site's is live (deploy-2026-12-08-3, checked by the website dev 2026-12-08). The appcast's move is Phase 19's, for the beta.
 - [x] The series on warpedvisions.org, live at /projects/space-command/ with its feed, where the teaser's Follow along and feed links point (c8e5b2d6, checked 2026-11-09)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
 - [x] README rewritten for users, as a short public summary with links (9a5a7cfa, f9c5fbc7, 2026-12-08) (`CHANGELOG.md` is kept current with every build since 2026-10-24)
