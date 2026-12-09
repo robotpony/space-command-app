@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site v2 · Mise en place (mock)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Site v2, concept 5: Mise en place. The website designer, 2026-12-08; docs/design/site.md › A campier site.
+   A cook's prep: everything gathered, measured and in its place before you start. Ruled index cards hold the prep lists,
+   quantities set in a column like a recipe's, and the real panel is the station they all feed. Calm, kitchen-warm, a little dry.
+   Type: the system serif at regular weight for headings and cards, the system sans for small labels. No display face.
+   Colours: tokens.css plus the teaser's greens; Terracotta is the index card's top rule, Sage its lines. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
+  --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8;
+  --terracotta:#d63a31; --clay:#b04e2b; --amber:#b57609; --moss:#5c9a2a; --oak:#3d7a3f; --leaf:#5f9a12;
+  --b-sage:#1398b9; --b-terracotta:#ff645a;
+  --card-line:color-mix(in srgb, #1398b9 18%, transparent); --card-top:color-mix(in srgb, #ff645a 70%, transparent);
+  --shadow:0 24px 60px rgba(80,60,30,.18); --card-shadow:0 1px 0 rgba(60,40,20,.05), 0 8px 22px rgba(80,60,30,.10);
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --serif: ui-serif, "New York", Charter, "Iowan Old Style", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731;
+  --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; --moss:#85c54c; --oak:#509552; --leaf:#98e036;
+  --card-line:color-mix(in srgb, #1398b9 22%, transparent); --card-top:color-mix(in srgb, #ff645a 65%, transparent);
+  --shadow:0 24px 60px rgba(0,0,0,.5); --card-shadow:0 1px 0 rgba(0,0,0,.3), 0 10px 24px rgba(0,0,0,.35); color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731;
+  --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; --moss:#85c54c; --oak:#509552; --leaf:#98e036;
+  --card-line:color-mix(in srgb, #1398b9 22%, transparent); --card-top:color-mix(in srgb, #ff645a 65%, transparent);
+  --shadow:0 24px 60px rgba(0,0,0,.5); --card-shadow:0 1px 0 rgba(0,0,0,.3), 0 10px 24px rgba(0,0,0,.35); color-scheme:dark; }
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font-family:var(--serif); line-height:1.55; -webkit-font-smoothing:antialiased; }
+a { color:var(--sage); text-underline-offset:3px; }
+:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:4px; }
+code { font-family:var(--mono); font-size:.82em; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
+.label { font-family:var(--ui); font-size:11.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
+
+header { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:26px 0 22px; border-bottom:1px solid var(--rule); }
+.brand { display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; font-size:21px; }
+.brand img { width:26px; height:26px; display:block; align-self:center; }
+header nav { display:flex; gap:24px; font-family:var(--ui); font-size:14px; }
+header nav a { color:var(--dim); text-decoration:none; }
+header nav a:hover { color:var(--text); }
+@media (max-width: 560px) { header nav a:not(:last-child) { display:none; } }
+
+/* Hero: the words on the left; on the right, the station with its prep card beside it. */
+.hero { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); gap:56px; align-items:center; padding:64px 0 88px; }
+@media (max-width: 920px) { .hero { grid-template-columns:1fr; padding-top:44px; } }
+h1 { margin:14px 0 0; font-weight:400; font-size:clamp(40px, 5.6vw, 66px); line-height:1.04; letter-spacing:-.02em; text-wrap:balance; }
+h1 em { font-style:italic; color:var(--clay); }
+.lede { margin:22px 0 0; font-size:clamp(18px, 2vw, 20px); line-height:1.5; color:var(--dim); max-width:29em; }
+.get { margin-top:32px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
+.btn { display:inline-flex; align-items:center; gap:10px; padding:13px 22px; border-radius:6px; font-family:var(--ui); font-weight:600; font-size:16px;
+  color:#fff; background:var(--oak); text-decoration:none; }
+.btn:hover { background:color-mix(in srgb, var(--oak) 85%, #000); }
+.get small { font-family:var(--ui); font-size:13px; color:var(--dim); line-height:1.45; }
+.get small b { display:block; color:var(--text); font-weight:600; }
+
+.station { position:relative; display:grid; grid-template-columns:minmax(0, 1fr) 270px; align-items:start; gap:0; }
+@media (max-width: 560px) { .station { grid-template-columns:1fr; justify-items:center; } }
+.station .shot { grid-column:2; grid-row:1; border-radius:14px; box-shadow:var(--shadow); overflow:hidden; position:relative; z-index:1; }
+.station .shot img { display:block; width:100%; height:auto; }
+.station .card { grid-column:1; grid-row:1; margin:56px -28px 0 0; position:relative; z-index:2; align-self:start; }
+@media (max-width: 560px) { .station .shot { grid-column:1; width:min(100%, 270px); } .station .card { grid-row:2; margin:-40px 0 0; width:min(100%, 300px); } }
+
+/* The index card: a Terracotta top rule, Sage lines, quantities in a column. */
+.card { background:var(--surface); border-radius:3px; box-shadow:var(--card-shadow); padding:14px 18px 18px;
+  background-image:linear-gradient(var(--card-top), var(--card-top)), repeating-linear-gradient(to bottom, transparent 0 27px, var(--card-line) 27px 28px);
+  background-size:100% 1.5px, 100% 100%; background-position:0 44px, 0 31px; background-repeat:no-repeat, repeat; }
+.card h3 { margin:0; height:30px; font-weight:400; font-size:18px; font-style:italic; }
+.card ul { list-style:none; margin:14px 0 0; padding:0; }
+.card li { display:grid; grid-template-columns:2.6em minmax(0, 1fr); height:28px; align-items:end; padding-bottom:3px; font-size:15.5px; color:var(--text); }
+.card li b { font-weight:400; font-variant-numeric:tabular-nums oldstyle-nums; color:var(--clay); }
+.card li span { color:var(--dim); }
+.card .serves { margin:10px 0 0; font-family:var(--ui); font-size:12px; color:var(--faint); }
+@media (prefers-reduced-motion: no-preference) {
+  .station .card { animation:slide .7s .2s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes slide { from { transform:translateX(-18px); opacity:.0; } }
+}
+
+/* Feature: the prep, four cards around the board. */
+.prep { padding:80px 0 110px; border-top:1px solid var(--rule); }
+.prep .intro { max-width:640px; }
+h2 { margin:12px 0 0; font-weight:400; font-size:clamp(30px, 3.8vw, 44px); line-height:1.1; letter-spacing:-.015em; text-wrap:balance; }
+.prep .intro p { margin:16px 0 0; font-size:18px; color:var(--dim); }
+.board { display:grid; grid-template-columns:minmax(0, 1fr) 300px; gap:40px; margin-top:48px; align-items:start; }
+@media (max-width: 860px) { .board { grid-template-columns:1fr; } }
+.cards { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+@media (max-width: 520px) { .cards { grid-template-columns:1fr; } }
+.cards .card { min-height:220px; }
+.cards .card p { margin:14px 0 0; font-size:15.5px; line-height:28px; color:var(--dim); }
+.cards .card p code { color:var(--text); }
+.cards .card dl { margin:10px 0 0; display:grid; grid-template-columns:auto 1fr; column-gap:10px; font-family:var(--ui); font-size:12.5px; line-height:1.7; }
+.cards .card dt { color:var(--faint); text-transform:uppercase; letter-spacing:.1em; font-size:11px; font-weight:600; padding-top:1px; }
+.cards .card dd { margin:0; color:var(--dim); }
+.board .shot { border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
+.board .shot img { display:block; width:100%; height:auto; }
+.board figcaption { margin-top:10px; font-family:var(--ui); font-size:12.5px; color:var(--faint); text-align:center; }
+@media (max-width: 860px) { .board figure { margin:0 auto; width:min(100%, 300px); } }
+figure { margin:0; }
+
+/* Mock-only: a theme switch for reviewing. Not part of the design. */
+.mockbar { position:fixed; right:14px; bottom:14px; z-index:9; display:flex; gap:2px; padding:3px; font:12px var(--ui); background:var(--surface);
+  border:1px solid var(--rule); border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+.mockbar span { padding:4px 8px; color:var(--faint); }
+.mockbar button { font:inherit; border:0; background:none; color:var(--dim); padding:4px 10px; border-radius:999px; cursor:pointer; }
+.mockbar button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="favicon.svg" alt="">Space Command</a>
+    <nav aria-label="Site"><a href="#prep">The prep</a><a href="/help/">Help</a><a href="#download">Download</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div>
+        <div class="label">For people who keep their work in plain text</div>
+        <h1>Everything in its place, <em>before</em> you start.</h1>
+        <p class="lede">Space Command gathers the plans, lists and notes already in your folders, sorts them, and sets the one thing to do next at the front of the station.</p>
+        <div class="get">
+          <a class="btn" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
+          <!-- Version and size: stamped at build from site/data/release.toml (the website dev). -->
+          <small><b>Free, with no limits</b>macOS 26 · <span data-release="version">beta 0.172.3</span> · <span data-release="size">18 MB</span></small>
+        </div>
+      </div>
+
+      <div class="station">
+        <div class="shot"><!-- shot: above the fold -->
+          <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
+            alt="Space Command’s panel on Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
+        </div>
+        <div class="card" role="img" aria-label="A prep card: 5 projects found, 23 tasks sorted, 4 ideas set aside, 1 draft warming, 1 focus. Serves one, at a desk.">
+          <h3>Mise en place</h3>
+          <ul>
+            <li><b>5</b><span>projects, found</span></li>
+            <li><b>23</b><span>tasks, sorted</span></li>
+            <li><b>4</b><span>ideas, set aside</span></li>
+            <li><b>1</b><span>draft, warming</span></li>
+            <li><b>1</b><span>focus, up front</span></li>
+          </ul>
+          <p class="serves">Serves one, at a desk.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="prep" id="prep" aria-labelledby="prep-h">
+      <div class="intro">
+        <div class="label">The prep</div>
+        <h2 id="prep-h">Nothing to import. It’s all already on the shelf.</h2>
+        <p>Space Command reads the files you already keep, in the formats you already write. Here’s what it sets out, and where it finds it.</p>
+      </div>
+      <div class="board">
+        <div class="cards">
+          <div class="card">
+            <h3>Projects, found</h3>
+            <p>Point it at <code>~/projects</code>. Repos, vaults and Hugo sites come up as projects, stale docs marked.</p>
+            <dl><dt>From</dt><dd>your folders, as they are</dd></dl>
+          </div>
+          <div class="card">
+            <h3>Plans and lists, together</h3>
+            <p><code>PLAN.md</code> phases beside <code>TODO.md</code>, <code>BUGS.md</code> and tagged lines from your notes.</p>
+            <dl><dt>From</dt><dd>the files you already write</dd></dl>
+          </div>
+          <div class="card">
+            <h3>One thing first</h3>
+            <p>Mark a line <code>#focus</code> and it leads every view. Priorities sort the rest; <code>#snooze</code> holds what can wait.</p>
+            <dl><dt>From</dt><dd>a tag, in the line itself</dd></dl>
+          </div>
+          <div class="card">
+            <h3>Ideas, set aside</h3>
+            <p>Tag a thought <code>#idea</code> anywhere. It waits beside its project’s tasks, marked with a ring, until you’re ready.</p>
+            <dl><dt>From</dt><dd>any note, any folder</dd></dl>
+          </div>
+        </div>
+        <figure>
+          <div class="shot"><!-- shot: below the fold, lazy -->
+            <picture><source data-dark srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
+              alt="The sourdough-book project in the panel: its focus, Active today, and its next tasks, gathered from its files."></picture>
+          </div>
+          <figcaption>One project, prepped.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+<script>
+// Mock-only theme switch: sets data-theme and points each <picture>'s dark source at the forced theme.
+const bar = document.querySelector('.mockbar');
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('source[data-dark]').forEach(s => s.media = t === 'dark' ? 'all' : t === 'light' ? 'not all' : '(prefers-color-scheme: dark)');
+  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t || ''))));
+}
+bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
+setTheme(new URLSearchParams(location.search).get('theme') || '');
+</script>
+</body>
+</html>
