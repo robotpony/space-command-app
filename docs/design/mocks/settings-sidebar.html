@@ -116,7 +116,7 @@ code { font-family:var(--mono); font-size:.92em; }
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Settings sidebar</h1>
-    <p class="lede">Settings has nine tabs, and at 520 pt they don’t fit its toolbar. Here it is as a sidebar of panes, as System Settings has, with the changes the first real onboarding run asked for in Folders. Click the sidebar to change panes; in Folders, try Leave Out, a click on a group’s row, a double-click on an ignore, and +; and type in Search.</p>
+    <p class="lede">Settings has eight tabs, and at 520 pt they don’t fit its toolbar. Here it is as a sidebar of panes, as System Settings has, with the changes the first real onboarding run asked for in Folders. Click the sidebar to change panes; in Folders, try Leave Out, a click on a group’s row, a double-click on an ignore, and +; and type in Search.</p>
   </header>
   <div class="bar-top">
     <span class="seg" id="opt"><button aria-pressed="false" data-v="now">Now · tabs</button><button aria-pressed="true" data-v="side">Sidebar</button></span>
@@ -131,7 +131,7 @@ code { font-family:var(--mono); font-size:.92em; }
   <section class="notes">
     <h2>What changes</h2>
     <ol>
-      <li><b>A sidebar of panes.</b> One window size for every pane (about 780×660 to start), resizable and remembered, each pane scrolling inside it, as System Settings does (round 2). The window is 740 pt: a 200 pt sidebar and the same 520 pt form as today, so no pane’s layout changes. Every pane’s name shows at once, there’s room for more, and a title bar reads Settings, with the pane’s name heading the form. Advanced and Licence are pinned to the sidebar’s foot, under a rule (the user, 2026-10-22): set once but important, kept out of the everyday list.</li>
+      <li><b>A sidebar of panes.</b> One window size for every pane (about 780×660 to start), resizable and remembered, each pane scrolling inside it, as System Settings does (round 2). The window is 740 pt: a 200 pt sidebar and the same 520 pt form as today, so no pane’s layout changes. Every pane’s name shows at once, there’s room for more, and a title bar reads Settings, with the pane’s name heading the form. Advanced is pinned to the sidebar’s foot, under a rule (the user, 2026-10-22): set once but important, kept out of the everyday list.</li>
       <li><b>Coloured icons, from the teaser.</b> Each pane’s glyph is drawn in a palette colour on a pale tile of the same colour, as the teaser’s feature cards are: Folders Sage, Tasks Moss, Hugo Sites Oak, Clipboard Amber, the same pairs the site uses, and Dim for General and Advanced. Terracotta is kept for <code>#p0</code>. On the selected row the tile goes white on Sage.</li>
       <li><b>Larger text, 14 pt</b> (the user, 2026-10-22, question 7): 13 pt is macOS’s standard, as System Settings uses, but beside 1Password’s 15 pt it reads small, and its fields with it. 14 pt is the pick, to try in the build: the window grows to about 800 pt, sidebar rows to about 40 pt and icon tiles to 28 pt, and fields, pop-ups and recorders grow with the text (large controls). It follows the system’s text size setting: sizes are relative to the body style, never fixed points, so a larger system size scales Settings too.</li>
       <li><b>Search</b> at the sidebar’s top (the user, question 3), as System Settings has: it matches every setting’s name, its group and its pane. The panes without a match dim, and the form lists the matches, each with its pane’s icon and “Pane › Group”; a click opens that pane. ⌘F focuses it. Try “hot”, “dock” or “ignore”.</li>
@@ -153,13 +153,12 @@ const IC = {
   'Hugo Sites': '<circle cx="8" cy="8" r="5.6"/><path d="M2.4 8h11.2M8 2.4c2 2 2 9.2 0 11.2M8 2.4c-2 2-2 9.2 0 11.2"/>',
   Clipboard: '<rect x="3" y="2.5" width="10" height="11.5" rx="1.5"/><path d="M6 2.5h4v2H6z"/>',
   Advanced: '<path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h2M7.5 11.5h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/>',
-  Licence: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M4.5 6.5h4M4.5 9h2.5"/><circle cx="11" cy="8.5" r="1.3"/>',
 };
 // The teaser's icon colours where a pane matches a feature (Folders Sage, Tasks Moss, posts Oak, Clipboard Amber); Dim for the app-wide panes. Terracotta stays for #p0.
-const TILE = { General:'dim', Appearance:'clay', Folders:'sage', 'Open In':'leaf', Tasks:'moss', 'Hugo Sites':'oak', Clipboard:'amber', Advanced:'dim', Licence:'sage' };
+const TILE = { General:'dim', Appearance:'clay', Folders:'sage', 'Open In':'leaf', Tasks:'moss', 'Hugo Sites':'oak', Clipboard:'amber', Advanced:'dim' };
 const PANES = ['General', 'Appearance', 'Folders', 'Open In', 'Tasks', 'Hugo Sites', 'Clipboard'];
 // Pinned to the sidebar's foot: set once, but important.
-const PINNED = ['Advanced', 'Licence'];
+const PINNED = ['Advanced'];
 const FOLDER = '<svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg>';
 const LINK = '<svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/><path d="M6.5 11.5c0-1.8 1.2-2.6 3-2.6M8.3 7.3l1.5 1.6-1.5 1.6"/></svg>';
 const KIND = {
@@ -181,7 +180,6 @@ const INDEX = [
   ['Hugo Sites','','Show posts for Hugo sites'], ['Hugo Sites','','Treat Hugo sites inside a project as projects'], ['Hugo Sites','Preview','Preview command'],
   ['Clipboard','Chips','Chips and their hotkeys'], ['Clipboard','Chips','Clean Link'], ['Clipboard','Chips','Unindent'], ['Clipboard','Chips','Markdown styles'], ['Clipboard','Copies','Keep copies while the panel is closed'], ['Clipboard','Copies','Latest copy in Today'], ['Clipboard','References','Save references to'],
   ['Advanced','','Ignored in every folder'], ['Advanced','','Hidden'], ['Advanced','','Space Command for Obsidian'], ['Advanced','','Reset panel state'],
-  ['Licence','','Licence key'],
 ];
 let q = '';
 const TRI = '<svg viewBox="0 0 10 10"><path d="M3 1.5 7 5 3 8.5"/></svg>';
@@ -263,14 +261,14 @@ function sidebar() {
 function paint() {
   const head = document.getElementById('head'), stage = document.getElementById('stage');
   if (opt === 'now') {
-    head.innerHTML = '<b>Now: nine tabs in a 520 pt toolbar</b><span>The tabs run past the window’s width, so macOS folds the last ones under ». Licence, the newest, is the one that can’t be seen.</span>';
+    head.innerHTML = '<b>Now: eight tabs in a 520 pt toolbar</b><span>The tabs run past the window’s width, so macOS folds the last one under ». Advanced is the one that can’t be seen.</span>';
     const tabs = PANES.concat(PINNED);
     stage.innerHTML = `<figure><figcaption><b>Settings › General</b> · 520 pt</figcaption><div class="win tabs" data-os="${look}"><div class="win-chrome"><div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">General</span><span></span></div>`
-      + `<div class="wtabs" role="tablist">${tabs.slice(0, 7).map(nm => `<button role="tab" aria-selected="${nm === 'General'}"><svg viewBox="0 0 16 16">${IC[nm]}</svg>${nm}</button>`).join('')}<span class="more" title="Advanced, Licence">»</span></div></div>`
+      + `<div class="wtabs" role="tablist">${tabs.slice(0, 7).map(nm => `<button role="tab" aria-selected="${nm === 'General'}"><svg viewBox="0 0 16 16">${IC[nm]}</svg>${nm}</button>`).join('')}<span class="more" title="Advanced">»</span></div></div>`
       + `<div class="form">${general().join('')}</div></div></figure>`;
     return;
   }
-  head.innerHTML = '<b>Sidebar: every pane named, the form unchanged</b><span>740 pt wide: a 200 pt sidebar and today’s 520 pt form. A title bar reads Settings, as in 1Password’s. Each pane’s icon is tinted in the teaser’s colours, its glyph in the colour on a pale tile of it. Advanced and Licence are pinned to the foot.</span>';
+  head.innerHTML = '<b>Sidebar: every pane named, the form unchanged</b><span>740 pt wide: a 200 pt sidebar and today’s 520 pt form. A title bar reads Settings, as in 1Password’s. Each pane’s icon is tinted in the teaser’s colours, its glyph in the colour on a pale tile of it. Advanced is pinned to the foot.</span>';
   stage.innerHTML = `<figure><figcaption><b>Settings › ${pane}</b> · ${{13: '740 pt, text at 13 pt', 14: 'about 800 pt, text at 14 pt', 15: 'about 850 pt, text at 15 pt'}[size]}</figcaption><div class="win side s${size}" data-os="${look}"><div class="tbar"><span class="lights"><i></i><i></i><i></i></span><b>Settings</b></div>${sidebar()}<div class="pane"><div class="pane-bar">${q.trim() ? 'Search' : pane}</div><div class="form">${body(pane).join('')}</div></div></div></figure>`;
   const ed = stage.querySelector('.edit');
   if (ed) { ed.focus(); ed.select?.(); }

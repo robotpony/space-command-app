@@ -41,7 +41,6 @@ Decided 2026-12-07 (the user), unless marked proposed.
 | Sessions may write | Settings › Integrations › Claude Code, kept by the engine | So every session follows one value; this replaced "in the MCP's own config". Default open, from playtesting. Proposed: with writes off, the write tools aren't registered ([`architecture.md`](architecture.md)) |
 | Engine and sessions | Settings › Integrations › Claude Code, beside the plugin's status | Shows whether the engine is running, and which sessions are connected (the list Send to Agent offers). When the engine is off, it points to System Settings › Login Items, where its launch agent is switched |
 | Review file | A line per folder in `.spacecommand.toml`, `TODO.md` by default | No Settings UI until someone asks |
-| Licence | The app's | A demo sees its one project; not a setting |
 
 Left out on purpose: which folders sessions see (they see every granted folder), how long the completions log is kept (all of it; it's small), and per-session permissions. The engine's launch switch is a Debug flag, not a setting.
 

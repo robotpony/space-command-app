@@ -18,7 +18,6 @@ Two problems: the clipboard round trip for questions is clumsy, and nothing teac
 - **Every granted folder, the session's own project first (the user, 2026-12-07).** A session sees every folder the user granted, as the recipes assume ("every open `#p0`, in every project"). Its own project, the git folder it runs in, is the default for "here" and leads every answer, so a question is answered with that project's context first and the rest after.
 - **Questions move to the MCP.** A session posts its questions through the server and carries on; the answers reach it on its next prompt, as Send to Session's do now (the user, 2026-12-07). No tool call holds the session waiting.
 - **Writing is a setting** (the user, 2026-12-07). Its place and default are in [`ui.md`](ui.md) › Settings.
-- **Licence.** The same as the app: a demo sees its one project.
 - **Ships in the plugin.** Space Command for Claude Code bundles it, beside the hooks.
 - **Direct build only.** Sandbox compatibility is dropped (`docs/architecture.md` › Platform).
 - **Recap (the user, 2026-12-07).** A session can recap finished work over a period (a week by default), across projects or for one: items finished, posts published, and what's still open beside them. It's use case 12. It came from reviewing Powerplant's MCP recipes page (https://usepowerplant.com/docs/mcp-recipes/), not from the transcripts: a search of the user's prompts found none asking for a recap, so it's in on the user's call. It reads the engine's completions log ([`architecture.md`](architecture.md)).

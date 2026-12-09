@@ -149,7 +149,7 @@ section.part > p { margin:0 0 14px; color:var(--ink-dim); font-size:13px; max-wi
       <p class="pro">Each pane says what it's for before you've read a setting.</p>
       <p class="pro">The explanation comes before the choice rather than after it.</p>
       <p class="con">About 70 pt more at the top of each pane. On short panes it's free; on Folders and Tasks it pushes the list down.</p>
-      <p>Learn more… points to the help page that covers the pane. Advanced and Licence and Updates have no topic of their own yet, so theirs would point to the setup page.</p>
+      <p>Learn more… points to the help page that covers the pane. Advanced has no topic of its own yet, so its would point to the setup page.</p>
     </div>
   </section>
 
@@ -272,7 +272,6 @@ const BLURBS = [
   ['globe', 'Sites', SITES_BLURB, 'posts'],
   ['clip', 'Clipboard', 'What the Clipboard tab keeps, and the clean-ups it offers for each copy.', 'clipboard'],
   ['slider', 'Advanced', 'What’s ignored in every folder, what you’ve hidden, and starting over.', 'setup'],
-  ['key', 'Licence and Updates', 'Your licence, and how Space Command keeps itself up to date.', 'setup'],
 ];
 document.getElementById('blurbs').innerHTML = BLURBS.map(([i, n, t, h]) => `<div class="hero"><span class="tile">${ICON[i]}</span><div><b>${n}</b><span>${t} <a href="#" onclick="return false">Learn more…</a> <span style="font-size:11px">→ ${h}</span></span></div></div>`).join('');
 

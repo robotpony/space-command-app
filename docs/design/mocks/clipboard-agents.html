@@ -101,7 +101,6 @@ const PLACES = [
     { n: 'space-command commander', r: 'product manager', l: 'Docs, plan and bugs; never app code', to: [['space-command agent', 'build work'], ['space-command content', 'help passes']] },
     { n: 'space-command agent', r: 'coder', l: 'The Mac app, tests, tools and changelog', to: [['space-command commander', 'findings and questions']] },
     { n: 'space-command content', r: 'help and site', l: 'docs/help, its shots, space-command.ca' },
-    { n: 'space-command license agent', r: 'licensing', l: 'Phase 18: keys and the buy page', to: [['space-command commander', 'decisions']] },
     { n: 'space-command obsidian helper', r: 'Obsidian plugin', l: 'obsidian/, under its own CLAUDE.md' },
   ] },
   { name: 'w42', path: '~/projects/sites/w42', c: 'clay', who: [ { n: 'w42 theme agent', r: 'theme', l: 'The blog’s Hugo theme' } ] },
@@ -129,11 +128,11 @@ function listMap() {
 // B: space-command's five as a hub around the commander, every other place as a row of small boxes under it.
 function drawnMap() {
   const sc = PLACES[0], W = 340, bw = 100, bh = 34;
-  const pos = { 'space-command commander': [120, 30], 'space-command agent': [10, 100], 'space-command content': [230, 100], 'space-command license agent': [10, 30], 'space-command obsidian helper': [230, 30] };
+  const pos = { 'space-command commander': [120, 30], 'space-command agent': [10, 100], 'space-command content': [230, 100], 'space-command obsidian helper': [230, 30] };
   const box = (n, x, y, r, c) => `<rect class="nb" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6"/><rect x="${x}" y="${y + 8}" width="3" height="${bh - 16}" rx="1.5" fill="var(--${c})"/><text class="nn" x="${x + 9}" y="${y + 15}">${n}</text><text class="rr" x="${x + 9}" y="${y + 27}">${r}</text>`;
   const mid = n => [pos[n][0] + bw / 2, pos[n][1] + bh / 2];
   let s = `<rect class="grp" x="2" y="10" width="${W - 4}" height="138" rx="8"/><text class="pl" x="10" y="22">SPACE-COMMAND</text>`;
-  const lines = [['space-command commander', 'space-command agent', 'build work'], ['space-command commander', 'space-command content', 'help'], ['space-command license agent', 'space-command commander', 'decisions']];
+  const lines = [['space-command commander', 'space-command agent', 'build work'], ['space-command commander', 'space-command content', 'help']];
   // Clip each line to the boxes' edges (boxes sit 12 below their pos), so the arrowhead lands on the target's border.
   const edge = (n, dx, dy) => { const [cx, cy] = mid(n), t = Math.min(Math.abs((bw / 2 + 3) / (dx || 1e-9)), Math.abs((bh / 2 + 3) / (dy || 1e-9))); return [cx + dx * t, cy + 12 + dy * t]; };
   for (const [a, b, what] of lines) {

@@ -7,7 +7,6 @@ The MCP server's requirements, compiled from the decisions in this folder (2026-
 - **A1.** The server MUST serve only the direct build, on the user's own Mac. (brief)
 - **A2.** A session MUST see every folder the user granted. (brief)
 - **A3.** The session's own project, the git folder it runs in, MUST be the default for "here", and SHOULD lead every answer. (brief)
-- **A4.** On a demo licence, the server MUST show only the demo's one project. (brief)
 - **A5.** The server MUST NOT expose clipboard history. (brief)
 - **A6.** What the server reads MUST NOT leave the Mac. (brief › How we present it)
 
@@ -81,6 +80,6 @@ The MCP server's requirements, compiled from the decisions in this folder (2026-
 
 - **B1.** The server MUST be written in Swift, on the engine. (architecture)
 - **B2.** One engine process MUST do all scanning, watching and writing; the app and each session's relay MUST be its clients. (architecture)
-- **B3.** The state the server needs (settings, app-kept focus, the write log, the licence check, the granted folders) MUST move into the engine. (architecture)
+- **B3.** The state the server needs (settings, app-kept focus, the write log, the granted folders) MUST move into the engine. (architecture)
 - **B4.** The engine MUST first be split out in-process with no change a user would notice, and the separate process MUST land behind a launch switch on main. (architecture)
 - **B5.** The server MUST ship in Space Command for Claude Code. (brief)

@@ -11,7 +11,6 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/tab-merge.html`: fewer tabs, live: today's five, four with Ideas as a filter in Tasks, and three with Projects in Tasks too (a playtest, 2026-10-17).
 - `mocks/markdown-forms.html`: the Markdown chip's forms (headings, bullets, emphasis, links), live: A, a forms line under the chips whose values step on click, or B, the chip cycling named styles.
 - `mocks/posts-published.html`: published posts set apart from drafts, before and after (a hollow Sage ring for a draft, a filled Oak dot for published, "Recent" renamed "Published"), at the 0.36.2 type scale.
-- `mocks/licence.html` (version 2; version 1 is free, 2026-12-08): licensing, proposed 2026-10-19: Settings › Licence (Demo, Licensed, Beta), the email's link, the demo's limit in three candidates (B decided: one project, the user, 2026-10-28, down from five), About's line, the buy, thank-you and Find My Key pages, and beta banners. Design in `licensing/proposal.md`.
 - `mocks/clipboard-names.html`: the Clipboard naming pass (2026-10-20): every chip, mode, Services and Settings name, current beside proposed (questions 58–67), then an opened copy's chips at 320, 380 and 440 pt under four schemes (now, shorter names, one Format chip, then "+N" for chips that are off), each saying whether it fits one line.
 - `mocks/task-files.html`: Settings › Tasks › Task files (2026-10-20, question 51), live beside the folder's `.spacecommand.toml`: app-wide switches for the well-known files, each folder's own formats with their match counts and a bad entry, and the + sheet with a live "Matches N files".
 - `mocks/test-rounds.html`: test files with three-state boxes (not run, pass, fail) and New Round, which unticks them and logs the version under `## Rounds`, live beside the file it writes (2026-10-20). Built in 0.89.0–0.90.0: a click cycles, ⌥-click fails, and a fail is written `[ ] #fail`, with `[!]` read as one too.
@@ -41,7 +40,6 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/activity-span.html`: the board's activity bars, with a span that follows a project's age, beside the fixed eight weeks; B decided (2026-10-27).
 - `mocks/add-task.html`: adding from the panel: + on a group line and Add Task on health flags, written to `TODO.md` by default (2026-10-17).
 - `mocks/clipboard-agents.html`: `/agent-map` and the `␣⌘ Agents` copy, which opens as a map on Clipboard (2026-10-26).
-- `mocks/find-my-key.html`: the site's Find My Key page, shown disabled until licences go on sale (2026-10-22); off the site until version 2, redirecting to /download/, since the signer is offline (2026-12-08).
 - `mocks/focus-a-group.html`: focus on a project's whole group and on a phase of `PLAN.md`, the blocks 0.113.0 left out (2026-10-25).
 - `mocks/focus-queue.html`: peek and skip on the focus card: A, ‹ › on the card (decided), or B, the queue opened under it (2026-10-26).
 - `mocks/live-drafts.html`: a third post mark for a draft whose page is built in the site's `public/` (2026-10-26).
@@ -84,7 +82,6 @@ One file per area, so each stays short enough to read whole:
 - [`review.md`](review.md): the code and security review before release (Phase 21), its steps, surfaces and severities
 - [`claude.md`](claude.md): working beside Claude Code sessions (the user's edits and the write log, Space Command for Claude Code, channels)
 - [`mcp/`](mcp/README.md): the MCP server for Claude Code, a folder since 2026-12-07: brief and decisions, use cases, research, requirements, architecture and build plan, the server's conventions and recipes, and its UI
-- [`licensing/`](licensing/README.md), paused for version 2 (2026-12-08): buying, the licence key, the demo's limit and beta builds (Phase 22): the proposal in `licensing/proposal.md`, its build order in `licensing/plan.md`, and a Paddle account's setup in `licensing/paddle-setup.md`
 - [`obsidian-command.md`](obsidian-command.md): the optional Obsidian helper, cut down from warped-command
 - [`vscode-command.md`](vscode-command.md): the optional VS Code extension, approximating the Obsidian helper (started 2026-10-28)
 - [`warped-command-snapshot.md`](warped-command-snapshot.md): diffing against warped-command (retired 2026-10-19)

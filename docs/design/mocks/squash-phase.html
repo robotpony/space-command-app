@@ -197,7 +197,7 @@ function written() {
   const lines = ['# Plan', '', '<i>… 17 finished phases …</i>', '', `## ${PH18.name}`, '', PH18.prose, ''];
   if (s.squashed) lines.push(`<b>- [x] ${esc(s.squashed)}</b>`);
   else PH18.items.forEach((t, i) => lines.push(`${s.open ? '<s>' : ''}- [${s.done[i] ? 'x' : ' '}] ${t}${s.open ? '</s>' : ''}`));
-  lines.push('', `## ${PH19.name}`, '', '- [x] Done (squashed): the licence library and sc-licence');
+  lines.push('', `## ${PH19.name}`, '', '- [x] Done (squashed): the release script and the feed');
   PH19.items.forEach(t => lines.push(`- [ ] ${t}`));
   const would = s.squashed ? '' : `<span class="would"><i>${s.open ? 'Squash will write, in place of the struck lines:' : 'Squash would write, in place of the four done lines:'}</i>\n<b>- [x] ${esc(lineText())}</b></span>`;
   return lines.join('\n') + would;
