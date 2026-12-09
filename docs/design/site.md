@@ -141,6 +141,8 @@ The user's notes on the first three: Stickers looks too close to one of the refe
 
 The user picked **Mise en place**, with **Annotated file** still in the running, to review both again. Mise en place: drop the second screenshot (redundant beside the first) and cut the proof cards to three in one row; its headlines use the current site's face (the teaser's h1: the system sans at 700, −0.02em), in this mock only. Annotated file: the screenshot moves down so its top lines up with the main headline.
 
+**Round 3 notes (the user, 2026-12-08):** Mise en place is interesting, but its recipe cards may confuse as a metaphor, since the app shows no recipe cards (options put to the user); its headings get smaller. Three more mocks, much simpler, like an open-source project's site, carrying all the feedback so far: `mocks/site-v2-readme.html` (one centred column, like a GitHub README), `site-v2-release.html` (the latest release up front), `site-v2-plain.html` (mostly type and whitespace).
+
 ### Build notes (the website dev's review, 2026-12-08)
 
 - **Home becomes a Hugo layout.** `hugo.toml` enables the home and 404 kinds and drops the static mounts for `index.html`, `404.html` and `download/`. Home is `site/layouts/home.html`, one partial per section, on the theme's `baseof` with one new `header` block so home can put its hero there. Privacy becomes a content page that keeps the URL `/privacy.html`, which About and the help link. The campy styles (tilts, chunky buttons, stickers) go in the site's own CSS, not the theme, which Scorekeep shares.
