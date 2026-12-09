@@ -72,7 +72,8 @@ h1[data-md]::before, h2[data-md]::before { color:var(--sage); }
 .front b { font-weight:400; color:var(--clay); }
 .front span { color:var(--text); }
 
-h1 { margin:28px 0 0; font-weight:500; font-size:clamp(36px, 5.2vw, 60px); line-height:1.06; letter-spacing:-.015em; text-wrap:balance; --mt:1.05em; }
+h1 { margin:28px 0 0; font-weight:500; font-size:clamp(36px, 5.2vw, 60px); line-height:1.06; letter-spacing:-.015em; text-wrap:balance; --mt:.75em;
+  text-box:trim-start cap alphabetic; /* its box starts at the cap height, so the panel's top meets the letters' tops */ }
 .lede { margin:22px 0 0; font-size:clamp(18px, 2vw, 21px); line-height:1.5; color:var(--dim); max-width:31em; }
 .lede em { color:var(--text); }
 
@@ -114,7 +115,8 @@ blockquote { margin:56px 0 0; padding:0; font-size:22px; font-style:italic; colo
 blockquote cite { display:block; margin-top:6px; font-size:15px; font-style:normal; color:var(--faint); }
 
 /* The panel, pinned beside the file. */
-.pin { padding-top:48px; }
+/* Round 2: the panel's top lines up with the headline's: the document's top padding, the six frontmatter lines (13px at 1.75), then h1's margin. */
+.pin { padding-top:calc(48px + 6 * 13px * 1.75 + 28px); }
 .pin .stick { position:sticky; top:24px; }
 .pin .shot { border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
 .pin img { display:block; width:100%; height:auto; }
