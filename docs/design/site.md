@@ -123,6 +123,14 @@ Each is a full-length mock of `/` in light and dark, using only the palette abov
 4. The designer finishes the full mock; the website dev builds it in `site/` and the theme, and deploys.
 5. The content session restyles nothing, but checks the help still reads well in the new theme.
 
+### The three mocks (2026-12-08, 4bff614c)
+
+- **Paper desk** (`mocks/site-v2-paper.html`): "Your to-do list is already a file." Tilted `TODO.md`, `PLAN.md` and `ideas.md` cards, a sticky note and tag stickers, the Today shot set down in front; they drop in on load. Feature: "Tick it here. It's ticked there.", a `PLAN.md` card, a drawn arrow ("same file") and the project shot.
+- **Stickers and buttons** (`mocks/site-v2-stickers.html`): "Plain text in. One thing to do next out." An Amber chunky button, the Today shot in an outlined frame with a FREE badge, tag stickers and a "Your files stay on your Mac" stamp. Feature: "Four steps. The last one's on you.", ending with "Profit" struck through for "Go outside", and a Done today receipt ("Thank you for shopping plain text.") beside the projects shot.
+- **Mission control, hero only** (`mocks/site-v2-mission.html`): "Every project, one console." A hazard-striped download button, the focus as the Mission readout, the projects shot on a monitor, and the five demo projects as stations with lights and switches.
+
+All three use system fonts only, the palette, CSS motion inside `prefers-reduced-motion: no-preference`, and light and dark, checked in Chrome at 1280 and 390 px. The designer's read: Stickers is the strongest and cheapest to build; Paper desk is the most on-subject but busy, and costliest on a phone, so a hybrid (Paper's hero, Stickers' buttons and sections) could work; Mission control restates the panel beside the real shot, and its "launch" and "alarm" misdescribe a calm tool. A fourth, not mocked: **Annotated file**, the page itself read as a Markdown file with its `#` and `- [ ]` marks in the margin and the panel pinned beside it, ticking as you scroll.
+
 ### Build notes (the website dev's review, 2026-12-08)
 
 - **Home becomes a Hugo layout.** `hugo.toml` enables the home and 404 kinds and drops the static mounts for `index.html`, `404.html` and `download/`. Home is `site/layouts/home.html`, one partial per section, on the theme's `baseof` with one new `header` block so home can put its hero there. Privacy becomes a content page that keeps the URL `/privacy.html`, which About and the help link. The campy styles (tilts, chunky buttons, stickers) go in the site's own CSS, not the theme, which Scorekeep shares.
