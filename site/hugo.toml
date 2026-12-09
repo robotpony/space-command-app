@@ -13,7 +13,7 @@ disableKinds = ["home", "404", "sitemap", "robotsTXT", "rss", "taxonomy", "term"
 [params]
 themeColor = "#1398b9"
 ogImage = "https://space-command.ca/social.png"
-ogImageAlt = "Space Command: Your projects already live in plain text. Coming soon for macOS 26."
+ogImageAlt = "Space Command: Your projects already live in plain text. Free for macOS 26."
 ogLocale = "en_CA"
 docsTitle = "Space Command help"
 docsHome = "Help"

@@ -7,4 +7,4 @@ Deploy the space-command.ca site to the server.
 
 To see what would change on the server without deploying, run `tools/deploy.sh dry-run` instead. `tools/deploy.sh help` lists all subcommands.
 
-If `tools/config.toml` doesn't exist or is missing `[deploy]`, the script fails with a clear error; relay it and point the user to `tools/config.toml.example`. If it refuses because of uncommitted changes, say so and don't commit on the user's behalf just to deploy.
+If `tools/config.toml` doesn't exist or is missing `[deploy]`, the script fails with a clear error; relay it and point the user to `tools/config.toml.example`. If it refuses because HEAD isn't pushed, say so and don't push on the user's behalf just to deploy. Uncommitted changes don't block it: it builds from a clean worktree of HEAD, so they aren't shipped.

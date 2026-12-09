@@ -46,6 +46,18 @@ cleanup() {
   if [[ -n "${LOCKED:-}" ]]; then rm -rf "$ROOT/$LOCK"; fi
 }
 
+# Removes a lock whose run has gone. Two waiters can both find it stale, so the
+# takeover is itself guarded (mkdir is atomic) and re-reads the pid inside: the
+# second waiter then finds the first's new lock (or none) and leaves it alone.
+# A guard older than a minute was left by a run that died mid-takeover.
+take_over() {
+  local stale="$1" guard="$LOCK.takeover"
+  if [[ -n "$(find "$guard" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then rmdir "$guard" 2>/dev/null || true; fi
+  mkdir "$guard" 2>/dev/null || return 0
+  if [[ "$(cat "$LOCK/pid" 2>/dev/null || true)" == "$stale" ]]; then rm -rf "$LOCK"; fi
+  rmdir "$guard"
+}
+
 # Takes the lock, waiting up to ten minutes. A lock whose run has gone
 # (its pid no longer running) is taken over.
 lock() {
@@ -54,7 +66,7 @@ lock() {
   until mkdir "$LOCK" 2>/dev/null; do
     pid="$(cat "$LOCK/pid" 2>/dev/null || true)"
     if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then
-      rm -rf "$LOCK"
+      take_over "$pid"
       continue
     fi
     if (( waited == 0 )); then echo "Waiting for another deploy or build (pid ${pid:-starting}) to finish…"; fi
@@ -76,18 +88,21 @@ usage() {
 
 # Builds from a worktree of HEAD rather than this checkout. Refuses when HEAD
 # isn't on origin, since the deploy's tag names it.
+# HEAD is read once, into BUILT, so the tag and version.txt name the commit that
+# was built even if another session commits while the deploy runs.
 from_head() {
+  BUILT="$(git rev-parse HEAD)"
   git fetch -q origin
-  if ! git branch -r --contains HEAD | grep -q .; then
-    echo "error: HEAD ($(git rev-parse --short HEAD)) isn't pushed; push it before deploying." >&2
+  if ! git branch -r --contains "$BUILT" | grep -q .; then
+    echo "error: HEAD ($(git rev-parse --short "$BUILT")) isn't pushed; push it before deploying." >&2
     exit 1
   fi
   git worktree remove --force "$WORKTREE" 2>/dev/null || rm -rf "$WORKTREE"
   git worktree prune
-  git worktree add -q --detach "$WORKTREE" HEAD
+  git worktree add -q --detach "$WORKTREE" "$BUILT"
   MADE_WORKTREE=1
   SRC="$WORKTREE"
-  echo "Building from a clean worktree of HEAD ($(git rev-parse --short HEAD))."
+  echo "Building from a clean worktree of HEAD ($(git rev-parse --short "$BUILT"))."
 }
 
 build() {
@@ -238,16 +253,16 @@ deploy() {
     return
   fi
   # Each deploy is tagged deploy-YYYY-MM-DD (-2, -3 for later ones that day),
-  # naming the HEAD it was built from (from_head).
+  # naming the commit it was built from (BUILT, from from_head).
   local tag="deploy-$(date +%F)" n=1
   while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do
     n=$((n + 1))
     tag="deploy-$(date +%F)-$n"
   done
-  printf '%s %s\n' "$tag" "$(git rev-parse --short HEAD)" > "$OUT/version.txt"
+  printf '%s %s\n' "$tag" "$(git rev-parse --short "$BUILT")" > "$OUT/version.txt"
   echo "Deploying $OUT/ -> ${HOST}:${REMOTE_PATH} as $tag"
   rsync "${flags[@]}" "$OUT/" "${HOST}:${REMOTE_PATH}/"
-  git tag "$tag"
+  git tag "$tag" "$BUILT"
   # Push only this tag, so stray local tags stay local. A failed push (offline)
   # doesn't undo the deploy: it's live, so say so and how to retry.
   if git push -q origin "refs/tags/$tag"; then
