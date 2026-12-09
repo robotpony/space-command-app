@@ -63,7 +63,8 @@ body.home ol.how b { color:var(--text); font-weight:600; }
    Plugins panel sit side by side; they stack below 820 px, card first. GitHub runs under both. */
 body.home #download { margin-inline:calc(50% - min(500px, 50vw - 20px)); }
 body.home .dl { display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); align-items:stretch; }
-body.home .card { position:relative; z-index:1; }
+body.home .card { position:relative; z-index:1; display:flex; flex-direction:column; }
+body.home .card .after { flex:1; }
 /* Plugins: a quieter panel tucked behind the card's right edge, like a drawer pulled out of it: inset top and bottom, the
    deeper tint, a hairline with no edge where it meets the card, no shadow, smaller type. */
 body.home .plugins { margin:22px 0; padding:20px 24px 18px 26px; background:color-mix(in srgb, var(--surface) 55%, var(--page));
