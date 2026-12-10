@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.18 — 2026-12-10
+
+### Changed
+
+- Settings › Integrations offers Space Command for Claude Code 0.3.4.
+
+### Fixed
+
+- A very long line of text, such as pasted data or a minified file's contents, no longer stalls the panel when it shows as a task.
+
 ## 0.173.17 — 2026-12-10
 
 ### Fixed

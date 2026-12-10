@@ -48,7 +48,33 @@ public enum InlineMarkdown {
         return spans
     }
 
+    /// Where the next `]`, `)`, `>` and `` ` `` are at or after each index
+    /// (`count` when there's none), so finding one is a lookup, not a scan
+    /// to the line's end: a long line stays linear (CR-4).
+    private struct Ahead {
+        let bracket: [Int], paren: [Int], angle: [Int], tick: [Int]
+
+        init(_ chars: [Character]) {
+            let n = chars.count
+            var bracket = [Int](repeating: n, count: n + 1), paren = bracket, angle = bracket, tick = bracket
+            var i = n - 1
+            while i >= 0 {
+                bracket[i] = chars[i] == "]" ? i : bracket[i + 1]
+                paren[i] = chars[i] == ")" ? i : paren[i + 1]
+                angle[i] = chars[i] == ">" ? i : angle[i + 1]
+                tick[i] = chars[i] == "`" ? i : tick[i + 1]
+                i -= 1
+            }
+            (self.bracket, self.paren, self.angle, self.tick) = (bracket, paren, angle, tick)
+        }
+    }
+
     private static func parse(_ chars: [Character], bold: Bool, italic: Bool, link: String?, into spans: inout [Span]) {
+        let ahead = Ahead(chars)
+        // Where a search for each marker's closer found none. A later search
+        // finds none either while no backtick lies between them (one would
+        // pair code spans differently), so it isn't run again.
+        var noCloser: [String: Int] = [:]
         var plain = ""
         func flush() {
             guard !plain.isEmpty else { return }
@@ -67,7 +93,7 @@ public enum InlineMarkdown {
                 i += 2
                 continue
             }
-            if link == nil, let found = WikiLink(in: chars, at: i) {
+            if link == nil, c == "[" || c == "!", let found = WikiLink(in: chars, at: i) {
                 flush()
                 if let note = found.note {
                     spans.append(Span(found.shown, bold: bold, italic: italic, wiki: note.isEmpty ? nil : note))
@@ -75,7 +101,7 @@ public enum InlineMarkdown {
                 i = found.end
                 continue
             }
-            if link == nil, let found = Self.link(in: chars, at: i) {
+            if link == nil, let found = Self.link(in: chars, at: i, ahead: ahead) {
                 flush()
                 if found.label.isEmpty {
                     spans.append(Span(found.url, bold: bold, italic: italic, link: found.url))
@@ -85,7 +111,8 @@ public enum InlineMarkdown {
                 i = found.end
                 continue
             }
-            if c == "`", let close = chars[(i + 1)...].firstIndex(of: "`"), close > i + 1 {
+            if c == "`", ahead.tick[i + 1] < chars.count, ahead.tick[i + 1] > i + 1 {
+                let close = ahead.tick[i + 1]
                 flush()
                 spans.append(Span(String(chars[(i + 1)..<close]), bold: bold, italic: italic, code: true, link: link))
                 i = close + 1
@@ -94,13 +121,17 @@ public enum InlineMarkdown {
             if c == "*" || c == "_" {
                 let doubled = i + 1 < chars.count && chars[i + 1] == c
                 let width = doubled ? 2 : 1
+                let key = String(repeating: c, count: width)
                 if !(doubled ? bold : italic), opens(chars, at: i, width: width),
-                   let close = closing(chars, from: i + width, marker: c, width: width) {
-                    flush()
-                    parse(Array(chars[(i + width)..<close]), bold: bold || doubled, italic: italic || !doubled, link: link,
-                          into: &spans)
-                    i = close + width
-                    continue
+                   noCloser[key].map({ $0 <= i + width && ahead.tick[$0] >= i + width }) != true {
+                    if let close = closing(chars, from: i + width, marker: c, width: width, ahead: ahead) {
+                        flush()
+                        parse(Array(chars[(i + width)..<close]), bold: bold || doubled, italic: italic || !doubled, link: link,
+                              into: &spans)
+                        i = close + width
+                        continue
+                    }
+                    noCloser[key] = i + width
                 }
             }
             plain.append(c)
@@ -109,27 +140,42 @@ public enum InlineMarkdown {
         flush()
     }
 
+    /// Whether `chars` holds `prefix` at `i`, compared in place.
+    private static func has(_ prefix: String, in chars: [Character], at i: Int) -> Bool {
+        var j = i
+        for p in prefix {
+            guard j < chars.count, chars[j] == p else { return false }
+            j += 1
+        }
+        return true
+    }
+
     /// A link starting at `i`: `[label](url)`, `<url>` (label empty), or a
     /// bare `http(s)://` URL at a word's start, which leaves out trailing
     /// punctuation. `end` is just past it.
-    private static func link(in chars: [Character], at i: Int) -> (label: String, url: String, end: Int)? {
+    private static func link(in chars: [Character], at i: Int, ahead: Ahead) -> (label: String, url: String, end: Int)? {
         let c = chars[i]
-        if c == "[", let close = chars[(i + 1)...].firstIndex(of: "]"), close + 1 < chars.count, chars[close + 1] == "(",
-           let end = chars[(close + 2)...].firstIndex(of: ")"), end > close + 2 {
+        let n = chars.count
+        if c == "[", ahead.bracket[i + 1] < n, ahead.bracket[i + 1] + 1 < n, chars[ahead.bracket[i + 1] + 1] == "(" {
+            let close = ahead.bracket[i + 1]
+            let end = ahead.paren[close + 2]
+            guard end < n, end > close + 2 else { return nil }
             let url = String(chars[(close + 2)..<end])
             guard !url.contains(" "), close > i + 1 else { return nil }
             return (String(chars[(i + 1)..<close]), url, end + 1)
         }
-        if c == "<", let end = chars[(i + 1)...].firstIndex(of: ">") {
+        if c == "<", ahead.angle[i + 1] < n {
+            let end = ahead.angle[i + 1]
+            guard has("http://", in: chars, at: i + 1) || has("https://", in: chars, at: i + 1) || has("mailto:", in: chars, at: i + 1)
+            else { return nil }
             let url = String(chars[(i + 1)..<end])
-            guard url.hasPrefix("http://") || url.hasPrefix("https://") || url.hasPrefix("mailto:"), !url.contains(" ") else { return nil }
+            guard !url.contains(" ") else { return nil }
             return ("", url, end + 1)
         }
         if c == "h", i == 0 || chars[i - 1].isWhitespace || chars[i - 1] == "(" {
-            let rest = String(chars[i...])
-            guard rest.hasPrefix("http://") || rest.hasPrefix("https://") else { return nil }
+            guard has("http://", in: chars, at: i) || has("https://", in: chars, at: i) else { return nil }
             var end = i
-            while end < chars.count, !chars[end].isWhitespace { end += 1 }
+            while end < n, !chars[end].isWhitespace { end += 1 }
             while end > i, ".,;:!?)'\"".contains(chars[end - 1]) { end -= 1 }
             return ("", String(chars[i..<end]), end)
         }
@@ -145,11 +191,11 @@ public enum InlineMarkdown {
 
     /// The matching marker after a non-space, and for `_` at a word's end.
     /// Markers inside a code span don't count.
-    private static func closing(_ chars: [Character], from start: Int, marker: Character, width: Int) -> Int? {
+    private static func closing(_ chars: [Character], from start: Int, marker: Character, width: Int, ahead: Ahead) -> Int? {
         var j = start
         while j + width <= chars.count {
-            if chars[j] == "`", let close = chars[(j + 1)...].firstIndex(of: "`") {
-                j = close + 1
+            if chars[j] == "`", ahead.tick[j + 1] < chars.count {
+                j = ahead.tick[j + 1] + 1
                 continue
             }
             if j > start, chars[j..<(j + width)].allSatisfy({ $0 == marker }),

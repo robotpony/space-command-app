@@ -65,4 +65,41 @@ import Testing
         let spans = InlineMarkdown.spans("see [setup](\(link)) now")
         if !link.isEmpty, spans.count == 3 { #expect(spans[1].link == link && spans[1].text == "setup") }
     }
+
+    /// The linear parser gives the same spans as the old one on random text
+    /// made of the characters it cares about (CR-4).
+    @Test func matchesTheReferenceParser() {
+        let pieces = ["*", "**", "_", "__", "`", "[", "]", "(", ")", "<", ">", "[[", "]]", "![[", "|", "#", "\\", " ", "a", "b",
+                      "h", "http://x.y", "https://a.b/c", "mailto:m@x", "~~", ".", ",", "!", "\n", "un", "1"]
+        var rng = SeededGenerator(seed: 0x5EED)
+        for _ in 0..<30_000 {
+            let text = (0..<Int.random(in: 1...24, using: &rng)).map { _ in pieces.randomElement(using: &rng)! }.joined()
+            let spans = InlineMarkdown.spans(text), reference = InlineMarkdownReference.spans(text)
+            #expect(spans == reference, "\(text.debugDescription)")
+            if spans != reference { return }
+        }
+    }
+
+    /// A long line of markers parses in linear time: 40 KB took 10.8 s.
+    @Test func longLinesStayQuick() {
+        for unit in ["h", "[", "`", "*", "_ ", "<", "* a ", "[x](", "**a ", "*`", "*a`", "_ `", "**`a"] {
+            let text = String(repeating: unit, count: 40_000 / unit.count)
+            let start = ContinuousClock.now
+            _ = InlineMarkdown.spans(text)
+            #expect(ContinuousClock.now - start < .seconds(1), "\(unit.debugDescription)")
+        }
+    }
+}
+
+/// A small fixed-seed generator, so the fuzz test is the same every run.
+struct SeededGenerator: RandomNumberGenerator {
+    var state: UInt64
+    init(seed: UInt64) { state = seed }
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
 }
