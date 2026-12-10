@@ -20,6 +20,13 @@
 # goes to releases/ on the site and the appcast to appcast.xml, as an item on
 # the beta channel (sparkle:channel="beta"), beside the feed's other items.
 #
+# Beside the zip goes Space-Command-<version>.zip.sha256 ("<hash>  <name>",
+# as the plugin zips have). A release then writes site/data/release.toml
+# (version, channel, url, size, sha256, date), which the home page's download
+# button reads, and commits and pushes it; the site shows it at its next
+# deploy. The release notes are every CHANGELOG.md entry since the feed's
+# newest version (the top entry when there's no feed).
+#
 # Reads [deploy] host / remote_path from tools/config.toml (gitignored).
 set -euo pipefail
 
@@ -47,13 +54,24 @@ cleanup() {
   if [[ -n "${LOCKED:-}" ]]; then rm -rf "$ROOT/$LOCK"; fi
 }
 
+# Removes a lock whose run has gone. Two runs can both find it stale, so the
+# takeover is itself guarded (mkdir is atomic) and re-reads the pid inside,
+# as deploy.sh's is. A guard older than a minute was left by a run that died.
+take_over() {
+  local stale="$1" guard="$LOCK.takeover"
+  if [[ -n "$(find "$guard" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then rmdir "$guard" 2>/dev/null || true; fi
+  mkdir "$guard" 2>/dev/null || return 0
+  if [[ "$(cat "$LOCK/pid" 2>/dev/null || true)" == "$stale" ]]; then rm -rf "$LOCK"; fi
+  rmdir "$guard"
+}
+
 # One release at a time. A lock whose run has gone is taken over.
 lock() {
   mkdir -p .build
   local pid
   until mkdir "$LOCK" 2>/dev/null; do
     pid="$(cat "$LOCK/pid" 2>/dev/null || true)"
-    if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then rm -rf "$LOCK"; continue; fi
+    if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then take_over "$pid"; continue; fi
     echo "error: another release (pid ${pid:-starting}) is running." >&2
     exit 1
   done
@@ -105,14 +123,27 @@ from_head() {
   fi
   git worktree remove --force "$WORKTREE" 2>/dev/null || rm -rf "$WORKTREE"
   git worktree prune
-  git worktree add -q --detach "$WORKTREE" HEAD
+  # Read once: the build number, the worktree and the tag all name this
+  # commit, even if another session commits while the release runs.
+  REV=$(git rev-parse HEAD)
+  git worktree add -q --detach "$WORKTREE" "$REV"
   MADE_WORKTREE=1
-  echo "== Building from a clean worktree of HEAD ($(git rev-parse --short HEAD))"
+  echo "== Building from a clean worktree of HEAD (${REV:0:8})"
 }
 
 build() {
   VERSION=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' "$WORKTREE/project.yml")
-  BUILD=$(git rev-list --count HEAD)
+  local core
+  core=$(sed -n 's/^ *public static let version = "\(.*\)"/\1/p' "$WORKTREE/Sources/SpaceCommandCore/SpaceCommandCore.swift")
+  if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "error: project.yml's MARKETING_VERSION ('$VERSION') isn't major.minor.patch." >&2
+    exit 1
+  fi
+  if [[ "$core" != "$VERSION" ]]; then
+    echo "error: SpaceCommandCore.version ($core) doesn't match MARKETING_VERSION ($VERSION)." >&2
+    exit 1
+  fi
+  BUILD=$(git rev-list --count "$REV")
   BUILT_ON=$(date +%F)
   echo "== Space Command $VERSION ($BUILD), beta built $BUILT_ON"
   (cd "$WORKTREE" && xcodegen generate --quiet)
@@ -147,12 +178,15 @@ resign() {
     echo "error: the app isn't signed with a Developer ID Application identity, so its helpers can't be." >&2
     exit 1
   fi
-  # By its hash: two certificates with one name (a renewal) make the name
-  # ambiguous to codesign.
-  local hash
-  hash=$(security find-identity -v -p codesigning | grep -F "\"$identity\"" | awk '{print $2}' | head -1)
-  if [[ -z "$hash" ]]; then
-    echo "error: $identity isn't in the keychain." >&2
+  # By the hash of the very certificate Xcode signed the app with: two
+  # certificates with one name (a renewal) make the name ambiguous.
+  local hash certs="$OUT/certs"
+  rm -rf "$certs" && mkdir -p "$certs"
+  codesign -d --extract-certificates="$certs/cert" "$APP" 2>/dev/null
+  hash=$(openssl x509 -inform DER -in "$certs/cert0" -noout -fingerprint -sha1 2>/dev/null | sed 's/.*=//; s/://g')
+  rm -rf "$certs"
+  if [[ -z "$hash" ]] || ! security find-identity -v -p codesigning | grep -q " $hash "; then
+    echo "error: the certificate the app was signed with ($identity, ${hash:-unread}) isn't a valid identity in the keychain." >&2
     exit 1
   fi
   local helper flags
@@ -197,7 +231,12 @@ notarize() {
   ditto -c -k --keepParent "$APP" "$zip"
   # submit --wait exits 0 on Invalid too, so the status decides.
   local result id status
-  result=$(xcrun notarytool submit "$zip" --keychain-profile space-command --wait --output-format json)
+  if ! result=$(xcrun notarytool submit "$zip" --keychain-profile space-command --wait --output-format json 2>&1); then
+    rm -f "$zip"
+    echo "error: notarytool couldn't submit it:" >&2
+    echo "$result" >&2
+    exit 1
+  fi
   rm -f "$zip"
   id=$(plutil -extract id raw -o - - <<<"$result" 2>/dev/null || true)
   status=$(plutil -extract status raw -o - - <<<"$result" 2>/dev/null || true)
@@ -214,28 +253,95 @@ notarize() {
   spctl --assess --type execute --verbose=2 "$APP"
 }
 
-# The zip, its release notes (CHANGELOG.md's top entry), and the feed with
-# the new item on the beta channel, all in $ARCHIVES.
+# The zip and its checksum, its release notes, and the feed with the new
+# item on the beta channel, all in $ARCHIVES.
 appcast() {
   echo "== Appcast"
   rm -rf "$ARCHIVES"
   mkdir -p "$ARCHIVES"
-  local name="Space-Command-$VERSION"
+  local name="Space-Command-$VERSION" code
   ditto -c -k --keepParent "$APP" "$ARCHIVES/$name.zip"
-  awk '/^## /{n++} n==1 && !/^## /' "$WORKTREE/CHANGELOG.md" > "$ARCHIVES/$name.md"
-  # The live feed, so its other items stay; a first release starts one.
-  if curl -fsS "$FEED_URL" -o "$ARCHIVES/appcast.xml" 2>/dev/null; then
+  (cd "$ARCHIVES" && shasum -a 256 "$name.zip" > "$name.zip.sha256")
+  # The live feed, so its other items stay. Only a 404 starts a new one: a
+  # network or server error would otherwise replace the feed with one item.
+  code=$(curl -sS -o "$ARCHIVES/appcast.xml" -w '%{http_code}' "$FEED_URL") || code="none"
+  if [[ "$code" == "200" ]]; then
     echo "Adding to the live feed ($(grep -c '<item>' "$ARCHIVES/appcast.xml") items)."
-  else
+  elif [[ "$code" == "404" ]]; then
     rm -f "$ARCHIVES/appcast.xml"
     echo "No live feed at $FEED_URL; starting one."
+  else
+    echo "error: couldn't read the live feed at $FEED_URL (HTTP $code); not replacing it." >&2
+    exit 1
   fi
+  notes > "$ARCHIVES/$name.md"
   "$DERIVED/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast" \
     --account space-command --channel "$CHANNEL" \
     --download-url-prefix "$SITE_URL/releases/" --embed-release-notes \
     --maximum-deltas 0 --maximum-versions 0 "$ARCHIVES"
   grep -q "sparkle:channel>$CHANNEL<" "$ARCHIVES/appcast.xml" || { echo "error: the new item isn't on the $CHANNEL channel" >&2; exit 1; }
   echo "Wrote $ARCHIVES/appcast.xml and $name.zip"
+}
+
+# CHANGELOG.md's entries newer than the feed's newest version, so a build
+# whose own entry is older (a version with nothing a user would notice)
+# still carries everything since the last release; the top entry when
+# there's no feed, or the feed already has the newest entry.
+notes() {
+  local last=""
+  if [[ -f "$ARCHIVES/appcast.xml" ]]; then
+    last=$(sed -n 's/.*<sparkle:shortVersionString>\(.*\)<\/sparkle:shortVersionString>.*/\1/p' "$ARCHIVES/appcast.xml" \
+      | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+  fi
+  awk -v last="$last" '
+    # 1 when version a is newer than b (major.minor.patch).
+    function newer(a, b,   x, y, i) {
+      split(a, x, "."); split(b, y, ".")
+      for (i = 1; i <= 3; i++) { if (x[i] + 0 != y[i] + 0) return x[i] + 0 > y[i] + 0 }
+      return 0
+    }
+    /^## [0-9]/ {
+      count++
+      # The first entry always; then only those newer than the feed.
+      if (count > 1 && (last == "" || !newer($2, last))) exit
+      entries[count] = $0; next
+    }
+    count >= 1 { body[count] = body[count] $0 "\n" }
+    END {
+      for (i = 1; i <= count && entries[i] != ""; i++) {
+        if (i > 1 || (count > 1 && entries[2] != "")) printf "%s\n", entries[i]
+        printf "%s", body[i]
+      }
+    }
+  ' "$WORKTREE/CHANGELOG.md"
+}
+
+# The site's download button: site/data/release.toml, as the website dev
+# laid it out, committed and pushed on its own.
+release_data() {
+  local name="Space-Command-$VERSION" file="$ROOT/site/data/release.toml" size sum
+  # A dry run leaves the site's copy alone.
+  [[ "$MODE" == "release" ]] || file="$ARCHIVES/release.toml"
+  size=$(stat -f %z "$ARCHIVES/$name.zip")
+  sum=$(awk '{print $1}' "$ARCHIVES/$name.zip.sha256")
+  cat > "$file" <<TOML
+# The latest release, for the home page's download button, meta line and checksum.
+# Written by tools/release.sh at each release.
+version = "$VERSION"
+channel = "$CHANNEL"
+url = "$SITE_URL/releases/$name.zip"
+size = $size   # bytes
+sha256 = "$sum"
+date = $(date +%F)
+TOML
+  if [[ "$MODE" == "release" ]]; then
+    git -C "$ROOT" commit -q site/data/release.toml -m "Site: release.toml for $VERSION (tools/release.sh)" \
+      && git -C "$ROOT" push -q origin HEAD \
+      && echo "Committed and pushed site/data/release.toml; the site shows $VERSION at its next deploy." \
+      || echo "warning: wrote site/data/release.toml, but couldn't commit or push it; do that by hand." >&2
+  else
+    echo "Wrote $file (dry run: the site's own is left alone)."
+  fi
 }
 
 # The zip first, then the feed that points at it. Never --delete: the site's
@@ -249,7 +355,7 @@ upload() {
   else
     echo "== Upload to ${HOST}:${REMOTE_PATH}"
   fi
-  rsync "${flags[@]}" "$ARCHIVES/Space-Command-$VERSION.zip" "${HOST}:${REMOTE_PATH}/releases/"
+  rsync "${flags[@]}" "$ARCHIVES/Space-Command-$VERSION.zip" "$ARCHIVES/Space-Command-$VERSION.zip.sha256" "${HOST}:${REMOTE_PATH}/releases/"
   rsync "${flags[@]}" "$ARCHIVES/appcast.xml" "${HOST}:${REMOTE_PATH}/appcast.xml"
 }
 
@@ -259,7 +365,7 @@ tag() {
     echo "Tag $tag already exists; left as it is."
     return
   fi
-  git tag "$tag"
+  git tag "$tag" "$REV"
   git push -q origin "refs/tags/$tag" && echo "Tagged $tag and pushed the tag." \
     || echo "warning: tagged $tag, but pushing it failed; run: git push origin refs/tags/$tag" >&2
 }
@@ -276,6 +382,7 @@ else
 fi
 appcast
 upload
+release_data
 if [[ "$MODE" == "release" ]]; then
   tag
   echo "Released Space Command $VERSION ($BUILD) to the $CHANNEL channel."
