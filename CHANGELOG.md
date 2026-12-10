@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.19 — 2026-12-10
+
+### Fixed
+
+- After a quit, Space Command picks up each folder's changes from where it left off, rather than going back over days of a quiet folder's history at launch.
+
 ## 0.173.18 — 2026-12-10
 
 ### Changed

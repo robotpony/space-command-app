@@ -335,11 +335,13 @@ public actor IndexService {
     }
 
     private func close(_ id: RootID, saving: Bool, eventID: UInt64? = nil) {
+        // Saved while the root is still live, so saveState finds its context;
+        // it skips a root that needs a walk, whose event ID can't be trusted.
+        if saving, let eventID { try? saveState(id, eventID: eventID) }
         needsWalk.remove(id)
         guard let root = live.removeValue(forKey: id) else { return }
         root.watcher?.stop()
         root.task?.cancel()
-        if saving, let eventID { try? saveState(id, eventID: eventID) }
         root.access.release()
     }
 

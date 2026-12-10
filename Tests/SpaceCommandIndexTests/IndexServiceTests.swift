@@ -36,6 +36,20 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    /// Quitting saves each root's event ID, so the next launch replays from
+    /// there rather than from the last walk (CR-5).
+    @Test func stopSavesWhereEachRootsHistoryWasLeft() async throws {
+        let tree = try TempTree()
+        try tree.write("notes.md", "- Kept #todo\n")
+        let store = try Store()
+        let index = IndexService(store: store, watching: false)
+        let root = try await index.addRoot(tree.url)
+        let before = RootWatcher.currentEventID
+        await index.stop()
+        let saved = try #require(try store.rootState(root))
+        #expect(UInt64(bitPattern: try #require(saved.eventID)) >= before)
+    }
+
     /// Settings › Folders' Rename…: the folder's loose files go by its new
     /// name in the panel's groups, and back to its own when it's cleared.
     @Test func aFoldersGivenNameNamesItsLooseFiles() async throws {
