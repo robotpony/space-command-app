@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.24 — 2026-12-10
+
+### Fixed
+
+- A folder you rename or move while Space Command is running is followed to its new place, its tasks kept. One that goes away, or whose disk is ejected, shows as unavailable straight away, and comes back when it's there again.
+
 ## 0.173.23 — 2026-12-10
 
 ### Fixed

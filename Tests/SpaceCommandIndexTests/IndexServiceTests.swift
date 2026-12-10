@@ -126,6 +126,46 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    /// A watched folder renamed while the app runs is followed to its new
+    /// name, its tasks kept, rather than going stale until relaunch (CR-12).
+    @Test func aRootRenamedWhileWatchedIsFollowed() async throws {
+        let tree = try TempTree()
+        try tree.write("notes/today.md", "- Water plants #todo\n")
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let root = try await index.addRoot(tree.url.appending(path: "notes"))
+        try await Task.sleep(for: .milliseconds(200))
+        let moved = tree.url.appending(path: "notes-moved")
+        try FileManager.default.moveItem(at: tree.url.appending(path: "notes"), to: moved)
+        let followed = try await eventually {
+            try await index.snapshot().roots.first { $0.id == root }?.url.realPath.path == moved.realPath.path
+        }
+        #expect(followed)
+        #expect(try await index.snapshot().roots.first { $0.id == root }?.unavailable == nil)
+        // Still watched where it is now.
+        try tree.write("notes-moved/later.md", "- Feed the cat #todo\n")
+        let arrived = try await eventually {
+            try await index.snapshot().items.contains { $0.item.displayText.hasPrefix("Feed the cat") }
+        }
+        #expect(arrived)
+        await index.stop()
+    }
+
+    /// A watched folder that goes (deleted, or its volume ejected) is marked
+    /// unavailable rather than staying live and stale.
+    @Test func aRootThatGoesWhileWatchedIsUnavailable() async throws {
+        let tree = try TempTree()
+        try tree.write("notes/today.md", "- Water plants #todo\n")
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let root = try await index.addRoot(tree.url.appending(path: "notes"))
+        try await Task.sleep(for: .milliseconds(200))
+        try FileManager.default.removeItem(at: tree.url.appending(path: "notes"))
+        let marked = try await eventually {
+            try await index.snapshot().roots.first { $0.id == root }?.unavailable != nil
+        }
+        #expect(marked)
+        await index.stop()
+    }
+
     @Test func aNestedRootIndexesItsFilesOnceAndTheOuterRootSkipsThem() async throws {
         let tree = try makeTree()
         let index = IndexService(store: try Store(), latency: 0.05)

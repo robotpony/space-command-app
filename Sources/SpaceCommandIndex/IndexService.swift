@@ -389,6 +389,15 @@ public actor IndexService {
             needsWalk.insert(id)
             try? store.save(RootStateRecord(rootID: id, eventID: nil, deviceUUID: nil, configHash: nil,
                                             configProblems: root.context.config.problems, scannedAt: nil))
+            // The root itself moved or went (renamed, a volume ejected): it's
+            // closed and unavailable, so a retry can find it, and one is tried
+            // now, since a moved folder's bookmark already knows where (CR-12).
+            if error is RootScanner.Unlistable || !FileManager.default.fileExists(atPath: root.context.path) {
+                close(id, saving: false)
+                unavailable[id] = "\(error)"
+                _ = try? retryUnavailable()
+                changed.yield(id)
+            }
         }
     }
 
