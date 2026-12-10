@@ -4378,7 +4378,8 @@ private struct TaskRow: View {
                     .padding(.top, -4)
             }
             if let refusal = tasks.refusal, refusal.key == key {
-                RefusalLine(text: refusal.text, tasks: tasks)
+                RefusalLine(text: refusal.text, open: { tasks.open($0) },
+                            picker: tasks.retryOnLine == nil ? nil : RefusalLine.Picker(pick: tasks.pickLine, cancel: tasks.cancelPicker))
             }
             if tasks.confirmingFocus == key, let focus {
                 FocusPlacement(item: item, current: focus, tasks: tasks)
@@ -4765,7 +4766,8 @@ private struct FocusCard: View {
                     .padding(.top, 4)
             }
             if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
-                RefusalLine(text: refusal.text, tasks: tasks)
+                RefusalLine(text: refusal.text, open: { tasks.open($0) },
+                            picker: tasks.retryOnLine == nil ? nil : RefusalLine.Picker(pick: tasks.pickLine, cancel: tasks.cancelPicker))
             }
             // Peeking: Skip, or make it the front.
             if peeking, let front = list.focus {
@@ -5358,48 +5360,6 @@ private struct BlockPlacement: View {
                             Choice(title: "Focus Next", help: "Queue it next, behind the current focus") { tasks.focusBlockNext(block, behind: current) }])
             .padding(.leading, 4)
             .padding(.bottom, 4)
-    }
-}
-
-/// A refused write on its row, in Terracotta, with Open when it helps.
-private struct RefusalLine: View {
-    let text: RefusalText
-    let tasks: TasksController
-    @Environment(\.panelState) private var state
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(text.message)
-                .font(Typeface.prose())
-                .foregroundStyle(Palette.terracotta)
-                .fixedSize(horizontal: false, vertical: true)
-            if let detail = text.detail {
-                Text(detail).font(Typeface.meta()).foregroundStyle(Palette.dim)
-            }
-            if !text.candidates.isEmpty, tasks.retryOnLine != nil {
-                // A line per candidate, by number and section, then Cancel.
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(text.candidates, id: \.line) { candidate in
-                        Button {
-                            tasks.pickLine(candidate.line)
-                        } label: {
-                            Text(["Line \(candidate.lineNumber)", candidate.section].compactMap(\.self).joined(separator: " · "))
-                                .font(Typeface.control())
-                                .foregroundStyle(Palette.sage)
-                        }
-                        .help("Use line \(candidate.lineNumber)")
-                        .buttonStyle(.plain)
-                    }
-                }
-                ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicker() }], hasPrimary: false)
-            } else if let file = text.open {
-                ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { tasks.open(file) }])
-            } else if text.openSettings {
-                ChoiceRow(choices: [Choice(title: "Open Settings…", help: "Open Settings › Folders") { state?.showSettingsTab(.folders) }])
-            }
-        }
-        .padding(.leading, 30)
-        .padding(.bottom, 4)
     }
 }
 

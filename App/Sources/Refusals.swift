@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import SpaceCommandCore
 import SpaceCommandIndex
 
@@ -96,5 +97,55 @@ extension WriteRefusal {
              .failed(_, let file?): file
         default: nil
         }
+    }
+}
+
+/// A refused write on its row, in Terracotta, with Open when it helps, or
+/// Open Settings… when access was lost. On Tasks, a refusal that could
+/// mean several lines lists them to pick from, then Cancel.
+struct RefusalLine: View {
+    struct Picker {
+        var pick: (Int) -> Void
+        var cancel: () -> Void
+    }
+
+    let text: RefusalText
+    let open: (RootPath) -> Void
+    var picker: Picker?
+    @Environment(\.panelState) private var state
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(text.message)
+                .font(Typeface.prose())
+                .foregroundStyle(Palette.terracotta)
+                .fixedSize(horizontal: false, vertical: true)
+            if let detail = text.detail {
+                Text(detail).font(Typeface.meta()).foregroundStyle(Palette.dim)
+            }
+            if !text.candidates.isEmpty, let picker {
+                // A line per candidate, by number and section, then Cancel.
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(text.candidates, id: \.line) { candidate in
+                        Button {
+                            picker.pick(candidate.line)
+                        } label: {
+                            Text(["Line \(candidate.lineNumber)", candidate.section].compactMap(\.self).joined(separator: " · "))
+                                .font(Typeface.control())
+                                .foregroundStyle(Palette.sage)
+                        }
+                        .help("Use line \(candidate.lineNumber)")
+                        .buttonStyle(.plain)
+                    }
+                }
+                ChoiceRow(choices: [Choice(title: "Cancel") { picker.cancel() }], hasPrimary: false)
+            } else if let file = text.open {
+                ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { open(file) }])
+            } else if text.openSettings {
+                ChoiceRow(choices: [Choice(title: "Open Settings…", help: "Open Settings › Folders") { state?.showSettingsTab(.folders) }])
+            }
+        }
+        .padding(.leading, 30)
+        .padding(.bottom, 4)
     }
 }

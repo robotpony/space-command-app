@@ -29,7 +29,7 @@ struct PostDetail: View {
             PostSummaryCard(post: post, site: site, posts: posts, state: state, outline: outline, live: live, liveDraft: liveDraft)
             tasksCard(tasks, open: open, searching: !search.isEmpty)
             if let refusal = posts.refusal, refusal.file == post.file {
-                PostRefusal(text: refusal.text, posts: posts)
+                RefusalLine(text: refusal.text, open: { posts.open($0) })
             }
             choices(open: open)
                 .padding(.horizontal, 12)

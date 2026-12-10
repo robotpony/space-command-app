@@ -1632,7 +1632,7 @@ private struct PostRow: View {
                     liveDraft = post.isDraft && posts.isBuilt(post, in: site)
                 }
             if let refusal = posts.refusal, refusal.file == post.file {
-                PostRefusal(text: refusal.text, posts: posts)
+                RefusalLine(text: refusal.text, open: { posts.open($0) })
             }
         }
     }
@@ -1870,31 +1870,6 @@ struct PostMark: View {
             .foregroundStyle(draft ? Palette.sage : Palette.oak)
             .padding(.top, Typeface.scaled(2))
             .padding(.leading, 1)
-    }
-}
-
-struct PostRefusal: View {
-    let text: RefusalText
-    let posts: PostsController
-    @Environment(\.panelState) private var state
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(text.message)
-                .font(Typeface.prose())
-                .foregroundStyle(Palette.terracotta)
-                .fixedSize(horizontal: false, vertical: true)
-            if let detail = text.detail {
-                Text(detail).font(Typeface.meta()).foregroundStyle(Palette.dim)
-            }
-            if let file = text.open {
-                ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { posts.open(file) }])
-            } else if text.openSettings {
-                ChoiceRow(choices: [Choice(title: "Open Settings…", help: "Open Settings › Folders") { state?.showSettingsTab(.folders) }])
-            }
-        }
-        .padding(.leading, 30)
-        .padding(.bottom, 4)
     }
 }
 
