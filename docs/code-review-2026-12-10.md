@@ -156,6 +156,12 @@ Held back from this file while unfixed; Bruce has the list. None is high severit
 | CR-22 | `vscode-update.sh` removes a ShipIt cache it created, and refuses while an old backup remains | 0a94b347 |
 | CR-28, CR-30, CR-31 | Lines without `#` skip tag parsing; regexes and formatters built once; folder deletes use the index (0.173.33) | 412a4ba5 |
 | CR-32 | The undo journal also caps kept text at 64 MB; the newest change and changes waiting on the user always stay (0.173.33) | 412a4ba5 |
+| CR-29 | Views read folders and small files at most every 2 s, not per draw (0.173.34) | 7f7ba91c |
+| CR-26 | Projects are worked out again only when folders, markers, site configs or git change (0.173.35) | 92268daa |
+| CR-27 | Snapshots reuse unchanged items and look up each file's project; 200 repos 115 ms to 81 ms (0.173.36) | 1e76f91c |
+| Tidiness | Dead code, misplaced doc comments, force unwraps, `Mutex` caches, eleven Core types made internal (0.173.37) | 5eb37e6e |
+| Decision 1 | Store build retired (0.173.38) | ebd62b8e |
+| Repo hygiene | Plugin licence is MIT (plugin 0.3.5) | ed60b695 |
 | CR-23 | `sc` logs unexpected errors and exits 0; hooks skip when there's no real `python3` | 3bae046c |
 | CR-24 | Hooks run from `$CLAUDE_PROJECT_DIR` | 2cf72d14 |
 | CR-9 | Boxes in code fences no longer tick or write tags (Obsidian 1.4.5, VS Code 0.11.2) | 02bc9945 |
