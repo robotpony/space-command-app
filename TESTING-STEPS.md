@@ -272,7 +272,7 @@ Since 0.172.3 (open bug). Settings › General › Panel › Keep panel in front
 6. Set it to Always: the panel stays over the other window, docked or let go.
 7. Back on Never, with four or more desktops: quit Space Command, switch to another desktop, and launch it there. Switch between desktops a few times, hiding and showing the panel with its hotkey on each. On every desktop, clicking an overlapping window covers the panel.
 
-Seen 2026-12-10: the panel stayed over every window, and clicking an overlapping one didn't cover it, until a hide and show cleared it. Bruce suspects launching on a different desktop, or hides and shows mixed with desktop switches; he keeps 4 to 12 desktops with the panel on the right.
+Seen 2026-12-10: the panel stayed over every window, and clicking an overlapping one didn't cover it, until a hide and show cleared it. Bruce suspects launching on a different desktop, or hides and shows mixed with desktop switches, and keeps 4 to 12 desktops with the panel on the right.
 
 ### T281. VoiceOver presses the panel's menus and chips
 
