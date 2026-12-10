@@ -366,3 +366,53 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         #expect(try mutated(.completeInPost, "Soup", in: two) == doc("Soup. <!-- a note --> Stock."))
     }
 }
+
+/// Quotes and Obsidian callouts (review 2026-12-08).
+@Suite struct QuotedLineTests {
+    @Test func aFenceInACalloutIsCode() {
+        let text = doc("> [!note]", "> ```", "> - Example #todo", "> ```", "- Real #todo")
+        #expect(parse(text).map(\.displayText) == ["Real #todo"])
+    }
+
+    @Test func aQuotedFenceLeftOpenEndsWithTheQuote() {
+        let text = doc("> ```", "> - Example #todo", "", "- Real #todo")
+        #expect(parse(text).map(\.displayText) == ["Real #todo"])
+    }
+
+    @Test func aCalloutCheckboxTicks() throws {
+        let text = doc("### Chores #todo", "> [!tip]", "> - [ ] Water plants")
+        #expect(parse(text).map(\.displayText) == ["Chores #todo", "Water plants"])
+        #expect(try mutated(.complete, "Water", in: text) == doc("### Chores #todo", "> [!tip]", "> - [x] Water plants"))
+    }
+}
+
+@Suite struct OrderedCheckboxTests {
+    @Test func aNumberedBoxInATaskFileIsATask() throws {
+        // (review 2026-12-08); a numbered line without a box stays prose.
+        let text = doc("# Todo", "1. [ ] First", "2. [x] Second", "3. Just a step")
+        #expect(parse(text, path: "TODO.md").map(\.displayText) == ["First", "Second"])
+        #expect(try mutated(.complete, "First", in: text, path: "TODO.md") == doc("# Todo", "1. [x] First", "2. [x] Second", "3. Just a step"))
+    }
+}
+
+@Suite struct TitleTests {
+    @Test func aLaterHashOneIsASectionNotTheTitle() {
+        // Its priority doesn't reach the items above it (review 2026-12-08).
+        let text = doc("## Now", "- [ ] Early #todo", "# Later #p1", "- [ ] After #todo")
+        let items = parse(text)
+        #expect(items.first { $0.displayText.hasPrefix("Early") }?.priority == nil)
+        #expect(items.first { $0.displayText.hasPrefix("After") }?.priority == .p1)
+        #expect(MarkdownDocument(doc("# Title", "## A", "# B")).titleIndex == 0)
+    }
+}
+
+@Suite struct TagEdgeTests {
+    @Test func aTrailingDashOrSlashIsntPartOfTheTag() {
+        // (review 2026-12-08)
+        #expect(TagExtractor.tags(in: "Ship it #todo- now").map(\.raw) == ["todo"])
+        #expect(TagExtractor.tags(in: "Ship it #todo/").map(\.raw) == ["todo"])
+        #expect(TagExtractor.tags(in: "Wake #snooze/2026-12-20").map(\.raw) == ["snooze/2026-12-20"])
+        #expect(TagExtractor.tags(in: "Issue #12-").isEmpty)
+        #expect(parse("- Ship it #todo-").map(\.kind) == [.todo])
+    }
+}

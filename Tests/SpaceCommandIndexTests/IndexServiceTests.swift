@@ -214,6 +214,26 @@ import SpaceCommandCore
         await second.stop()
     }
 
+    @Test func aFolderRenamedWhileClosedIsWalked() async throws {
+        // Its bookmark follows it, but FSEvents' history is for the old
+        // path, so an edit made after the rename is read by a walk (review 2026-12-08).
+        let tree = try makeTree()
+        let store = try Store()
+        let first = IndexService(store: store, watching: false)
+        try await first.addRoot(tree.url)
+        await first.stop()
+
+        let moved = tree.url.deletingLastPathComponent().appending(path: tree.url.lastPathComponent + "-renamed")
+        try FileManager.default.moveItem(at: tree.url, to: moved)
+        defer { try? FileManager.default.moveItem(at: moved, to: tree.url) }
+        try "- After the rename #todo\n".write(to: moved.appending(path: "vault/today.md"), atomically: true, encoding: .utf8)
+
+        let second = IndexService(store: store, watching: false)
+        try await second.start()
+        #expect(try await second.snapshot().items.contains { $0.item.displayText == "After the rename #todo" })
+        await second.stop()
+    }
+
     /// At launch the panel knows its folders before the first read, and
     /// shows last launch's lists from the cache meanwhile (T197).
     @Test func grantedFoldersAreKnownBeforeTheFirstRead() async throws {

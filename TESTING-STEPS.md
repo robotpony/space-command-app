@@ -17,6 +17,15 @@ Some older steps have drifted since they were written (a setting moved, a row no
 
 ## Reading and writing files
 
+### T274. Callout tasks, numbered boxes, and a folder renamed while closed
+
+Since 0.173.8. Run `/reset-tests`, then `/debug`. Uses a scratch note and `TODO.md` in `~/projects/test`.
+
+1. In the note, write a heading tagged `#todo`, then `> [!tip]` and `> - [ ] Water plants` under it. Tasks lists Water plants; tick it, and the file reads `> - [x] Water plants`.
+2. Add `> ` + three backticks, `> - Example #todo`, and a closing `> ` + three backticks. Example isn't listed.
+3. In `TODO.md`, write `1. [ ] First` and `2. Just a step`. First is listed; Just a step isn't.
+4. Quit Space Command. Rename `~/projects/test` to `~/projects/test-moved`, add a task line to a file in it, and run `/debug` again. The new task is listed. Quit, rename it back, and run `/debug`.
+
 ### T271. A watched folder that can't be read keeps its tasks
 
 Since 0.173.5. Run `/debug-test --folder ~/projects/test` (a fresh index and settings).

@@ -18,7 +18,7 @@ public struct TagLevels: Sendable {
     private var blocks: [(line: Int, level: Int, end: Int, tags: [Tag])] = []
 
     public init(_ document: MarkdownDocument) {
-        var title = false
+        let titleLine = document.titleIndex
         var open: [(line: Int, level: Int, tags: [Tag])] = []
         func close(through level: Int, at line: Int) {
             while let last = open.last, last.level >= level {
@@ -29,8 +29,7 @@ public struct TagLevels: Sendable {
         for line in document.lines where line.isBody {
             if let heading = line.heading {
                 close(through: heading.level, at: line.index)
-                if heading.level == 1, !title {
-                    title = true
+                if line.index == titleLine {
                     file += line.tags.filter { Self.isFileLevel($0.role) }
                     continue
                 }

@@ -26,7 +26,7 @@ public enum TaggedLinesParser {
         var items: [Item] = []
         var section: String?
         var tagged: (itemIndex: Int, kind: ItemKind, tags: [Tag], outerIndent: Int?)?
-        let title = document.lines.first { $0.isBody && $0.heading?.level == 1 }?.index
+        let title = document.titleIndex
         let fileKind = document.lines.lazy
             .filter { $0.isBody && ($0.index == title || $0.heading == nil && $0.listItem == nil && TagLevels.isBare($0)) }
             .compactMap { kind(of: $0.tags.map(\.role)) }.first

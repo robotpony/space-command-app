@@ -28,8 +28,12 @@ struct RootContext: Sendable {
 
     /// What a saved event ID was recorded against: the config, and which
     /// folders are left to nested roots. When it differs, the root is walked.
+    /// Its path is part of it: a folder renamed or moved while the app was
+    /// closed has its bookmark follow it, but FSEvents' history is for the
+    /// old path, so it's walked.
     var walkKey: Data? {
-        FileText.sha256((configHash ?? Data()) + Data(nested.joined(separator: "\n").utf8) + Data(RootScanner.markersRevision.utf8))
+        FileText.sha256((configHash ?? Data()) + Data(nested.joined(separator: "\n").utf8) + Data(RootScanner.markersRevision.utf8)
+                        + Data(path.utf8))
     }
 
     /// Reads the root's `.spacecommand.toml`, if it has one. `others` are
@@ -245,6 +249,19 @@ struct RootScanner {
 
     // MARK: Event paths
 
+    /// A linked worktree commits into its main repo's
+    /// `.git/worktrees/<name>/`, whose `gitdir` file names the worktree's
+    /// own `.git`: the change is that worktree's, when it's in this root.
+    static func worktree(changedBy inside: ArraySlice<String>, gitDir: String, root: RootContext) -> String? {
+        guard inside.first == "worktrees", inside.count >= 2 else { return nil }
+        let name = inside[inside.index(after: inside.startIndex)]
+        guard let text = try? String(contentsOfFile: gitDir + "/worktrees/" + name + "/gitdir", encoding: .utf8) else { return nil }
+        let dotGit = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard dotGit.hasSuffix("/.git") else { return nil }
+        let folder = URL(filePath: String(dotGit.dropLast(5))).realPath.path
+        return root.relative(folder).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
     /// A submodule commits into its parent's `.git/modules/<name>/`, not
     /// its own folder, so a change there is the submodule's at `<name>`
     /// (the name is the path unless `.gitmodules` says otherwise). The name
@@ -282,6 +299,9 @@ struct RootScanner {
                 let project = parts[..<git].joined(separator: "/")
                 report.gitChanged.insert(project)
                 report.gitChanged.formUnion(Self.submodules(changedBy: parts[(git + 1)...], in: project))
+                if let linked = Self.worktree(changedBy: parts[(git + 1)...], gitDir: root.absolute(join(project, ".git")), root: root) {
+                    report.gitChanged.insert(linked)
+                }
                 if git == parts.count - 1 { touchedFolders.insert(project) }
                 continue
             }

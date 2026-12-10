@@ -20,21 +20,28 @@ public struct MarkdownDocument: Sendable {
 
         var lines: [MarkdownLine] = []
         lines.reserveCapacity(texts.count)
-        var fence: (character: Character, length: Int)?
+        // A fence opened behind `> ` (a quote or callout) ends with the
+        // quote, closed or not, so a quote can't swallow the rest of the file.
+        var fence: (character: Character, length: Int, quoted: Bool)?
         for (index, text) in texts.enumerated() {
             if let frontMatter, frontMatter.contains(index) {
                 lines.append(MarkdownLine(index: index, text: text, region: .frontMatter))
                 continue
             }
             if let open = fence {
-                if let run = Self.fenceRun(text), run.character == open.character, run.length >= open.length, run.isBare {
+                let quoted = Self.isQuoted(text)
+                if open.quoted && !quoted {
                     fence = nil
+                } else {
+                    if let run = Self.fenceRun(text), run.character == open.character, run.length >= open.length, run.isBare {
+                        fence = nil
+                    }
+                    lines.append(MarkdownLine(index: index, text: text, region: .code))
+                    continue
                 }
-                lines.append(MarkdownLine(index: index, text: text, region: .code))
-                continue
             }
             if let run = Self.fenceRun(text), run.character == "~" || !run.info.contains("`") {
-                fence = (run.character, run.length)
+                fence = (run.character, run.length, Self.isQuoted(text))
                 lines.append(MarkdownLine(index: index, text: text, region: .code))
                 continue
             }
@@ -44,6 +51,14 @@ public struct MarkdownDocument: Sendable {
     }
 
     public var count: Int { lines.count }
+
+    /// The file's title: its first heading, when that's a `#` one. A later
+    /// `#` after other headings is a section, not the title, so its tags
+    /// don't cover the lines above it.
+    public var titleIndex: Int? {
+        guard let first = lines.first(where: { $0.isBody && $0.heading != nil }), first.heading?.level == 1 else { return nil }
+        return first.index
+    }
     public subscript(index: Int) -> MarkdownLine { lines[index] }
 
     static func frontMatterRange(_ texts: [String]) -> Range<Int>? {
@@ -64,8 +79,23 @@ public struct MarkdownDocument: Sendable {
         var isBare: Bool { info.allSatisfy(\.isWhitespace) }
     }
 
+    /// Text behind `>` quote markers, as a quote or an Obsidian callout
+    /// holds it: `> - [ ] Task`, `>> text`.
+    static func unquoted(_ text: Substring) -> Substring {
+        var rest = text.drop(while: { $0 == " " || $0 == "\t" })
+        while rest.first == ">" {
+            rest = rest.dropFirst()
+            if rest.first == " " { rest = rest.dropFirst() }
+        }
+        return rest
+    }
+
+    static func isQuoted(_ text: String) -> Bool {
+        text.drop(while: { $0 == " " || $0 == "\t" }).first == ">"
+    }
+
     private static func fenceRun(_ text: String) -> FenceRun? {
-        let trimmed = text.drop(while: { $0 == " " || $0 == "\t" })
+        let trimmed = unquoted(Substring(text)).drop(while: { $0 == " " || $0 == "\t" })
         guard let character = trimmed.first, character == "`" || character == "~" else { return nil }
         let length = trimmed.prefix(while: { $0 == character }).count
         guard length >= 3 else { return nil }

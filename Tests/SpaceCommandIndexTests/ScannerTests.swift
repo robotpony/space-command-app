@@ -148,6 +148,18 @@ import SpaceCommandCore
         #expect(try harness.apply("sub/.gitignore").needsFullWalk?.reparse == false)
     }
 
+    @Test func aWorktreesCommitMarksTheWorktree() throws {
+        // Its commits land in the main repo's .git/worktrees/<name>/ (review 2026-12-08).
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("wt/.git", "gitdir: \(tree.url.realPath.path)/app/.git/worktrees/wt\n")
+        try tree.write("app/.git/worktrees/wt/gitdir", "\(tree.url.realPath.path)/wt/.git\n")
+        let harness = try Harness(tree)
+        try harness.walk()
+        let report = try harness.apply("app/.git/worktrees/wt/logs/HEAD")
+        #expect(report.gitChanged == ["app", "wt"])
+    }
+
     @Test func gitInternalsMarkTheRepo() throws {
         let tree = try TempTree()
         try tree.gitRepo("app", committed: Date())

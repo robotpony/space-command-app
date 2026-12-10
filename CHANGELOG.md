@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.8 — 2026-12-09
+
+### Fixed
+
+- A watched folder renamed or moved while Space Command was closed is read again at launch, so edits made since show up.
+- Changes are read again in full after a batch of them couldn't be, rather than being missed until the next launch.
+- A commit in a linked git worktree updates that worktree's project.
+- Tasks in a quote or an Obsidian callout can be ticked, and a code block inside one is left alone.
+- Numbered checkbox lines in task files, like `1. [ ] Ship`, are tasks.
+- A `#` heading lower in a file is read as a section, not the file's title, so its tags don't reach the lines above it.
+- A task tag followed by `-` or `/`, as in `#todo-`, still reads as a task.
+
 ## 0.173.7 — 2026-12-09
 
 ### Fixed

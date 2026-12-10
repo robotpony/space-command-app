@@ -56,7 +56,9 @@ public enum CheckboxListParser {
                 sectionClosed = SectionStatus.classify(heading.text)
                 continue
             }
-            guard let listItem = line.listItem, listItem.indent == 0, !listItem.ordered,
+            // A numbered line is an item only with a box (`1. [ ] Ship`):
+            // without one it's a step in prose.
+            guard let listItem = line.listItem, listItem.indent == 0, !listItem.ordered || listItem.checkbox != nil,
                   ItemText.hasContent(line) else { continue }
             // A test file's round log isn't a list of tests.
             if listItem.checkbox == nil, RoundLog.matches(line.text), WellKnownFile.tests.matches(path) { continue }

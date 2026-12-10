@@ -33,11 +33,11 @@ public enum TagExtractor {
             if index > 0, !scalars[index - 1].properties.isWhitespace, !["(", "["].contains(scalars[index - 1]) { continue }
 
             var end = index + 1
-            var hasNonDigit = false
-            while end < scalars.count, !masked[end], isTagScalar(scalars[end]) {
-                if !("0"..."9").contains(scalars[end]) { hasNonDigit = true }
-                end += 1
-            }
+            while end < scalars.count, !masked[end], isTagScalar(scalars[end]) { end += 1 }
+            // A trailing `-` or `/` is punctuation, not the tag's
+            // ("#todo-", "#todo/"), so `#todo` keeps its meaning.
+            while end > index + 1, scalars[end - 1] == "-" || scalars[end - 1] == "/" { end -= 1 }
+            let hasNonDigit = scalars[(index + 1)..<end].contains { !("0"..."9").contains($0) }
             guard end > index + 1, hasNonDigit else { continue }
 
             var view = String.UnicodeScalarView()

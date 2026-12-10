@@ -28,6 +28,8 @@ public actor IndexService {
     private var live: [RootID: Live] = [:]
     /// Roots whose bookmark didn't resolve, with why.
     private var unavailable: [RootID: String] = [:]
+    /// Roots whose last FSEvents batch failed: walked whole at the next one.
+    private var needsWalk: Set<RootID> = []
     /// FSEvents latency, shorter in tests.
     private let latency: TimeInterval
     /// Off for one-shot tools (`sc-snapshot`), which scan and quit.
@@ -302,7 +304,9 @@ public actor IndexService {
         trace?("  \(url.lastPathComponent): config and state read in \(Self.seconds(ContinuousClock.now - began))")
         began = ContinuousClock.now
         let since: UInt64
-        if let saved = state?.eventID, saved > 0, state?.deviceUUID == device, state?.configHash == context.walkKey {
+        // No device UUID (a volume without persistent event IDs) means its
+        // history can't be trusted, so it's walked.
+        if let saved = state?.eventID, saved > 0, let device, state?.deviceUUID == device, state?.configHash == context.walkKey {
             since = UInt64(saved)
             // From the folders already recorded, so a change in what counts
             // as a project (vaults, 0.49.0) applies without a walk.
@@ -314,7 +318,8 @@ public actor IndexService {
             since = RootWatcher.currentEventID
             try fullWalk(id, reparse: state != nil)
             try saveState(id, eventID: since)
-            let why = state == nil ? "no saved state" : state?.deviceUUID != device ? "another volume"
+            let why = state == nil ? "no saved state" : device == nil ? "no persistent event IDs"
+                : state?.deviceUUID != device ? "another volume"
                 : state?.configHash != context.walkKey ? "config or nested roots changed" : "no saved event"
             trace?("  \(url.lastPathComponent): walked (\(why)) in \(Self.seconds(ContinuousClock.now - began))")
         }
@@ -330,6 +335,7 @@ public actor IndexService {
     }
 
     private func close(_ id: RootID, saving: Bool, eventID: UInt64? = nil) {
+        needsWalk.remove(id)
         guard let root = live.removeValue(forKey: id) else { return }
         root.watcher?.stop()
         root.task?.cancel()
@@ -344,6 +350,13 @@ public actor IndexService {
         do {
             var changedFiles = 0
             var paths = batch.paths
+            // An earlier batch failed: what it held is unknown, so the
+            // whole root is walked first.
+            if needsWalk.contains(id) {
+                try fullWalk(id, reparse: false)
+                needsWalk.remove(id)
+                changedFiles = 1
+            }
             let built = Self.builtFolders(paths.compactMap { root.context.relative($0) })
             if !built.isEmpty { builtChanged.yield(Set(built.map { RootPath(root: id, path: $0) })) }
             // The root's own config first, so the rest of the batch reads
@@ -369,7 +382,9 @@ public actor IndexService {
             if batch.lastEventID > 0 { try saveState(id, eventID: batch.lastEventID) }
             if changedFiles > 0 { changed.yield(id) }
         } catch {
-            // A failed batch is retried by the next full walk; the index is a cache.
+            // A failed batch is made good by a full walk at the next batch,
+            // or at launch: until then no event ID is saved past it.
+            needsWalk.insert(id)
             try? store.save(RootStateRecord(rootID: id, eventID: nil, deviceUUID: nil, configHash: nil,
                                             configProblems: root.context.config.problems, scannedAt: nil))
         }
@@ -437,7 +452,7 @@ public actor IndexService {
     }
 
     private func saveState(_ id: RootID, eventID: UInt64) throws {
-        guard let context = live[id]?.context else { return }
+        guard let context = live[id]?.context, !needsWalk.contains(id) else { return }
         try store.save(RootStateRecord(rootID: id, eventID: Int64(bitPattern: eventID),
                                        deviceUUID: RootWatcher.deviceUUID(forPath: context.path),
                                        configHash: context.walkKey, configProblems: context.config.problems,

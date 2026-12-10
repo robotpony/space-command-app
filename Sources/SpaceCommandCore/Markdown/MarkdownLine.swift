@@ -110,6 +110,17 @@ extension MarkdownLine {
         let utf16 = Array(text.utf16)
         var index = 0
         var indent = 0
+        // Behind quote markers (`> - [ ] Task` in a quote or callout), the
+        // item starts after them; offsets stay the whole line's.
+        var probe = 0
+        while probe < utf16.count, utf16[probe] == 0x20 || utf16[probe] == 0x09 { probe += 1 }
+        if probe < utf16.count, utf16[probe] == 0x3E {
+            while probe < utf16.count, utf16[probe] == 0x3E {
+                probe += 1
+                if probe < utf16.count, utf16[probe] == 0x20 { probe += 1 }
+            }
+            index = probe
+        }
         while index < utf16.count, utf16[index] == 0x20 || utf16[index] == 0x09 {
             indent += utf16[index] == 0x09 ? 4 : 1
             index += 1
