@@ -143,6 +143,13 @@ Held back from this file while unfixed; Bruce has the list. None is high severit
 | CR-8 | Stopping a server signals its process group; quit waits for servers to stop; launch sweeps orphans (0.173.22; hand test T279) | 9b368278 |
 | Security | Branches with the signup code deleted from GitHub; Bruce removed the key server and its files from the host. The code stays in main's history (no secret values), by choice | — |
 | Repo hygiene | `SECURITY.md` added | this commit |
+| CR-11, CR-13 | Edits read and write through one descriptor and check the inode; removals keep mode, dates and xattrs for undo; `F_FULLFSYNC` (0.173.23) | 0.173.23 |
+| CR-12 | A root renamed or gone while watched is closed and retried at once (0.173.24) | 0.173.24 |
+| CR-14 | The FSEvents stream retains its watcher; stop runs under a lock (0.173.25) | 0.173.25 |
+| CR-15 | Image rules with `..` are passed over (0.173.26) | 0.173.26 |
+| CR-16 | `Mutator` takes the time and calendar (0.173.27) | 0.173.27 |
+| CR-17 | `--store` side files are Debug-only (0.173.28) | 0.173.28 |
+| Found in T276 | SIGTERM hung the app instead of quitting, so `tools/debug.sh` always fell back to `kill -9` (0.173.29) | ca2d0db0 |
 | CR-23 | `sc` logs unexpected errors and exits 0; hooks skip when there's no real `python3` | 3bae046c |
 | CR-24 | Hooks run from `$CLAUDE_PROJECT_DIR` | 2cf72d14 |
 | CR-9 | Boxes in code fences no longer tick or write tags (Obsidian 1.4.5, VS Code 0.11.2) | 02bc9945 |
