@@ -15,7 +15,8 @@ Where things stand on 2026-12-08, at 0.172.x: version 1 is free, every feature p
 1. The first free beta (Phase 19): the release blockers below, the dry run and smoke test, a narrow outward security check, then `tools/release.sh` and the site deployed.
 2. Beside the beta, before 1.0: the beta's bugs and minor features (Phase 26), the hand tests triaged and run (Phase 18), accessibility, then the whole-app review (Phase 21).
 3. 1.0, and the launch site (Phase 23).
-4. Version 2, with the MCP server.
+4. Downloads on GitHub Releases (Phase 27).
+5. Version 2, with the MCP server.
 
 ## Between the beta and 1.0
 
@@ -116,6 +117,15 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 - [x] Google Search Console: domain verified by DNS TXT and the sitemap submitted (the user, 2026-11-18). Bing Webmaster Tools skipped as unimportant (the user, 2026-11-18); if wanted later, import the site from Search Console.
 - [ ] Lighter screenshots: WebP in the existing `<picture>`, `loading="lazy"` below the fold, and a long cache for `shots/` and the icons (now `max-age=600`)
 - [ ] Links in: the warpedvisions.org series and the repo's README link the site; at launch, AlternativeTo and MacUpdate listings
+
+## Phase 27 · Downloads on GitHub Releases
+
+The app's zips move to GitHub Releases; the update feed stays on space-command.ca (the user, 2026-12-09; before the MCP). Spec in `docs/design/releases.md`.
+
+- [ ] Check first: `gh` signed in with release rights where releases run, and Sparkle following GitHub's download redirect (`docs/design/releases.md` › Open)
+- [ ] `release.sh` uploads the zip and `.sha256` to a pre-release on the `beta-<version>` tag, with the CHANGELOG notes, and points the feed's new items and `release.toml` at it (`docs/design/releases.md` › 1–4)
+- [ ] Old `/releases/*.zip` links keep working, kept or redirected (`docs/design/releases.md` › 5)
+- [ ] The privacy page names GitHub for downloads and updates (`docs/design/releases.md` › 6)
 
 ## Helper · obsidian-command
 

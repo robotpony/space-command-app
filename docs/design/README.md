@@ -83,6 +83,7 @@ One file per area, so each stays short enough to read whole:
 - [`motion.md`](motion.md): motion rules and moments
 - [`site.md`](site.md): the teaser site and privacy page
 - [`playtest.md`](playtest.md): decisions to try in the running app
+- [`releases.md`](releases.md): how builds reach people: downloads on GitHub Releases, the update feed on the site (Phase 27)
 - [`review.md`](review.md): the code and security review before release (Phase 21), its steps, surfaces and severities
 - [`claude.md`](claude.md): working beside Claude Code sessions (the user's edits and the write log, Space Command for Claude Code, channels)
 - [`mcp/`](mcp/README.md): the MCP server for Claude Code, a folder since 2026-12-07: brief and decisions, use cases, research, requirements, architecture and build plan, the server's conventions and recipes, and its UI
