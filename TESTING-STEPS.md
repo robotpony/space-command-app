@@ -1181,6 +1181,14 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T279. Quitting stops every preview server, children too
+
+Since 0.173.22. Needs `/test-starters` run once. Run `/reset-tests`, then `/debug`.
+
+1. Press ▶ on `eleventy-real` and `jekyll-real` (a `bundle exec` server). Once both are up, `pgrep -fl "eleventy|jekyll"` lists them.
+2. Quit Space Command from its menu. `pgrep -fl "eleventy|jekyll"` lists nothing, straight after it's gone.
+3. Run `/debug` again and press ▶ on both: each starts on its first port, with no "in use" error.
+
 ### T277. An Eleventy preview answers only on this Mac
 
 Since 0.173.15. Needs `/test-starters` run once. Run `/reset-tests`, then `/debug`.

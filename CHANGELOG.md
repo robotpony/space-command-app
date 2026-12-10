@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.22 — 2026-12-10
+
+### Fixed
+
+- Quitting Space Command stops each preview server and everything it started before the app goes, so a slow one no longer holds on to its port.
+- A preview server that ends by itself no longer leaves processes it started running.
+
 ## 0.173.21 — 2026-12-10
 
 ### Fixed

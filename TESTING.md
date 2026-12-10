@@ -124,6 +124,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 ### Posts and Preview
 
 - [ ] T277. An Eleventy preview answers only on this Mac
+- [ ] T279. Quitting stops every preview server, children too
 - [ ] T275. Stopping a Preview stops its whole server, and a crash's leftovers go at launch
 - [ ] T272. Unpublish a TOML post with a [params] table
 - [ ] T267. Preview on a Hugo site whose path has a space, and Hexo kept to this Mac

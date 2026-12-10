@@ -219,8 +219,9 @@ final class HugoPreview {
         runs[folder] = nil
         rebuildErrors[folder] = nil
         ports[folder] = nil
-        if let process = servers.removeValue(forKey: folder), process.isRunning {
-            ServerProcesses.stop(process.processIdentifier)
+        // Stopped even when its top process has ended: its children may not have.
+        if let process = servers.removeValue(forKey: folder), process.processIdentifier > 0 {
+            ServerProcesses.stop(process.processIdentifier, started: ServerProcesses.started(of: process.processIdentifier))
         }
     }
 

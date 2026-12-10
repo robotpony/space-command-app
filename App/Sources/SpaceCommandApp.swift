@@ -502,9 +502,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Stops every preview server, and saves where each folder's history
     /// was left before quitting, so the next launch catches up from there.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        // The servers to wait for, noted before stopAll forgets them.
+        let servers = ServerProcesses.stopAll()
         HugoPreview.shared.stopAll()
         Task { [library] in
+            async let stopped: Void = servers.value
             await library.stop()
+            await stopped
             NSApp.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
