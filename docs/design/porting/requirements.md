@@ -59,6 +59,7 @@ We don't know how many people want this. Nobody has asked for it yet, as far as 
 - R4.3 When the inotify watch limit stops it watching everything, the engine MUST keep working by walking that root on a timer, and MUST tell the user once, with the command that raises the limit. It MUST NOT raise the limit itself.
 - R4.4 The engine SHOULD walk every root on a slow timer as a safety net, which also covers network and FUSE filesystems.
 - R4.5 Idle CPU SHOULD be near zero. A launch walk at the scale target (about 200 repos, a few thousand Markdown files) SHOULD finish within a budget set after it's measured on Linux.
+- R4.6 Watching MUST sit behind one change-source interface shared by every platform, where a token's answer is either the changed paths or "history lost, walk" (`watching.md` › Change sources). On Linux, tokens come from the engine's own journal and last only while it runs.
 
 ### R5. Running headless
 

@@ -63,11 +63,26 @@ This sketches the shape for the design spec; it isn't the spec yet.
 3. **On `IN_Q_OVERFLOW`,** or when a watched folder is replaced: walk that root again, as `MustScanSubDirs` does today.
 4. **On a full watch limit (`ENOSPC`):** keep the watches already made, mark the root as partly watched, walk it on a timer (every 10 minutes, say; to be decided), and tell the user once in the config tool and the CLI, with the `sysctl` line to fix it. Never raise the limit ourselves.
 5. **A safety-net walk** every few hours while running, cheap because it's stat only. This also covers network filesystems (NFS, SMB) and FUSE mounts, where inotify doesn't see changes made from other machines.
-6. **No event IDs stored.** The `roots` row's event ID column stays empty on Linux; the index's "lost history" path becomes the launch path.
+6. **Tokens come from the engine's own journal** (Change sources, below). They're good only while the engine runs; at launch every root's token reads as lost, so the index's "lost history" path becomes the launch path.
+
+## Change sources (decided, Bruce, 2026-12-10)
+
+The engine gets one change-source interface instead of a Linux copy of FSEvents. A change source does two things: it starts watching a root, and it answers "what changed since this token?" A token is a saved position in a change history. The answer is either a set of paths to stat, or "history lost, walk this root", which is today's `MustScanSubDirs` case. Every client (the index, the MCP server, `sc`, any later app) asks the same question the same way on every platform.
+
+| Platform | Source | Resumes across restarts |
+|---|---|---|
+| macOS | FSEvents, as today | Yes, from the stored event ID |
+| Linux | inotify, written by the engine to its own journal (a table in the index, with increasing IDs) | Only while the engine runs. Logout to login, a crash or an overflow reads as "history lost" |
+| Windows, later | NTFS change journal (USN) | Yes, if it reads without admin rights |
+| Hosted, if built | Git commits | Yes, from the last commit seen |
+
+What this gives up: Linux still walks every root at login. A system daemon started at boot, watching whole filesystems with fanotify and keeping a persistent log, would cover that gap and be a real FSEvents for Linux. It needs root, a system service and kernel 5.9 or later, and it's a product of its own. Here, all it would save is a walk of about 2,000 files at login, so it's out of scope. A full FSEvents for Linux would be valuable to other projects, but Space Command isn't the place to build it (Bruce).
+
+Reversible: yes. A system daemon could become another change source behind the same interface later, without changing its clients.
 
 ## Outside this design
 
-- **A hosted (SaaS) engine** wouldn't watch files at all. Its files would come from git (clones updated on push, through webhooks or polling), so change detection would be git's, not the kernel's. If the SaaS idea goes further, the watcher is one back end among several: FSEvents, inotify, and git pulls.
+- **A hosted (SaaS) engine** wouldn't watch files at all. Its files would come from git (clones updated on push, through webhooks or polling), so change detection would be git's, not the kernel's. If the SaaS idea goes further, git becomes another change source (above).
 - **A headless engine on macOS** keeps FSEvents and its resume.
 
 ## What we don't know

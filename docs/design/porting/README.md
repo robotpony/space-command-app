@@ -6,6 +6,8 @@ A study of whether Space Command can run on Windows and Linux, and how. Bruce pi
 
 Linux first, headless: the engine as a service, an MCP server and a simple config tool, with no desktop app. The same headless engine could run on macOS too, and could be the base for a hosted (SaaS) version. Windows waits until there are people willing to test it, or until Bruce has a Windows machine. The file watcher is the biggest risk, so it has its own survey: [`watching.md`](watching.md).
 
+Decided the same day: the engine gets one change-source interface ("what changed since this token?"), filled by FSEvents on macOS, the engine's own inotify journal on Linux, the USN journal on Windows later, and git commits for a hosted version. A full FSEvents for Linux, a root daemon that keeps history from boot, is out of scope: it would help other projects, but it isn't Space Command's to build (`watching.md` › Change sources).
+
 ## Summary of the first study
 
 A port is viable, and should start with the engine. About 18,500 lines of Swift (`SpaceCommandCore` and `SpaceCommandIndex`) should build on Windows and Linux with small, contained changes. The 32,100-line Mac app does not carry over: SwiftUI and AppKit exist only on Apple platforms.
