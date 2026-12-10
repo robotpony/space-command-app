@@ -604,8 +604,12 @@ final class PreviewLog: Sendable {
 
     private func write(_ data: Data) {
         let path = url.path(percentEncoded: false)
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let descriptor = open(path, O_WRONLY | O_APPEND | O_CREAT, 0o644)
+        var descriptor = open(path, O_WRONLY | O_APPEND | O_CREAT, 0o644)
+        // The folder only when it's missing, not on every write (CR-29).
+        if descriptor < 0, errno == ENOENT {
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            descriptor = open(path, O_WRONLY | O_APPEND | O_CREAT, 0o644)
+        }
         guard descriptor >= 0 else { return }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         try? handle.write(contentsOf: data)

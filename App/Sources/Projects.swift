@@ -727,7 +727,7 @@ private struct ProjectInfoView: View {
 
     /// The project's own changelog, at its top, by name.
     static func changelog(in folder: URL) -> String? {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        let names = DiskPeek.names(in: folder.path)
         return names.sorted().first { TaskFormat.isChangelog($0) }
     }
 
@@ -750,13 +750,13 @@ private struct ProjectInfoView: View {
     }
 
     static func isApple(_ folder: URL) -> Bool {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        let names = DiskPeek.names(in: folder.path)
         return names.contains { $0 == "Package.swift" || $0.hasSuffix(".xcodeproj") || $0.hasSuffix(".xcworkspace") }
     }
 
     /// What the project is, and what said so.
     static func detected(project: ProjectInfo?, folder: URL) -> (found: [String], from: [String]) {
-        let names = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
+        let names = Set(DiskPeek.names(in: folder.path))
         var found: [String] = []
         var from: [String] = []
         let signals = project?.project.signals ?? []

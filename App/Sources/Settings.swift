@@ -672,7 +672,7 @@ enum VSCodeExtension {
         let home = getpwuid(getuid()).flatMap { $0.pointee.pw_dir.map { String(cString: $0) } } ?? NSHomeDirectory()
         var found: [(editor: String, version: [Int])] = []
         for (editor, folder) in editors {
-            let names = (try? FileManager.default.contentsOfDirectory(atPath: "\(home)/\(folder)")) ?? []
+            let names = DiskPeek.names(in: "\(home)/\(folder)")
             let versions = names.filter { $0.hasPrefix(folderPrefix) }.map { version(String($0.dropFirst(folderPrefix.count))) }
             if let newest = versions.max(by: { $0.lexicographicallyPrecedes($1) }) { found.append((editor, newest)) }
         }

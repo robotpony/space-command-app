@@ -47,7 +47,7 @@ final class Opener {
 
     /// The editors to try for a file, best first, ending with the system default.
     func resolve(_ file: URL, root: URL?) -> [EditorResolver.Choice] {
-        let rootConfig = root.flatMap { try? String(contentsOf: Library.configURL(of: $0), encoding: .utf8) }
+        let rootConfig = root.flatMap { DiskPeek.text(at: Library.configURL(of: $0).path(percentEncoded: false)) }
             .map(RootConfig.init(toml:))
         let choices = EditorResolver.Choices(projectOverride: projectFolder(of: file).flatMap { prefs.projectEditors[$0] },
                                              rootEditor: rootConfig?.editor,
@@ -115,7 +115,7 @@ final class Opener {
     nonisolated static func vault(of file: URL) -> URL? {
         var folder = file.deletingLastPathComponent()
         while folder.path != "/" {
-            if FileManager.default.fileExists(atPath: folder.appending(path: ".obsidian").path) { return folder }
+            if DiskPeek.exists(folder.appending(path: ".obsidian").path) { return folder }
             folder = folder.deletingLastPathComponent()
         }
         return nil
@@ -144,12 +144,12 @@ final class Opener {
     /// whose version says whether it takes the plugin URL.
     nonisolated static func plugin(in vault: URL) -> Plugin {
         let config = vault.appending(path: ".obsidian")
-        guard let data = try? Data(contentsOf: config.appending(path: "community-plugins.json")),
+        guard let data = DiskPeek.data(at: config.appending(path: "community-plugins.json").path(percentEncoded: false)),
               let on = try? JSONDecoder().decode([String].self, from: data) else { return .missing }
         struct Manifest: Decodable { var version: String }
         var found = Plugin.missing
         for id in ObsidianLink.pluginIDs where on.contains(id) {
-            guard let data = try? Data(contentsOf: config.appending(path: "plugins/\(id)/manifest.json")) else { continue }
+            guard let data = DiskPeek.data(at: config.appending(path: "plugins/\(id)/manifest.json").path(percentEncoded: false)) else { continue }
             let version = (try? JSONDecoder().decode(Manifest.self, from: data))?.version ?? ""
             if ObsidianLink.pluginOpensLines(id: id, version: version) { return .opensLines }
             found = .outdated
@@ -233,7 +233,7 @@ final class Opener {
         let top = root?.standardizedFileURL.path ?? "/"
         let home = URL.homeDirectory.standardizedFileURL.path
         while folder.path != home, folder.path != "/" {
-            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+            let names = DiskPeek.names(in: folder.path)
             found.formUnion(names.filter(isMarker))
             if folder.path == top || !folder.path.hasPrefix(top) { break }
             folder = folder.deletingLastPathComponent()
