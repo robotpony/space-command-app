@@ -274,6 +274,8 @@ Since 0.172.3 (open bug). Settings › General › Panel › Keep panel in front
 
 Seen 2026-12-10: the panel stayed over every window, and clicking an overlapping one didn't cover it, until a hide and show cleared it. Bruce suspects launching on a different desktop, or hides and shows mixed with desktop switches, and keeps 4 to 12 desktops with the panel on the right.
 
+If it sticks on 0.173.49 or later, leave the panel showing and run `log show --last 1h --predicate 'subsystem == "ca.space-command.SpaceCommand" AND category == "panel"'` (read-only). A "join full screen" line with no "leave full screen" after it confirms the suspect, the full-screen check firing on an ordinary desktop.
+
 ### T281. VoiceOver presses the panel's menus and chips
 
 Since 0.173.32. Turn on VoiceOver (⌘F5) with the panel open.
