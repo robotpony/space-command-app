@@ -262,13 +262,19 @@ Since 0.69.1. This writes to the file.
 
 ### T282. Keep panel in front's Never lets other windows cover the panel
 
-Since 0.173.48 (open bug). Settings › General › Panel › Keep panel in front set to Never, Dock to screen edges on.
+Since 0.172.3 (open bug). Settings › General › Panel › Keep panel in front set to Never; Show in Dock on (app mode). Try it with Dock to screen edges off, then on.
 
-1. Show the panel docked to an edge, then click another app's window that overlaps it: the window comes up over the panel.
-2. Drag the panel away from the edge to let it go, then click the other window again: it covers the panel.
-3. Set Keep panel in front to When docked: docked, the panel stays over the other window; let go, the window covers it.
-4. Set it to Always: the panel stays over the other window, docked or let go.
-5. Quit and relaunch with Never set: step 1 still holds.
+1. Show the panel, then click another app's window that overlaps it: the window comes up over the panel and stays there.
+2. With the panel covered, close that app's last window, or quit the app: the panel stays where it is in the stack and doesn't come forward on its own.
+3. ⌘-Tab to Space Command, or click its Dock icon: the panel comes forward.
+4. With Dock to screen edges on, dock the panel and repeat step 1: the window covers it.
+5. Set Keep panel in front to When docked: docked, the panel stays over the other window; let go, the window covers it.
+6. Set it to Always: the panel stays over the other window, docked or let go.
+7. Back on Never, with four or more desktops: quit Space Command, switch to another desktop, and launch it there. Switch between desktops a few times, hiding and showing the panel with its hotkey on each. On every desktop, clicking an overlapping window covers the panel.
+
+Seen 2026-12-10: the panel stayed over every window, and clicking an overlapping one didn't cover it, until a hide and show cleared it. Bruce suspects launching on a different desktop, or hides and shows mixed with desktop switches, and keeps 4 to 12 desktops with the panel on the right.
+
+If it sticks on 0.173.49 or later, leave the panel showing and run `log show --last 1h --predicate 'subsystem == "ca.space-command.SpaceCommand" AND category == "panel"'` (read-only). A "join full screen" line with no "leave full screen" after it confirms the suspect, the full-screen check firing on an ordinary desktop.
 
 ### T281. VoiceOver presses the panel's menus and chips
 
