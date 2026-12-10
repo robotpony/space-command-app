@@ -5,7 +5,6 @@
 #
 #   tools/deploy.sh            build, check, deploy, tag the deploy and push the tag
 #   tools/deploy.sh build      stage .build/site/ only, from the working tree
-#   tools/deploy.sh build v2   the same for the one-page site (site/config/v2/), never deployed
 #   tools/deploy.sh check      sanity-check the current .build/site/
 #   tools/deploy.sh dry-run    build, check, show what rsync would change
 #
@@ -24,8 +23,9 @@ SRC="."
 # A deploy's worktree of HEAD, removed when the script exits.
 WORKTREE=".build/deploy-worktree"
 
-# The home page's and the help docs' sources, for the sitemap's dates.
-SOURCE="docs/design/mocks/teaser-site.html"
+# The home page's and the help docs' sources, for the sitemap's dates: the home page's
+# sections (made from the designer's mock by tools/site-v2-sync.py) and release.toml.
+SOURCE=(site/layouts/_partials/home site/data/release.toml)
 HELP="docs/help"
 # Files the host keeps in the site folder. rsync --delete leaves excluded files alone,
 # so DreamHost's diagnostics (.dh-diag) and its stock favicon.gif survive every deploy.
@@ -110,8 +110,7 @@ build() {
   rm -rf "$OUT"
   mkdir -p "$OUT"
   # No --minify: it can drop attribute quotes, which stamp() and check() match on.
-  # HUGO_ENV: `build v2` stages the one-page site (site/config/v2/) for checking; deploys stay on the default.
-  (cd "$SRC/site" && "$ROOT/tools/check-hugo.sh" && hugo --quiet --noBuildLock --cleanDestinationDir --environment "${HUGO_ENV:-production}" --destination "$ROOT/$OUT")
+  (cd "$SRC/site" && "$ROOT/tools/check-hugo.sh" && hugo --quiet --noBuildLock --cleanDestinationDir --destination "$ROOT/$OUT")
   echo "Built site/ into $OUT, $(find "$OUT" -name '*.html' -not -path "$OUT/mocks/*" | wc -l | tr -d ' ') pages and $(find "$OUT/mocks" -name '*.html' | wc -l | tr -d ' ') mocks."
   sitemap
   stamp
@@ -123,7 +122,8 @@ SITE_URL="https://space-command.ca"
 # robots.txt and sitemap.xml, from the staged pages: every page but the 404, each
 # with lastmod from its source's last commit (today when it isn't committed yet).
 sitemap() {
-  local page path source lastmod
+  local page path lastmod
+  local -a source
   {
     echo '<?xml version="1.0" encoding="UTF-8"?>'
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -131,15 +131,15 @@ sitemap() {
       path="${page#"$OUT"/}"
       case "$path" in
         404.html|mocks/*) continue ;;
-        index.html) source="$SOURCE"; path="" ;;
-        changelog/index.html) source="CHANGELOG.md"; path="changelog/" ;;
-        help/index.html) source="$HELP/index.md"; path="help/" ;;
-        help/*/index.html) path="${path%index.html}"; source="$HELP/$(basename "$path").md" ;;
-        */index.html) path="${path%index.html}"; source="docs/design/mocks/$(basename "$path").html" ;;
-        *.html) source="docs/design/mocks/$path" ;;
+        index.html) source=("${SOURCE[@]}"); path="" ;;
+        changelog/index.html) source=(CHANGELOG.md); path="changelog/" ;;
+        help/index.html) source=("$HELP/index.md"); path="help/" ;;
+        help/*/index.html) path="${path%index.html}"; source=("$HELP/$(basename "$path").md") ;;
+        */index.html) path="${path%index.html}"; source=("docs/design/mocks/$(basename "$path").html") ;;
+        *.html) source=("docs/design/mocks/$path") ;;
         *) continue ;;
       esac
-      lastmod=$(git -C "$SRC" log -1 --format=%cs -- "$source" 2>/dev/null || true)
+      lastmod=$(git -C "$SRC" log -1 --format=%cs -- "${source[@]}" 2>/dev/null || true)
       echo "  <url><loc>$SITE_URL/$path</loc><lastmod>${lastmod:-$(date +%F)}</lastmod></url>"
     done < <(cd "$OUT" && find . -name '*.html' | sed 's#^\./#'"$OUT"'/#' | sort)
     echo '</urlset>'
@@ -150,11 +150,14 @@ sitemap() {
 
 # The host tells browsers to keep images for 30 days, so a changed icon or shot would
 # stay stale. Every page's links to them get ?v=<the file's hash>: a new file, a new URL.
+# Files Hugo fingerprinted (a hash or _hu_ in the name, the home page's shots) already
+# change URL when they change, and .htaccess lets browsers keep them a year, so they're skipped.
 stamp() {
   local file name hash
   for file in "$OUT"/*.svg "$OUT"/*.png "$OUT"/*.ico "$OUT"/shots/*.png "$OUT"/help/shots/*.png; do
     [[ -e "$file" ]] || continue
     name="${file#"$OUT"/}"
+    [[ "$name" =~ \.[0-9a-f]{32,64}\.[a-z0-9]+$|_hu_ ]] && continue
     hash=$(shasum "$file" | cut -c1-8)
     find "$OUT" -name '*.html' -exec sed -i '' -E "s#((href|src|srcset)=\"/?)${name//./\\.}\"#\1${name}?v=${hash}\"#g" {} +
   done
@@ -197,6 +200,18 @@ check() {
         fi
       done
     done < <(find "$OUT/help" "$OUT/changelog" -name index.html)
+  fi
+  # The home page's download card: the section every old download link redirects to
+  # (site/static/.htaccess), and its button pointing at release.toml's zip.
+  if ! grep -q 'id="download"' "$OUT/index.html"; then
+    echo "error: index.html has no id=\"download\"; /download/ and the other redirects would land nowhere." >&2
+    exit 1
+  fi
+  local zip
+  zip=$(sed -nE 's/^url *= *"([^"]+)".*/\1/p' "$SRC/site/data/release.toml")
+  if [[ -z "$zip" ]] || ! grep -qF "href=\"$zip\"" "$OUT/index.html"; then
+    echo "error: index.html doesn't link release.toml's zip (${zip:-no url})." >&2
+    exit 1
   fi
   echo "Checked $OUT: ok."
 }
@@ -284,7 +299,7 @@ deploy() {
 
 case "${1:-all}" in
   all)     lock; from_head; build; check; deploy ;;
-  build)   if [[ "${2:-}" == "v2" ]]; then HUGO_ENV=v2; fi; lock; build ;;
+  build)   lock; build ;;
   check)   lock; check ;;
   dry-run) lock; from_head; build; check; deploy --dry-run ;;
   -h|--help|help) usage ;;

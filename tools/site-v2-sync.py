@@ -7,8 +7,8 @@
 While docs/design/mocks/site-v2-readme.html is still changing, the mock is the source:
 each <section id> becomes one partial, the release values and shots become Hugo calls,
 and its <style> (minus the tokens and the mock-only theme switch) becomes home.css,
-scoped to body.home. Once the mock settles (the cut-over in site/config/v2/hugo.toml),
-the partials become the source and this script is retired.
+scoped to body.home. Once the mock settles, the partials become the source and this
+script is retired.
 """
 import re
 import sys
@@ -34,7 +34,7 @@ body.home {
 body.home .wrap { max-width:none; padding:0; }
 body.home main { max-width:760px; margin:0 auto; padding:0 20px; }
 body.home .stripe.thin { display:none; }
-body.home footer { max-width:760px; margin:80px auto 0; padding:24px 0 48px; border-top:1px solid var(--rule); justify-content:center; gap:6px 22px; font-size:14px; }
+body.home footer { width:min(760px, 100% - 40px); max-width:none; margin:80px auto 0; padding:24px 0 48px; border-top:1px solid var(--rule); justify-content:center; gap:6px 22px; font-size:14px; }
 body.home footer span:last-child { margin-left:0; }
 /* Class names the theme also styles, for the help pages, reset before the mock's own rules. */
 body.home .steps { background:none; border:0; border-radius:0; padding:0; }

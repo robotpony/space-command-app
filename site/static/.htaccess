@@ -1,5 +1,5 @@
-# Apache settings for space-command.ca, shipped by tools/deploy.sh (the one-page
-# site's copy, built with --environment v2; docs/design/mocks/.htaccess is the live one).
+# Apache settings for space-command.ca, shipped by tools/deploy.sh from site/static/
+# (docs/design/mocks/.htaccess, the teaser site's, is no longer shipped).
 
 # One address for the site: www.space-command.ca redirects to space-command.ca,
 # keeping the path, so search engines see one copy. (DreamHost already sends

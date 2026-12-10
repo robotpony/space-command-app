@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 # Serve the space-command.ca site with Hugo, with live reload, and open it in Chrome.
 # Port 1320, from the shared dev port list across the sites, beside a preview on 1313.
-# `tools/preview.sh v2` previews the one-page site (site/config/v2/) instead, and
 # `--no-open` serves without opening a Chrome tab (for a session, which mustn't take focus).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-ENV_ARGS=()
 OPEN=1
-LABEL=""
 for arg in "$@"; do
   case "$arg" in
-    v2) ENV_ARGS=(--environment v2); LABEL=" (v2)" ;;
     --no-open) OPEN="" ;;
-    *) echo "error: unknown argument '$arg' (expected v2 and/or --no-open)" >&2; exit 1 ;;
+    *) echo "error: unknown argument '$arg' (expected --no-open)" >&2; exit 1 ;;
   esac
 done
 
@@ -55,8 +51,8 @@ open_browser() {
 
 if [[ -n "$OPEN" ]]; then open_browser & fi
 
-echo "Previewing site/$LABEL at $URL (Ctrl-C to stop; edits reload)."
+echo "Previewing site/ at $URL (Ctrl-C to stop; edits reload)."
 # --renderToMemory: a plain hugo server writes to its destination, which could ship
 # local URLs. --disableFastRender: full rebuilds, so a page is never stale.
 cd site
-exec hugo server ${ENV_ARGS[@]+"${ENV_ARGS[@]}"} --renderToMemory --disableFastRender --bind 127.0.0.1 --port "$PORT" --baseURL "$URL"
+exec hugo server --renderToMemory --disableFastRender --bind 127.0.0.1 --port "$PORT" --baseURL "$URL"

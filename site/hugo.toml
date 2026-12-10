@@ -1,14 +1,19 @@
 # space-command.ca. The repo root is the Swift package, so the site lives here,
 # and its sources stay where the other sessions and tools expect them: help in
-# docs/help/, the changelog at the root, the pages and mocks in docs/design/mocks/.
+# docs/help/, the changelog at the root, the icons, shots, privacy and 404 pages and
+# the mocks in docs/design/mocks/.
+#
+# The home page is the one-page README site (docs/design/site.md › Decided: README):
+# site/layouts/home.html and its partials in site/layouts/_partials/home/, made by
+# tools/site-v2-sync.py from the designer's docs/design/mocks/site-v2-readme.html.
+# Its release values come from site/data/release.toml, written by tools/release.sh.
 baseURL = "https://space-command.ca/"
 title = "Space Command"
 locale = "en-CA"
 defaultContentLanguage = "en"
 theme = "hugo-warped-product"
-# The home page, 404 and privacy are still whole HTML files, mounted as they are.
 # tools/deploy.sh writes the sitemap and robots.txt.
-disableKinds = ["home", "404", "sitemap", "robotsTXT", "rss", "taxonomy", "term"]
+disableKinds = ["sitemap", "robotsTXT", "rss", "taxonomy", "term"]
 
 [params]
 themeColor = "#1398b9"
@@ -19,12 +24,15 @@ docsTitle = "Space Command help"
 docsHome = "Help"
 docsNavLabel = "Help pages"
 copyright = "© 2026 Bruce Alderson"
+# The small header's pill (help, changelog, privacy) points at the home page's section.
+downloadURL = "/#download"
 # One span each, after the theme's copyright and "Built in Canada".
 footer = [
-  '<a href="/">space-command.ca</a>',
   '<a href="/help/">Help</a>',
-  '<a href="/download/">Download</a>',
-  'No cookies, no tracking. <a href="/privacy.html">Privacy policy</a>',
+  '<a href="/changelog/">Changelog</a>',
+  '<a href="/privacy.html">Privacy</a>',
+  '<a href="https://github.com/robotpony/space-command-app">GitHub</a>',
+  'No cookies, no tracking.',
 ]
 
 [[cascade]]
@@ -56,6 +64,10 @@ target = "layouts"
 source = "assets"
 target = "assets"
 [[module.mounts]]
+source = "data"
+target = "data"
+# The host's settings (.htaccess) and the mocks' own (mocks/.htaccess).
+[[module.mounts]]
 source = "static"
 target = "static"
 
@@ -77,21 +89,27 @@ target = "static/help/shots"
 source = "../docs/help/downloads"
 target = "static/help/downloads"
 
-# The whole-file pages, unchanged for the first pass.
-[[module.mounts]]
-source = "../docs/design/mocks/teaser-site.html"
-target = "static/index.html"
+# Privacy and 404 keep one source each, the commander's pages: their layouts take
+# the <main> out of them, so the words aren't copied.
 [[module.mounts]]
 source = "../docs/design/mocks/privacy.html"
-target = "static/privacy.html"
+target = "assets/pages/privacy.html"
 [[module.mounts]]
 source = "../docs/design/mocks/404.html"
-target = "static/404.html"
-[[module.mounts]]
-source = "../docs/design/mocks/download.html"
-target = "static/download/index.html"
+target = "assets/pages/404.html"
 
-# Icons, shots, the shared-link image and the host's settings.
+# The shots go through Hugo's image pipeline (WebP, 1x and 2x, fingerprinted) for the
+# home page; the PNGs still ship at /shots/ for links from elsewhere.
+[[module.mounts]]
+source = "../docs/design/mocks/shots"
+target = "assets/shots"
+files = ["**.png"]
+[[module.mounts]]
+source = "../docs/design/mocks/shots"
+target = "static/shots"
+files = ["**.png"]
+
+# Icons and the shared-link image.
 [[module.mounts]]
 source = "../docs/design/mocks/favicon.svg"
 target = "static/favicon.svg"
@@ -105,18 +123,31 @@ target = "static/apple-touch-icon.png"
 source = "../docs/design/mocks/favicon.ico"
 target = "static/favicon.ico"
 [[module.mounts]]
-source = "../docs/design/mocks/shots"
-target = "static/shots"
-files = ["**.png"]
-[[module.mounts]]
 source = "../marketing/palette-social-dark.png"
 target = "static/social.png"
-[[module.mounts]]
-source = "../docs/design/mocks/.htaccess"
-target = "static/.htaccess"
 
 # The mocks as they are, unlinked. site/static/mocks/.htaccess is their own.
 [[module.mounts]]
 source = "../docs/design/mocks"
 target = "static/mocks"
 files = ["! .htaccess"]
+
+# The preview server doesn't read .htaccess, so it mirrors its redirects for local
+# review only (tools/preview.sh). The host's are in site/static/.htaccess.
+[server]
+[[server.redirects]]
+from = "/download/**"
+to = "/#download"
+status = 301
+[[server.redirects]]
+from = "/beta/**"
+to = "/#download"
+status = 301
+[[server.redirects]]
+from = "/pricing/**"
+to = "/#download"
+status = 301
+[[server.redirects]]
+from = "/find-my-key.html"
+to = "/#download"
+status = 301
