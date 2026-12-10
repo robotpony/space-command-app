@@ -29,6 +29,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### First run and the panel
 
+- [ ] T282. Keep panel in front's Never lets other windows cover the panel
 - [ ] T280. Launch at login follows System Settings
 - [ ] T281. VoiceOver presses the panel's menus and chips
 - [x] T246. Faint text is readable, and darker under Increase Contrast

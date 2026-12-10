@@ -260,6 +260,16 @@ Since 0.69.1. This writes to the file.
 
 ## First run and the panel
 
+### T282. Keep panel in front's Never lets other windows cover the panel
+
+Since 0.173.48 (open bug). Settings › General › Panel › Keep panel in front set to Never, Dock to screen edges on.
+
+1. Show the panel docked to an edge, then click another app's window that overlaps it: the window comes up over the panel.
+2. Drag the panel away from the edge to let it go, then click the other window again: it covers the panel.
+3. Set Keep panel in front to When docked: docked, the panel stays over the other window; let go, the window covers it.
+4. Set it to Always: the panel stays over the other window, docked or let go.
+5. Quit and relaunch with Never set: step 1 still holds.
+
 ### T281. VoiceOver presses the panel's menus and chips
 
 Since 0.173.32. Turn on VoiceOver (⌘F5) with the panel open.
