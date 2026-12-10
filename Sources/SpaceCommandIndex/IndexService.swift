@@ -280,7 +280,18 @@ public actor IndexService {
         }
     }
 
+    /// Opens a root; one that throws (it can't be listed, say) is closed
+    /// again, so it's unavailable and `retryUnavailable` tries it later.
     private func open(_ id: RootID, url: URL, trace: (@Sendable (String) -> Void)? = nil) throws {
+        do {
+            try opening(id, url: url, trace: trace)
+        } catch {
+            close(id, saving: false)
+            throw error
+        }
+    }
+
+    private func opening(_ id: RootID, url: URL, trace: (@Sendable (String) -> Void)?) throws {
         var began = ContinuousClock.now
         let access = HeldAccess(url)
         let context = RootContext.load(id: id, url: url, others: otherRoots(than: id), configDirectory: configDirectory)

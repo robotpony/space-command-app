@@ -103,10 +103,27 @@ struct RootScanner {
 
     // MARK: Full walk
 
+    /// A folder that's there but can't be listed: the root renamed,
+    /// ejected or unreadable. A walk stops rather than reading it as empty,
+    /// which would forget every file under it, and their history with them.
+    struct Unlistable: Error, Equatable {
+        var path: String
+    }
+
     /// Walks `folder` (the whole root by default) and everything under it,
-    /// then forgets what it didn't see there.
+    /// then forgets what it didn't see there. Throws `Unlistable` when the
+    /// root can't be listed, or `folder` is there but can't be; a folder
+    /// further in that can't be listed keeps what was known under it.
     @discardableResult
     func walk(_ root: RootContext, under folder: String = "", reparse: Bool = false) throws -> ScanReport {
+        let manager = FileManager.default
+        guard (try? manager.contentsOfDirectory(atPath: root.absolute(""))) != nil else {
+            throw Unlistable(path: root.absolute(""))
+        }
+        if !folder.isEmpty, FileStat(path: root.absolute(folder)) != nil,
+           (try? manager.contentsOfDirectory(atPath: root.absolute(folder))) == nil {
+            throw Unlistable(path: root.absolute(folder))
+        }
         var report = ScanReport()
         var rules = folder.isEmpty ? baseRules(root) : rulesAbove(folder, root)
         let known = try store.files(in: root.id)
@@ -115,7 +132,18 @@ struct RootScanner {
         var pending = [folder]
 
         while let current = pending.popLast() {
-            guard let names = try? FileManager.default.contentsOfDirectory(atPath: root.absolute(current)) else { continue }
+            guard let names = try? manager.contentsOfDirectory(atPath: root.absolute(current)) else {
+                // Unreadable now (permissions, an evicted folder): what was
+                // known under it stays until it can be read.
+                if current != folder, FileStat(path: root.absolute(current)) != nil {
+                    let scope = RootPath(root: root.id, path: current)
+                    seenFolders.insert(current)
+                    seenFiles.formUnion(known.keys.filter { scope.contains(RootPath(root: root.id, path: $0)) })
+                    seenFolders.formUnion(try store.folders(in: root.id).map(\.path)
+                        .filter { scope.contains(RootPath(root: root.id, path: $0)) })
+                }
+                continue
+            }
             seenFolders.insert(current)
             if settings.honourGitignore, names.contains(".gitignore"),
                let text = read(root.absolute(join(current, ".gitignore"))) {

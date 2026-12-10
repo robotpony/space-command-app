@@ -17,6 +17,16 @@ Some older steps have drifted since they were written (a setting moved, a row no
 
 ## Reading and writing files
 
+### T271. A watched folder that can't be read keeps its tasks
+
+Since 0.173.5. Run `/debug-test --folder ~/projects/test` (a fresh index and settings).
+
+1. Note a finished task on Today (it shows with its finished date).
+2. Run `chmod 000 ~/projects/test/<a subfolder holding that task's file>`. Wait a few seconds: the task is still listed.
+3. Run `chmod 755` on it again. The task is still there, with the same finished date.
+4. Quit. Rename `~/projects/test` to `~/projects/test-away`, and run `/debug-test` again without `--folder`, granting nothing: Settings › Folders lists test as unavailable.
+5. Rename it back, and open Settings: test comes back with its tasks. Finished tasks keep their dates.
+
 ### T270. Squash waits for an open item nested under a done one
 
 Since 0.173.3. Run `/reset-tests`, then `/debug`. Uses a scratch `PLAN.md` in `~/projects/test`.

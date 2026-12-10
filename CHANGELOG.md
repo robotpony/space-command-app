@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.5 — 2026-12-09
+
+### Fixed
+
+- A watched folder that's renamed, ejected or can't be read keeps its tasks, and when each was finished, until it's back, rather than being read as empty. It's tried again when it returns, and so is a folder inside it that can't be read.
+
 ## 0.173.4 — 2026-12-09
 
 ### Fixed

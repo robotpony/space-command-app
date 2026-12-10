@@ -11,6 +11,36 @@ import SpaceCommandCore
         return try store.doneSeen()[Store.anchorKey(item.anchor)]
     }
 
+    @Test func aRootThatCantBeListedKeepsItsHistory() throws {
+        // Renamed or ejected: the walk stops rather than forgetting every
+        // file, and when each was seen done (review 2026-12-08).
+        let tree = try TempTree()
+        try tree.write("a.md", "- [x] Old #todo\n")
+        try tree.write("deep/b.md", "- [x] Older #todo\n")
+        let harness = try Harness(tree)
+        try harness.walk()
+        let moved = tree.url.deletingLastPathComponent().appending(path: tree.url.lastPathComponent + "-moved")
+        try FileManager.default.moveItem(at: tree.url, to: moved)
+        defer { try? FileManager.default.moveItem(at: moved, to: tree.url) }
+        #expect(throws: RootScanner.Unlistable.self) { try harness.walk() }
+        #expect(try harness.paths() == ["a.md", "deep/b.md"])
+        #expect(try seen(harness.store, "Old") != nil)
+    }
+
+    @Test func aFolderThatCantBeReadKeepsWhatsUnderIt() throws {
+        let tree = try TempTree()
+        try tree.write("a.md", "- [x] Old #todo\n")
+        try tree.write("deep/b.md", "- [x] Older #todo\n")
+        let harness = try Harness(tree)
+        try harness.walk()
+        let deep = tree.absolute("deep")
+        chmod(deep, 0o000)
+        defer { chmod(deep, 0o755) }
+        try harness.walk()
+        #expect(try harness.paths() == ["a.md", "deep/b.md"])
+        #expect(try seen(harness.store, "Older") != nil)
+    }
+
     @Test func doneOnFirstReadIsMarkedSo() throws {
         let tree = try TempTree()
         try tree.write("a.md", "- [x] Old #todo\n- [ ] Open #todo\n")
