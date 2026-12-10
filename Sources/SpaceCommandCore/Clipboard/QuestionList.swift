@@ -255,14 +255,14 @@ public struct QuestionList: Equatable, Sendable {
     }
 
     private static func firstMatch(_ pattern: String, in text: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: pattern),
+        guard let regex = Compiled.regex(pattern),
               let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               let range = Range(match.range(at: 1), in: text) else { return nil }
         return String(text[range])
     }
 
     private static func matches(_ pattern: String, in text: String, groups: Int = 1) -> [(letter: String, at: Int)] {
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        guard let regex = Compiled.regex(pattern) else { return [] }
         return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).flatMap { match in
             (1...groups).compactMap { group -> (String, Int)? in
                 guard let range = Range(match.range(at: group), in: text) else { return nil }

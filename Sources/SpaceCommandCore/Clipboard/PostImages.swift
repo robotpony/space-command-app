@@ -65,7 +65,7 @@ public enum PostImages {
                         #"\{\{<\s*figure\b[^>]*\bsrc\s*=\s*["']([^"']+)["']"#]
         var found: [String] = []
         for pattern in patterns {
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { continue }
+            guard let regex = Compiled.regex(pattern, options: [.caseInsensitive]) else { continue }
             let range = NSRange(body.startIndex..., in: body)
             for match in regex.matches(in: body, range: range) {
                 guard let r = Range(match.range(at: 1), in: body) else { continue }

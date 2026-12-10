@@ -24,12 +24,11 @@ public struct LinePattern: Sendable {
         }
         guard regex.contains(captureNamed: "text") else { throw .missingTextGroup }
         self.source = source
+        self.regex = regex
     }
 
-    var regex: Regex<AnyRegexOutput> {
-        // Validated in init.
-        try! Regex(source)
-    }
+    /// Compiled once, in init (CR-30). Only read, so safe to share.
+    nonisolated(unsafe) let regex: Regex<AnyRegexOutput>
 
     struct Match {
         var text: String

@@ -94,16 +94,7 @@ public struct FriendlyDate: Sendable, Equatable {
     /// A fixed format keeps its order (`4 September 2026`); a template takes
     /// the locale's.
     private func formatted(_ date: Date, template: String, fixed: Bool) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.locale = locale
-        if fixed {
-            formatter.dateFormat = template
-        } else {
-            formatter.setLocalizedDateFormatFromTemplate(template)
-        }
-        return formatter.string(from: date)
+        Compiled.formatter(template, fixed: fixed, calendar: calendar, locale: locale).string(from: date)
     }
 
     /// Three-letter months whatever the English region: en_CA's own

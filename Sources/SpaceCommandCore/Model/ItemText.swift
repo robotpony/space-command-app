@@ -49,12 +49,15 @@ enum ItemText {
 
     /// True when the content, ignoring trailing tags, is wrapped in `~~`.
     static func isStruckThrough(content: String) -> Bool {
+        guard content.contains("~~") else { return false }
         var text = content.trimmingWhitespace()
-        // Tags may sit after the closing ~~.
-        while let tag = TagExtractor.tags(in: text).last,
-              tag.range.upperBound == text.utf16.count {
+        // Tags may sit after the closing ~~. Found once: cutting from the end
+        // leaves the earlier tags' ranges as they were (CR-28).
+        var tags = TagExtractor.tags(in: text)
+        while let tag = tags.last, tag.range.upperBound == text.utf16.count {
             let cut = text.utf16.index(text.utf16.startIndex, offsetBy: tag.range.lowerBound)
             text = String(text[..<cut]).trimmingWhitespace()
+            tags.removeLast()
         }
         return text.count >= 5 && text.hasPrefix("~~") && text.hasSuffix("~~")
     }

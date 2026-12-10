@@ -240,7 +240,8 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     }
 
     /// Lifecycle and priority tags, which mean nothing outside Space Command.
-    static var appTags: Regex<Substring> { /\s*#(?:todos?|todones?|ideas?|ideation|principle|p[0-4]|focus|(?:snoozed?|future)(?:\/[\w-]+)?|moved)\b/ }
+    /// Made once (CR-30); only read, so safe to share.
+    nonisolated(unsafe) static let appTags = /\s*#(?:todos?|todones?|ideas?|ideation|principle|p[0-4]|focus|(?:snoozed?|future)(?:\/[\w-]+)?|moved)\b/
 
     /// The line without its lifecycle, priority, focus and snooze tags,
     /// read as the app reads tags, so a URL's `#fragment`, inline code and

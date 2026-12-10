@@ -13,6 +13,8 @@
 /// here.
 public enum TagExtractor {
     public static func tags(in line: String) -> [Tag] {
+        // Most lines have no `#`: skip the scalar arrays and the mask (CR-28).
+        guard line.utf8.contains(UInt8(ascii: "#")) else { return [] }
         let scalars = Array(line.unicodeScalars)
         // UTF-16 offset of each scalar, plus one past the end.
         var offsets: [Int] = []

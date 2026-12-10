@@ -370,11 +370,15 @@ public final class Store: Sendable {
 // MARK: - Paths
 
 extension Store {
-    /// SQL matching `path` itself and everything under it.
-    static let underPrefix = "(path = ? OR substr(path, 1, length(?) + 1) = ? || '/')"
+    /// SQL matching `path` itself and everything under it, as one range
+    /// over the (rootID, path) keys, `a` up to `a0`, so SQLite searches
+    /// rather than reading the whole root (CR-31); `0` is the byte after
+    /// `/` in the binary order paths compare by. Inside it, siblings such as
+    /// `a-b` and `a.md`, which sort before `a/`, are filtered out.
+    static let underPrefix = "(path >= ? AND path < ? AND (path = ? OR path >= ?))"
 
     static func underArguments(_ path: String) -> StatementArguments {
-        [path, path, path]
+        [path, path + "0", path, path + "/"]
     }
 }
 
