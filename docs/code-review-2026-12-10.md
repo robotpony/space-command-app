@@ -128,6 +128,16 @@ Held back from this file while unfixed; Bruce has the list. None is high severit
 - Every `Process` gets an argument array; values from scanned sites are shell-quoted; the git reader parses `.git` itself rather than running `git`.
 - Scripts use `set -euo pipefail`, quote paths, guard every destructive step, and build releases and deploys from a clean worktree of pushed HEAD.
 
+## Fixed
+
+| ID | What | Commit |
+|---|---|---|
+| CR-24 | Hooks run from `$CLAUDE_PROJECT_DIR` | 2cf72d14 |
+| CR-9 | Boxes in code fences no longer tick or write tags (Obsidian 1.4.5, VS Code 0.11.2) | 02bc9945 |
+| CR-10 | Spent dated snoozes read as awake and refuse Unsnooze in both integrations | 02bc9945 |
+| CR-21 | Obsidian's team note listeners go through `registerEvent` | 02bc9945 |
+| Tidiness | Old repo name, stale `main.js` untracked, stale comments, `console.log`s, VS Code lockfile, CLAUDE.md's deploy paragraph | f65b4e8a, 02bc9945, 5cabce8d |
+
 ## Decisions
 
 Bruce, 2026-12-10:
