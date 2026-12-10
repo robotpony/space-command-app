@@ -67,7 +67,11 @@ public struct FriendlyDate: Sendable, Equatable {
     }
 
     public func absolute(_ date: Date, withYear: Bool = true) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        // The written-out English and ISO forms are Gregorian, whatever the
+        // system's calendar: a Hebrew year has a 13th month.
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let parts = gregorian.dateComponents([.year, .month, .day], from: date)
         guard let year = parts.year, let month = parts.month, let day = parts.day else { return "" }
         switch style {
         case .ordinal where locale.language.languageCode == .english:

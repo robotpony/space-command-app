@@ -27,6 +27,18 @@ import Testing
         #expect(dates().relative(Self.day(2026, 10, day), now: now) == expected)
     }
 
+    @Test func aHebrewCalendarDoesntCrash() {
+        // Elul is month 13 in Foundation's Hebrew calendar (review 2026-12-08).
+        var hebrew = Calendar(identifier: .hebrew)
+        hebrew.timeZone = Self.calendar.timeZone
+        let adar = Self.day(2026, 9, 1)
+        #expect(hebrew.component(.month, from: adar) == 13)
+        let dates = FriendlyDate(style: .ordinal, relativeWithin: nil, calendar: hebrew, locale: Locale(identifier: "en_CA"))
+        #expect(dates.absolute(adar) == "Sep 1st, 2026")
+        let iso = FriendlyDate(style: .iso, relativeWithin: nil, calendar: hebrew, locale: Locale(identifier: "en_CA"))
+        #expect(iso.absolute(adar) == "2026-09-01")
+    }
+
     @Test func relativeCountsCalendarDaysNotHours() {
         // Late last night is yesterday, though it's under 24 hours ago.
         #expect(dates().relative(Self.day(2026, 10, 15, hour: 23), now: now) == "yesterday")

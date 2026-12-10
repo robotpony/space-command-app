@@ -80,24 +80,39 @@ final class TasksController {
     private var selected: Row?
     private var selectedIndex = 0
 
-    /// A row by where it lives, not its text, which a priority or focus
-    /// changes. An item tagged for two projects has a row in each group.
+    /// A row by its item (file, anchor text and heading) and group, with
+    /// its line to tell twins apart: a line number alone would pick another
+    /// item once lines above it move. An item tagged for two projects has a
+    /// row in each group.
     struct Row: Hashable {
         var group: String
-        var file: RootPath
+        var key: TaskList.Key
         var line: Int
+
+        var file: RootPath { key.file }
 
         init(_ item: IndexedItem, in group: TaskList.Group) {
             self.group = group.id
-            file = item.file
+            key = TaskList.Key(item)
             line = item.item.line
         }
 
         /// In a project's group, before its list is built.
         init(_ item: IndexedItem, inProject project: RootPath) {
             group = "\(project.root)/\(project.path)"
-            file = item.file
+            key = TaskList.Key(item)
             line = item.item.line
+        }
+
+        /// The row in `rows` that's this one: its item, nearest its old line
+        /// when the text is there twice; else, its text changed, what's on
+        /// its line in its file.
+        func index(in rows: [(item: IndexedItem, group: TaskList.Group)]) -> Int? {
+            let same = rows.indices.filter { rows[$0].group.id == group && TaskList.Key(rows[$0].item) == key }
+            if let nearest = same.min(by: { abs(rows[$0].item.item.line - line) < abs(rows[$1].item.item.line - line) }) {
+                return nearest
+            }
+            return rows.firstIndex { $0.group.id == group && $0.item.file == file && $0.item.item.line == line }
         }
     }
 
@@ -2622,7 +2637,7 @@ final class TasksController {
     private func selectedRow(in rows: [(item: IndexedItem, group: TaskList.Group)])
         -> (index: Int, row: (item: IndexedItem, group: TaskList.Group))? {
         guard let selected, !rows.isEmpty else { return nil }
-        let index = rows.firstIndex { Row($0.item, in: $0.group) == selected } ?? min(selectedIndex, rows.count - 1)
+        let index = selected.index(in: rows) ?? min(selectedIndex, rows.count - 1)
         return (index, rows[index])
     }
 
@@ -2662,7 +2677,10 @@ final class TasksController {
     /// 0–4 set priority, and the current one clears it; F focuses or takes
     /// focus away; S snoozes or unsnoozes; Return opens, or picks while picking a focus.
     /// False leaves the key to the panel, which beeps.
-    func press(_ key: ListKey, in list: TaskList) -> Bool {
+    func press(_ key: ListKey, in live: TaskList) -> Bool {
+        // The list as drawn: during a completion's hold, the held one, so
+        // ↓ and Space act on the rows the highlight is among.
+        let list = displayed(live)
         let rows = rows(of: list)
         let current = selectedRow(in: rows)
         switch key {
@@ -2904,7 +2922,7 @@ final class TasksController {
         }
         perform(label, key: key, [.item(item.item, in: item.root, mutation)] + after, onRefusal: onRefusal, onDone: done) { [weak self] line in
             // The same change, on the line picked.
-            self?.perform(label, key: key, [FileChange(item.file, .itemOnLine(line, mutation))] + after, onRefusal: onRefusal,
+            self?.perform(label, key: key, [FileChange(item.file, .itemOnLine(line, mutation, text: item.item.anchor.text))] + after, onRefusal: onRefusal,
                           onDone: done)
         }
     }

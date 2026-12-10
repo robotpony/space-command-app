@@ -18,10 +18,13 @@ public enum Mutator {
 
     /// Applies the change to the item on `line`, for when the user picked
     /// one of several candidates.
+    /// With `expecting`, refused unless the item there still has that
+    /// anchor text: the file may have moved since the user picked.
     public static func apply(_ mutation: Mutation, toItemOn line: Int, path: String, in text: String,
-                             formats: [TaskFormat] = []) -> Result<Edit, Refusal> {
+                             formats: [TaskFormat] = [], expecting: String? = nil) -> Result<Edit, Refusal> {
         let parsed = parse(text, path: path, formats: formats)
-        guard let item = parsed.items.first(where: { $0.line == line }) else {
+        guard let item = parsed.items.first(where: { $0.line == line }),
+              expecting.map({ $0 == item.anchor.text }) ?? true else {
             return .failure(.missing(path: path))
         }
         return apply(mutation, to: item, lines: parsed.lines, document: parsed.document, format: parsed.format)

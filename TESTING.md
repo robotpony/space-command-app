@@ -54,6 +54,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
+- [ ] T273. The picked row follows its item, and Settings ⌘Z leaves panel ticks alone
 - [x] T255. A testing guide has no tests #p0
 - [x] T254. Tasks with a project picked counts as its page does #p0
 - [x] T253. A project's name opens its page on Today #p0

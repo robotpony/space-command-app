@@ -127,7 +127,9 @@ final class SettingsWindow {
             let container = SettingsContainer(nav: nav, page: { [unowned self] in page($0) },
                                               extra: { [unowned self] in siteEntries($0) }) { [unowned self] in view(for: $0) }
             let window = SettingsPanelWindow(contentViewController: container)
-            window.undo = { [library] in Task { _ = await library.undoLast() } }
+            window.undo = { [library] in
+                Task { if await library.undoLastSettingsWrite() != nil { NSSound.beep() } }
+            }
             window.back = { [nav] in nav.back() }
             window.forward = { [nav] in nav.forward() }
             // Dressed as About is: the stripe in place of the title bar, and
@@ -244,7 +246,8 @@ final class SettingsWindow {
 }
 
 /// ⌘Z here takes back the last write Settings made (a format added,
-/// removed or fixed, an ignore), unless a text field is being edited,
+/// removed or fixed, an ignore), and beeps when the last write was the
+/// panel's; unless a text field is being edited,
 /// where it undoes the typing. ⌘W closes it here, since its own close
 /// button is hidden. ⌘[ and ⌘] go back and forward, as ‹ › do.
 private final class SettingsPanelWindow: KeyWindow {

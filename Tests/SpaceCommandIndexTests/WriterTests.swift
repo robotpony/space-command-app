@@ -148,8 +148,13 @@ import SpaceCommandCore
         #expect(file == fixture.file("todo.md"))
         #expect(candidates.map(\.lineNumber) == [2, 4])
 
-        try await fixture.perform("Complete", FileChange(fixture.file("todo.md"), .itemOnLine(3, .complete)))
+        try await fixture.perform("Complete", FileChange(fixture.file("todo.md"), .itemOnLine(3, .complete, text: item.anchor.text)))
         #expect(try fixture.read("todo.md") == "a\n- Same #todo\nb\n- Same #todone\nc\n")
+        // Lines moved since the pick: what's on that line now is refused (review 2026-12-08).
+        try fixture.tree.write("todo.md", "a\n- Same #todo\n- Other #todo\n")
+        #expect(await fixture.refusal(FileChange(fixture.file("todo.md"), .itemOnLine(2, .complete, text: item.anchor.text)))
+            == .missing(fixture.file("todo.md")))
+        #expect(try fixture.read("todo.md") == "a\n- Same #todo\n- Other #todo\n")
     }
 
     @Test func refusesAnEvictedFile() async throws {

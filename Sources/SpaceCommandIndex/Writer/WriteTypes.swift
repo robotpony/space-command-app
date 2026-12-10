@@ -9,7 +9,9 @@ public struct FileChange: Sendable {
         /// A mutation on the item the anchor finds (re-located, never by line).
         case item(Anchor, Mutation)
         /// A mutation on the item the user picked from several candidates.
-        case itemOnLine(Int, Mutation)
+        /// With `text` (the item's anchor text), refused unless the item on
+        /// that line still has it, since the file may have moved since.
+        case itemOnLine(Int, Mutation, text: String? = nil)
         /// Sets a front-matter key (`reviewed:`), adding it if it's missing.
         case setFrontMatter(key: String, value: String)
         case publish

@@ -117,8 +117,8 @@ struct Writer {
             switch change.kind {
             case .item(let anchor, let mutation):
                 result = Mutator.apply(mutation, to: anchor, in: text.text, formats: formats).map { ($0.text, $0.line) }
-            case .itemOnLine(let line, let mutation):
-                result = Mutator.apply(mutation, toItemOn: line, path: file.path, in: text.text, formats: formats)
+            case .itemOnLine(let line, let mutation, let expected):
+                result = Mutator.apply(mutation, toItemOn: line, path: file.path, in: text.text, formats: formats, expecting: expected)
                     .map { ($0.text, $0.line) }
             case .setFrontMatter(let key, let value):
                 result = FrontMatterEditor.set(key, to: value, in: text.text).map { ($0, nil) }

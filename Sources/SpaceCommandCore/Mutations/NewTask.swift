@@ -67,7 +67,8 @@ public enum NewTask {
         case .heading(let at, let written):
             let found = at < document.count && document[at].isBody && document[at].text == written
                 ? document[at]
-                : document.lines.first { $0.isBody && $0.heading != nil && $0.text == written }
+                : SectionFocus.nearest(document.lines.filter { $0.isBody && $0.heading != nil && $0.text == written },
+                                       to: at, at: \.index)
             guard let heading = found, let level = heading.heading?.level else { return nil }
             region = (heading.index + 1)..<sectionEnd(document, after: heading.index, level: level)
             otherwise = heading.index + 1

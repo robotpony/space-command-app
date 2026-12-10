@@ -798,9 +798,11 @@ final class PanelState {
         case "f":
             if !barShown { showBar(); return true }
             return !searching ? startSearch() : searchFocused ? hideBar() : returnToSearchField()
-        // ⌘1–⌘5: the tabs, in the View menu's order.
-        case "1", "2", "3", "4", "5":
-            tab = Tab.allCases[Int(event.charactersIgnoringModifiers ?? "")! - 1]
+        // ⌘1 to ⌘9: the tabs, in the View menu's order; past the last, nothing.
+        case let key? where key.count == 1 && ("1"..."9").contains(key):
+            let at = Int(key)! - 1
+            guard Tab.allCases.indices.contains(at) else { return false }
+            tab = Tab.allCases[at]
             return true
         case "z" where !searchFocused:
             undo()

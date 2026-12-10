@@ -736,7 +736,10 @@ final class Library {
         if let change = appSide.last {
             let write = (try? await index.lastUndoable())?.at ?? .distantPast
             if change.at > write {
-                appSide.removeLast()
+                // Found again after the await: a second quick ⌘Z may have
+                // taken it already, and then this press has nothing to do.
+                guard let at = appSide.firstIndex(where: { $0.id == change.id }) else { return nil }
+                appSide.remove(at: at)
                 try? await change.undo(index)
                 if change.withWrite, let receipt = try? await index.undoLast() { log(receipt) }
                 await refresh()
@@ -746,6 +749,24 @@ final class Library {
         if let reason = writeRefusal() { return .readOnly(reason) }
         do {
             log(try await index.undoLast())
+            await refresh()
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    /// Settings' ⌘Z: the last write, only when it was one of Settings' own
+    /// (a `.spacecommand.toml` edited) and nothing in the panel came after
+    /// it, so a tick in the panel is never taken back from here.
+    func undoLastSettingsWrite() async -> WriteRefusal? {
+        guard let index else { return .nothingToUndo }
+        guard let last = try? await index.lastUndoable(),
+              last.files.allSatisfy({ ($0.path as NSString).lastPathComponent == ".spacecommand.toml" }),
+              !(appSide.last.map { $0.at > last.at } ?? false) else { return .nothingToUndo }
+        if let reason = writeRefusal() { return .readOnly(reason) }
+        do {
+            log(try await index.undo(last.change))
             await refresh()
             return nil
         } catch {

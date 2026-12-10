@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.7 — 2026-12-09
+
+### Fixed
+
+- The row you picked with the arrow keys stays picked when lines are added above it in its file, so Space never completes a different item.
+- During a completion's pause, ↓ and Space act on the rows you see.
+- When several lines match and you pick one, nothing is written if that line has changed since.
+- Focus on a section, and a new task under a heading, find the right one when the file has two headings with the same name.
+- ⌘Z in Settings takes back only Settings' own changes, and beeps rather than undoing a tick from the panel.
+- Fixed quitting on ⌘5, on two quick presses of ⌘Z, and on showing dates with a calendar other than the Gregorian one.
+
 ## 0.173.6 — 2026-12-09
 
 ### Fixed

@@ -38,11 +38,19 @@ public enum SectionFocus {
         }
     }
 
-    /// The heading titled `title` nearest above `line` (on it, for a tagged
-    /// heading), so a section is found again after the file has moved.
+    /// The heading titled `title` nearest `line`, above or below, so a
+    /// section is found again after the file has moved. Nil when two are
+    /// equally near, rather than a guess.
     static func heading(_ title: String, near line: Int, in document: MarkdownDocument) -> Heading? {
-        let named = headings(in: document).filter { $0.title == title }
-        return named.last { $0.line <= line } ?? named.first
+        nearest(headings(in: document).filter { $0.title == title }, to: line, at: \.line)
+    }
+
+    /// The one of `candidates` nearest `line`; nil when none is, or two tie.
+    static func nearest<T>(_ candidates: [T], to line: Int, at position: (T) -> Int) -> T? {
+        let sorted = candidates.sorted { abs(position($0) - line) < abs(position($1) - line) }
+        guard let first = sorted.first else { return nil }
+        if sorted.count > 1, abs(position(sorted[1]) - line) == abs(position(first) - line) { return nil }
+        return first
     }
 
     /// The text with `#focus` at the end of the heading's line, as you'd

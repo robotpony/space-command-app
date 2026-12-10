@@ -532,6 +532,17 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T273. The picked row follows its item, and Settings ⌘Z leaves panel ticks alone
+
+Since 0.173.7. Run `/reset-tests`, then `/debug`. Uses a scratch `TODO.md` in `~/projects/test`.
+
+1. Write three open tasks, A, B and C, one a line. On Tasks, pick B with the arrow keys.
+2. In an editor, add a new task line above A and save. B is still the picked row. Press Space: B is ticked, not A or the new line.
+3. Write two `## Later` headings with a task under each, far apart. Right-click the second's task, Focus Section, then add two lines at the top of the file and do it again on the first: each time, the heading you picked gets the focus tag.
+4. Tick a task in the panel, then open Settings and press ⌘Z there. It beeps, and the task stays ticked.
+5. In Settings › Folders, add an ignore, then press ⌘Z in Settings: the ignore goes.
+6. Press ⌘5 in the panel: nothing happens, and the app keeps running. Press ⌘Z twice quickly after two ticks: both are undone, and it keeps running.
+
 ### T266. Squash Phase keeps an earlier squash's note, and an open item stops it
 
 Since 0.172.6 (BUGS.md › Squash Phase folds an open item). `/debug`, your own folders. Make a scratch project in `~/projects/test`: a folder `squash-check` with `git init`, and a `PLAN.md` holding a `## Phase 1 · Check` heading, then these four lines: `- [x] Done (squashed; 0.1.0; in full with git show abc123:PLAN.md): a; b`, `- [x] Keychain settled: the key pair`, `- [ ] Go live: the release`, `- [x] Fourth`.
