@@ -2,7 +2,7 @@
 
 Space Command for Claude Code is a Claude Code plugin that passes work between your sessions and Space Command. It copies a session's numbered questions to the Clipboard tab, and carries your answers back. It also tells a session which changes you made from the panel, and draws a map of your running sessions.
 
-**It's an early test.** Version 0.3.3 is for early testers, and these steps may change. Tell us what works and what doesn't.
+**It's an early test.** Version 0.3.4 is for early testers, and these steps may change. Tell us what works and what doesn't.
 
 **You don't need it.** Space Command reads your folders the same way with or without the plugin, and you can still copy questions and paste answers by hand.
 
@@ -12,7 +12,7 @@ You need Claude Code on a Mac, with `python3` installed. Your edits need Space C
 
 ## Download
 
-[Download Space Command for Claude Code 0.3.3](/help/downloads/space-command-claude-code-0.3.3.zip) (zip, 14 KB)
+[Download Space Command for Claude Code 0.3.4](/help/downloads/space-command-claude-code-0.3.4.zip) (zip, 15 KB)
 
 Its SHA-256 checksum is `5ea7590820d0102e8da6758fcce6d1fea796d7fd9c7c070d30688309d3ce78f4`.
 
@@ -81,7 +81,7 @@ If the folder is in your home folder, **Settings › Integrations** can replace 
 
 When a session's last message in a turn asks numbered questions, the plugin copies them with a **␣⌘ Questions** line on top. The line names the session, the date, and the Git folder, so the Clipboard tab files the copy under its project and lets you [answer it there](clipboard.md#answering-questions).
 
-Only numbered lines with a question mark count. Nothing is copied when there are no questions, or when the clipboard already holds them.
+Only numbered lines with a question mark count. Nothing is copied when there are no questions, when the clipboard already holds them, or when you copied something yourself while the session was working: your copy stays, and the session says the questions weren't copied.
 
 ### Sends your answers to the session
 
