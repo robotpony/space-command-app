@@ -452,9 +452,17 @@ extension Store {
     /// first seen. A reopened or vanished item loses its note, so finishing
     /// it again restarts the clock; an item that goes and comes back is new.
     func save(_ file: FileRecord, items: [Item]?, now: Date = Date()) throws {
-        let doneKeys = try items.map { items in
-            try Set(items.filter(\.isDone).map { try Self.anchorKey($0.anchor) })
+        // Each done item by its anchor key, encoded once: the first item
+        // wins a shared key, as a search through them would find it (CR-6).
+        let doneByKey = try items.map { items in
+            var byKey: [String: Item] = [:]
+            for item in items where item.isDone {
+                let key = try Self.anchorKey(item.anchor)
+                if byKey[key] == nil { byKey[key] = item }
+            }
+            return byKey
         }
+        let doneKeys = doneByKey.map { Set($0.keys) }
         let ideaKeys = items.map { items in
             Set(items.filter { !$0.isDone }.map { Self.ideaKey($0.anchor) })
         }
@@ -473,9 +481,8 @@ extension Store {
                 try record.delete(db)
             }
             let knownKeys = Set(known.map(\.anchor))
-            let doneItems = items.filter(\.isDone)
             for key in doneKeys.subtracting(knownKeys) {
-                let item = doneItems.first { (try? Self.anchorKey($0.anchor)) == key }
+                let item = doneByKey?[key]
                 let earlier = item.flatMap { moved[Self.ideaKey($0.anchor)] }
                 try DoneSeenRecord(anchor: key, rootID: file.rootID, path: file.path, firstSeen: earlier?.firstSeen ?? now,
                                    onFirstRead: earlier?.onFirstRead ?? firstRead,

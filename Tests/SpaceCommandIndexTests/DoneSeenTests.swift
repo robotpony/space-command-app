@@ -11,6 +11,19 @@ import SpaceCommandCore
         return try store.doneSeen()[Store.anchorKey(item.anchor)]
     }
 
+    /// A file of 2,000 done items is saved in one pass over them, not one
+    /// per item (CR-6: about 4 million anchor encodes before).
+    @Test func aLongFileOfDoneItemsSavesQuickly() throws {
+        let tree = try TempTree()
+        try tree.write("TODO.md", (1...2_000).map { "- [x] Done thing \($0)\n" }.joined())
+        let harness = try Harness(tree)
+        let start = ContinuousClock.now
+        try harness.walk()
+        // 2.7 s in Debug before, 0.17 s after.
+        #expect(ContinuousClock.now - start < .seconds(1))
+        #expect(try harness.store.doneSeen().count == 2_000)
+    }
+
     @Test func aRootThatCantBeListedKeepsItsHistory() throws {
         // Renamed or ejected: the walk stops rather than forgetting every
         // file, and when each was seen done (review 2026-12-08).

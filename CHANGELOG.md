@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.20 — 2026-12-10
+
+### Fixed
+
+- A file with thousands of done items, such as a long changelog or plan, is read many times faster.
+
 ## 0.173.19 — 2026-12-10
 
 ### Fixed
