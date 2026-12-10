@@ -128,12 +128,14 @@ Held back from this file while unfixed; Bruce has the list. None is high severit
 - Every `Process` gets an argument array; values from scanned sites are shell-quoted; the git reader parses `.git` itself rather than running `git`.
 - Scripts use `set -euo pipefail`, quote paths, guard every destructive step, and build releases and deploys from a clean worktree of pushed HEAD.
 
-## Open questions
+## Decisions
 
-1. Should the Store target stay now that sandbox compatibility is dropped? It doubles the build and keeps a second plist (Tidiness › Dead code and stale comments).
-2. Should spent dated snoozes refuse to unsnooze in the integrations, as in the app (CR-10)?
-3. The Claude Code plugin's Stop hook copies numbered questions to the clipboard without asking, replacing what was there. Keep it, or make it opt-in?
+Bruce, 2026-12-10:
+
+1. The Store target is retired (`docs/architecture.md` › Platform).
+2. VS Code and Obsidian match the app on spent dated snoozes: not snoozed, and Unsnooze refuses (CR-10).
+3. The Stop hook keeps copying questions, but skips when the clipboard changed in the last few seconds.
 
 ## Next steps
 
-The commander sorts these into `BUGS.md` and `PLAN.md`. CR-1 blocks the next GitHub release, so it goes to the coder first.
+The coder has the app, package, tools and plugin items, in the order above, security first. The integration items are with a stand-in for the vscoder and obsidian helper. The commander records each fix here as it lands.
