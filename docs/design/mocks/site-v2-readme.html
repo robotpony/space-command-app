@@ -44,12 +44,11 @@ code { font-family:var(--mono); font-size:.86em; padding:1px 5px; border-radius:
 .col { max-width:760px; margin:0 auto; padding:0 20px; }
 h1, h2, h3 { font-family:var(--ui); font-weight:700; letter-spacing:-.02em; line-height:1.05; }
 
-/* The top: the mark, the name, one line, two buttons. */
+/* The top: the mark, the name, one line, the shot. */
 #hero { padding:64px 0 0; text-align:center; }
 #hero img.mark { width:64px; height:64px; display:block; margin:0 auto; }
 h1 { margin:18px 0 0; font-size:clamp(30px, 4vw, 40px); }
 .one { margin:10px auto 0; max-width:30em; font-size:18px; color:var(--dim); line-height:1.45; }
-.buttons { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:26px; }
 .btn { display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:8px; font-weight:600; font-size:15px; text-decoration:none; }
 .btn.primary { color:#fff; background:var(--b-sage); }
 .btn.primary:hover { background:color-mix(in srgb, var(--b-sage) 88%, #000); }
@@ -150,12 +149,6 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     <img class="mark" src="favicon.svg" alt="␣⌘">
     <h1>Space Command</h1>
     <p class="one">A Mac sidebar that reads the Markdown you already keep, and shows you the one thing to do next.</p>
-    <div class="buttons">
-      <a class="btn primary" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
-      <a class="btn secondary" href="https://github.com/robotpony/space-command-app"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Source on GitHub</a>
-    </div>
-    <!-- Version and size: stamped at build from site/data/release.toml (the website dev). -->
-    <p class="meta"><span>Free, no limits</span><span>macOS 26 or later</span><span data-release="version">0.172.3 beta</span><span data-release="size">18 MB</span></p>
     <div class="shot"><!-- shot: above the fold -->
       <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
         alt="Space Command’s panel on Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
