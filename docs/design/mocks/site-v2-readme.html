@@ -13,7 +13,7 @@
    Footer: the theme's (© and Built in Canada first, then the site's links). Header: the theme's header block, holding only the stripe on home.
    Build: each <section> is one partial of site/layouts/home.html, with one id each; the deploy check looks for id="download".
    Values marked data-release="…" come from site/data/release.toml. Headings in the current site's sans (700, -.02em) at a
-   modest size. System fonts, the palette, no motion beyond hover colours; <details> needs no JavaScript. */
+   modest size. System fonts, the palette, no motion but the hero shots' CSS crossfade (off with Reduce Motion); <details> needs no JavaScript. */
 :root {
   --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
   --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8; --moss:#5c9a2a; --clay:#b04e2b;
@@ -60,6 +60,21 @@ h1 { margin:18px 0 0; font-size:clamp(30px, 4vw, 40px); }
 .jump { margin:14px 0 0; font-size:15px; font-weight:600; }
 .shot { width:min(100%, 380px); margin:40px auto 0; border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
 .shot img { display:block; width:100%; height:auto; }
+.shot { display:grid; background:var(--surface); }
+.shot picture { grid-area:1 / 1; }
+.shot picture + picture { opacity:0; }
+@media (prefers-reduced-motion: no-preference) {
+  .shot picture { opacity:0; animation:fade 24s linear infinite both; }
+  .shot picture:nth-child(1) { animation-delay:-.6s; }
+  .shot picture:nth-child(2) { animation-delay:3.4s; }
+  .shot picture:nth-child(3) { animation-delay:7.4s; }
+  .shot picture:nth-child(4) { animation-delay:11.4s; }
+  .shot picture:nth-child(5) { animation-delay:15.4s; }
+  .shot picture:nth-child(6) { animation-delay:19.4s; }
+  .shot:hover picture { animation-play-state:paused; }
+}
+/* Each shot: in over .6 s, held, out over .6 s as the next comes in (16.67% = 4 s of 24). */
+@keyframes fade { 0% { opacity:0; } 2.5% { opacity:1; } 16.67% { opacity:1; } 19.17% { opacity:0; } 100% { opacity:0; } }
 
 /* Sections, with README-style headings: a hairline under each. */
 section.part { margin-top:64px; }
@@ -151,9 +166,21 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     <h1>Space Command</h1>
     <p class="one">A Mac sidebar that reads the Markdown you already keep, and shows you the one thing to do next.</p>
     <p class="jump"><a href="#download">Download for Mac ↓</a></p>
-    <div class="shot"><!-- shot: above the fold -->
+    <!-- Six shots in one grid cell, crossfading in CSS only: 4 s each, a 24 s loop; paused on hover;
+         with Reduce Motion only the first (Today) shows. The first loads eagerly, the rest lazily (the website dev). -->
+    <div class="shot" role="group" aria-label="The Space Command panel, showing its views in turn">
       <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
-        alt="Space Command’s panel on Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
+        alt="Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
+      <picture><source data-dark srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
+        alt="All projects: the focus, then five projects, busiest first, each with its plan’s phase or when it was last active, and its activity bars. dotfiles has gone quiet."></picture>
+      <picture><source data-dark srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
+        alt="Today, with the sourdough-book project picked: its focus, then Active today with its activity bars, and the next four of its five tasks."></picture>
+      <picture><source data-dark srcset="shots/tasks-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/tasks-light.png" width="380" height="520"
+        alt="Tasks, the sourdough-book project: its focus and progress, then its #p1 task and the plan’s Drafting phase, 6 of 9, with its open chapters."></picture>
+      <picture><source data-dark srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="520"
+        alt="Posts, All posts: crumb-notes.blog with one draft and three published posts, each with its section and date, then kitchen-notes with its README.md under Docs."></picture>
+      <picture><source data-dark srcset="shots/clipboard-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/clipboard-light.png" width="380" height="520"
+        alt="Clipboard, All copies: recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Reflow showing it as one paragraph."></picture>
     </div>
   </section>
 
