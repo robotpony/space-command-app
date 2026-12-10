@@ -12,6 +12,7 @@ Grouped by what's next, then in area order within each group.
 
 ## Fixed
 
+- 2026-12-09 (0.173.7, 4fce6b92): from the code review: the selection follows its task when lines shift, and keys act on the list as drawn during a completion hold; the several-lines-match picker refuses if its line changed; section focus and New Task pick the nearest duplicate heading and refuse a tie; ⌘Z in Settings undoes only Settings' own writes; ⌘5, a double ⌘Z and a Hebrew calendar no longer crash. T273.
 - 2026-12-09 (0.173.6, 511ba315): from the code review: Unpublish on TOML front matter with a table writes `draft` at the top, and a table's keys no longer read as the post's; changing a front matter value keeps its comment and no indented key goes; New Round keeps each line's own line ending; adding to a config list after a commented entry writes valid TOML; the Notion transform leaves URLs, inline code and tag-like words alone. T272.
 - 2026-12-09 (0.173.5, 5cc83653): from the code review: a granted folder that's renamed, ejected or can't be read keeps its tasks and its done and idea history, rather than reading as empty; an unreadable subfolder keeps what was known under it; and a folder that fails to open is retried. T271.
 - 2026-12-09 (0.173.4, 273b562e): from the code review: completing a task in a post keeps an HTML comment beside it; a disk error mid-write puts the file back, or asks as after a crash; a change across several files writes before it removes, and one left half done asks for each file. Covered by automated tests, no hand test.
