@@ -37,7 +37,6 @@ from datetime import datetime, timedelta, timezone
 
 LOGS = [
     "~/Library/Application Support/Space Command/writes.jsonl",
-    "~/Library/Containers/ca.space-command.SpaceCommand.store/Data/Library/Application Support/Space Command/writes.jsonl",
 ]
 ANSWERS = [os.path.join(os.path.dirname(path), "answers") for path in LOGS]
 RUNS = [os.path.join(os.path.dirname(path), "hooks.jsonl") for path in LOGS]

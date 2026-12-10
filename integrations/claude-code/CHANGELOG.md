@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5 — 2026-12-10
+
+### Changed
+
+- The plugin's details give its licence as MIT, as its LICENSE file does.
+
 ## 0.3.4 — 2026-12-10
 
 ### Changed
