@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.16 — 2026-12-10
+
+### Changed
+
+- Settings › Integrations offers Space Command for Claude Code 0.3.3 and Space Command for VS Code 0.11.2.
+
 ## 0.173.15 — 2026-12-10
 
 ### Fixed

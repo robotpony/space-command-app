@@ -585,7 +585,7 @@ private struct ClaudeCodeRow: View {
 enum ClaudeCodePlugin {
     /// The version space-command.ca offers: keep in step with
     /// integrations/claude-code/.claude-plugin/plugin.json.
-    static let offered = "0.3.2"
+    static let offered = "0.3.3"
     static var download: URL {
         URL(string: "https://space-command.ca/help/downloads/space-command-claude-code-\(offered).zip")!
     }
@@ -645,7 +645,7 @@ enum ClaudeCodePlugin {
 enum VSCodeExtension {
     /// The version space-command.ca offers: keep in step with
     /// integrations/vscode/package.json.
-    static let offered = [0, 11, 1]
+    static let offered = [0, 11, 2]
     static let page = URL(string: "https://space-command.ca/help/vscode/")!
     static let folderPrefix = "space-command.space-command-"
     static let editors = [("VS Code", ".vscode/extensions"), ("Cursor", ".cursor/extensions"),
