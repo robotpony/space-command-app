@@ -14,6 +14,8 @@
 # Reads [deploy] host / remote_path from tools/config.toml (gitignored).
 set -euo pipefail
 
+# The lock, the worktree of HEAD and the config, shared with release.sh.
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 
@@ -41,67 +43,17 @@ CONFIG="tools/config.toml"
 # session's) waits for the first rather than removing them under it.
 LOCK=".build/deploy.lock"
 
-# Removes this run's worktree and lock when the script exits.
-cleanup() {
-  if [[ -n "${MADE_WORKTREE:-}" ]]; then git -C "$ROOT" worktree remove --force "$WORKTREE" 2>/dev/null || true; fi
-  if [[ -n "${LOCKED:-}" ]]; then rm -rf "$ROOT/$LOCK"; fi
-}
-
-# Removes a lock whose run has gone. Two waiters can both find it stale, so the
-# takeover is itself guarded (mkdir is atomic) and re-reads the pid inside: the
-# second waiter then finds the first's new lock (or none) and leaves it alone.
-# A guard older than a minute was left by a run that died mid-takeover.
-take_over() {
-  local stale="$1" guard="$LOCK.takeover"
-  if [[ -n "$(find "$guard" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then rmdir "$guard" 2>/dev/null || true; fi
-  mkdir "$guard" 2>/dev/null || return 0
-  if [[ "$(cat "$LOCK/pid" 2>/dev/null || true)" == "$stale" ]]; then rm -rf "$LOCK"; fi
-  rmdir "$guard"
-}
-
-# Takes the lock, waiting up to ten minutes. A lock whose run has gone
-# (its pid no longer running) is taken over.
-lock() {
-  mkdir -p .build
-  local waited=0 pid
-  until mkdir "$LOCK" 2>/dev/null; do
-    pid="$(cat "$LOCK/pid" 2>/dev/null || true)"
-    if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then
-      take_over "$pid"
-      continue
-    fi
-    if (( waited == 0 )); then echo "Waiting for another deploy or build (pid ${pid:-starting}) to finish…"; fi
-    if (( waited >= 600 )); then
-      echo "error: $LOCK is still held after ten minutes; remove it if no deploy is running." >&2
-      exit 1
-    fi
-    sleep 1
-    waited=$((waited + 1))
-  done
-  echo $$ > "$LOCK/pid"
-  LOCKED=1
-  trap cleanup EXIT
-}
-
 usage() {
   sed -n '6,9p' "$0" | sed 's/^# \{0,1\}//'
 }
 
-# Builds from a worktree of HEAD rather than this checkout. Refuses when HEAD
-# isn't on origin, since the deploy's tag names it.
-# HEAD is read once, into BUILT, so the tag and version.txt name the commit that
-# was built even if another session commits while the deploy runs.
-from_head() {
-  BUILT="$(git rev-parse HEAD)"
-  git fetch -q origin
-  if ! git branch -r --contains "$BUILT" | grep -q .; then
-    echo "error: HEAD ($(git rev-parse --short "$BUILT")) isn't pushed; push it before deploying." >&2
-    exit 1
-  fi
-  git worktree remove --force "$WORKTREE" 2>/dev/null || rm -rf "$WORKTREE"
-  git worktree prune
-  git worktree add -q --detach "$WORKTREE" "$BUILT"
-  MADE_WORKTREE=1
+# Builds from a worktree of HEAD rather than this checkout (from_head, in
+# tools/lib.sh), refusing when HEAD isn't on origin, since the deploy's tag
+# names it. BUILT is that commit, so the tag and version.txt name what was
+# built even if another session commits while the deploy runs.
+deploy_from_head() {
+  from_head deploying
+  BUILT="$REV"
   SRC="$WORKTREE"
   echo "Building from a clean worktree of HEAD ($(git rev-parse --short "$BUILT"))."
 }
@@ -216,48 +168,6 @@ check() {
   echo "Checked $OUT: ok."
 }
 
-# The system python3 can be older than 3.11 and lack tomllib; prefer one that has it.
-find_python() {
-  for candidate in python3.13 python3.12 python3.11 python3; do
-    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import tomllib' >/dev/null 2>&1; then
-      echo "$candidate"
-      return
-    fi
-  done
-  echo "error: no python3 with tomllib (3.11+) found on PATH." >&2
-  exit 1
-}
-
-read_target() {
-  if [[ ! -f "$CONFIG" ]]; then
-    echo "error: $CONFIG not found." >&2
-    echo "Copy tools/config.toml.example to tools/config.toml and fill in [deploy]." >&2
-    exit 1
-  fi
-  local py
-  py=$(find_python)
-  read_field() {
-    "$py" -c "
-import tomllib
-with open('$CONFIG', 'rb') as f:
-    print(tomllib.load(f).get('deploy', {}).get('$1', ''))
-"
-  }
-  HOST=$(read_field host)
-  REMOTE_PATH=$(read_field remote_path)
-  if [[ -z "$HOST" || -z "$REMOTE_PATH" ]]; then
-    echo "error: [deploy] host and remote_path must both be set in $CONFIG" >&2
-    exit 1
-  fi
-  # rsync --delete empties whatever it's pointed at, so never a home or root folder.
-  case "${REMOTE_PATH%/}" in
-    ""|"/"|"~"|"."|".."|"\$HOME")
-      echo "error: remote_path '$REMOTE_PATH' is too broad to deploy into with --delete." >&2
-      exit 1
-      ;;
-  esac
-}
-
 deploy() {
   local flags=(-avz --delete)
   local f
@@ -298,10 +208,10 @@ deploy() {
 }
 
 case "${1:-all}" in
-  all)     lock; from_head; build; check; deploy ;;
-  build)   lock; build ;;
-  check)   lock; check ;;
-  dry-run) lock; from_head; build; check; deploy --dry-run ;;
+  all)     lock 600 "deploy or build"; deploy_from_head; build; check; deploy ;;
+  build)   lock 600 "deploy or build"; build ;;
+  check)   lock 600 "deploy or build"; check ;;
+  dry-run) lock 600 "deploy or build"; deploy_from_head; build; check; deploy --dry-run ;;
   -h|--help|help) usage ;;
   *) echo "error: unknown command '$1'" >&2; usage >&2; exit 1 ;;
 esac
