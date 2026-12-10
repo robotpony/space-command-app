@@ -31,12 +31,23 @@ enum FileIO {
     }
 
     /// Creates a new file; fails if anything is already there.
-    static func create(_ path: String, with data: Data) throws {
+    /// A new file. One that fails part way is removed: it's this call's own
+    /// (`O_EXCL`), so nothing half written is left.
+    static func create(_ path: String, with data: Data, failHalfway: Bool = false) throws {
         let fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o644)
         guard fd >= 0 else { throw Failure(path: path, code: errno) }
         defer { close(fd) }
-        try writeAll(fd, data, path: path)
-        guard fsync(fd) == 0 else { throw Failure(path: path, code: errno) }
+        do {
+            if failHalfway {
+                try writeAll(fd, data.prefix(data.count / 2), path: path)
+                throw Failure(path: path, code: EIO)
+            }
+            try writeAll(fd, data, path: path)
+            guard fsync(fd) == 0 else { throw Failure(path: path, code: errno) }
+        } catch {
+            unlink(path)
+            throw error
+        }
     }
 
     static func remove(_ path: String) throws {

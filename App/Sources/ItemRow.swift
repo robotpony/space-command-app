@@ -282,18 +282,22 @@ struct TaggedText: View {
     /// completion everywhere). Reopening clears it at once. Drawn done from
     /// the start, it's struck from the start.
     @State private var lagging = false
+    @State private var lag: Task<Void, Never>?
     private var struck: Bool { done && !lagging }
 
     var body: some View {
         content
             .onChange(of: done) { _, now in
+                lag?.cancel()
                 guard now else { return lagging = false }
                 lagging = true
-                Task {
+                lag = Task {
                     try? await Task.sleep(for: .milliseconds(250))
+                    guard !Task.isCancelled else { return }
                     withAnimation(.easeOut(duration: 0.15)) { lagging = false }
                 }
             }
+            .onDisappear { lag?.cancel() }
     }
 
     @ViewBuilder private var content: some View {

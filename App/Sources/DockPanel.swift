@@ -405,8 +405,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         set { state.showSiteSettings = newValue }
     }
 
-    /// Every detected site with posts, for Settings › Sites, which the demo
-    /// never limits: from the full snapshot, not the panel's.
+    /// Every detected site with posts, for Settings › Sites: from the full
+    /// snapshot, not the panel's.
     var sites: [HugoSite] {
         (tasks.library.snapshot?.sites ?? posts.sites).filter { !$0.posts.isEmpty }.sorted { ProjectInfo.nameOrder($0.name, $1.name) }
     }

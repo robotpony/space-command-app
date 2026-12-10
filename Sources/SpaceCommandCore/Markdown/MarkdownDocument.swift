@@ -66,10 +66,21 @@ public struct MarkdownDocument: Sendable {
         for index in texts.indices.dropFirst() {
             let line = texts[index].trimmingWhitespace()
             if line == first || (first == "---" && line == "...") {
+                // A file that opens with a thematic break and has another
+                // further down isn't front matter: between `---` lines,
+                // every unindented line is a YAML key, a list item or a comment.
+                if first == "---", !texts[1..<index].allSatisfy(Self.readsAsYAML) { return nil }
                 return 0..<(index + 1)
             }
         }
         return nil
+    }
+
+    private static func readsAsYAML(_ text: String) -> Bool {
+        guard let first = text.first else { return true }
+        if first == " " || first == "\t" || first == "#" || text.hasPrefix("- ") || text == "-" { return true }
+        if text.trimmingWhitespace().isEmpty { return true }
+        return text.contains(":")
     }
 
     private struct FenceRun {

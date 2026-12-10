@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.12 — 2026-12-09
+
+### Fixed
+
+- A file that opens with a `---` line and has another further down, with ordinary text between them, now has its tasks read, rather than that part being taken for front matter.
+- A new post or file that fails to save leaves no empty folders behind.
+- The Clipboard tab keeps noticing copies while a menu is open.
+- A Hugo command that hangs is stopped for certain, along with anything it started.
+
 ## 0.173.11 — 2026-12-09
 
 ### Changed

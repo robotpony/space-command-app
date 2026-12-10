@@ -102,6 +102,7 @@ final class SquashNotices {
             notice.held = nil
         }
         notices[kind] = notice
+        tick()
     }
 
     /// A task squash's place on the undo list, once it's made.
@@ -137,9 +138,9 @@ final class SquashNotices {
         for part in notice.parts.reversed() { undoPart(kind, part) }
     }
 
-    /// Clears notices whose minute is up, twice a second while any wait.
+    /// Clears notices whose minute is up, twice a second while any counts down.
     private func tick() {
-        guard timer == nil else { return }
+        guard timer == nil, notices.values.contains(where: { $0.ends != nil }) else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
@@ -147,7 +148,9 @@ final class SquashNotices {
                 for (kind, notice) in self.notices {
                     if let ends = notice.ends, ends <= now { self.dismiss(kind) }
                 }
-                if self.notices.isEmpty {
+                // None counting down (the panel hidden, or a notice held):
+                // stop; showing the panel or letting go starts it again.
+                if !self.notices.values.contains(where: { $0.ends != nil }) {
                     self.timer?.invalidate()
                     self.timer = nil
                 }

@@ -117,6 +117,16 @@ import Testing
         #expect(document[2].tags.count == 1)
     }
 
+    @Test func aFileOpeningWithAThematicBreakIsntFrontMatter() {
+        // (review 2026-12-08)
+        let breaks = MarkdownDocument(doc("---", "- Buy milk #todo", "Some prose here.", "---", "More"))
+        #expect(breaks.frontMatterRange == nil)
+        #expect(breaks[1].tags.count == 1)
+        let yaml = MarkdownDocument(doc("---", "title: Hello", "tags:", "  - one", "- two", "# a comment", "", "---", "Body"))
+        #expect(yaml.frontMatterRange == 0..<8)
+        #expect(MarkdownDocument(doc("---", "---", "Body")).frontMatterRange == 0..<2)
+    }
+
     @Test func headings() {
         #expect(MarkdownLine.parseHeading("### Title #todo")?.level == 3)
         #expect(MarkdownLine.parseHeading("## Closed ##")?.text == "Closed")

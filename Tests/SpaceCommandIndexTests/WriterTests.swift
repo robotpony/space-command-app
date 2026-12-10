@@ -563,6 +563,20 @@ import SpaceCommandCore
         #expect(try await fixture.index.interruptedWrites().isEmpty)
     }
 
+    @Test func aFailedCreateLeavesNoFileOrFolders() async throws {
+        // A new post that fails to write: neither it nor the folders made
+        // for it are left behind (review 2026-12-08).
+        let fixture = try await Fixture(["site/content/posts/old.md": "x\n"])
+        var hooks = Writer.Hooks()
+        hooks.crash = .failMidWrite
+        await fixture.index.setWriterHooks(hooks)
+        let refusal = await fixture.refusal(FileChange(fixture.file("site/content/posts/hello/deep/index.md"),
+                                                       .create("---\ntitle: Hello\n---\n" + String(repeating: "Body.\n", count: 20))))
+        guard case .failed = refusal else { Issue.record("Not refused as failed: \(String(describing: refusal))"); return }
+        #expect(!FileManager.default.fileExists(atPath: fixture.tree.absolute("site/content/posts/hello")))
+        #expect(FileManager.default.fileExists(atPath: fixture.tree.absolute("site/content/posts/old.md")))
+    }
+
     @Test func aChangeCutOffPartWayWaitsForTheUser() async throws {
         // Save to Post written in part when the app died: the post's new
         // copy is there and the old one too. Each file waits, so nothing is

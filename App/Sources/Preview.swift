@@ -509,7 +509,9 @@ final class HugoPreview {
             let out = Pipe()
             process.standardOutput = out
             guard (try? process.run()) != nil else { return nil }
-            let stop = DispatchWorkItem { process.terminate() }
+            // Its whole tree, then SIGKILL to what ignores SIGTERM.
+            let pid = process.processIdentifier
+            let stop = DispatchWorkItem { ServerProcesses.stop(pid) }
             DispatchQueue.global().asyncAfter(deadline: .now() + 5, execute: stop)
             let data = out.fileHandleForReading.readDataToEndOfFile()
             stop.cancel()

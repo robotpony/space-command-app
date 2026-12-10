@@ -2272,8 +2272,6 @@ final class TasksController {
     }
 
     /// ⌘Z. A refusal shows on a row from the file it would have changed,
-    /// when one is in view; otherwise, and with nothing to undo, it beeps.
-    /// ⌘Z. A refusal shows on a row from the file it would have changed,
     /// when one is in view; otherwise `elsewhere` takes it to the row's
     /// view, and with nowhere to show it, it beeps.
     /// `shown` is the list in view, held while the undo is read back, and

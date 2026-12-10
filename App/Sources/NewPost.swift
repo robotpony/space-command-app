@@ -189,7 +189,9 @@ extension PostsController {
                     .newPost, site: site, folder: folderPath, command: command, error: error.localizedDescription,
                     date: .now, log: logPath, version: version)))
             }
-            let timeout = DispatchWorkItem { process.terminate() }
+            // Its whole tree, then SIGKILL to what ignores SIGTERM.
+            let pid = process.processIdentifier
+            let timeout = DispatchWorkItem { ServerProcesses.stop(pid) }
             DispatchQueue.global().asyncAfter(deadline: .now() + 30, execute: timeout)
             let said = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             process.waitUntilExit()

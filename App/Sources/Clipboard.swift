@@ -334,9 +334,12 @@ final class ClipboardController {
     func start() {
         guard timer == nil, !fixture else { return }
         check(force: entries.isEmpty && !cleared)
-        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+        let poll = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.check() }
         }
+        // Common modes: it keeps polling while a menu is open or a scroll tracks.
+        RunLoop.main.add(poll, forMode: .common)
+        timer = poll
     }
 
     /// The panel went away: ⌘Z can't bring squashed copies back after this,

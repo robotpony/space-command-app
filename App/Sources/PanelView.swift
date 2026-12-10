@@ -562,9 +562,6 @@ final class PanelState {
     /// board isn't on it; it's the picker's.
     static let todayGroups: [[TodayShow]] = [[.all, .drafts], [.top, .new, .stale], [.snoozed]]
 
-    /// Today's choices in the bar's order.
-    var todayChoices: [TodayShow] { Self.todayGroups.flatMap { $0 } }
-
     /// The pick in force: the one picked, or one saved before the picker.
     var pick: RootPath? {
         picked ?? legacyPick.flatMap { placeOf($0.kind, $0.name) ?? placeOf(.tasks, $0.name) }

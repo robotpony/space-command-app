@@ -244,11 +244,20 @@ struct Writer {
                 try FileIO.overwrite(step.absolute, with: after, stopHalfway: hooks.crash == .midWrite,
                                      failHalfway: hooks.crash == .failMidWrite)
             case (nil, .some(let after)):
-                for folder in step.createdFolders {
-                    let path = absolute(folder, step.file.root)
-                    guard mkdir(path, 0o755) == 0 || errno == EEXIST else { throw FileIO.Failure(path: path, code: errno) }
+                // The folders this made, so a failed create takes them back
+                // rather than leaving empty ones behind.
+                var made: [String] = []
+                do {
+                    for folder in step.createdFolders {
+                        let path = absolute(folder, step.file.root)
+                        if mkdir(path, 0o755) == 0 { made.append(path); continue }
+                        guard errno == EEXIST else { throw FileIO.Failure(path: path, code: errno) }
+                    }
+                    try FileIO.create(step.absolute, with: after, failHalfway: hooks.crash == .failMidWrite)
+                } catch {
+                    for path in made.reversed() { rmdir(path) }
+                    throw error
                 }
-                try FileIO.create(step.absolute, with: after)
             case (.some, nil):
                 try FileIO.remove(step.absolute)
                 FileIO.removeEmptyFolders(step.tidyFolders.map { absolute($0, step.file.root) })
