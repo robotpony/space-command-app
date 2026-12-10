@@ -173,7 +173,7 @@ The small, decided items from Phase 24, built beside the local testing (the user
 
 Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up.
 
-- [ ] Porting study: Windows and Linux, requirements then design, on the `porting` branch (`docs/design/porting/` there; `docs/architecture.md` › Platform)
+- [ ] Porting study: Linux first as a headless engine (service, MCP, config tool), Windows later; requirements then design, on the `porting` branch (`docs/design/porting/` there; `docs/architecture.md` › Platform)
 
 
 ## 2.0 candidates
