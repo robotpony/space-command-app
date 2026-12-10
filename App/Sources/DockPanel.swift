@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import SpaceCommandCore
 import SpaceCommandIndex
 import SwiftUI
@@ -326,6 +327,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         let on = Preferences.shared.keepInFront.floats(docked: !floating)
         panel.level = on ? .floating : .normal
         panel.isFloatingPanel = on
+        Self.log.notice("level \(on ? "floating" : "normal", privacy: .public) (keep in front \(Preferences.shared.keepInFront.rawValue, privacy: .public), let go \(self.floating))")
     }
 
     /// The app's menu, for the ⋮ in the header. On a Tasks list it leads
@@ -520,6 +522,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// so it's set once, at launch (docs/design/panel.md › Full-screen apps).
     private static let everyDesktop: NSWindow.CollectionBehavior = [.canJoinAllSpaces]
 
+    /// Always on, Release too: the panel's level and full-screen joins, so
+    /// a panel stuck in front can be read back afterwards with `log show`
+    /// (T282).
+    static let log = Logger(subsystem: "ca.space-command.SpaceCommand", category: "panel")
+
     /// `--trace-windows`: the panel's visibility at each Space change, at
     /// once and 0.3 s and 1 s on, to tell a blink of macOS's from one of ours.
     private func traceSpaceChanges() {
@@ -549,6 +556,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private var leavingFullScreen: NSObjectProtocol?
 
     private func joinFullScreen() {
+        Self.log.notice("join full screen (was \(self.overFullScreen), on active Space \(self.panel.isOnActiveSpace))")
         overFullScreen = true
         panel.styleMask.insert(.nonactivatingPanel)
         panel.collectionBehavior = Self.everyDesktop.union(.fullScreenAuxiliary)
@@ -563,6 +571,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         if let leavingFullScreen { NSWorkspace.shared.notificationCenter.removeObserver(leavingFullScreen) }
         leavingFullScreen = nil
         guard overFullScreen else { return }
+        Self.log.notice("leave full screen")
         overFullScreen = false
         panel.collectionBehavior = Self.everyDesktop
         panel.styleMask.remove(.nonactivatingPanel)
@@ -596,7 +605,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         // Off this Space, Finder's desktop is still in the full list.
         let hasDesktop = (CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]])?
             .contains(where: isDesktop) ?? false
-        return list.contains { info in
+        let spanning = list.first { info in
             guard info[kCGWindowLayer as String] as? Int == 0,
                   info[kCGWindowOwnerPID as String] as? Int != ours,
                   let rect = bounds(info) else { return false }
@@ -604,6 +613,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
             return rect.minX == frame.minX && rect.width == frame.width
                 && rect.maxY == frame.maxY && rect.height >= screen.visibleFrame.height
         }
+        guard let spanning else { return false }
+        log.notice("full-screen app seen: \(spanning[kCGWindowOwnerName as String] as? String ?? "?", privacy: .public) \(bounds(spanning).map { NSStringFromRect($0) } ?? "?", privacy: .public), desktop window anywhere \(hasDesktop)")
+        return true
     }
 
     /// Brings a covered panel back over other apps' windows, without
@@ -673,7 +685,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
         guard let screen = keptScreen ?? Self.screenUnderPointer else { return }
         broughtForward = false
         if panel.isVisible { panel.orderOut(nil) }
-        if Self.fullScreenAppInFront(on: screen) {
+        let fullScreen = Self.fullScreenAppInFront(on: screen)
+        Self.log.notice("show on \(screen.localizedName, privacy: .public): full-screen app \(fullScreen), active \(NSApp.isActive)")
+        if fullScreen {
             joinFullScreen()
         } else {
             leaveFullScreen()
