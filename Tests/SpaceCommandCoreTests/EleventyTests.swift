@@ -47,4 +47,21 @@ import Testing
         #expect(Eleventy.address(in: "[11ty] Server at http://localhost:8080/")?.absoluteString == "http://127.0.0.1:8080")
         #expect(StaticBlog.prepared("npx @11ty/eleventy --serve", freePort: { 8081 }) == "npx @11ty/eleventy --serve --port=8081")
     }
+
+    /// Eleventy's server names no address, so Preview loads a preload that
+    /// keeps it on 127.0.0.1, added to any NODE_OPTIONS already set.
+    @Test func previewStaysOnLoopback() {
+        #expect(StaticBlog.runsEleventy("npx @11ty/eleventy --serve"))
+        #expect(StaticBlog.runsEleventy("npx @11ty/eleventy@3.0.0 --serve"))
+        #expect(!StaticBlog.runsEleventy("npx hexo server"))
+        #expect(!StaticBlog.runsEleventy("npm run eleventy-ish"))
+        let path = "/Users/a/Library/Application Support/Space Command/preview-loopback.cjs"
+        #expect(StaticBlog.loopbackNodeOptions(preload: path, existing: nil) == "--require \"\(path)\"")
+        #expect(StaticBlog.loopbackNodeOptions(preload: path, existing: " ") == "--require \"\(path)\"")
+        #expect(StaticBlog.loopbackNodeOptions(preload: path, existing: "--max-old-space-size=4096")
+                == "--max-old-space-size=4096 --require \"\(path)\"")
+        #expect(StaticBlog.loopbackNodeOptions(preload: "/a \"b\"/p.cjs", existing: nil) == #"--require "/a \"b\"/p.cjs""#)
+        #expect(StaticBlog.loopbackPreload.contains(#"/^\d+$/"#))
+        #expect(StaticBlog.loopbackPreload.contains("\"127.0.0.1\""))
+    }
 }

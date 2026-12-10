@@ -255,6 +255,20 @@ final class HugoPreview {
         NSWorkspace.shared.open([log], withApplicationAt: console, configuration: NSWorkspace.OpenConfiguration())
     }
 
+    /// `StaticBlog.loopbackPreload`, written beside the index each time, so
+    /// it's always this build's.
+    private static func loopbackPreload() -> URL? {
+        let folder = URL.applicationSupportDirectory.appending(path: "Space Command")
+        let file = folder.appending(path: "preview-loopback.cjs")
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data(StaticBlog.loopbackPreload.utf8).write(to: file, options: .atomic)
+            return file
+        } catch {
+            return nil
+        }
+    }
+
     private func run(_ folder: String, site: String, command given: String, basePath: String, path: String, log: PreviewLog) {
         // A port free over IPv4 and IPv6 (hugo's own fallback checks only
         // 127.0.0.1, so a server on it over IPv6 would answer localhost:
@@ -273,6 +287,17 @@ final class HugoPreview {
         process.currentDirectoryURL = URL(filePath: folder)
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = path
+        if StaticBlog.runsEleventy(command) {
+            // Eleventy's server takes no address and would listen on every
+            // one, so Node loads a preload that keeps it on 127.0.0.1.
+            if let preload = Self.loopbackPreload() {
+                environment["NODE_OPTIONS"] = StaticBlog.loopbackNodeOptions(preload: preload.path(percentEncoded: false),
+                                                                              existing: environment["NODE_OPTIONS"])
+                log.note("Listening on 127.0.0.1 only, with NODE_OPTIONS=\(environment["NODE_OPTIONS"] ?? "")")
+            } else {
+                log.note("Couldn't write the preload that keeps Eleventy on 127.0.0.1, so it may listen on every address.")
+            }
+        }
         process.environment = environment
         log.note("Running: \(command)")
         runs[folder] = Run(command: command, started: .now)

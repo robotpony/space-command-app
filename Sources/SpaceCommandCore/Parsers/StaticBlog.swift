@@ -294,8 +294,47 @@ public enum StaticBlog {
         if words.contains("jekyll") { return command + " --port \(port)" }
         if words.contains("hexo") { return command + " -p \(port)" }
         if words.contains("astro") { return command + " --port \(port)" }
-        if words.contains(where: { $0 == "@11ty/eleventy" || $0 == "eleventy" || $0.hasPrefix("@11ty/eleventy@") }) { return command + " --port=\(port)" }
+        if runsEleventy(command) { return command + " --port=\(port)" }
         return command
+    }
+
+    /// Whether a Preview command runs Eleventy (`eleventy`, `npx @11ty/eleventy`).
+    public static func runsEleventy(_ command: String) -> Bool {
+        command.split(whereSeparator: \.isWhitespace).contains { $0 == "@11ty/eleventy" || $0 == "eleventy" || $0.hasPrefix("@11ty/eleventy@") }
+    }
+
+    /// Eleventy's dev server names no address when it listens, and it takes
+    /// none on the command line or in its options, so Node would serve drafts
+    /// to the local network. Preview loads this into Node for an Eleventy
+    /// command (`loopbackNodeOptions`): a server that names no address listens
+    /// on 127.0.0.1; one that names its own keeps it.
+    public static let loopbackPreload = """
+    // Space Command's Preview: a server that names no address listens on 127.0.0.1 only.
+    "use strict";
+    const net = require("net");
+    const listen = net.Server.prototype.listen;
+    net.Server.prototype.listen = function (...args) {
+      const first = args[0];
+      if (typeof first === "number" || (typeof first === "string" && /^\\d+$/.test(first))) {
+        if (typeof args[1] !== "string") args.splice(1, 0, "127.0.0.1");
+      } else if (first && typeof first === "object" && first.host === undefined && first.path === undefined &&
+                 first.handle === undefined && first.fd === undefined && first._handle === undefined) {
+        args[0] = Object.assign({}, first, { host: "127.0.0.1" });
+      } else if (args.length === 0 || typeof first === "function") {
+        args.unshift(0, "127.0.0.1");
+      }
+      return listen.apply(this, args);
+    };
+
+    """
+
+    /// `NODE_OPTIONS` with `--require` for the preload at `path` added to
+    /// what was there, the path quoted as Node reads it, so a space is safe.
+    public static func loopbackNodeOptions(preload path: String, existing: String?) -> String {
+        let quoted = "\"" + path.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
+        let added = "--require " + quoted
+        guard let existing, !existing.trimmingCharacters(in: .whitespaces).isEmpty else { return added }
+        return existing + " " + added
     }
 }
 

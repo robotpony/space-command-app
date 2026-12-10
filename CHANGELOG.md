@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.15 — 2026-12-10
+
+### Fixed
+
+- Preview keeps an Eleventy site's server to your own Mac, so its drafts aren't visible to other computers on your network.
+
 ## 0.173.14 — 2026-12-10
 
 ### Fixed
