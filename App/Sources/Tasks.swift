@@ -15,20 +15,20 @@ final class TasksController {
     let opener: Opener
 
     /// Finished while the view has been open; cleared when you leave it.
-    var finished: Set<TaskList.Key> = []
+    private(set) var finished: Set<TaskList.Key> = []
     /// One refusal at a time, on its row; cleared by the next action.
-    var refusal: (key: TaskList.Key, text: RefusalText)?
+    private(set) var refusal: (key: TaskList.Key, text: RefusalText)?
     /// For a refusal over several matching lines: the change again, on the
     /// line picked. Nil where a pick can't help (a change to two files).
-    var retryOnLine: ((Int) -> Void)?
+    private(set) var retryOnLine: ((Int) -> Void)?
     /// The item that would join its group's focus queue, waiting for
     /// Focus Now or Focus Next.
-    var confirmingFocus: TaskList.Key?
+    private(set) var confirmingFocus: TaskList.Key?
     /// A section or file that would join its group's focus queue, asked
     /// under the section heading it was picked from (`Section.id`).
-    var confirmingBlock: (section: String, block: Block, current: IndexedItem)?
+    private(set) var confirmingBlock: (section: String, block: Block, current: IndexedItem)?
     /// The prompt whose Select your #focus is waiting for a click.
-    var picking: String?
+    private(set) var picking: String?
     /// A focus checked off, and whether it was a row rather than a card.
     struct Finished: Codable {
         var key: TaskList.Key
@@ -39,46 +39,46 @@ final class TasksController {
 
     /// A focus checked off, by its group's id: the group's card offers the
     /// next one until that's answered or ⌘Z reopens it. Kept across launches.
-    var offers: [String: Finished]
+    private var offers: [String: Finished]
     /// The group whose focus was checked off on Today's or All tasks' card,
     /// whose offer leads those two.
-    var leadOffer: String?
+    private var leadOffer: String?
     /// Focus items turned down with Not Now, kept off the cards until you leave.
-    var notNow: Set<TaskList.Key> = []
+    private var notNow: Set<TaskList.Key> = []
     /// How far ‹ › have stepped the card into its queue, and on what day:
     /// 0 is the front. Leaving the view or a new day returns to it
     /// (docs/design/focus.md, Peek and skip on the card).
-    var peek = (at: 0, day: "")
+    private var peek = (at: 0, day: "")
     /// Changed when a prompt is put away, so the card follows. The prompts
     /// themselves are also marked while a list is built, which mustn't
     /// redraw the view.
-    var promptsChanged = 0
-    @ObservationIgnored var prompts: FocusPrompts
+    private var promptsChanged = 0
+    @ObservationIgnored private var prompts: FocusPrompts
     /// Projects and files made the focus from the app, nothing written.
-    var kept: KeptFocus
+    private(set) var kept: KeptFocus
     /// The focus card shows where its item lives: one state for every tab
     /// and scope, so the card keeps its shape as you move around, and kept
     /// across launches.
     private(set) var cardOpen: Bool
     /// Why "Ignore test folders?" couldn't write, if it couldn't.
-    var testFoldersRefusal: RefusalText?
+    private(set) var testFoldersRefusal: RefusalText?
     /// Project Info's ask, from the project's menu: its card opens, with
     /// Project info, and takes the ask.
     var infoProject: RootPath?
     /// The group whose + is open, by id: its new-task row has the field.
-    var adding: String?
+    private(set) var adding: String?
     /// A project's rename card, while it's open.
     var renaming: RenameTarget?
     /// Add Task Here's section, which the row starts on.
-    var addingHere: TaskList.Section?
+    private(set) var addingHere: TaskList.Section?
     /// A plan phase's +: the phase, by name, that the row starts on.
-    var addingPhase: String?
+    private(set) var addingPhase: String?
     /// Bumped each time a row opens, so it starts afresh.
-    var addingSeed = 0
+    private(set) var addingSeed = 0
     /// The row the keys act on, picked with the arrow keys, and where it
     /// sat, so a row that leaves the list hands on to the one in its place.
-    var selected: Row?
-    var selectedIndex = 0
+    private var selected: Row?
+    private var selectedIndex = 0
 
     /// A row by its item (file, anchor text and heading) and group, with
     /// its line to tell twins apart: a line number alone would pick another
@@ -118,7 +118,7 @@ final class TasksController {
 
     /// A completion, or its undo, held in place for a moment before its row
     /// moves (docs/design/motion.md, Completing an item that moves).
-    var hold: Hold? {
+    private(set) var hold: Hold? {
         didSet { Timing.holdChanged(to: hold?.id) }
     }
 
@@ -147,9 +147,9 @@ final class TasksController {
         }
     }
 
-    var holds = 0
+    private var holds = 0
     /// The held view's list as it now reads, from its last draw.
-    @ObservationIgnored var latestLive: TaskList?
+    @ObservationIgnored private var latestLive: TaskList?
     /// The list the rows on screen share, kept while the list is the same.
     @ObservationIgnored private var sharedList: ShownList?
 
@@ -169,19 +169,19 @@ final class TasksController {
     /// ended (T251, T253).
     @ObservationIgnored var showPage: (RootPath) -> Void = { _ in }
 
-    static let promptsKey = "focusPrompts"
+    private static let promptsKey = "focusPrompts"
     /// Focuses set from the app on a project or file. Not panel state, so
     /// Reset leaves them (question 93); only `--reset-all` forgets them.
-    static let keptKey = "focusKept"
+    private static let keptKey = "focusKept"
     static let keptKeys = [keptKey]
     /// Not panel state, so Reset Panel State leaves it.
     private static let takenOutKey = "postTasksTakenOut"
     private static let openCardsKey = "focusCardOpen"
     /// Per-scope open cards, before 0.36.3: any open counts as open.
     private static let oldOpenCardsKey = "focusCardsOpen"
-    static let offersKey = "focusOffers"
-    static let leadOfferKey = "focusOfferLeading"
-    static let newTaskSectionsKey = "newTaskSections"
+    private static let offersKey = "focusOffers"
+    private static let leadOfferKey = "focusOfferLeading"
+    private static let newTaskSectionsKey = "newTaskSections"
     private static let openPlanFoldsKey = "openPlanFolds"
     /// What's kept across launches, for the panel's reset.
     private static let phaseStatesKey = "planPhaseStates"
@@ -210,9 +210,9 @@ final class TasksController {
     /// is all that's left to count it as done (`PostsController.taskCounts`).
     /// A ticked task still in the file, or put back by ⌘Z, isn't counted
     /// from here.
-    var takenOut: Set<TaskList.Key> = []
+    private(set) var takenOut: Set<TaskList.Key> = []
 
-    func saveTakenOut() {
+    private func saveTakenOut() {
         UserDefaults.app.set(try? JSONEncoder().encode(Array(takenOut)), forKey: Self.takenOutKey)
     }
 
@@ -339,52 +339,413 @@ final class TasksController {
         leavingFaded = false
     }
 
-    // MARK: List build (state; its methods are in TasksController+ListBuild.swift)
+    /// A focus seen today puts its prompt away for the day, and the one
+    /// leading Today or All tasks is remembered, to lead again tomorrow.
+    /// `tasks` and `ideas` are the scope menu's filters, and `search` what's
+    /// typed in search. `looking` builds it for a look only (the picker's
+    /// Today), leaving the prompts, arrivals and held rows as they were.
+    func list(_ scope: TaskList.Scope, tasks: Bool = true, ideas: Bool = false, search: SearchQuery = SearchQuery(""),
+              files: ShowFile? = nil, within project: RootPath? = nil, pick: TaskList.Pick? = nil,
+              looking: Bool = false, now: Date = Date()) -> TaskList? {
+        #if DEBUG
+        TaggedText.bodies["list()", default: 0] += 1
+        #endif
+        guard let snapshot = library.snapshot else { return nil }
+        // Skip and Focus Now on a peeked item write nothing, so the list
+        // follows the prompts' changes, not only the files'.
+        _ = promptsChanged
+        let day = FocusPrompts.day(now)
+        var seen = prompts
+        let open = snapshot.openFocusItems()
+        var kept = kept.within(Set(snapshot.roots.map(\.id)))
+        var ended: TaskList.EndedBlock?
+        #if DEBUG
+        // `--focus-project <name>`: that project is the focus for the run, unsaved.
+        let arguments = CommandLine.arguments
+        if let at = arguments.firstIndex(of: "--focus-project"), at + 1 < arguments.count {
+            kept.projects.formUnion(snapshot.projects.filter { $0.project.name == arguments[at + 1] }.map(\.ref))
+        }
+        // `--focus-p0s`: every open #p0 is the focus for the run, unsaved.
+        if arguments.contains("--focus-p0s") { kept.p0s = true }
+        // `--focus-failed <name>` and `--offer-failed <name>`: that project's
+        // test file's failed tests as the focus, or offered as a section of
+        // them ending would, for the run, unsaved.
+        for flag in ["--focus-failed", "--offer-failed"] {
+            guard let at = arguments.firstIndex(of: flag), at + 1 < arguments.count,
+                  let project = snapshot.projects.first(where: { $0.project.name == arguments[at + 1] })?.ref,
+                  let file = snapshot.items.first(where: { $0.project == project && $0.item.testState == .fail })?.file else { continue }
+            let failed = TaskList.failedTests(in: file, of: snapshot)
+            if flag == "--focus-failed" {
+                kept.tests.append(FailedTests(file: file, tests: failed))
+            } else if scope == .project(project) {
+                ended = TaskList.EndedBlock(key: TaskList.sectionKey(file, heading: "\u{0}none"), group: TaskList.promptID(scope),
+                                                 file: file, line: 0, failed: failed)
+            }
+        }
+        #endif
+        let setToday = seen.saw(Set(open.map(TaskList.Key.init)).union(kept.keys), on: day)
+        let group = scope == .today || scope == .all ? leadOffer : TaskList.promptID(scope)
+        let offer = group.flatMap { offers[$0] }
+        if let block = offer?.ended { ended = block }
+        let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
+        // Read so the list is built again when a finished row's time comes.
+        _ = clock
+        _ = editingReleased
+        let live = TaskList.editing(in: snapshot, now: now)
+        let editing: [RootPath: Date]
+        if looking {
+            editing = pointerInList ? heldEditing ?? lastEditing : live
+        } else if pointerInList {
+            editing = heldEditing ?? lastEditing
+            heldEditing = editing
+            if live != editing { editingMoved = true }
+        } else {
+            editing = live
+            lastEditing = live
+        }
+        let request = SearchRequest(refresh: library.refreshes, scope: scope, tasks: tasks, ideas: ideas, search: search,
+                                    finished: finished, opened: moreOpen, foldOpen: foldOpen || project != nil,
+                                    heldBefore: scope == .today && search.isEmpty ? heldBack : [], setToday: setToday,
+                                    carried: prompts.carried(on: day), queue: prompts.queue, skipped: prompts.skipped(on: day),
+                                    offered: offered, fromRow: offer?.fromRow ?? false, ended: ended, notNow: notNow,
+                                    clearFinished: Preferences.shared.clearFinished, rolledBack: rolledBack,
+                                    phaseStates: planPhaseStates, files: files, kept: kept, editing: editing,
+                                    pick: pick, project: project)
+        // A search is built off the main thread (question 147); the rest here.
+        // A search put away is forgotten, so the next never opens on its results.
+        if looking { return cachedBuild(request, snapshot, now: now).built.list }
+        if search.isEmpty { searchDone = nil; searchNext = nil }
+        let (built, fresh) = search.isEmpty ? cachedBuild(request, snapshot, now: now) : (searched(request, snapshot, now: now), true)
+        let list = built.list
+        // Only for a list built afresh: a body pass that draws the same list
+        // again changes nothing (CR-19).
+        if fresh {
+            scheduleClear(list.nextClear)
+            if scope == .today, search.isEmpty { noteArrivals(list, now: now) }
+        }
+        var shown = list
+        // Quiet Mode: All tasks ends with its quiet projects folded away;
+        // search still finds everything (docs/design/projects.md).
+        if scope == .all, search.isEmpty, Preferences.shared.quietMode {
+            let quiet = quietProjects
+            let quietGroups = list.groups.filter { $0.project.map(quiet.contains) == true }
+            if !quietGroups.isEmpty {
+                shown.groups = list.groups.filter { $0.project.map(quiet.contains) != true } + (quietOpen ? quietGroups : [])
+                shown.quietGroups = quietGroups.count
+                shown.firstQuietGroup = quietOpen ? quietGroups.first?.id : nil
+            }
+        }
+        // Today with a project picked: that project's groups (step 1 of
+        // the picker; Today's own home comes next).
+        if let project {
+            shown.groups = shown.groups.filter { $0.project == project }
+            shown.foldedGroups = []
+            shown.foldedProjects = []
+            shown.foldedRows = 0
+        }
+        // A choice on Today's filter bar: its own rows under Today's card
+        // (docs/design/tasks.md, Today's filters).
+        if let picked = built.picked {
+            shown.groups = picked.groups
+            shown.stamps = picked.stamps
+            shown.foldedGroups = []
+            shown.foldedProjects = []
+            shown.foldedRows = 0
+            shown.firstFoldedGroup = nil
+            shown.foldedFinished = []
+            shown.quietGroups = 0
+            shown.firstQuietGroup = nil
+            shown.filledFromRecent = false
+        }
+        for group in list.groups where group.focus != nil && group.project != nil {
+            seen.putAway(group.id, on: day)
+        }
+        if let focus = list.focus {
+            if let id = list.promptID { seen.putAway(id, on: day) }
+            if scope == .today || scope == .all { seen.led(by: TaskList.Key(focus), on: day) }
+        }
+        if seen != prompts {
+            prompts = seen
+            savePromptsSoon()
+        }
+        return shown
+    }
 
-    @ObservationIgnored var builds: [(key: BuildKey, built: Built)] = []
+    /// The lists built lately, by what they were built from, the minute and
+    /// the clear clock: a body pass that asks for one again gets it without
+    /// building (CR-25). A few, since one pass can build several scopes.
+    struct BuildKey: Equatable {
+        var request: SearchRequest
+        var minute: Int
+        var clock: Date
+    }
+    @ObservationIgnored private var builds: [(key: BuildKey, built: Built)] = []
+    private static let buildsKept = 6
+
+    private func cachedBuild(_ request: SearchRequest, _ snapshot: IndexSnapshot, now: Date) -> (built: Built, fresh: Bool) {
+        let key = BuildKey(request: request, minute: Int(now.timeIntervalSinceReferenceDate / 60), clock: clock)
+        if let found = builds.first(where: { $0.key == key }) { return (found.built, false) }
+        let built = Self.build(request, snapshot, now: now)
+        // A new snapshot makes every older build stale.
+        builds.removeAll { $0.key.request.refresh != request.refresh }
+        builds.insert((key, built), at: 0)
+        if builds.count > Self.buildsKept { builds.removeLast(builds.count - Self.buildsKept) }
+        return (built, true)
+    }
+
     /// Saves the prompts once the view update is over, not in it (CR-19);
     /// several changes in one pass save once.
-    @ObservationIgnored var promptsSaveQueued = false
+    @ObservationIgnored private var promptsSaveQueued = false
+
+    private func savePromptsSoon() {
+        guard !promptsSaveQueued else { return }
+        promptsSaveQueued = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            promptsSaveQueued = false
+            savePrompts()
+        }
+    }
+
+    /// What a list is built from, but the snapshot and the time: a search's
+    /// result is kept for the request it answers.
+    struct SearchRequest: Equatable, Sendable {
+        var refresh: Int
+        var scope: TaskList.Scope
+        var tasks: Bool
+        var ideas: Bool
+        var search: SearchQuery
+        var finished: Set<TaskList.Key>
+        var opened: Set<String>
+        var foldOpen: Bool
+        var heldBefore: Set<TaskList.Key>
+        var setToday: Set<TaskList.Key>
+        var carried: TaskList.Key?
+        var queue: [FocusPrompts.Placement]
+        var skipped: [TaskList.Key]
+        var offered: IndexedItem?
+        var fromRow: Bool
+        var ended: TaskList.EndedBlock?
+        var notNow: Set<TaskList.Key>
+        var clearFinished: ClearFinished
+        var rolledBack: Set<TaskList.Key>
+        var phaseStates: [RootPath: [String: Bool]]
+        var files: ShowFile?
+        var kept: KeptFocus
+        var editing: [RootPath: Date]
+        var pick: TaskList.Pick?
+        var project: RootPath?
+
+        /// The same list in view, whatever's typed and whatever changed.
+        func sameView(_ other: SearchRequest) -> Bool {
+            scope == other.scope && tasks == other.tasks && ideas == other.ideas && files == other.files
+                && pick == other.pick && project == other.project
+        }
+    }
+
+    struct Built: Sendable {
+        var request: SearchRequest
+        var list: TaskList
+        /// Today's filter bar choice's own rows, when one is picked.
+        var picked: TaskList?
+        /// How long it took, in ms, for `--search-bench`.
+        var took: Double
+        /// Its place in the order the lists were asked for.
+        var asked = 0
+    }
+
+    nonisolated static func build(_ r: SearchRequest, _ snapshot: IndexSnapshot, now: Date) -> Built {
+        let start = CFAbsoluteTimeGetCurrent()
+        let list = Timing.measure(r.search.isEmpty ? "List build" : "Search build", "\(r.scope)") { TaskList.build(snapshot, scope: r.scope, tasks: r.tasks, ideas: r.ideas, search: r.search, keep: r.finished,
+                                  budget: .today, opened: r.opened, foldOpen: r.foldOpen, heldBefore: r.heldBefore,
+                                  setToday: r.setToday, carried: r.carried, queue: r.queue, skipped: r.skipped,
+                                  finished: r.offered, fromRow: r.fromRow, ended: r.ended, notNow: r.notNow,
+                                  clearFinished: r.clearFinished, rolledBack: r.rolledBack, phaseStates: r.phaseStates,
+                                  files: r.files, kept: r.kept, editing: r.editing, now: now) }
+        let picked = r.pick.map { pick in
+            TaskList.build(snapshot, scope: .all, search: r.search, keep: r.finished, clearFinished: r.clearFinished,
+                           rolledBack: r.rolledBack, kept: r.kept, pick: pick, within: r.project, now: now)
+        }
+        return Built(request: r, list: list, picked: picked, took: (CFAbsoluteTimeGetCurrent() - start) * 1000)
+    }
 
     /// The last search built, and the newest asked for while one builds.
-    @ObservationIgnored var searchDone: Built?
-    @ObservationIgnored var searchNext: (request: SearchRequest, snapshot: IndexSnapshot, now: Date, asked: Int)?
-    @ObservationIgnored var searchAsked = 0
-    @ObservationIgnored var searchRunning = false
+    @ObservationIgnored private var searchDone: Built?
+    @ObservationIgnored private var searchNext: (request: SearchRequest, snapshot: IndexSnapshot, now: Date, asked: Int)?
+    @ObservationIgnored private var searchAsked = 0
+    @ObservationIgnored private var searchRunning = false
     /// Counts the searches built off the main thread, so the list is read again.
-    var searchArrivals = 0
+    private var searchArrivals = 0
+    /// A search whose last build in the same view took this long, in ms,
+    /// or more builds in the background.
+    static let backgroundAfter = 20.0
+
     /// The last search build's time, in ms, for `--search-bench`.
-    @ObservationIgnored var lastSearchBuild = 0.0
+    @ObservationIgnored private(set) var lastSearchBuild = 0.0
+
+    /// A search's list: its own when built, else the last one in the same
+    /// view while this one builds in the background, one build at a time,
+    /// the newest asked for next. Only a search's first keystroke, with
+    /// nothing to show yet, builds here.
+    private func searched(_ request: SearchRequest, _ snapshot: IndexSnapshot, now: Date) -> Built {
+        _ = searchArrivals
+        if let done = searchDone, done.request == request { return done }
+        // A build quicker than a frame is made here: built in the background,
+        // the list would be drawn twice, with the last results and then its
+        // own, which costs more than the build (question 148).
+        if let done = searchDone, done.request.sameView(request), done.took >= Self.backgroundAfter {
+            if searchNext?.request != request {
+                searchAsked += 1
+                searchNext = (request, snapshot, now, searchAsked)
+                startSearch()
+            }
+            return done
+        }
+        var made = Self.build(request, snapshot, now: now)
+        searchAsked += 1
+        made.asked = searchAsked
+        searchNext = nil
+        searchDone = made
+        lastSearchBuild = made.took
+        return made
+    }
+
+    private func startSearch() {
+        guard !searchRunning, let next = searchNext else { return }
+        searchRunning = true
+        Task.detached(priority: .userInitiated) { [weak self] in
+            var made = TasksController.build(next.request, next.snapshot, now: next.now)
+            made.asked = next.asked
+            await self?.searchBuilt(made)
+        }
+    }
+
+    private func searchBuilt(_ made: Built) {
+        searchRunning = false
+        if searchNext?.request == made.request { searchNext = nil }
+        // One built here since it was asked for is newer.
+        guard made.asked > (searchDone?.asked ?? 0) else { return startSearch() }
+        searchDone = made
+        lastSearchBuild = made.took
+        searchArrivals += 1
+        startSearch()
+    }
 
     /// All tasks' Quiet fold, open: in memory, so it's folded again next launch.
     var quietOpen = false
 
     /// Today's groups whose "N more" is open, by id, and its closing "N more
     /// in K projects" line: open until you leave Today.
-    var moreOpen: Set<String> = []
+    private(set) var moreOpen: Set<String> = []
     var foldOpen = false
+
+    func toggleMore(_ group: TaskList.Group) {
+        if moreOpen.contains(group.id) { moreOpen.remove(group.id) } else { moreOpen.insert(group.id) }
+    }
 
     /// The rows Today's budget held back at its last build, and when each
     /// row it has since let in arrived, for the Sage tint that fades.
-    @ObservationIgnored var heldBack: Set<TaskList.Key> = []
-    @ObservationIgnored var arrivals: [TaskList.Key: Date] = [:]
+    @ObservationIgnored private var heldBack: Set<TaskList.Key> = []
+    @ObservationIgnored private var arrivals: [TaskList.Key: Date] = [:]
 
-    // MARK: Rows a file change brings in and takes out (state; its methods are in TasksController+ListBuild.swift)
+    private func noteArrivals(_ list: TaskList, now: Date) {
+        for key in list.budgeted.intersection(heldBack) { arrivals[key] = now }
+        arrivals = arrivals.filter { now.timeIntervalSince($0.value) < 2 }
+        heldBack = list.heldBack
+    }
+
+    /// Whether the budget just let `item` in, or a file change brought it.
+    func arrived(_ item: IndexedItem) -> Bool {
+        arrivals[TaskList.Key(item)].map { Date().timeIntervalSince($0) < 2 } == true
+    }
+
+    // MARK: Rows a file change brings in and takes out
 
     /// The list the Tasks tab last drew, the view it was for (scope,
     /// filters and search) and the refresh it came from, to tell what the
     /// next refresh brought in and took out.
-    @ObservationIgnored var lastShown: (view: String, refresh: Int, list: TaskList)?
+    @ObservationIgnored private var lastShown: (view: String, refresh: Int, list: TaskList)?
     /// Rows a file change took out, drawn from the list before it while they
     /// fade (docs/design/motion.md, Item leaving a view).
-    @ObservationIgnored var leaving: (view: String, list: TaskList, keys: Set<TaskList.Key>, id: Int)?
-    var leavingFaded = false
+    @ObservationIgnored private var leaving: (view: String, list: TaskList, keys: Set<TaskList.Key>, id: Int)?
+    private var leavingFaded = false
     /// Bumped as a leave ends, so the live list is drawn again.
-    var leaveSteps = 0
-    @ObservationIgnored var leaves = 0
+    private var leaveSteps = 0
+    @ObservationIgnored private var leaves = 0
+    /// Past this many rows at once (a checkout, a folder added) the list
+    /// just changes: motion is for noticing a few.
+    private static let noticed = 12
+
+    /// The list the Tasks tab draws for `view`: a completion's hold, or a
+    /// file change's leaving rows, or the live list. A refresh that brings
+    /// rows in marks them arrived, so they open from nothing; one that takes
+    /// rows out keeps the list as it was while they fade over 0.2 s, then
+    /// the rows around close the gap (Items arriving from a file change).
+    func shown(_ live: TaskList, view: String) -> TaskList {
+        _ = leaveSteps
+        let list = displayed(live)
+        let refresh = library.refreshes
+        defer { lastShown = (view, refresh, live) }
+        if let leaving, leaving.view != view { self.leaving = nil }
+        // A completion's own motion leads, and the first scan isn't news.
+        guard hold == nil, library.adding.isEmpty,
+              let last = lastShown, last.view == view, last.refresh != refresh else {
+            return leaving?.list ?? list
+        }
+        let before = Self.groupRows(last.list), after = Self.groupRows(live)
+        let came = Self.new(after, since: before), went = Self.new(before, since: after)
+        if (1...Self.noticed).contains(came.count) {
+            let now = Date()
+            for key in came { arrivals[key] = now }
+        }
+        if (1...Self.noticed).contains(went.count), leaving == nil {
+            leaves += 1
+            let id = leaves
+            leaving = (view, last.list, went, id)
+            Task { [weak self] in
+                // Drawn as they were first, then faded.
+                try? await Task.sleep(for: .milliseconds(20))
+                guard self?.leaving?.id == id else { return }
+                withAnimation(Motion.fade) { self?.leavingFaded = true }
+                try? await Task.sleep(for: .milliseconds(200))
+                guard let self, self.leaving?.id == id else { return }
+                self.leaving = nil
+                withAnimation(Motion.move) {
+                    self.leavingFaded = false
+                    self.leaveSteps += 1
+                }
+            }
+        }
+        return leaving?.list ?? list
+    }
+
+    /// A file change's row, fading out of the list as it was.
+    func isLeaving(_ item: IndexedItem) -> Bool {
+        guard leavingFaded, let leaving else { return false }
+        return leaving.keys.contains(TaskList.Key(item))
+    }
+
+    private static func groupRows(_ list: TaskList) -> [IndexedItem] {
+        list.groups.flatMap { $0.sections.flatMap(\.rows) }
+    }
+
+    /// The rows in `rows` that `earlier` didn't have: not by text, as a
+    /// line moved by an edit above it, nor edited in place (a priority set,
+    /// a tag added), its line's earlier row gone.
+    private static func new(_ rows: [IndexedItem], since earlier: [IndexedItem]) -> Set<TaskList.Key> {
+        let keys = Set(earlier.map(TaskList.Key.init)), now = Set(rows.map(TaskList.Key.init))
+        let byLine = Dictionary(earlier.map { ($0.rowID, TaskList.Key($0)) }, uniquingKeysWith: { first, _ in first })
+        return Set(rows.filter { row in
+            let key = TaskList.Key(row)
+            if keys.contains(key) { return false }
+            if let was = byLine[row.rowID], !now.contains(was) { return false }
+            return true
+        }.map(TaskList.Key.init))
+    }
+
     /// Bumped when a finished row is due to clear (Settings › Tasks › Clear
     /// finished items), so the lists are built again without it.
-    var clock = Date()
+    private var clock = Date()
     /// The pointer is over the list: the files being edited keep the
     /// places they had, so a row never moves under a click, and catch up
     /// when it leaves (docs/design/tasks.md, A file being edited leads).
@@ -395,71 +756,2271 @@ final class TasksController {
             if editingMoved { editingMoved = false; editingReleased += 1 }
         }
     }
-    @ObservationIgnored var heldEditing: [RootPath: Date]?
-    @ObservationIgnored var lastEditing: [RootPath: Date] = [:]
+    @ObservationIgnored private var heldEditing: [RootPath: Date]?
+    @ObservationIgnored private var lastEditing: [RootPath: Date] = [:]
     /// An edit came in while the order was held.
-    @ObservationIgnored var editingMoved = false
+    @ObservationIgnored private var editingMoved = false
     /// Bumped as the pointer leaves after one did, to build the list again.
-    var editingReleased = 0
+    private var editingReleased = 0
     /// The squash notice, for Squash Done and the roll-off.
     @ObservationIgnored var notices: SquashNotices?
     /// Finished rows the notice's Undo brought back: they stay this run.
     var rolledBack: Set<TaskList.Key> = []
     /// Up to when the roll-off has been counted for the notice; what went
     /// before launch isn't news.
-    @ObservationIgnored var rollCounted = Date()
+    @ObservationIgnored private var rollCounted = Date()
 
-    @ObservationIgnored var clearTimer: Timer?
+    /// The finished rows whose time to clear has come since the last
+    /// count go to the notice (question 70). Called as the clear timer
+    /// fires and as the panel comes up.
+    func noteRollOff(now: Date = Date()) {
+        guard let snapshot = library.snapshot else { return }
+        let clear = Preferences.shared.clearFinished
+        let from = rollCounted
+        rollCounted = now
+        let went = snapshot.items.filter { indexed in
+            guard indexed.item.isDone, !indexed.squashed, !indexed.doneBeforeFirstRead, let done = indexed.doneSince,
+                  [.todo, .bug, .idea, .triage].contains(indexed.item.kind) else { return false }
+            let clears = clear.clears(doneAt: done)
+            return clears > from && clears <= now && !rolledBack.contains(TaskList.Key(indexed))
+        }
+        guard !went.isEmpty, let notices else { return }
+        // On the undo list in turn, as Squash Done is (question 73).
+        let part = SquashNotices.Part(count: went.count, automatic: true, sorted: went.count { $0.item.kind == .triage })
+        let keys = Set(went.map(TaskList.Key.init))
+        notices.add(.tasks, part)
+        let undo = library.recordAppSide { [weak self, notices] in
+            self?.rolledBack.formUnion(keys)
+            notices.undid(.tasks, part: part.id)
+        }
+        notices.attach(.tasks, part: part.id, appSide: undo)
+    }
+    @ObservationIgnored private var clearTimer: Timer?
 
-    // MARK: Ticks outside a held list (state; its methods are in TasksController+ListBuild.swift)
+    /// Wakes when the soonest finished row shown is due to clear, and
+    /// rebuilds the lists with a fade, so a row in view fades out. A
+    /// completion still pausing holds its list until it's done.
+    private func scheduleClear(_ at: Date?) {
+        guard let at else { return }
+        if let timer = clearTimer, timer.isValid, timer.fireDate <= at { return }
+        clearTimer?.invalidate()
+        clearTimer = Timer.scheduledTimer(withTimeInterval: max(at.timeIntervalSinceNow, 0) + 0.05, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.clearTimer = nil
+                self.noteRollOff()
+                withAnimation(.easeOut(duration: 0.3)) { self.clock = Date() }
+            }
+        }
+    }
+
+    /// The card asks "What is your focus today?": no focus, tasks to pick
+    /// from, and not yet put away today.
+    func asksForFocus(_ list: TaskList) -> Bool {
+        _ = promptsChanged
+        guard list.focus == nil, !list.groups.isEmpty, let id = list.promptID else { return false }
+        return prompts.asks(id, on: FocusPrompts.day(Date()))
+    }
+
+    /// The title's scope by name: Today, All tasks, or a project (vaults included).
+    /// All projects is the board, not a list.
+    func scope(named name: String) -> TaskList.Scope? {
+        if name == PanelState.today { return .today }
+        if name == PanelState.allTasks { return .all }
+        return library.snapshot.flatMap { TaskList.scopes(in: $0).first { $0.name == name }?.scope }
+    }
+
+    /// The project a row is filed with by its tag, when it's shown in a
+    /// group that isn't that project's: there it's read-only, since it's
+    /// tracked in the other project (docs/architecture.md, Projects). Nil
+    /// where it can be changed.
+    func trackedElsewhere(_ item: IndexedItem, in group: TaskList.Group) -> RootPath? {
+        guard let snapshot = library.snapshot else { return nil }
+        let linked = item.item.categoryTags.compactMap { snapshot.tagLinks[$0]?.project }
+        guard let first = linked.first else { return nil }
+        if let project = group.project, linked.contains(project) { return nil }
+        return first
+    }
+
+    /// A click on a row tracked in another project: that project's scope,
+    /// with the row selected and scrolled to.
+    func goTo(_ item: IndexedItem, in project: RootPath) {
+        guard let name = scopeName(.project(project)) else { return }
+        showScope(name)
+        selected = Row(item, inProject: project)
+    }
+
+    func projectName(_ project: RootPath) -> String {
+        library.snapshot?.project(project)?.project.name ?? (project.path as NSString).lastPathComponent
+    }
+
+    /// The name a scope has in the Tasks scope menu.
+    func scopeName(_ scope: TaskList.Scope) -> String? {
+        switch scope {
+        case .today: PanelState.today
+        case .all: PanelState.allTasks
+        default: library.snapshot.flatMap { TaskList.scopes(in: $0).first { $0.scope == scope }?.name }
+        }
+    }
+
+    /// Quiet Mode's projects (`IndexSnapshot.quietProjects`), on the
+    /// stale threshold in Settings › General.
+    var quietProjects: Set<RootPath> {
+        library.snapshot?.quietProjects(staleDays: Preferences.shared.staleDays) ?? []
+    }
+
+    /// The quiet projects' scope names, for the scope menus' Quiet fold.
+    var quietScopeNames: Set<String> {
+        Set(quietProjects.compactMap { scopeName(.project($0)) })
+    }
+
+    /// Just the projects, named as in Tasks: the Clipboard tab's scopes.
+    var projectScopeNames: [String] {
+        library.snapshot.map { TaskList.scopes(in: $0).compactMap { entry in
+            if case .project = entry.scope { return entry.name } else { return nil }
+        } } ?? []
+    }
+
+    /// How many listed projects each scope's project sits inside, by name,
+    /// to indent it in the scope menu under its parent. A parent that isn't
+    /// listed doesn't count, so nothing is indented under a stranger.
+    func scopeDepths() -> [String: Int] {
+        guard let snapshot = library.snapshot else { return [:] }
+        let listed = TaskList.scopes(in: snapshot).compactMap { entry -> (String, RootPath)? in
+            if case .project(let ref) = entry.scope { (entry.name, ref) } else { nil }
+        }
+        let refs = Set(listed.map(\.1))
+        var depths: [String: Int] = [:]
+        for (name, ref) in listed {
+            var depth = 0
+            var next = snapshot.project(ref)?.parent
+            while let parent = next {
+                if refs.contains(parent) { depth += 1 }
+                next = snapshot.project(parent)?.parent
+            }
+            depths[name] = depth
+        }
+        return depths
+    }
+
+    /// The title's picker: every project, named as in the lists, under its
+    /// folder, nested ones indented under their parent, with its kind and
+    /// whether Quiet Mode folds it (questions 53–55).
+    func pickerEntries() -> [PickerEntry] {
+        guard let snapshot = library.snapshot else { return [] }
+        let depths = scopeDepths()
+        let quiet = Preferences.shared.quietMode ? quietProjects : []
+        let listed = TaskList.scopes(in: snapshot).compactMap { entry -> RootPath? in
+            if case .project(let ref) = entry.scope { ref } else { nil }
+        }
+        let entries = TaskList.scopes(in: snapshot).compactMap { entry -> PickerEntry? in
+            guard case .project(let ref) = entry.scope else { return nil }
+            let signals = snapshot.project(ref)?.project.signals ?? []
+            let kind = signals.contains(.hugo) || signals.contains(.site) ? "site" : signals.contains(.git) ? "repo" : signals.contains(.vault) ? "vault" : "folder"
+            // The nearest listed project it sits in, for its path under it.
+            let parent = listed.filter { $0 != ref && $0.contains(ref) }.max { $0.path.count < $1.path.count }
+            let short = parent.map { ref.path.dropFirst($0.path.isEmpty ? 0 : $0.path.count + 1) }.map(String.init)
+            return PickerEntry(ref: ref, name: entry.name,
+                               otherNames: snapshot.project(ref)?.project.allNames.filter { $0 != entry.name } ?? [],
+                               folder: snapshot.roots.first { $0.id == ref.root }?.name ?? ref.root,
+                               depth: depths[entry.name] ?? 0, kind: kind, quiet: quiet.contains(ref), short: short,
+                               span: snapshot.health[ref]?.span)
+        }
+        // Folder by folder, in the order the folders were added.
+        let order = Dictionary(snapshot.roots.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return entries.enumerated().sorted { a, b in
+            let (x, y) = (order[a.element.ref.root] ?? .max, order[b.element.ref.root] ?? .max)
+            return x != y ? x < y : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// The picker's Today: the projects All today lists, in its order (the
+    /// focus card's first), then those folded into its "N more in K
+    /// projects" line, each once (docs/design/panel.md, Recent follows Today).
+    func todayProjects(in state: PanelState) -> [RootPath] {
+        // Today's, whatever Tasks' filter bar is set to.
+        guard let list = list(.today, tasks: true, ideas: true, looking: true) else { return [] }
+        var seen = Set<RootPath>()
+        return (list.groups.compactMap(\.project) + list.foldedProjects).filter { seen.insert($0).inserted }
+    }
+
+    /// The list a Today or Tasks tab shows: its scope, filters, search and
+    /// file choice, Today narrowed to the picked project.
+    func list(in state: PanelState) -> TaskList? {
+        // Today with a project picked lists its next tasks (`ProjectNext`).
+        if let project = state.todayProject, state.todayShow == .all, state.query.isEmpty {
+            // The focus's page lists every task, so the keys go through them all (T251).
+            if focus(of: project) != nil { return list(.project(project)) }
+            return next(in: project)?.list
+        }
+        let scope = scope(named: state.tasksScope) ?? .today
+        // Snoozed lists in blocks, Waking then No date: Today's a sample,
+        // Tasks' every snoozed item in its scope.
+        if state.showsSnoozed {
+            let project: RootPath? = if case .project(let ref) = scope { ref } else { nil }
+            return snoozedList(within: state.tab == .today ? state.todayProject : project, sample: state.tab == .today,
+                               search: SearchQuery(state.query))
+        }
+        let built = list(scope, tasks: state.showsTasks, ideas: state.showsIdeas,
+             search: SearchQuery(state.query), files: state.listFile, within: state.todayProject,
+             pick: state.tab == .today ? Self.pick(state.todayShow) : nil)
+        if state.tab == .today, state.todayShow == .new {
+            return withUnsnoozed(built, within: state.todayProject, search: SearchQuery(state.query))
+        }
+        guard let built, Self.showsP0Card(scope, state: state) else { return built }
+        return withP0(built, tasks: state.showsTasks, ideas: state.showsIdeas)
+    }
+
+    /// Today's p0 card shows on Today's All, with nothing searched and no
+    /// project picked.
+    static func showsP0Card(_ scope: TaskList.Scope, state: PanelState) -> Bool {
+        scope == .today && state.todayShow == .all && SearchQuery(state.query).isEmpty && state.todayProject == nil
+    }
+
+    /// `list` with the p0 card's rows, by the scope menu's filters.
+    func withP0(_ list: TaskList, tasks: Bool, ideas: Bool) -> TaskList {
+        guard let snapshot = library.snapshot else { return list }
+        var list = list
+        list.p0 = Self.p0(in: snapshot).filter { $0.item.kind == .idea ? ideas : tasks }
+        return list
+    }
+
+    /// The group an item's row sits in, for a row on the p0 card: what its
+    /// actions act on, as from the row itself. The card's own group when
+    /// the item has no row in the list.
+    func home(of item: IndexedItem, in group: TaskList.Group, of list: TaskList) -> TaskList.Group {
+        guard group.id == TaskList.p0GroupID else { return group }
+        let key = TaskList.Key(item)
+        return list.groups.first { $0.sections.contains { $0.rows.contains { TaskList.Key($0) == key } } } ?? group
+    }
+
+    /// A project's next tasks, as a list of only those, with how many tasks
+    /// are open in all.
+    func next(in project: RootPath) -> (list: TaskList, open: Int)? {
+        list(.project(project)).map { $0.narrowedToNext(keep: finished) }
+    }
+
+    /// The list Today's filter bar choice narrows to; nil for All and
+    /// Drafts, which isn't tasks. Stale's blocks are built one by one.
+    static func pick(_ show: PanelState.TodayShow, now: Date = Date()) -> TaskList.Pick? {
+        switch show {
+        case .all, .drafts, .projects, .snoozed: nil
+        case .top: .top
+        case .new: .new(since: Calendar.current.startOfDay(for: now))
+        case .stale: .stale(before: staleBefore(now))
+        }
+    }
+
+    /// Settings › General › Projects › Stale after, back from now.
+    static func staleBefore(_ now: Date = Date()) -> Date {
+        now.addingTimeInterval(-Double(Preferences.shared.staleDays) * 86_400)
+    }
+
+    /// The scope menu's projects, vaults among them, each name unique.
+    var scopeNames: [String] {
+        library.snapshot.map { TaskList.scopes(in: $0).map(\.name) } ?? []
+    }
+
+    /// The rows in view, for placing an undo's refusal: the card's, then
+    /// the list's unless only the card is shown.
+    func visibleRows(in scope: TaskList.Scope?, cardOnly: Bool = false, tasks: Bool = true,
+                     ideas: Bool = false, search: SearchQuery = SearchQuery(""), files: ShowFile? = nil) -> [IndexedItem] {
+        guard let scope, let list = list(scope, tasks: tasks, ideas: ideas, search: search, files: files) else { return [] }
+        let card = list.focus.map { [$0] } ?? []
+        return cardOnly ? card : card + list.groups.flatMap { $0.sections.flatMap(\.rows) }
+    }
+
+    // MARK: Ticks outside a held list
 
     /// Items ticked where no held list draws them (a focus's detail, a
     /// post's tasks), by their new state: drawn so from the tick, the box
     /// filling at once, until the write is read back and the hold is over
     /// (docs/design/motion.md, One completion everywhere). Those views keep
     /// a row they ticked, struck through, so nothing moves.
-    var ticked: [TaskList.Key: Bool] = [:]
-    @ObservationIgnored var tickIDs: [TaskList.Key: Int] = [:]
-    @ObservationIgnored var ticks = 0
+    private(set) var ticked: [TaskList.Key: Bool] = [:]
+    @ObservationIgnored private var tickIDs: [TaskList.Key: Int] = [:]
+    @ObservationIgnored private var ticks = 0
 
-    // MARK: New Round (state; its methods are in TasksController+Rounds.swift)
+    /// `item` as drawn: in its ticked state while its tick holds.
+    func drawn(_ item: IndexedItem) -> IndexedItem {
+        guard let done = ticked[TaskList.Key(item)], done != item.item.isDone else { return item }
+        var item = item
+        item.item.status = done ? .done : .open
+        return item
+    }
 
-    var round: RoundDraft?
+    /// A tick outside a held list: drawn at once, written by `write` (a
+    /// plain toggle unless given), held about 0.6 s and until the write is
+    /// read back, two seconds at most, and then `after`, for a view the
+    /// item leaves, such as a detail that closes. A test's box steps
+    /// through three states, so it's written straight away.
+    func tickInPlace(_ item: IndexedItem, write: (() -> Void)? = nil, after: (() -> Void)? = nil) {
+        let key = TaskList.Key(item)
+        guard item.item.testState == nil, item.fileFocus == nil else {
+            (write ?? { self.toggle(item) })()
+            after?()
+            return
+        }
+        ticks += 1
+        let id = ticks
+        tickIDs[key] = id
+        ticked[key] = !item.item.isDone
+        let refreshes = library.refreshes
+        (write ?? { self.toggle(item) })()
+        Task { [weak self] in
+            var waited = 0.0
+            while let self, self.tickIDs[key] == id, self.library.refreshes == refreshes, waited < 2 {
+                try? await Task.sleep(for: .milliseconds(100))
+                waited += 0.1
+            }
+            try? await Task.sleep(for: .seconds(max(0.6 - waited, 0)))
+            guard let self, self.tickIDs[key] == id else { return }
+            self.tickIDs[key] = nil
+            self.ticked[key] = nil
+            if let after { withAnimation(.easeOut(duration: 0.2)) { after() } }
+        }
+    }
 
-    // MARK: Squash Phase (state; its methods are in TasksController+Rounds.swift)
+    // MARK: Actions
 
-    var squashing: PhaseSquashDraft?
+    func toggle(_ item: IndexedItem) {
+        // A file's focus has no box: it's done when its tasks are.
+        guard item.fileFocus == nil else { return }
+        if let state = item.item.testState { return stepTest(item, from: state) }
+        let key = TaskList.Key(item)
+        if item.item.isDone {
+            finished.remove(key)
+            dropOffers { $0 == key }
+            write("Reopen", item, .reopen)
+        } else {
+            finished.insert(key)
+            // In a post, a task kept in an HTML comment is taken out (`CommentTask`),
+            // so the post's count remembers it.
+            if isPost(item.file) {
+                takenOut.insert(key)
+                saveTakenOut()
+            }
+            // Refused, it isn't finished: its row goes back to open.
+            write("Complete", item, isPost(item.file) ? .completeInPost : .complete,
+                  onRefusal: { [weak self] in self?.finished.remove(key) })
+        }
+    }
+
+    /// A test's box: a click steps through not run, pass and fail, and a
+    /// fail's click passes it; ⌥-click fails it in one go, or clears a fail
+    /// (docs/design/mocks/test-rounds.html, question 27).
+    /// ⌥ as the click had it, not the keyboard's state now.
+    private func stepTest(_ item: IndexedItem, from state: TestState) {
+        let option = (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option)
+        let next = option ? (state == .fail ? .notRun : .fail) : state.next
+        let key = TaskList.Key(item)
+        // A passed test stays in view, as a finished task does, until it rolls off.
+        if next == .pass { finished.insert(key) } else { finished.remove(key) }
+        let title = switch next {
+        case .notRun: "Clear Test"
+        case .pass: "Pass Test"
+        case .fail: "Fail Test"
+        }
+        write(title, item, .setTest(next), onRefusal: { [weak self] in
+            if next == .pass { self?.finished.remove(key) }
+        })
+    }
+
+    // MARK: New Round
+
+    /// New Round's confirm row, open on one test file (docs/design/mocks/test-rounds.html).
+    struct RoundDraft {
+        let file: RootPath
+        /// For the next round, from the top CHANGELOG.md entry; editable.
+        var version: String
+        let fromChangelog: Bool
+        var clearResults = true
+        let summary: TestRound.Summary
+        /// Where failures are logged: BUGS.md (or ISSUES.md), else TODO.md.
+        let bugs: RootPath
+        let bugsExists: Bool
+        /// Failures already logged there and still open, by label.
+        let logged: Set<String>
+        /// The failures to log, by label: all but the logged ones, at first.
+        var picked: Set<String>
+        var refusal: RefusalText?
+    }
+
+    private(set) var round: RoundDraft?
+
+    /// Opens New Round on a test file, reading it and its neighbours as they stand.
+    func openRound(_ file: RootPath) {
+        guard let url = url(of: file), let text = try? String(contentsOf: url, encoding: .utf8) else { return NSSound.beep() }
+        let summary = TestRound.summary(of: text, path: file.path)
+        guard !summary.tests.isEmpty else { return NSSound.beep() }
+        let folder = url.deletingLastPathComponent()
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))) ?? []
+        func existing(_ known: WellKnownFile) -> String? { names.first { known.matches($0) } }
+        let bugsName = existing(.bugs) ?? existing(.todo)
+        let dir = (file.path as NSString).deletingLastPathComponent
+        let bugs = RootPath(root: file.root, path: (dir as NSString).appendingPathComponent(bugsName ?? "TODO.md"))
+        let bugsText = bugsName.flatMap { try? String(contentsOf: folder.appending(path: $0), encoding: .utf8) }
+        let logged = Set(summary.failed.filter { test in bugsText.map { TestRound.isLogged(test, in: $0, path: bugs.path) } ?? false }
+            .map(\.label))
+        let changelog = Self.changelogVersion(above: folder, root: library.url(of: file.root))
+        round = RoundDraft(file: file, version: changelog ?? summary.ran ?? "", fromChangelog: changelog != nil,
+                           summary: summary, bugs: bugs, bugsExists: bugsName != nil, logged: logged,
+                           picked: Set(summary.failed.map(\.label)).subtracting(logged))
+    }
+
+    /// The top CHANGELOG.md entry's version, from the folder or the nearest one above it in the root.
+    private static func changelogVersion(above folder: URL, root: URL?) -> String? {
+        var folder = folder.standardizedFileURL
+        let top = root?.standardizedFileURL.path(percentEncoded: false)
+        while true {
+            if let text = try? String(contentsOf: folder.appending(path: "CHANGELOG.md"), encoding: .utf8),
+               let version = ChangelogEntry.latest(in: text)?.version { return version }
+            guard let top, folder.path(percentEncoded: false).count > top.count else { return nil }
+            folder = folder.deletingLastPathComponent()
+        }
+    }
+
+    func editRound(_ change: (inout RoundDraft) -> Void) {
+        guard var draft = round else { return }
+        change(&draft)
+        round = draft
+    }
+
+    func cancelRound() {
+        round = nil
+    }
+
+    /// One write, one undo: the test file for the next round, and the picked
+    /// failures logged as open bugs, both or neither.
+    func confirmRound() {
+        guard let draft = round else { return }
+        let version = draft.version.trimmingCharacters(in: .whitespaces)
+        let date = Self.roundDate.string(from: .now)
+        let (clear, path) = (draft.clearResults, draft.file.path)
+        var changes = [FileChange(draft.file, .edit { text in
+            TestRound.newRound(text, path: path, version: version, date: date, clearResults: clear)
+        })]
+        let failures = draft.summary.failed.filter { draft.picked.contains($0.label) && !draft.logged.contains($0.label) }
+        if !failures.isEmpty {
+            let (ran, bugsPath) = (draft.summary.ran, draft.bugs.path)
+            changes.append(draft.bugsExists
+                ? FileChange(draft.bugs, .edit { .success(TestRound.logging(failures, ran: ran, in: $0, path: bugsPath)) })
+                : FileChange(draft.bugs, .create(TestRound.logging(failures, ran: ran, in: nil, path: bugsPath))))
+        }
+        Task {
+            if let refused = await library.perform("New Round", changes) {
+                editRound { $0.refusal = RefusalText(refused, rootName: rootName, rootURL: rootURL) }
+            } else {
+                round = nil
+            }
+        }
+    }
+
+    // MARK: Squash Phase
+
+    /// Squash Phase's card, open under one phase's line: the line it would
+    /// write, to edit first (docs/design/tasks.md, Auto-squash finished phases).
+    struct PhaseSquashDraft {
+        let file: RootPath
+        let phase: String
+        /// The phase heading's line when the card opened.
+        let line: Int
+        var text: String
+        let replaces: Int
+        var refusal: RefusalText?
+    }
+
+    private(set) var squashing: PhaseSquashDraft?
+
+    /// A finished phase with more than one done line to fold.
+    static func canSquash(_ phase: Plan.Phase) -> Bool {
+        phase.isComplete && phase.done > 1
+    }
+
+    /// Opens the card on a phase, from the file as it stands.
+    func openPhaseSquash(_ index: Int, of section: TaskList.Section) {
+        guard let phases = section.phases, phases.indices.contains(index), let url = url(of: section.file),
+              let text = try? String(contentsOf: url, encoding: .utf8),
+              let preview = PhaseSquash.preview(text, phase: phases[index].name, near: phases[index].line)
+        else { return NSSound.beep() }
+        squashing = PhaseSquashDraft(file: section.file, phase: phases[index].name, line: phases[index].line,
+                                     text: preview.line, replaces: preview.replaces)
+    }
+
+    func editPhaseSquash(_ text: String) {
+        squashing?.text = text
+        squashing?.refusal = nil
+    }
+
+    func cancelPhaseSquash() {
+        squashing = nil
+    }
+
+    /// One write, one undo: ⌘Z takes it back in turn, and the notice's
+    /// Undo out of turn.
+    func confirmPhaseSquash() {
+        guard let draft = squashing, !draft.text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        let (phase, line, written) = (draft.phase, draft.line, draft.text)
+        let change = FileChange(draft.file, .edit { text in PhaseSquash.squash(text, phase: phase, near: line, to: written) })
+        Task {
+            switch await library.performing("Squash Phase", [change]) {
+            case .failure(let refused):
+                squashing?.refusal = RefusalText(refused, rootName: rootName, rootURL: rootURL)
+            case .success(let id):
+                squashing = nil
+                guard let notices else { return }
+                let part = SquashNotices.Part(count: draft.replaces, automatic: false, change: id, phase: phase)
+                notices.add(.phase, part)
+                // On the undo list as the write is, so ⌘Z takes the notice too.
+                let undo = library.recordAppSide(withWrite: true) { [notices] in notices.undid(.phase, part: part.id) }
+                notices.attach(.phase, part: part.id, appSide: undo)
+            }
+        }
+    }
+
+    private static let roundDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
+    /// Checking off the card's focus, which then offers the next one, on
+    /// its group's card and, from Today or All tasks, on theirs.
+    func finishFocus(_ item: IndexedItem, in list: TaskList) {
+        holdInPlace(list, flipping: item)
+        if let group = list.focusGroup, !item.item.isDone {
+            offers[group] = Finished(key: TaskList.Key(item), fromRow: false)
+            if list.promptID == "today" || list.promptID == "all" { leadOffer = group }
+            saveOffers()
+        }
+        toggle(item)
+    }
+
+    /// Checking off a row that's its group's focus offers too, on the
+    /// group's card, as checking off the card does, and in All tasks on
+    /// its card. A second focus offers nothing, since the card has one.
+    func finishRow(_ item: IndexedItem, in group: TaskList.Group, of list: TaskList) {
+        // From the p0 card: as from the item's row in its group.
+        if group.id == TaskList.p0GroupID, case let home = home(of: item, in: group, of: list), home.id != group.id {
+            return finishRow(item, in: home, of: list)
+        }
+        // The card's own item, as a row: the same tick as the card's, so
+        // the pause and the offer run once.
+        if let focus = list.focus, TaskList.Key(focus) == TaskList.Key(item) { return finishFocus(item, in: list) }
+        holdInPlace(list, flipping: item)
+        if let focus = group.focus, TaskList.Key(focus) == TaskList.Key(item), !item.item.isDone {
+            offers[group.id] = Finished(key: TaskList.Key(item), fromRow: true)
+            if list.promptID == "all" { leadOffer = group.id }
+            saveOffers()
+        }
+        toggle(item)
+    }
+
+    private func dropOffers(where drop: (TaskList.Key) -> Bool) {
+        offers = offers.filter { !drop($0.value.key) }
+        if let lead = leadOffer, offers[lead] == nil { leadOffer = nil }
+        saveOffers()
+    }
+
+    private func saveOffers() {
+        UserDefaults.app.set(try? JSONEncoder().encode(offers), forKey: Self.offersKey)
+        UserDefaults.app.set(leadOffer, forKey: Self.leadOfferKey)
+    }
+
+    func setPriority(_ item: IndexedItem, _ priority: Priority?) {
+        write("Set Priority", item, .setPriority(priority))
+    }
+
+    /// Every open, unsnoozed `#p0` item, a heading's `#p0` included: what
+    /// the menu bar's dot and Today's p0 card show, by folder, then file
+    /// and line. Test lines aren't counted, as in the #p0s focus
+    /// (questions 57 and 74). The tagged heading itself isn't one: it's the section its
+    /// items show under, as for focus.
+    static func p0(in snapshot: IndexSnapshot) -> [IndexedItem] {
+        snapshot.items
+            .filter { $0.item.priority == .p0 && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading
+                && $0.item.testState == nil }
+            .sorted { ($0.root, $0.item.path, $0.item.lineNumber) < ($1.root, $1.item.path, $1.item.lineNumber) }
+    }
+
+    /// Snooze for Settings › Tasks › Snooze for's length, or Unsnooze on a
+    /// snoozed item (S toggles; docs/design/tasks.md, Snooze dates, round 2).
+    func toggleSnooze(_ item: IndexedItem) {
+        if item.item.isSnoozed {
+            unsnooze(item)
+        } else {
+            snooze(item, for: Preferences.shared.snoozeFor)
+        }
+    }
+
+    /// Snooze for a length from the Snooze menus.
+    func snooze(_ item: IndexedItem, for length: SnoozeLength) {
+        snooze(item, until: length.day())
+    }
+
+    /// Snooze until the start of `day`, or with nil until it's taken off.
+    /// A snooze already on the line is replaced.
+    func snooze(_ item: IndexedItem, until day: SnoozeDay?) {
+        write("Snooze", item, .snooze(until: day))
+    }
+
+    /// Unsnooze: the line's snooze tag goes, its date with it, and the row
+    /// leaves the snoozed lists with a line and Undo.
+    func unsnooze(_ item: IndexedItem) {
+        write("Unsnooze", item, .unsnooze) { [weak self] in
+            guard let self else { return }
+            unsnoozes += 1
+            unsnoozed = (item.item.anchor.text, unsnoozes)
+        }
+    }
 
     /// The last Unsnooze, while it's the last write: its line's words, for
     /// the "Unsnoozed" line and its Undo. Any later write takes it away.
-    var unsnoozed: (text: String, id: Int)?
-    @ObservationIgnored var unsnoozes = 0
+    private(set) var unsnoozed: (text: String, id: Int)?
+    @ObservationIgnored private var unsnoozes = 0
+
+    /// The Unsnoozed line's ✕, or the view it was in left behind.
+    func dismissUnsnoozed() { unsnoozed = nil }
+
+    /// The Unsnoozed line's Undo: the snooze back, as ⌘Z would.
+    func undoUnsnooze() {
+        unsnoozed = nil
+        undo(visible: [], elsewhere: { _, _ in NSSound.beep() })
+    }
+
+    /// The Snooze menu's lengths, the default (S) among them: Tomorrow, In
+    /// a Week, In a Month, then No Date; 2 Days only when it's the default.
+    static var snoozeLengths: [SnoozeLength] {
+        let fixed: [SnoozeLength] = [.oneDay, .oneWeek, .oneMonth]
+        let chosen = Preferences.shared.snoozeFor
+        return chosen == .twoDays ? [.oneDay, .twoDays, .oneWeek, .oneMonth] : fixed
+    }
+
+    /// The day a length wakes, as the Snooze menus show it: "Tue, Dec 8".
+    static func snoozeDayText(_ day: SnoozeDay) -> String {
+        day.start().formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    }
 
     /// Pick a Date…'s popover is open on this row.
     var pickingSnoozeDate: TaskList.Key?
 
-    // MARK: Triage (state; its methods are in TasksController+Actions.swift)
+    /// "Snooze" or "Unsnooze", or nil for an item snoozed only by its
+    /// heading: the heading's `#snooze` is the one to take off.
+    func snoozeTitle(_ item: IndexedItem) -> String? {
+        guard item.item.isSnoozed else { return "Snooze" }
+        return item.item.tags.contains { $0.role == .snooze } ? "Unsnooze" : nil
+    }
+
+    /// Make a Task: `#idea` becomes `#todo` in place, and the ring a box.
+    func makeTask(_ item: IndexedItem) {
+        write("Make a Task", item, .makeTask)
+    }
+
+    // MARK: Triage
 
     /// Sorted triage lines opened again from their folded line: a view only.
-    var triageOpened: Set<TaskList.Key> = []
+    private(set) var triageOpened: Set<TaskList.Key> = []
 
-    // MARK: A focus's detail (state; its methods are in TasksController+Focus.swift)
+    func openTriage(_ item: IndexedItem) {
+        triageOpened.insert(TaskList.Key(item))
+    }
+
+    /// A `#triage` line's chip (docs/design/clipboard.md, Triage lists,
+    /// decided): the line is copied into its project's PLAN.md, into the
+    /// phase named for its heading (made after the plan's last phase the
+    /// first time) for Plan, or under `## Future` for Later, and keeps
+    /// where it went after it; Drop strikes it through. Another chip moves
+    /// it, and the one picked takes it back. One ⌘Z, both files.
+    func sortTriage(_ item: IndexedItem, as choice: TriageChoice) {
+        let current = TriageRecord.read(item.item.text)
+        let was = current?.choice
+        let now: TriageChoice? = was == choice ? nil : choice
+        let words = TriageRecord.itemText(item.item.text)
+        let title = item.item.section
+        let key = TaskList.Key(item)
+        guard let project = item.project ?? library.snapshot?.project(containing: item.file) else {
+            refusal = (key, RefusalText(message: "It isn't in a project, so there's no plan to sort it into."))
+            return
+        }
+        let planFile = RootPath(root: project.root, path: project.path.isEmpty ? "PLAN.md" : project.path + "/PLAN.md")
+        var record: TriageRecord? = switch now {
+        case .later?: .later
+        case .drop?: .dropped
+        case .plan?, nil: nil
+        }
+        var changes: [FileChange] = []
+        if [was, now].contains(where: { $0 == .plan || $0 == .later }) {
+            let existing = url(of: planFile).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+            let from: String? = if case .planned(let phase)? = current { phase } else { nil }
+            let edit: @Sendable (String) -> String? = { text in
+                var text = text
+                if was == .plan || was == .later {
+                    guard let out = TriagePlan.removing(words, phase: from, in: text) else { return nil }
+                    text = out
+                }
+                switch now {
+                case .plan?: text = TriagePlan.plan(words, title: title, in: text).text
+                case .later?: text = TriagePlan.later(words, in: text)
+                case .drop?, nil: break
+                }
+                return text
+            }
+            if now == .plan {
+                record = .planned(TriagePlan.record(TriagePlan.plan(words, title: title, in: existing ?? ClipboardController.newPlan).phase))
+            }
+            if existing != nil {
+                changes.append(FileChange(planFile, .edit { text in
+                    edit(text).map { .success($0) } ?? .failure(.notApplicable("It's no longer in the plan."))
+                }))
+            } else if let created = edit(ClipboardController.newPlan) {
+                changes.append(FileChange(planFile, .create(created)))
+            }
+        }
+        triageOpened.remove(key)
+        let label = now.map { "Triage \($0.title)" } ?? "Triage"
+        perform(label, key: key, [.item(item.item, in: item.root, .setTriage(record))] + changes)
+    }
+
+    // MARK: The daily prompt
+
+    /// Later: the card goes away until tomorrow.
+    func later(_ list: TaskList) {
+        guard let id = list.promptID else { return }
+        putAway(id)
+    }
+
+    /// Select your #focus: the next thing clicked becomes the focus, a
+    /// task, a section, a phase, a project or a post (question 64).
+    func selectTodo(_ list: TaskList) {
+        refusal = nil
+        picking = list.promptID
+    }
+
+    /// Esc. False when nothing was being picked.
+    @discardableResult
+    func cancelPicking() -> Bool {
+        guard picking != nil else { return false }
+        picking = nil
+        return true
+    }
+
+    /// The prompt only shows when the task's group has no focus, so this
+    /// never replaces one.
+    func pick(_ item: IndexedItem) {
+        guard let id = picking else { return }
+        picking = nil
+        putAway(id)
+        write("Focus", item, .focus)
+    }
+
+    /// Something other than a task picked: `focus` sets it as its own
+    /// right-click Focus does, and the ask is put away.
+    func pickBlock(_ focus: () -> Void) {
+        guard let id = picking else { return }
+        picking = nil
+        putAway(id)
+        focus()
+    }
+
+    private func putAway(_ id: String) {
+        prompts.putAway(id, on: FocusPrompts.day(Date()))
+        promptsChanged += 1
+        savePrompts()
+    }
+
+    private func savePrompts() {
+        UserDefaults.app.set(try? JSONEncoder().encode(prompts), forKey: Self.promptsKey)
+    }
+
+    // MARK: Focus
+
+    /// Make It the Focus: an untagged candidate gets `#focus`, one write
+    /// with no confirmation, since its group has none. Either way it leads.
+    func takeOffer(_ list: TaskList) {
+        guard let offer = list.offer, let candidate = offer.candidate else { return }
+        answerOffer(list)
+        prompts.chose(TaskList.Key(candidate), on: FocusPrompts.day(Date()))
+        savePrompts()
+        if !candidate.item.isFocus { write("Focus", candidate, .focus) }
+    }
+
+    /// Focus the N failed tests, from the offer: kept by the app, nothing
+    /// written, and it leads (Focus the failed tests, question 22).
+    func takeFailedTests(_ list: TaskList) {
+        guard let failed = list.offer?.failed else { return }
+        answerOffer(list)
+        focusTests(failed)
+    }
+
+    /// Failed tests made the focus, in their file's place, ahead of the
+    /// rest; ⌘Z takes it back.
+    func focusTests(_ failed: FailedTests) {
+        prompts.chose(TaskList.testsKey(failed.file), on: FocusPrompts.day(Date()))
+        savePrompts()
+        changeKept {
+            $0.tests.removeAll { $0.file == failed.file }
+            $0.tests.append(failed)
+        }
+    }
+
+    /// The failed tests a test file could make the focus, for Tests in the
+    /// filter bar; nil when none failed, or they're the focus already.
+    func failedTests(in file: RootPath) -> FailedTests? {
+        guard let snapshot = library.snapshot else { return nil }
+        let failed = TaskList.failedTests(in: file, of: snapshot)
+        guard !failed.isEmpty,
+              !kept.tests.contains(where: { $0.file == file && Set(failed).isSubset(of: $0.tests) }) else { return nil }
+        return FailedTests(file: file, tests: failed)
+    }
+
+    /// The card failed tests would show, for the offer.
+    func testsCard(_ failed: FailedTests) -> IndexedItem? {
+        library.snapshot.flatMap { TaskList.testsFocus(failed, in: $0) }
+    }
+
+    func unfocusTests(_ file: RootPath) {
+        guard kept.tests.contains(where: { $0.file == file }) else { return }
+        changeKept { $0.tests.removeAll { $0.file == file } }
+    }
+
+    /// Not Now: nothing is written, the group is left without a focus, and
+    /// its prompt doesn't come back today. One already tagged stays off the
+    /// cards until you leave.
+    func declineOffer(_ list: TaskList) {
+        guard let offer = list.offer else { return }
+        answerOffer(list)
+        if let candidate = offer.candidate, candidate.item.isFocus { notNow.insert(TaskList.Key(candidate)) }
+    }
+
+    private func answerOffer(_ list: TaskList) {
+        guard let offer = list.offer, let id = list.promptID else { return }
+        offers[offer.group] = nil
+        if leadOffer == offer.group { leadOffer = nil }
+        saveOffers()
+        putAway(id)
+        putAway(offer.group)
+    }
+
+    /// Focus joins the group's queue. With a focus already on the group's
+    /// card, the row asks where: Focus Now or Focus Next. Without one, it's
+    /// one write with no choice (docs/design/focus.md, Focusing adds to the
+    /// queue).
+    func focus(_ item: IndexedItem, behind current: IndexedItem?) {
+        guard let current, TaskList.Key(current) != TaskList.Key(item) else {
+            return write("Focus", item, .focus)
+        }
+        refusal = nil
+        confirmingBlock = nil
+        confirmingFocus = TaskList.Key(item)
+    }
+
+    /// Cancel, or Esc. False when nothing was asking.
+    @discardableResult
+    func cancelFocus() -> Bool {
+        guard confirmingFocus != nil || confirmingBlock != nil else { return false }
+        confirmingFocus = nil
+        confirmingBlock = nil
+        return true
+    }
+
+    /// Focus Next: tagged, and right behind the focus on the card, which
+    /// stays. Its place is kept app-side; the file only gets the tag.
+    func focusNext(_ item: IndexedItem, behind current: IndexedItem) {
+        confirmingFocus = nil
+        prompts.place(TaskList.Key(item), behind: TaskList.Key(current), on: FocusPrompts.day(Date()))
+        savePrompts()
+        write("Focus", item, .focus)
+    }
+
+    // MARK: Peek and skip
+
+    /// Where the card is in `list`'s queue: 0, the front, unless ‹ › have
+    /// stepped it on today. Kept within the queue as items leave it.
+    func peekIndex(in list: TaskList) -> Int {
+        var at = peek.day == FocusPrompts.day(Date()) ? peek.at : 0
+        #if DEBUG
+        // --peek <n>: the card starts at the queue's nth item, for --snapshot.
+        if at == 0, let n = Self.debugPeek { at = n - 1 }
+        #endif
+        guard at > 0, list.queue.count > 1 else { return 0 }
+        return min(at, list.queue.count - 1)
+    }
+
+    #if DEBUG
+    private static let debugPeek: Int? = {
+        let arguments = CommandLine.arguments
+        guard let at = arguments.firstIndex(of: "--peek"), at + 1 < arguments.count else { return nil }
+        return Int(arguments[at + 1])
+    }()
+    #endif
+
+    /// The item the card shows: the front, or the one peeked at.
+    func cardItem(in list: TaskList) -> IndexedItem? {
+        let at = peekIndex(in: list)
+        return at > 0 ? list.queue[at] : list.focus
+    }
+
+    /// The item peeked at, when the card isn't at the front.
+    func peeked(in list: TaskList) -> IndexedItem? {
+        let at = peekIndex(in: list)
+        return at > 0 ? list.queue[at] : nil
+    }
+
+    /// ‹ or ›, or ⌥← ⌥→: the card steps through its queue, no wrapping.
+    /// Only the card changes; nothing is written.
+    @discardableResult
+    func step(_ by: Int, in list: TaskList) -> Bool {
+        guard list.offer == nil, list.queue.count > 1 else { return false }
+        let at = max(0, min(list.queue.count - 1, peekIndex(in: list) + by))
+        guard at != peekIndex(in: list) else { return false }
+        peek = (at, FocusPrompts.day(Date()))
+        return true
+    }
+
+    /// Esc: back to the front. False when the card was already there.
+    @discardableResult
+    func endPeek() -> Bool {
+        guard peek.at > 0 else { return false }
+        let peeking = peek.day == FocusPrompts.day(Date())
+        peek = (0, "")
+        return peeking
+    }
+
+    /// Skip: the item goes to the back of the scope's queue until
+    /// tomorrow, behind any skipped before it. The tag stays, nothing is
+    /// written, and the card goes back to the front.
+    func skip(_ item: IndexedItem) {
+        prompts.skip(TaskList.Key(item), on: FocusPrompts.day(Date()))
+        promptsChanged += 1
+        savePrompts()
+        peek = (0, "")
+    }
+
+    /// Focus Now on a peeked item: it's the front, the old front right
+    /// behind it, as Focus Now on a row places them. It's tagged already,
+    /// so nothing is written, and a skip is taken back.
+    func bringForward(_ item: IndexedItem, ahead current: IndexedItem) {
+        let day = FocusPrompts.day(Date())
+        prompts.unskip(TaskList.Key(item))
+        prompts.place(TaskList.Key(item), behind: nil, on: day)
+        prompts.place(TaskList.Key(current), behind: TaskList.Key(item), on: day)
+        prompts.chose(TaskList.Key(item), on: day)
+        promptsChanged += 1
+        savePrompts()
+        peek = (0, "")
+    }
+
+    /// A peeked item's box: ticked off where it lives, with no offer, since
+    /// the front isn't finished. The card stays at its place in the queue.
+    func finishPeeked(_ item: IndexedItem, in list: TaskList) {
+        holdInPlace(list, flipping: item)
+        toggle(item)
+    }
+
+    /// Focus Now: tagged, and at the front, with the old focus right behind
+    /// it, still tagged. In Today and All tasks it leads, as a focus set
+    /// today does. Nothing is untagged, so ⌘Z takes back the one write.
+    func focusNow(_ item: IndexedItem, ahead current: IndexedItem) {
+        confirmingFocus = nil
+        let day = FocusPrompts.day(Date())
+        prompts.place(TaskList.Key(item), behind: nil, on: day)
+        prompts.place(TaskList.Key(current), behind: TaskList.Key(item), on: day)
+        prompts.chose(TaskList.Key(item), on: day)
+        savePrompts()
+        write("Focus", item, .focus)
+    }
+
+    /// A task focused by its heading, with no `#focus` of its own to take
+    /// off: it's put aside with Snooze, in Remove Focus's place, so the
+    /// heading's other tasks get the focus. The heading is never changed
+    /// (docs/design/focus.md, Putting aside a task focused by its heading).
+    /// Nil where Snooze can't be written (its heading snoozes it too).
+    func asideTitle(_ item: IndexedItem) -> String? {
+        guard item.item.isFocus, !item.item.tags.contains(where: { $0.role == .focus }) else { return nil }
+        return snoozeTitle(item)
+    }
+
+    func unfocus(_ item: IndexedItem) {
+        if item.fileFocus?.p0s == true { return unfocusP0s() }
+        if item.fileFocus?.tests != nil { return unfocusTests(item.file) }
+        if item.fileFocus?.isProject == true, let project = item.project { return unfocusProject(project) }
+        if let heading = item.fileFocus?.heading { return unfocusBlock(.section(item.file, heading)) }
+        if item.fileFocus != nil { return unfocusFile(item.file) }
+        write("Remove Focus", item, .unfocus)
+    }
+
+    // MARK: A focus's detail
 
     /// The focus whose detail is open over the tab (docs/design/focus.md,
     /// Focus blocks, simpler): a click on the card opens it.
-    var detailItem: IndexedItem?
+    private(set) var detailItem: IndexedItem?
     /// A block's box asking before it ticks more than one: "Tick 4 open
     /// tasks and end the focus?" (question 20), by the focus's key.
-    var askingTickAll: TaskList.Key?
+    private(set) var askingTickAll: TaskList.Key?
     /// The detail's metadata card, open.
     var detailMetaOpen = false
     /// Puts the detail away, once its focus is done or removed.
     @ObservationIgnored var closeDetail: () -> Void = {}
     /// Section prose read from disk, by file, line and the file's change.
-    @ObservationIgnored var proseCache: [String: String] = [:]
+    @ObservationIgnored private var proseCache: [String: String] = [:]
 
-    // MARK: The #p0s as the focus (state; its methods are in TasksController+Focus.swift)
+    func openDetail(_ item: IndexedItem, state: PanelState) {
+        detailItem = item
+        askingTickAll = nil
+        detailMetaOpen = TaggedText.unfolds
+        state.openFocusDetail(placeName(item, state: state))
+    }
+
+    /// The focus's project, or its folder, as the detail's header names it.
+    /// The #p0s' is Today's or All tasks', from wherever it was opened.
+    func placeName(_ item: IndexedItem, state: PanelState? = nil) -> String {
+        if item.fileFocus?.p0s == true {
+            return state.map { $0.tab == .tasks && scope(named: $0.tasksScope) == .all } == true ? "All" : "Today"
+        }
+        if let project = item.project, let name = library.snapshot?.project(project)?.project.name { return name }
+        return library.roots.first { $0.id == item.root }?.info.name ?? ""
+    }
+
+    /// The detail's focus as the index has it now: its counts and Next
+    /// follow ticks made in the detail.
+    func detailFocus() -> IndexedItem? {
+        guard let item = detailItem, let snapshot = library.snapshot else { return detailItem }
+        let key = TaskList.Key(item)
+        if item.fileFocus == nil { return snapshot.items.first { TaskList.Key($0) == key } ?? item }
+        return list(.all)?.queue.first { TaskList.Key($0) == key } ?? item
+    }
+
+    /// The tasks a focus covers, done or open.
+    func blockTasks(_ item: IndexedItem) -> [IndexedItem] {
+        library.snapshot.map { TaskList.blockTasks(item, since: item.fileFocus?.p0s == true ? focusSince(item) : nil, in: $0) } ?? []
+    }
+
+    /// Those its box would tick.
+    func openTasks(_ item: IndexedItem) -> [IndexedItem] {
+        blockTasks(item).filter { SectionFocus.isOpenTask($0.item) }
+    }
+
+    /// When it became the focus, as the app first saw it.
+    func focusSince(_ item: IndexedItem) -> Date? {
+        guard let day = prompts.firstSeenDay(TaskList.Key(item)) else { return nil }
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+
+    /// A section's own prose, under its heading (question 25).
+    func prose(_ item: IndexedItem) -> String {
+        guard let heading = item.fileFocus?.heading, let url = url(of: item.file) else { return "" }
+        let changed = library.snapshot?.changed[item.file]?.timeIntervalSince1970 ?? 0
+        let key = "\(item.file.root)/\(item.file.path)#\(heading.line)@\(changed)"
+        if let cached = proseCache[key] { return cached }
+        let text = (try? String(contentsOf: url, encoding: .utf8)).map {
+            SectionFocus.prose(of: heading.title, near: heading.line, in: $0)
+        } ?? ""
+        if proseCache.count > 40 { proseCache = [:] }
+        proseCache[key] = text
+        return text
+    }
+
+    /// A section's, a file's or a project's box (questions 8, 18, 20, 24):
+    /// it ticks every open task the focus covers, asking first when that's
+    /// more than one; with none open, it ends the focus. A task's box, or
+    /// failed tests', ticks as before.
+    func tickBox(_ item: IndexedItem, in list: TaskList?) {
+        guard let facts = item.fileFocus, facts.tests == nil else {
+            if let list { finishFocus(item, in: list) } else { toggle(item) }
+            return
+        }
+        let open = openTasks(item)
+        if open.isEmpty { return unfocus(item) }
+        if open.count > 1 {
+            askingTickAll = TaskList.Key(item)
+            return
+        }
+        tickAll(item)
+    }
+
+    #if DEBUG
+    /// `--tick-focus`: the ask, whatever the count, so it draws.
+    func askTickAllForSnapshot(_ item: IndexedItem) {
+        askingTickAll = TaskList.Key(item)
+    }
+    #endif
+
+    /// The ask's Cancel, or Esc. False when nothing was asked.
+    @discardableResult
+    func cancelTickAll() -> Bool {
+        guard askingTickAll != nil else { return false }
+        askingTickAll = nil
+        return true
+    }
+
+    /// "Tick 4 open tasks and end the focus?", or a project's "Tick 14
+    /// open tasks in 6 files and end the focus?".
+    func tickAllQuestion(_ item: IndexedItem) -> String {
+        let open = openTasks(item)
+        let files = Set(open.map(\.file)).count
+        return "Tick \(open.count) open tasks" + (files > 1 ? " in \(files) files" : "") + " and end the focus?"
+    }
+
+    /// Tick All: every open task the focus covers ticked, and the focus
+    /// ended (a heading's or a file's `#focus` taken off, a project's let
+    /// go), in one ⌘Z. Then its card offers what's next, as a tick does.
+    func tickAll(_ item: IndexedItem) {
+        askingTickAll = nil
+        guard let facts = item.fileFocus else { return }
+        let open = openTasks(item)
+        let key = TaskList.Key(item)
+        var changes: [FileChange] = open.map { task in
+            .item(task.item, in: task.root, isPost(task.file) ? .completeInPost : .complete)
+        }
+        // Each file's focused sections and its `#focus` line end with it.
+        for file in Set(open.map(\.file)).sorted() {
+            let path = file.path
+            changes.append(FileChange(file, .edit { text in .success(SectionFocus.finishing(text, path: path)) }))
+            if !facts.isProject, library.snapshot?.focusFiles[file] != nil, !isPost(file) {
+                changes.append(FileChange(file, .edit { text in .success(FileFocus.removing(from: text) ?? text) }))
+            }
+        }
+        let project = item.project ?? RootPath(root: item.root, path: "")
+        let group = TaskList.promptID(.project(project))
+        let ended = TaskList.EndedBlock(key: key, group: group, file: open.first?.file ?? item.file,
+                                        line: facts.heading?.line ?? 0, failed: [])
+        for task in open { finished.insert(TaskList.Key(task)) }
+        perform("Tick All", key: key, changes, onDone: { [weak self] in
+            guard let self else { return }
+            if facts.isProject, let ref = item.project, kept.projects.contains(ref) {
+                changeKept(withWrite: true) { $0.projects.remove(ref) }
+            } else if kept.files.contains(item.file), facts.heading == nil {
+                changeKept(withWrite: true) { $0.files.remove(item.file) }
+            }
+            offers[group] = Finished(key: key, fromRow: false, ended: ended)
+            leadOffer = group
+            saveOffers()
+            closeDetail()
+        })
+    }
+
+    /// Ticked while the view's been open, so it stays, struck through.
+    func isFinishedHere(_ item: IndexedItem) -> Bool { finished.contains(TaskList.Key(item)) }
+
+    /// Remove Focus, at the detail's foot: the focus ends, its tasks stay
+    /// open, and the detail goes back.
+    func removeDetailFocus(_ item: IndexedItem) {
+        unfocus(item)
+        closeDetail()
+    }
+
+    // MARK: A file as the focus
+
+    /// Whether a bare `#focus` line, or a post's title, makes `file` the
+    /// focus. A published post never is (question 42).
+    func isFocusFile(_ file: RootPath) -> Bool {
+        guard let snapshot = library.snapshot, snapshot.focusFiles[file] != nil || kept.files.contains(file) else { return false }
+        return snapshot.post(at: file)?.isDraft ?? true
+    }
+
+    private func isPost(_ file: RootPath) -> Bool {
+        library.snapshot?.post(at: file) != nil
+    }
+
+    /// Kept by the app, nothing written (question 85); ⌘Z takes it back.
+    func focusFile(_ file: RootPath) {
+        guard !isFocusFile(file) else { return }
+        changeKept { $0.files.insert(file) }
+    }
+
+    /// Kept, it's let go; a `#focus` line in the file (typed, or written by
+    /// an older build) is taken out (question 103).
+    func unfocusFile(_ file: RootPath) {
+        if kept.files.contains(file) { changeKept { $0.files.remove(file) } }
+        guard library.snapshot?.focusFiles[file] != nil else { return }
+        perform("Remove Focus", key: Self.fileKey(file), [FileChange(file, .edit { text in
+            FileFocus.removing(from: text).map { .success($0) } ?? .failure(.notApplicable("It isn't the focus."))
+        })])
+    }
+
+    /// A file's focus card, by its `#focus` line, for a refusal to land on.
+    nonisolated static func fileKey(_ file: RootPath) -> TaskList.Key {
+        TaskList.fileKey(file)
+    }
+
+    /// A kept file's focus ended by the write just made (Publish and End
+    /// Focus), so one ⌘Z takes back both.
+    func endKeptFocus(_ file: RootPath) {
+        guard kept.files.contains(file) else { return }
+        changeKept(withWrite: true) { $0.files.remove(file) }
+    }
+
+    /// A kept file's focus following its file, moved by the write just
+    /// made (Publish on Jekyll or Hexo), so one ⌘Z takes back both.
+    func moveKeptFocus(from file: RootPath, to target: RootPath) {
+        guard kept.files.contains(file) else { return }
+        changeKept(withWrite: true) {
+            $0.files.remove(file)
+            $0.files.insert(target)
+        }
+    }
+
+    // MARK: Inside the focus
+
+    // MARK: A project as the focus
+
+    func isFocusProject(_ project: RootPath) -> Bool { kept.projects.contains(project) }
+
+    /// The project's focus, while it's the project that's the focus: its
+    /// page carries the box and Remove Focus, and lists every task (T251,
+    /// docs/design/focus.md › A project's focus is its project page).
+    func focus(of project: RootPath) -> IndexedItem? {
+        guard let focus = list(.project(project))?.focus, focus.fileFocus?.isProject == true,
+              focus.project == project || focus.file == project else { return nil }
+        return focus
+    }
+
+    /// The project as its page counts it: its focus while it's the focus,
+    /// else the same item made for it, so the page, its Next link and the
+    /// Tasks tab's lead count the same tasks (T254).
+    func projectTally(_ project: RootPath) -> IndexedItem? {
+        if let focus = focus(of: project) { return focus }
+        guard let snapshot = library.snapshot else { return nil }
+        return TaskList.projectFocus(project, others: [], in: snapshot)
+    }
+
+    /// A click on a project's focus card: its page, the project picked on
+    /// Today, rather than the focus's detail (T251).
+    func showFocusPage(_ item: IndexedItem) {
+        guard let project = item.project else { return }
+        showPage(project)
+    }
+
+    /// A project's name, on Today or All tasks, and Go to Project: its
+    /// page on Today, as the focus card's click (T253, docs/design/tasks.md
+    /// › One place for a project). Nil in that project's own scope, where
+    /// it's just the name.
+    func pageLink(_ project: RootPath?, from scope: TaskList.Scope) -> RootPath? {
+        guard let project, scope != .project(project) else { return nil }
+        return project
+    }
+
+    /// Focus Project: kept by the app, nothing written (question 76). It
+    /// joins the queue as a block does, asking Focus Now or Focus Next
+    /// under the group's line when its card has a focus already.
+    func focusProject(_ project: RootPath, from group: String, behind current: IndexedItem?) {
+        focusBlock(.project(project), from: group, behind: current)
+    }
+
+    func unfocusProject(_ project: RootPath) {
+        guard kept.projects.contains(project) else { return }
+        changeKept { $0.projects.remove(project) }
+    }
+
+    // MARK: The #p0s as the focus
 
     /// Every open `#p0` is the focus (docs/design/focus.md, Focus the #p0s).
     var isFocusP0s: Bool { kept.p0s }
+
+    /// Where Focus on Today's p0 card asks Focus Now or Focus Next.
+    nonisolated static let p0CardID = "p0card"
+
+    /// Focus, from Today's p0 card or the menu bar mark's menu: kept by the
+    /// app, nothing written, and live. It joins the queue as a block does,
+    /// the p0 card asking Focus Now or Focus Next when Today's card has a
+    /// focus already (questions 48–51).
+    func focusP0s(behind current: IndexedItem?) {
+        focusBlock(.p0s, from: Self.p0CardID, behind: current)
+    }
+
+    /// Today's card focus, which the menu bar's Focus Now and Focus Next
+    /// place it against; nil when there's none, or it's the #p0s already.
+    func todayFocus() -> IndexedItem? {
+        list(.today)?.focus.flatMap { TaskList.Key($0) == TaskList.p0Key ? nil : $0 }
+    }
+
+    func unfocusP0s() {
+        guard kept.p0s else { return }
+        changeKept { $0.p0s = false }
+    }
+
+    /// A kept focus changed and saved, with ⌘Z to put it back; `withWrite`
+    /// when it ends with the write just made, so one ⌘Z takes back both.
+    private func changeKept(withWrite: Bool = false, _ change: (inout KeptFocus) -> Void) {
+        let before = kept
+        change(&kept)
+        saveKept()
+        library.recordAppSide(withWrite: withWrite) { [weak self] in
+            self?.kept = before
+            self?.saveKept()
+        }
+    }
+
+    private func saveKept() {
+        UserDefaults.app.set(try? JSONEncoder().encode(kept), forKey: Self.keptKey)
+    }
+
+    /// The section, file, failed-tests or #p0s focus this change leaves
+    /// with nothing open, read before it's written. Lowering or snoozing
+    /// the last #p0 ends that focus too (question 54); a `#p0` the line
+    /// keeps from its heading isn't lowered by clearing its own.
+    private func endedBlock(_ item: IndexedItem, _ mutation: Mutation) -> TaskList.EndedBlock? {
+        guard let snapshot = library.snapshot else { return nil }
+        let test: TestState?
+        switch mutation {
+        case .complete, .completeInPost: test = nil
+        case .setTest(let state): test = state
+        case .setPriority(let priority) where (priority ?? Item.priority(in: item.item.inheritedTags)) != .p0:
+            return TaskList.endingP0s(item, kept: kept, in: snapshot)
+        case .snooze:
+            return TaskList.endingP0s(item, kept: kept, in: snapshot)
+        default: return nil
+        }
+        return TaskList.ending(item, test: test, kept: kept, in: snapshot)
+    }
+
+    /// A block focus ended through its rows: its group's card offers what's
+    /// next (question 21), unless the tick already made an offer there. A
+    /// failed-tests focus is let go, in the same ⌘Z as the write.
+    private func blockEnded(_ ended: TaskList.EndedBlock) {
+        if ended.key == TaskList.testsKey(ended.file) {
+            changeKept(withWrite: true) { $0.tests.removeAll { $0.file == ended.file } }
+        }
+        // The #p0s end with their last, and Today's card offers what's next.
+        let p0s = ended.key == TaskList.p0Key
+        if p0s, kept.p0s { changeKept(withWrite: true) { $0.p0s = false } }
+        // A file's focus moves on with no what's-next offer (question 183):
+        // to the next focus, or, with none, back to "What is your focus
+        // today?". Only a test file's failed tests are still offered.
+        if ended.key == TaskList.fileKey(ended.file) {
+            for id in ["today", "all", ended.group] { prompts.reopen(id) }
+            promptsChanged += 1
+            savePrompts()
+            if ended.failed.isEmpty { return }
+        }
+        guard offers[ended.group] == nil else { return }
+        offers[ended.group] = Finished(key: ended.key, fromRow: true, ended: ended)
+        if p0s {
+            leadOffer = ended.group
+            if detailItem.map(TaskList.Key.init) == TaskList.p0Key { closeDetail() }
+        }
+        saveOffers()
+    }
+
+    /// Ticking a kept file's last open task ends its focus, unless it's a
+    /// post, whose focus lasts until it's published (question 85).
+    private func endsKeptFile(_ item: IndexedItem, _ mutation: Mutation) -> Bool {
+        let ends = switch mutation {
+        case .complete, .completeInPost: true
+        case .setTest(let state): state != .notRun
+        default: false
+        }
+        guard ends, kept.files.contains(item.file), !isPost(item.file), let snapshot = library.snapshot else { return false }
+        let key = TaskList.Key(item)
+        return !snapshot.items.contains { $0.file == item.file && TaskList.Key($0) != key && SectionFocus.isOpenTask($0.item) }
+    }
+
+    /// Ticking a task in a file that's the focus: once the file has no open
+    /// tasks, the same write takes its `#focus` line out, so one ⌘Z undoes
+    /// both (question 23). Not a post's: its focus lasts until it's
+    /// published or removed (question 42). A section that's the focus ends
+    /// the same way, its heading's `#focus` taken off, a post's included;
+    /// in a test file, once every test in it has run (Focus a block, 52).
+    private func finishingFocus(_ item: IndexedItem, _ mutation: Mutation) -> [FileChange] {
+        let ends = switch mutation {
+        case .complete, .completeInPost: true
+        case .setTest(let state): state != .notRun
+        default: false
+        }
+        guard ends else { return [] }
+        let path = item.item.path
+        var changes: [FileChange] = []
+        if library.snapshot?.headings[item.file]?.contains(where: { $0.focus && $0.contains(item.item.line) }) == true {
+            changes.append(FileChange(item.file, .edit { text in .success(SectionFocus.finishing(text, path: path)) }))
+        }
+        if isFocusFile(item.file), !isPost(item.file) {
+            changes.append(FileChange(item.file, .edit { text in
+                let open = DocumentParser.parse(text, path: path).items.contains(where: SectionFocus.isOpenTask)
+                return .success(open ? text : FileFocus.removing(from: text) ?? text)
+            }))
+        }
+        return changes
+    }
+
+    // MARK: A section or file as the focus
+
+    /// What Focus Section and Focus File tag (docs/design/focus.md, Focus a block).
+    enum Block: Equatable {
+        case section(RootPath, SectionFocus.Heading)
+        case file(RootPath)
+        case project(RootPath)
+        /// Every open `#p0`, from Today's p0 card or the menu bar mark.
+        case p0s
+
+        var key: TaskList.Key {
+            switch self {
+            case .section(let file, let heading): TaskList.sectionKey(file, heading: heading.title)
+            case .file(let file): TasksController.fileKey(file)
+            case .project(let project): TaskList.projectKey(project)
+            case .p0s: TaskList.p0Key
+            }
+        }
+    }
+
+    /// Focus Section or Focus File, from a section heading's menu. It joins
+    /// the queue as a task does: with a focus already on the group's card,
+    /// the heading asks Focus Now or Focus Next; without one, it's one write.
+    func focusBlock(_ block: Block, from section: String, behind current: IndexedItem?) {
+        guard let current, TaskList.Key(current) != block.key else { return writeBlock(block) }
+        refusal = nil
+        confirmingFocus = nil
+        confirmingBlock = (section, block, current)
+    }
+
+    func focusBlockNext(_ block: Block, behind current: IndexedItem) {
+        confirmingBlock = nil
+        prompts.place(block.key, behind: TaskList.Key(current), on: FocusPrompts.day(Date()))
+        savePrompts()
+        writeBlock(block)
+    }
+
+    func focusBlockNow(_ block: Block, ahead current: IndexedItem) {
+        confirmingBlock = nil
+        let day = FocusPrompts.day(Date())
+        prompts.place(block.key, behind: nil, on: day)
+        prompts.place(TaskList.Key(current), behind: block.key, on: day)
+        prompts.chose(block.key, on: day)
+        savePrompts()
+        writeBlock(block)
+    }
+
+    private func writeBlock(_ block: Block) {
+        confirmingBlock = nil
+        switch block {
+        case .section(let file, let heading):
+            perform("Focus", key: block.key, [FileChange(file, .edit { text in
+                SectionFocus.adding(to: text, heading: heading.title, near: heading.line).map { .success($0) }
+                    ?? .failure(.notApplicable("It's the focus already."))
+            })])
+        case .file(let file):
+            focusFile(file)
+        case .project(let project):
+            if !kept.projects.contains(project) { changeKept { $0.projects.insert(project) } }
+        case .p0s:
+            if !kept.p0s { changeKept { $0.p0s = true } }
+        }
+    }
+
+    /// Copy (docs/design/tasks.md, Copy on everything that can be focused):
+    /// `body` on the clipboard after a `␣⌘ Copy · in <scope>` line, which
+    /// files it under its project on the Clipboard tab.
+    func copy(_ body: String, project: RootPath?) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(CopyText.filed(body, in: project.map(projectName)), forType: .string)
+    }
+
+    /// An item's text as its row shows it, tags out.
+    func copy(_ item: IndexedItem) {
+        copy(CopyText.untagged(item.item.displayText), project: item.project)
+    }
+
+    /// The #p0s focus: "#p0 tasks", then each open one, unfiled, since
+    /// they're from every project.
+    func copyP0s() {
+        guard let snapshot = library.snapshot else { return }
+        copy(title: "#p0 tasks", items: TaskList.p0s(in: snapshot), project: nil)
+    }
+
+    /// A section, file, phase or project: its title, then its open items.
+    func copy(title: String, items: [IndexedItem], project: RootPath?) {
+        copy(CopyText.group(title: title, items: items.filter { !$0.item.isDone }.map(\.item.displayText)), project: project)
+    }
+
+    /// A section heading's focus items: Focus Section (Remove Focus once
+    /// it's the focus) when it's a `##` or deeper heading, then Focus File
+    /// (Remove Focus from File), which a published post never offers; then
+    /// Copy, in its own group.
+    func blockActions(_ section: TaskList.Section, in group: TaskList.Group) -> [HeadingAction] {
+        var actions: [HeadingAction] = []
+        if let heading = section.block {
+            let block = Block.section(section.file, heading)
+            actions.append(heading.focus ? HeadingAction(title: "Remove Focus") { [weak self] in self?.unfocusBlock(block) }
+                : HeadingAction(title: "Focus Section") { [weak self] in
+                    self?.focusBlock(block, from: section.id, behind: group.focus)
+                })
+        }
+        let file = section.file
+        if isFocusFile(file) {
+            actions.append(HeadingAction(title: "Remove Focus from File") { [weak self] in self?.unfocusFile(file) })
+        } else if library.snapshot?.post(at: file)?.isDraft != false {
+            actions.append(HeadingAction(title: "Focus File") { [weak self] in
+                self?.focusBlock(.file(file), from: section.id, behind: group.focus)
+            })
+        }
+        actions.append(HeadingAction(title: "Copy", perform: { [weak self] in
+            self?.copy(title: section.title, items: section.rows, project: group.project)
+        }, divided: !actions.isEmpty))
+        return actions
+    }
+
+    /// Where a phase's Focus Now or Focus Next is asked.
+    nonisolated static func phaseID(_ index: Int, of section: TaskList.Section) -> String {
+        "\(section.id)#phase\(index)"
+    }
+
+    /// A phase line's menu: Focus Phase (Remove Focus once it's the focus),
+    /// which tags the phase's `##` heading as Focus Section does, then
+    /// Squash Done for the phase's finished items (questions 79 and 80).
+    func phaseActions(_ index: Int, of section: TaskList.Section, in group: TaskList.Group) -> [HeadingAction] {
+        guard let phases = section.phases, phases.indices.contains(index),
+              let heading = library.snapshot?.headings[section.file]?.first(where: { $0.line == phases[index].line }) else { return [] }
+        let block = Block.section(section.file, heading)
+        var actions = [heading.focus ? HeadingAction(title: "Remove Focus") { [weak self] in self?.unfocusBlock(block) }
+            : HeadingAction(title: "Focus Phase") { [weak self] in
+                self?.focusBlock(block, from: Self.phaseID(index, of: section), behind: group.focus)
+            }]
+        let rows = (section.rows + section.folded).filter { section.phase(of: $0) == index }
+        actions.append(HeadingAction(title: "Copy", perform: { [weak self] in
+            self?.copy(title: phases[index].name, items: rows, project: group.project)
+        }, divided: true))
+        let finished = rows.filter(\.item.isDone)
+        if !finished.isEmpty {
+            actions.append(HeadingAction(title: "Squash Done", perform: { [weak self] in self?.squash(finished) }, divided: true))
+        }
+        // Once it's all done, for as long as it has more than one done line.
+        if Self.canSquash(phases[index]) {
+            actions.append(HeadingAction(title: "Squash Phase…", perform: { [weak self] in self?.openPhaseSquash(index, of: section) },
+                                         divided: finished.isEmpty))
+        }
+        return actions
+    }
+
+    /// Remove Focus: the heading's `#focus`, or the file's line.
+    func unfocusBlock(_ block: Block) {
+        switch block {
+        case .section(let file, let heading):
+            perform("Remove Focus", key: block.key, [FileChange(file, .edit { text in
+                SectionFocus.removing(from: text, heading: heading.title, near: heading.line).map { .success($0) }
+                    ?? .failure(.notApplicable("It isn't the focus."))
+            })])
+        case .file(let file):
+            unfocusFile(file)
+        case .project(let project):
+            unfocusProject(project)
+        case .p0s:
+            unfocusP0s()
+        }
+    }
+
+    /// ⌘Z. A refusal shows on a row from the file it would have changed,
+    /// when one is in view; otherwise `elsewhere` takes it to the row's
+    /// view, and with nowhere to show it, it beeps.
+    /// `shown` is the list in view, held while the undo is read back, and
+    /// longer if it reopens or finishes a row that then moves.
+    func undo(visible: [IndexedItem], shown: TaskList? = nil, elsewhere: @escaping (RootPath, RefusalText) -> Void) {
+        unsnoozed = nil
+        refusal = nil
+        retryOnLine = nil
+        if let shown { holdInPlace(shown, flipping: nil) }
+        Task {
+            guard let refused = await library.undoLast() else { return undid() }
+            hold = nil
+            guard let text = RefusalText(refused, rootName: rootName, rootURL: rootURL), let file = refused.file else { return NSSound.beep() }
+            if let row = visible.first(where: { $0.file == file }) {
+                refusal = (TaskList.Key(row), text)
+            } else {
+                elsewhere(file, text)
+            }
+        }
+    }
+
+    /// Where a refusal for `file` can show: an open row from it (a done one
+    /// otherwise), and the scope that lists it.
+    func rowForRefusal(in file: RootPath) -> (scope: String, item: IndexedItem)? {
+        guard let snapshot = library.snapshot else { return nil }
+        let rows = snapshot.items.filter { $0.file == file && $0.item.kind != .principle }
+        guard let item = rows.first(where: { !$0.item.isDone }) ?? rows.first else { return nil }
+        let scope: TaskList.Scope = item.project.map { .project($0) } ?? .all
+        return (scopeName(scope) ?? PanelState.allTasks, item)
+    }
+
+    /// Shows a refusal on a row, after the view has switched to it.
+    func show(_ text: RefusalText, on item: IndexedItem) {
+        refusal = (TaskList.Key(item), text)
+    }
+
+    /// Squash Done on a section, a group or the whole list: its finished
+    /// rows roll off now. Nothing is written; ⌘Z brings them back.
+    func squash(_ items: [IndexedItem]) {
+        refusal = nil
+        retryOnLine = nil
+        guard let notices else {
+            Task { await library.squash(items) }
+            return
+        }
+        let part = SquashNotices.Part(count: items.count, automatic: false, sorted: items.count { $0.item.kind == .triage })
+        notices.add(.tasks, part)
+        Task {
+            if let undo = await library.squash(items, undone: { notices.undid(.tasks, part: part.id) }) {
+                notices.attach(.tasks, part: part.id, appSide: undo)
+            } else {
+                // It didn't happen, so the notice goes.
+                notices.undid(.tasks, part: part.id)
+            }
+        }
+    }
+
+    /// Squash in Today: the finished rows, the old copies and the draft
+    /// line go together, one notice counting them, and one Undo or ⌘Z
+    /// bringing them back (questions 17, 47); also Stale's Finished block,
+    /// without the draft.
+    func squashToday(_ finished: [IndexedItem], clipboard: ClipboardController,
+                     draft: (posts: PostsController, draft: PostsController.Draft)? = nil, in project: RootPath?) {
+        guard let notices else { return }
+        let copies = clipboard.squashOld(in: project)
+        if let draft { draft.posts.squashDraft(draft.draft) }
+        let file = draft?.draft.file
+        let part = SquashNotices.Part(count: finished.count + copies.count + (draft == nil ? 0 : 1), automatic: false,
+                                      copies: copies, draft: file)
+        guard part.count > 0 else { return }
+        notices.add(.today, part)
+        let undone: @MainActor @Sendable () -> Void = { [clipboard, notices, posts = draft?.posts] in
+            clipboard.undo(copies: copies)
+            if let posts, let file { posts.unsquashDraft(file) }
+            notices.undid(.today, part: part.id)
+        }
+        guard !finished.isEmpty else {
+            notices.attach(.today, part: part.id, appSide: library.recordAppSide(undo: undone))
+            return
+        }
+        Task {
+            if let undo = await library.squash(finished, undone: undone) {
+                notices.attach(.today, part: part.id, appSide: undo)
+            } else {
+                // The rows stayed, so the copies and draft come back too, and the notice goes.
+                undone()
+            }
+        }
+    }
+
+    /// Squash Stale: stale or long-snoozed tasks leave Today and Stale until
+    /// their line changes; nothing is written (question 33).
+    func squashStale(_ items: [IndexedItem]) {
+        guard !items.isEmpty else { return }
+        guard let notices else {
+            Task { await library.squashStale(items) }
+            return
+        }
+        let part = SquashNotices.Part(count: items.count, automatic: false)
+        notices.add(.stale, part)
+        Task {
+            if let undo = await library.squashStale(items, undone: { notices.undid(.stale, part: part.id) }) {
+                notices.attach(.stale, part: part.id, appSide: undo)
+            } else {
+                notices.undid(.stale, part: part.id)
+            }
+        }
+    }
+
+    /// Snooze All: a snooze on each line, for a length from its menu, one
+    /// write and one Undo (question 33; Snooze dates, round 2).
+    func snoozeAll(_ items: [IndexedItem], until day: SnoozeDay?) {
+        guard let first = items.first else { return }
+        perform("Snooze All", key: TaskList.Key(first), items.map { .item($0.item, in: $0.root, .snooze(until: day)) })
+    }
+
+    /// Focus on Stale's Failed tests: each test file's failures, kept as
+    /// the focus, the first file's leading.
+    func focusFailed(_ items: [IndexedItem]) {
+        var files: [RootPath] = []
+        for item in items where !files.contains(item.file) { files.append(item.file) }
+        for file in files.reversed() {
+            if let failed = failedTests(in: file) { focusTests(failed) }
+        }
+    }
+
+    /// Stale's other task block, in Today's scope (or the picked project):
+    /// failed tests. Snoozed long moved to Today › Snoozed.
+    func failedBlock(within project: RootPath?, now: Date = Date()) -> TaskList? {
+        guard let snapshot = library.snapshot else { return nil }
+        let list = TaskList.build(snapshot, scope: .all, kept: kept, pick: .failed, within: project, now: now)
+        return list.groups.isEmpty ? nil : list
+    }
+
+    /// The Snoozed choice's list, in two blocks: Waking (dated, soonest
+    /// first), then No date (`noDateBlock`, oldest first). Tasks' lists
+    /// every snoozed item in its scope; Today's is a sample, what wakes in
+    /// the next week and the undated snoozes past Stale after
+    /// (docs/design/tasks.md, Snooze dates, round 2). Nil when nothing's
+    /// snoozed there.
+    func snoozedList(within project: RootPath?, sample: Bool, search: SearchQuery = SearchQuery(""),
+                     now: Date = Date()) -> TaskList? {
+        guard let snapshot = library.snapshot else { return nil }
+        let stale = Self.staleBefore(now)
+        let week = Calendar.current.date(byAdding: .day, value: 7, to: Calendar.current.startOfDay(for: now))
+        func build(_ pick: TaskList.Pick) -> TaskList {
+            TaskList.build(snapshot, scope: .all, search: search, clearFinished: Preferences.shared.clearFinished, kept: kept,
+                           pick: pick, within: project, now: now)
+        }
+        let waking = build(.waking(before: sample ? week : nil))
+        // Nothing snoozed is an empty list, never nil, which reads as the first scan.
+        return TaskList.blocks([(nil, waking), (Self.noDateBlock, build(.undated(stale: stale, sample: sample)))]) ?? waking
+    }
+    static let noDateBlock = "no-date"
+
+    /// Today › New's list, led by its Unsnoozed today block: what woke from
+    /// a dated snooze today (Snooze dates, round 2, B).
+    func withUnsnoozed(_ new: TaskList?, within project: RootPath?, search: SearchQuery, now: Date = Date()) -> TaskList? {
+        guard let snapshot = library.snapshot else { return new }
+        let woke = TaskList.build(snapshot, scope: .all, search: search, clearFinished: Preferences.shared.clearFinished,
+                                  kept: kept, pick: .unsnoozed, within: project, now: now)
+        guard !woke.groups.isEmpty else { return new }
+        guard let new, !new.groups.isEmpty else { return TaskList.blocks([(Self.unsnoozedBlock, woke)]) }
+        // The first block's list keeps New's own fields; the woken groups lead.
+        var merged = TaskList.blocks([(nil, new), (Self.unsnoozedBlock, woke)]) ?? new
+        let woken = merged.groups.filter { $0.block == Self.unsnoozedBlock }
+        merged.groups = woken + merged.groups.filter { $0.block != Self.unsnoozedBlock }
+        return merged
+    }
+    static let unsnoozedBlock = "unsnoozed"
+
+    /// A list's rows, each once, without the card.
+    static func listRows(of list: TaskList) -> [IndexedItem] {
+        var seen = Set<TaskList.Key>()
+        return list.groups.flatMap { $0.sections.flatMap(\.rows) }.filter { seen.insert(TaskList.Key($0)).inserted }
+    }
+
+    /// Today's finished rows, for Stale's Finished block: as the ⋮'s
+    /// Squash in Today would take them.
+    func todayFinished(within project: RootPath?) -> [IndexedItem] {
+        list(.today, within: project)?.finished ?? []
+    }
+
+    /// After any undo: a focus reopened takes its offer away with it.
+    func undid() {
+        let open = Set(library.snapshot?.items.filter { !$0.item.isDone }.map(TaskList.Key.init) ?? [])
+        dropOffers { open.contains($0) }
+    }
+
+    // MARK: Holding a moved row
+
+    /// The list to draw: the held one while a completion pauses or fades
+    /// out, for the same view; otherwise `live`.
+    func displayed(_ live: TaskList) -> TaskList {
+        if hold?.list.promptID == live.promptID { latestLive = live }
+        guard let hold, hold.phase != .arriving, hold.list.promptID == live.promptID else { return live }
+        return hold.list
+    }
+
+    /// A held row or card while it's faded out, before it fades in at its
+    /// new place.
+    func isFading(_ item: IndexedItem) -> Bool {
+        guard let hold, hold.phase != .holding else { return false }
+        return hold.holds(item, in: hold.moving)
+    }
+
+    /// A finished row on the p0 card, fading out of it after the hold.
+    func isLeavingCard(_ item: IndexedItem) -> Bool {
+        guard let hold, hold.phase != .holding else { return false }
+        return hold.holds(item, in: hold.leavingCard)
+    }
+
+    /// Ticking `item` (or, with nil, an undo whose items aren't known until
+    /// it's read back): the list stays as shown, the item in its new state,
+    /// for about 0.6 s and until the write is read back. Then, if the item
+    /// sits elsewhere in the new list, it fades out over 0.2 s and in at
+    /// its new place over 0.2 s, while the rows around it close the gap.
+    /// The same under Reduce Motion, since fades are allowed.
+    private func holdInPlace(_ list: TaskList, flipping item: IndexedItem?) {
+        holds += 1
+        let id = holds
+        let items = item.map { [($0.file, $0.item.anchor.text)] } ?? []
+        hold = Hold(list: item.map { Self.flipping($0, in: list) } ?? list, items: items,
+                    refreshes: library.refreshes, id: id)
+        Self.traceHold(id, "starts on \(list.promptID ?? "?"), \(item.map { $0.item.anchor.text } ?? "an undo")")
+        Task { [weak self] in
+            // Until the write is read back, for two seconds at most.
+            var waited = 0.0
+            while let self, self.hold?.id == id, self.library.refreshes == self.hold?.refreshes, waited < 2 {
+                try? await Task.sleep(for: .milliseconds(100))
+                waited += 0.1
+            }
+            guard let self, var held = self.hold, held.id == id else { return }
+            // An undo: what it changed is known now.
+            if held.items.isEmpty {
+                // Done or not, by file and text: one pass over the snapshot,
+                // not one per row.
+                struct Key: Hashable { var file: RootPath; var text: String }
+                var done: [Key: Bool] = [:]
+                for item in self.library.snapshot?.items ?? [] {
+                    let key = Key(file: item.file, text: item.item.anchor.text)
+                    if done[key] == nil { done[key] = item.item.isDone }
+                }
+                let changed = Self.rows(of: held.list).filter { row in
+                    done[Key(file: row.file, text: row.item.anchor.text)].map { $0 != row.item.isDone } == true
+                }
+                guard !changed.isEmpty else { return self.hold = nil }
+                held.items = changed.map { ($0.file, $0.item.anchor.text) }
+                held.list = changed.reduce(held.list) { Self.flipping($1, in: $0) }
+                self.hold = held
+                waited = 0
+            }
+            try? await Task.sleep(for: .seconds(max(0.6 - waited, 0)))
+            guard self.hold?.id == id else { return }
+            guard let live = self.latestLive, case let (moving, card) = Self.moves(held, to: live),
+                  !moving.isEmpty || !card.isEmpty else {
+                Self.traceHold(id, "ends in place, read back after \(waited) s")
+                return self.hold = nil
+            }
+            Self.traceHold(id, "\(moving.count) moving, \(card.count) leaving the p0 card")
+            self.hold?.moving = moving
+            self.hold?.leavingCard = card
+            withAnimation(.easeOut(duration: 0.2)) { self.hold?.phase = .leaving }
+            try? await Task.sleep(for: .milliseconds(200))
+            guard self.hold?.id == id else { return }
+            // The live list, the item still unseen, while the rows move
+            // (at once under Reduce Motion; the fades stay).
+            withAnimation(Motion.reduced ? nil : .snappy) { self.hold?.phase = .arriving }
+            try? await Task.sleep(for: .milliseconds(250))
+            guard self.hold?.id == id else { return }
+            withAnimation(.easeIn(duration: 0.2)) { self.hold = nil }
+            Self.traceHold(id, "ends")
+        }
+    }
+
+    /// `--trace-windows`: each completion's hold, from its start to its end,
+    /// so a hold that never ends shows (BUGS.md, Let Go in All tasks · Ideas).
+    private static func traceHold(_ id: Int, _ step: String) {
+        guard CommandLine.arguments.contains("--trace-windows") else { return }
+        NSLog("[windows] hold %ld: %@", id, step)
+    }
+
+    /// The card's item and every row, in order.
+    private static func rows(of list: TaskList) -> [IndexedItem] {
+        (list.focus.map { [$0] } ?? []) + list.p0 + list.groups.flatMap { $0.sections.flatMap(\.rows) }
+    }
+
+    /// `list` with `item` drawn finished, or open again if it was finished.
+    private static func flipping(_ item: IndexedItem, in list: TaskList) -> TaskList {
+        func flipped(_ other: IndexedItem) -> IndexedItem {
+            guard other.file == item.file, other.item.anchor.text == item.item.anchor.text else { return other }
+            var other = other
+            other.item.status = item.item.isDone ? .open : .done
+            return other
+        }
+        var list = list
+        list.focus = list.focus.map(flipped)
+        list.p0 = list.p0.map(flipped)
+        for g in list.groups.indices {
+            list.groups[g].focus = list.groups[g].focus.map(flipped)
+            for s in list.groups[g].sections.indices {
+                list.groups[g].sections[s].rows = list.groups[g].sections[s].rows.map(flipped)
+            }
+        }
+        return list
+    }
+
+    /// Where an item sits: on the card, or its group, section and place in it.
+    private static func place(of item: (file: RootPath, text: String), in list: TaskList) -> String? {
+        func matches(_ other: IndexedItem) -> Bool { other.file == item.file && other.item.anchor.text == item.text }
+        if let focus = list.focus, matches(focus) { return "card" }
+        for group in list.groups {
+            for section in group.sections {
+                if let at = section.rows.firstIndex(where: matches) { return "\(group.id)|\(section.id)|\(at)" }
+            }
+        }
+        return nil
+    }
+
+    /// The held items that sit somewhere else in `live`, by their rows (and
+    /// the focus card), and those that leave the p0 card, which a finished
+    /// `#p0` does while its row in its group can stay put.
+    private static func moves(_ hold: Hold, to live: TaskList) -> (rows: [Hold.Ref], card: [Hold.Ref]) {
+        func onCard(_ item: Hold.Ref, _ list: TaskList) -> Bool {
+            list.p0.contains { $0.file == item.file && $0.item.anchor.text == item.text }
+        }
+        return (hold.items.filter { place(of: $0, in: hold.list) != place(of: $0, in: live) },
+                hold.items.filter { onCard($0, hold.list) && !onCard($0, live) })
+    }
+
+    // MARK: Keys
+
+    /// The list's keys, taught by the right-click menu, not shown on rows.
+    enum ListKey {
+        case up, down, complete, priority(Priority), focus, snooze, open, peekBack, peekAhead
+
+        /// Plain keys only: anything with ⌘, ⌥, ⌃ or ⇧ is the panel's or the app's.
+        init?(_ event: NSEvent) {
+            let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+                .subtracting([.numericPad, .function, .capsLock])
+            // ⌥← ⌥→ step the focus card, since plain arrows move through the rows.
+            if modifiers == .option, event.keyCode == 123 || event.keyCode == 124 {
+                self = event.keyCode == 123 ? .peekBack : .peekAhead
+                return
+            }
+            guard modifiers.isEmpty else { return nil }
+            switch event.keyCode {
+            case 126: self = .up
+            case 125: self = .down
+            case 49: self = .complete
+            case 36, 76: self = .open
+            default:
+                switch event.charactersIgnoringModifiers?.lowercased() {
+                case "f": self = .focus
+                case "s": self = .snooze
+                case let digit?:
+                    guard let priority = Int(digit).flatMap(Priority.init(rawValue:)) else { return nil }
+                    self = .priority(priority)
+                case nil: return nil
+                }
+            }
+        }
+    }
+
+    /// The list's rows in order, each with its group.
+    private func rows(of list: TaskList) -> [(item: IndexedItem, group: TaskList.Group)] {
+        let card = list.p0Group
+        return list.p0.map { ($0, card) } + list.groups.flatMap { group in group.sections.flatMap(\.rows).map { ($0, group) } }
+    }
+
+    /// The selected row, or the one now in its place when it has left the
+    /// list (snoozed, or out of Today).
+    func selection(in list: TaskList) -> Row? {
+        selectedRow(in: rows(of: list)).map { Row($0.row.item, in: $0.row.group) }
+    }
+
+    private func selectedRow(in rows: [(item: IndexedItem, group: TaskList.Group)])
+        -> (index: Int, row: (item: IndexedItem, group: TaskList.Group))? {
+        guard let selected, !rows.isEmpty else { return nil }
+        let index = selected.index(in: rows) ?? min(selectedIndex, rows.count - 1)
+        return (index, rows[index])
+    }
+
+    /// A click on a row selects it, as the arrow keys do.
+    func select(_ item: IndexedItem, in group: TaskList.Group, of list: TaskList) {
+        let row = Row(item, in: group)
+        selectedIndex = rows(of: list).firstIndex { Row($0.item, in: $0.group) == row } ?? selectedIndex
+        selected = row
+    }
+
+    /// The progress line's counts: tasks in the list and on its cards, each once, done over
+    /// all. Ideas aren't progress, nor are a test file's items (a checklist
+    /// worked through in a sitting), and snoozed items are set aside.
+    /// Finished rows count until they roll off.
+    static func progress(of list: TaskList) -> (done: Int, total: Int) {
+        var seen = Set<TaskList.Key>()
+        var done = 0
+        let cards = ([list.focus] + list.groups.map(\.focus)).compactMap(\.self)
+        // A plan's other phases aren't listed, but they're still the scope's tasks.
+        for item in cards + list.groups.flatMap({ $0.sections.flatMap { $0.rows + $0.folded } })
+        where item.item.kind != .idea && !item.item.isSnoozed && !ShowFile.tests.matches(item.item.path)
+            && seen.insert(TaskList.Key(item)).inserted {
+            if item.item.isDone { done += 1 }
+        }
+        return (done, seen.count)
+    }
+
+    /// Esc. False when nothing was selected.
+    @discardableResult
+    func clearSelection() -> Bool {
+        guard selected != nil else { return false }
+        selected = nil
+        return true
+    }
+
+    /// Arrows move, starting from the top or the bottom; Space completes;
+    /// 0–4 set priority, and the current one clears it; F focuses or takes
+    /// focus away; S snoozes or unsnoozes; Return opens, or picks while picking a focus.
+    /// False leaves the key to the panel, which beeps.
+    func press(_ key: ListKey, in live: TaskList) -> Bool {
+        // The list as drawn: during a completion's hold, the held one, so
+        // ↓ and Space act on the rows the highlight is among.
+        let list = displayed(live)
+        let rows = rows(of: list)
+        let current = selectedRow(in: rows)
+        switch key {
+        case .up, .down:
+            guard !rows.isEmpty else { return false }
+            let next = switch (key, current?.index) {
+            case (.up, let index?): max(index - 1, 0)
+            case (_, let index?): min(index + 1, rows.count - 1)
+            case (.up, nil): rows.count - 1
+            default: 0
+            }
+            selectedIndex = next
+            selected = Row(rows[next].item, in: rows[next].group)
+            return true
+        case .peekBack, .peekAhead:
+            if case .peekBack = key { return step(-1, in: list) }
+            return step(1, in: list)
+        default:
+            break
+        }
+        // While a row asks where its focus goes, Return is Focus Next, the
+        // primary.
+        if case .open = key, let asking = confirmingBlock {
+            focusBlockNext(asking.block, behind: asking.current)
+            return true
+        }
+        if case .open = key, let asking = confirmingFocus,
+           let (item, group) = rows.first(where: { TaskList.Key($0.item) == asking }), let focus = group.focus {
+            focusNext(item, behind: focus)
+            return true
+        }
+        guard let (index, (item, row)) = current else { return false }
+        selectedIndex = index
+        selected = Row(item, in: row)
+        // A row on the p0 card acts as its row in its group does.
+        let group = home(of: item, in: row, of: list)
+        // Tracked in another project: Return goes there; nothing changes here.
+        if let project = trackedElsewhere(item, in: group) {
+            guard case .open = key else { return false }
+            goTo(item, in: project)
+            return true
+        }
+        let isIdea = item.item.kind == .idea
+        switch key {
+        case .complete:
+            // Let Go on an idea holds as a tick does.
+            finishRow(item, in: group, of: list)
+        case .priority(let priority):
+            setPriority(item, item.item.priority == priority ? nil : priority)
+        case .focus:
+            // An idea is never the focus; make it a task first.
+            guard !isIdea else { return false }
+            if asideTitle(item) != nil {
+                toggleSnooze(item)
+            } else {
+                item.item.isFocus ? unfocus(item) : focus(item, behind: group.focus)
+            }
+        case .snooze:
+            guard snoozeTitle(item) != nil else { return false }
+            toggleSnooze(item)
+        case .open:
+            if picking != nil, !isIdea, !item.item.isDone { pick(item) } else { open(item) }
+        case .up, .down, .peekBack, .peekAhead:
+            break
+        }
+        return true
+    }
+
+    // MARK: Adding
+
+    /// The + on a group line opens its new-task row, or closes it.
+    func toggleAdding(_ group: TaskList.Group) {
+        refusal = nil
+        addingHere = nil
+        addingPhase = nil
+        addingSeed += 1
+        adding = adding == group.id ? nil : group.id
+    }
+
+    /// Rename…: its card opens under the project's card or in its group, and
+    /// any new-task row gives way to it.
+    func startRenaming(_ project: RootPath, inGroup: Bool) {
+        stopAdding()
+        renaming = RenameTarget(project: project, inGroup: inGroup)
+    }
+
+    /// A group line's Add Task Here: its + row, opened (never closed).
+    func startAdding(_ group: TaskList.Group) {
+        guard adding != group.id || addingHere != nil else { return }
+        refusal = nil
+        addingHere = nil
+        addingPhase = nil
+        addingSeed += 1
+        adding = group.id
+    }
+
+    /// Right-click's Add Task Here: the group's row, on that section.
+    func addHere(_ group: TaskList.Group, _ section: TaskList.Section, phase: String? = nil) {
+        refusal = nil
+        addingHere = section
+        addingPhase = phase
+        addingSeed += 1
+        adding = group.id
+    }
+
+    /// The section last used in a file, by its heading; `.top` the first time.
+    func lastPlacement(_ file: RootPath) -> NewTask.Placement {
+        let used = UserDefaults.app.dictionary(forKey: Self.newTaskSectionsKey) as? [String: String] ?? [:]
+        return used["\(file.root)/\(file.path)"].map { $0.isEmpty ? .top : .section($0) } ?? .top
+    }
+
+    private func remember(_ placement: NewTask.Placement, for file: RootPath) {
+        // Only Add Task Here reaches a tagged heading; the file's default stands.
+        if case .heading = placement { return }
+        var used = UserDefaults.app.dictionary(forKey: Self.newTaskSectionsKey) as? [String: String] ?? [:]
+        used["\(file.root)/\(file.path)"] = switch placement {
+        case .top: ""
+        case .section(let name): name
+        case .heading: nil
+        }
+        UserDefaults.app.set(used, forKey: Self.newTaskSectionsKey)
+    }
+
+    /// Esc. False when no row was open.
+    @discardableResult
+    func stopAdding() -> Bool {
+        guard adding != nil else { return false }
+        adding = nil
+        addingHere = nil
+        addingPhase = nil
+        return true
+    }
+
+    /// Where a group's + writes, and whether the file is there yet.
+    struct NewTaskTarget: Equatable {
+        var file: RootPath
+        var exists: Bool
+        var name: String { (file.path as NSString).lastPathComponent }
+    }
+
+    /// A project's tasks go to the file the setting names, in its top
+    /// folder, made only once you say so. A vault or a folder's loose items
+    /// get the + only when that file is already there; a tag's group, never.
+    func newTaskTarget(_ group: TaskList.Group) -> NewTaskTarget? {
+        guard let folder = group.project ?? group.folder else { return nil }
+        let name = Preferences.shared.newTasksName
+        let file = RootPath(root: folder.root, path: folder.path.isEmpty ? name : folder.path + "/" + name)
+        let exists = url(of: file).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        let isVault = group.project.flatMap { library.snapshot?.project($0) }?.project.isVaultOnly ?? false
+        guard exists || group.project != nil && !isVault else { return nil }
+        return NewTaskTarget(file: file, exists: exists)
+    }
+
+    /// The files a group's tasks come from, for sending one task elsewhere.
+    func taskFiles(_ group: TaskList.Group) -> [RootPath] {
+        var seen = Set<RootPath>()
+        return group.sections.map(\.file).filter { seen.insert($0).inserted }
+    }
+
+    /// Writes `- [ ] text #todo` to the file, where `placement` says when
+    /// it has sections, making it when `creating`. Nil when it was
+    /// written; otherwise why not, naming the section as `named`. A
+    /// section that's used is remembered.
+    func addTask(_ line: String, to file: RootPath, at placement: NewTask.Placement?, named: String?,
+                 creating: Bool) async -> RefusalText? {
+        refusal = nil
+        let gone = "No such section."
+        let change = creating
+            ? FileChange(file, .create(NewTask.appending(line, to: "") ?? line + "\n"))
+            : FileChange(file, .edit { text in
+                NewTask.appending(line, to: text, at: placement ?? .top).map { .success($0) } ?? .failure(.notApplicable(gone))
+            })
+        guard let refused = await library.perform("Add Task", [change]) else {
+            if let placement { remember(placement, for: file) }
+            return nil
+        }
+        if case .notApplicable(_, gone) = refused, let name = named {
+            return RefusalText(message: "\((file.path as NSString).lastPathComponent) has no “\(name)” section now. Nothing was added.")
+        }
+        return RefusalText(refused, rootName: rootName, rootURL: rootURL)
+            ?? RefusalText(message: "Couldn't add it to \((file.path as NSString).lastPathComponent).", open: file)
+    }
+
+    /// Ignore on "Ignore test folders?": the folders go in the project's
+    /// `.spacecommand.toml` ignores, made if it isn't there, through the
+    /// Writer. A refusal shows in place of the card's choices.
+    func ignore(_ suggestion: TestFolderSuggestion) {
+        let ref = suggestion.project
+        let file = RootPath(root: ref.root, path: ref.path.isEmpty ? ".spacecommand.toml" : ref.path + "/.spacecommand.toml")
+        let entries = suggestion.folders.map { $0 + "/" }
+        // A folder's own is a test run's own with --config-dir.
+        let at = ref.path.isEmpty ? library.url(of: ref.root).map(Library.configURL(of:)) : url(of: file)
+        let exists = at.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        let kind: FileChange.Kind = exists ? .edit { ConfigEditor.addIgnores(entries, to: $0) }
+                                           : .create(ConfigEditor.newFile(ignoring: entries))
+        testFoldersRefusal = nil
+        Task {
+            guard let refused = await library.perform("Ignore Test Folders", [FileChange(file, kind)]) else { return }
+            testFoldersRefusal = RefusalText(refused, rootName: rootName, rootURL: rootURL)
+        }
+    }
+
+    func open(_ item: IndexedItem) {
+        opener.open(item.file, line: item.item.lineNumber, anchor: item.item.anchor)
+    }
+
+    func open(_ file: RootPath, line: Int? = nil) {
+        opener.open(file, line: line)
+    }
+
+    /// Wiki links in `root`'s rows: a note opens only when its name matches
+    /// one Markdown file in that root, as Obsidian matches it; otherwise the
+    /// link is plain text, never a guess.
+    func wikiNotes(_ root: RootID) -> WikiNotes? {
+        guard let base = library.url(of: root), let notes = library.snapshot?.notes[root] else { return nil }
+        return WikiNotes(resolve: { WikiLink.resolve($0, among: notes).map { base.appending(path: $0) } },
+                         open: { [opener] in opener.open($0, root: base) })
+    }
+
+    func url(of file: RootPath) -> URL? {
+        library.url(of: file.root).map { $0.appending(path: file.path) }
+    }
+
+    func resolveInterrupted(_ write: InterruptedWrite, restore: Bool) {
+        Task { _ = await library.resolveInterrupted(write.id, restore: restore) }
+    }
+
+    private func write(_ label: String, _ item: IndexedItem, _ mutation: Mutation, onRefusal: (() -> Void)? = nil,
+                       written: (() -> Void)? = nil) {
+        let key = TaskList.Key(item)
+        let after = finishingFocus(item, mutation)
+        // A kept file's focus ends with its last task, in the same ⌘Z.
+        let ending = endsKeptFile(item, mutation) ? item.file : nil
+        let ended = endedBlock(item, mutation)
+        let done: () -> Void = { [weak self] in
+            if let ending { self?.changeKept(withWrite: true) { $0.files.remove(ending) } }
+            if let ended { self?.blockEnded(ended) }
+            written?()
+        }
+        perform(label, key: key, [.item(item.item, in: item.root, mutation)] + after, onRefusal: onRefusal, onDone: done) { [weak self] line in
+            // The same change, on the line picked.
+            self?.perform(label, key: key, [FileChange(item.file, .itemOnLine(line, mutation, text: item.item.anchor.text))] + after, onRefusal: onRefusal,
+                          onDone: done)
+        }
+    }
+
+    /// The row's picker, after a refusal for several matching lines.
+    func pickLine(_ line: Int) {
+        let retry = retryOnLine
+        retryOnLine = nil
+        retry?(line)
+    }
+
+    /// Cancel on the picker: nothing is written.
+    func cancelPicker() {
+        refusal = nil
+        retryOnLine = nil
+    }
+
+    /// `onLine` re-runs a one-item change on a line the user picks, when
+    /// it's refused for matching several.
+    private func perform(_ label: String, key: TaskList.Key, _ changes: [FileChange], onRefusal: (() -> Void)? = nil,
+                         onDone: (() -> Void)? = nil, onLine: ((Int) -> Void)? = nil) {
+        refusal = nil
+        retryOnLine = nil
+        confirmingFocus = nil
+        confirmingBlock = nil
+        picking = nil
+        // Its Undo would take back this write instead.
+        unsnoozed = nil
+        Task {
+            guard let refused = await library.perform(label, changes) else { return onDone?() ?? () }
+            hold = nil
+            onRefusal?()
+            if let text = RefusalText(refused, rootName: rootName, rootURL: rootURL) {
+                refusal = (key, text)
+                if !text.candidates.isEmpty { retryOnLine = onLine }
+            }
+        }
+    }
+
+    private func rootName(_ id: RootID) -> String? {
+        library.roots.first { $0.id == id }.map { ($0.info.url.path as NSString).abbreviatingWithTildeInPath }
+    }
+
+    private func rootURL(_ id: RootID) -> URL? {
+        library.roots.first { $0.id == id }?.info.url
+    }
 }
