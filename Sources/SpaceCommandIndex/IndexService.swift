@@ -347,6 +347,9 @@ public actor IndexService {
 
     // MARK: Scanning
 
+    /// How many times the projects were worked out again, for tests (CR-26).
+    private(set) var projectRefreshes = 0
+
     private func handle(_ batch: RootWatcher.Batch, root id: RootID) {
         guard let root = live[id] else { return }
         do {
@@ -376,7 +379,9 @@ public actor IndexService {
                         try fullWalk(id, reparse: walk.reparse)
                         changedFiles = 1
                     } else {
-                        try refreshProjects(id, gitChanged: report.gitChanged)
+                        if report.projectsMayChange || !report.gitChanged.isEmpty {
+                            try refreshProjects(id, gitChanged: report.gitChanged)
+                        }
                         changedFiles += report.changedFiles + report.gitChanged.count
                     }
                 }
@@ -496,6 +501,7 @@ public actor IndexService {
     /// again only for repos whose `.git` changed (nil: all of them).
     private func refreshProjects(_ id: RootID, gitChanged: Set<String>?) throws {
         guard let context = live[id]?.context else { return }
+        projectRefreshes += 1
         let promoted = Set(context.config.promote).union(try store.promotions().filter { $0.rootID == id }.map(\.path))
         let folders = try store.folders(in: id)
         let detected = ProjectDetector.detect(folders: folders, promoted: promoted,

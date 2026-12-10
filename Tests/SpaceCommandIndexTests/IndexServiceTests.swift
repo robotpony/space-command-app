@@ -150,6 +150,32 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    /// CR-26: editing a note leaves the projects alone; a new project's
+    /// marker brings it in.
+    @Test func projectsAreWorkedOutAgainOnlyWhenTheyMayHaveChanged() async throws {
+        let tree = try TempTree()
+        try FileManager.default.createDirectory(at: tree.url.appending(path: "code/app/.git"), withIntermediateDirectories: true)
+        try tree.write("code/app/PLAN.md", "- [ ] Ship\n")
+        let index = IndexService(store: try Store(), latency: 0.05)
+        _ = try await index.addRoot(tree.url.appending(path: "code"))
+        try await Task.sleep(for: .milliseconds(200))
+        let before = await index.projectRefreshes
+        try tree.write("code/app/PLAN.md", "- [ ] Ship\n- [ ] Tell people\n")
+        let read = try await eventually {
+            try await index.snapshot().items.contains { $0.item.displayText.hasPrefix("Tell people") }
+        }
+        #expect(read)
+        #expect(await index.projectRefreshes == before)
+
+        try FileManager.default.createDirectory(at: tree.url.appending(path: "code/tool/.git"), withIntermediateDirectories: true)
+        let found = try await eventually {
+            try await index.snapshot().projects.contains { $0.project.name == "tool" }
+        }
+        #expect(found)
+        #expect(await index.projectRefreshes > before)
+        await index.stop()
+    }
+
     /// A watched folder that goes (deleted, or its volume ejected) is marked
     /// unavailable rather than staying live and stale.
     @Test func aRootThatGoesWhileWatchedIsUnavailable() async throws {

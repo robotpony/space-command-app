@@ -80,6 +80,11 @@ struct ScanReport: Sendable {
     var changedFiles = 0
     /// Folders whose `.git` internals changed (commits, branch switches).
     var gitChanged: Set<String> = []
+    /// What projects are made from may have changed: a folder came, went or
+    /// changed its markers, or a config a site is detected by was edited.
+    /// Without it, nor `gitChanged`, the root's projects stay as they are
+    /// (CR-26): an edit to a note or a `PLAN.md` changes none of them.
+    var projectsMayChange = false
     /// The batch can't be applied path by path: walk the whole root.
     /// `reparse` when the config changed, since every file may read differently.
     var needsFullWalk: (reparse: Bool, reason: String)?
@@ -331,13 +336,20 @@ struct RootScanner {
             touchedFolders.insert(parent)
 
             guard let stat = FileStat(path: absolute) else {
-                if try store.file(root.id, relative) != nil { report.changedFiles += 1 }
+                if try store.file(root.id, relative) != nil {
+                    report.changedFiles += 1
+                    if Self.isMarker(name) { report.projectsMayChange = true }
+                } else {
+                    // Not a file we had: a folder, maybe.
+                    report.projectsMayChange = true
+                }
                 try store.forget(root.id, under: relative)
                 continue
             }
             let ignored = rules(for: parent).ignoresAnywhere(relative, isDirectory: stat.kind == .directory)
             switch stat.kind {
             case .directory:
+                report.projectsMayChange = true
                 if ignored {
                     try store.forget(root.id, under: relative)
                 } else {
@@ -345,6 +357,8 @@ struct RootScanner {
                     report.changedFiles += walked.changedFiles
                 }
             case .file:
+                // A site's config is read for what it says, not only that it's there.
+                if Self.exactMarkers.contains(name) { report.projectsMayChange = true }
                 let existing = try store.file(root.id, relative)
                 if ignored || !indexable(relative, root) {
                     if existing != nil {
@@ -355,6 +369,7 @@ struct RootScanner {
                     report.changedFiles += 1
                 }
             case .symlink, .other:
+                report.projectsMayChange = true
                 try store.forget(root.id, under: relative)
             }
         }
@@ -363,7 +378,11 @@ struct RootScanner {
             let absolute = root.absolute(folder)
             guard let names = try? FileManager.default.contentsOfDirectory(atPath: absolute) else { continue }
             if !folder.isEmpty, rules(for: folder).ignoresAnywhere(folder, isDirectory: true) { continue }
-            try store.save(folderRecord(folder, names: names, root: root, rules: rules(for: folder)))
+            let record = folderRecord(folder, names: names, root: root, rules: rules(for: folder))
+            if try store.folder(root.id, folder) != record {
+                report.projectsMayChange = true
+                try store.save(record)
+            }
         }
         return report
     }

@@ -20,7 +20,7 @@ struct RootStateRecord: Codable, FetchableRecord, PersistableRecord {
 /// What a folder holds that matters for projects and health: its marker
 /// entries (`.git`, `hugo.toml`, `README.md`, ...) and how many of its
 /// files look like numbered chapters.
-struct FolderRecord: Codable, FetchableRecord, PersistableRecord {
+struct FolderRecord: Codable, FetchableRecord, PersistableRecord, Equatable {
     static let databaseTableName = "folder"
     var rootID: RootID
     var path: String

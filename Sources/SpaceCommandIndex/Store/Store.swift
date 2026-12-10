@@ -517,6 +517,10 @@ extension Store {
         }
     }
 
+    func folder(_ root: RootID, _ path: String) throws -> FolderRecord? {
+        try read { try FolderRecord.fetchOne($0, key: ["rootID": root, "path": path]) }
+    }
+
     func save(_ folder: FolderRecord) throws {
         try write { try folder.save($0) }
     }
