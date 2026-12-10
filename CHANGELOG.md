@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.2 — 2026-12-09
+
+### Fixed
+
+- Space Command now asks whether to check for updates automatically. Earlier builds turned the checks off before you were asked, so they'll ask you once now. Change your answer any time in Settings › General › Updates.
+
 ## 0.173.1 — 2026-12-09
 
 ### Fixed

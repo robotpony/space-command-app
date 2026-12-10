@@ -272,6 +272,17 @@ Since 0.169.5. `/debug`, your own folders, the panel in light mode first.
 3. Switch Settings › Appearance to Dark, then Light, with Increase Contrast still on: both stay darkened.
 4. Turn Increase Contrast off: the lines go back to step 1's greys, again with no relaunch.
 
+### T269. An "off" from before 0.173.2 is asked about once
+
+Since 0.173.2. Use `/debug-release`, a Release build. Its update settings are your own copy's, so note them first and put them back after.
+
+1. Run `defaults read ca.space-command.SpaceCommand | grep '^ *SU'` and note what it lists.
+2. Quit Space Command. Run `defaults write ca.space-command.SpaceCommand SUEnableAutomaticChecks -bool NO`, `defaults write ca.space-command.SpaceCommand SUHasLaunchedBefore -bool YES` and `defaults delete ca.space-command.SpaceCommand SCUpdateQuestionReset` (it may say it doesn't exist).
+3. Run `/debug-release`. Sparkle asks whether Space Command should check for updates automatically. Choose Don't Check.
+4. Settings › General › Updates › "Check for updates automatically" is unticked. Quit and run `/debug-release` again: no question.
+5. Tick the box in Settings, quit, and run `defaults read ca.space-command.SpaceCommand SUEnableAutomaticChecks`: it reads 1. Untick it: it reads 0.
+6. Put your values from step 1 back, and run `/debug`.
+
 ### T244. A fresh install asks about update checks on its second launch
 
 Since 0.168.6; since 0.172.2 a beta asks too, so T54's dry-run build should behave the same. Use `/debug-release`, a Release build. Its update settings are your own copy's, so note them first and put them back after.
