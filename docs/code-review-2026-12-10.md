@@ -132,6 +132,8 @@ Held back from this file while unfixed; Bruce has the list. None is high severit
 
 | ID | What | Commit |
 |---|---|---|
+| Security | All four held-back findings fixed (app 0.173.14–0.173.15, Claude Code plugin 0.3.3, fixtures); details stay with Bruce | 77b5c5e5, d958c622, 3d8c20f7, 3bae046c, 2cf72d14 |
+| CR-23 | `sc` logs unexpected errors and exits 0; hooks skip when there's no real `python3` | 3bae046c |
 | CR-24 | Hooks run from `$CLAUDE_PROJECT_DIR` | 2cf72d14 |
 | CR-9 | Boxes in code fences no longer tick or write tags (Obsidian 1.4.5, VS Code 0.11.2) | 02bc9945 |
 | CR-10 | Spent dated snoozes read as awake and refuse Unsnooze in both integrations | 02bc9945 |
@@ -144,7 +146,7 @@ Bruce, 2026-12-10:
 
 1. The Store target is retired (`docs/architecture.md` › Platform).
 2. VS Code and Obsidian match the app on spent dated snoozes: not snoozed, and Unsnooze refuses (CR-10).
-3. The Stop hook keeps copying questions, but skips when the clipboard changed in the last few seconds.
+3. The Stop hook keeps copying questions, but skips when you copied anything during the turn, and says so. macOS has no copy times, only a change counter, so "the last few seconds" became "this turn".
 
 ## Next steps
 
