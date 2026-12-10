@@ -145,7 +145,9 @@ from_head() {
   echo "== Building from a clean worktree of HEAD (${REV:0:8})"
 }
 
-build() {
+# The version of the commit being built, from the worktree, before check_gh
+# needs it and build uses it.
+read_version() {
   VERSION=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' "$WORKTREE/project.yml")
   local core
   core=$(sed -n 's/^ *public static let version = "\(.*\)"/\1/p' "$WORKTREE/Sources/SpaceCommandCore/SpaceCommandCore.swift")
@@ -157,6 +159,9 @@ build() {
     echo "error: SpaceCommandCore.version ($core) doesn't match MARKETING_VERSION ($VERSION)." >&2
     exit 1
   fi
+}
+
+build() {
   BUILD=$(git rev-list --count "$REV")
   BUILT_ON=$(date +%F)
   echo "== Space Command $VERSION ($BUILD), beta built $BUILT_ON"
@@ -308,7 +313,7 @@ zip_prefix() {
   fi
 }
 
-# Once the version is known, before building: `gh` signed in, with rights to
+# Once read_version has the version, before building: `gh` signed in, with rights to
 # publish on the repo, and no release for this tag yet.
 check_gh() {
   [[ "$ZIPS" == "github" && "$MODE" == "release" ]] || return 0
@@ -439,8 +444,9 @@ tag() {
 }
 
 lock
-check_gh
 from_head
+read_version
+check_gh
 build
 resign
 verify
