@@ -24,8 +24,8 @@ Since 0.173.5. Run `/debug-test --folder ~/projects/test` (a fresh index and set
 1. Note a finished task on Today (it shows with its finished date).
 2. Run `chmod 000 ~/projects/test/<a subfolder holding that task's file>`. Wait a few seconds: the task is still listed.
 3. Run `chmod 755` on it again. The task is still there, with the same finished date.
-4. Quit. Rename `~/projects/test` to `~/projects/test-away`, and run `/debug-test` again without `--folder`, granting nothing: Settings › Folders lists test as unavailable.
-5. Rename it back, and open Settings: test comes back with its tasks. Finished tasks keep their dates.
+4. While it runs, rename `~/projects/test` to `~/projects/test-away` and wait a few seconds: test's tasks are still listed.
+5. Rename it back. Its tasks are still there, and finished ones keep their dates.
 
 ### T270. Squash waits for an open item nested under a done one
 
