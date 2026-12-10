@@ -163,7 +163,7 @@ Held back from this file while unfixed; Bruce has the list. None is high severit
 | Decision 1 | Store build retired (0.173.38) | ebd62b8e |
 | Repo hygiene | Plugin licence is MIT (plugin 0.3.5) | ed60b695 |
 | Duplication | One refusal view for Tasks and Posts (0.173.39); Clipboard's copies share one flash helper (0.173.40); one login-shell lookup (0.173.41); `tools/lib.sh` shared by release and deploy | 1ea02258, 94c01c69, 810ad99c, 25faff0d |
-| Large files | Tasks, Settings, Clipboard and Posts views split into their own files; TasksController's methods into six extensions (0.173.42–0.173.46); snapshot site discovery is `SiteDiscovery` (0.173.47). `TaskList.build` left whole | 3a1577ed, 0852bbc6, 99df3ff4, 0c6359a9, 2f53c5a1, 39692481 |
+| Large files | Tasks, Settings, Clipboard and Posts views split into their own files; snapshot site discovery is `SiteDiscovery` (0.173.42–0.173.47). TasksController's methods were split into extensions, then put back (0.173.48): the split made 78 private members internal, and Bruce kept the compiler's guard. `TaskList.build` left whole | 3a1577ed, 0852bbc6, 99df3ff4, 0c6359a9, 39692481, d71f0cc0 |
 | CR-23 | `sc` logs unexpected errors and exits 0; hooks skip when there's no real `python3` | 3bae046c |
 | CR-24 | Hooks run from `$CLAUDE_PROJECT_DIR` | 2cf72d14 |
 | CR-9 | Boxes in code fences no longer tick or write tags (Obsidian 1.4.5, VS Code 0.11.2) | 02bc9945 |
