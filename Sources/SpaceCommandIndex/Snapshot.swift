@@ -464,6 +464,27 @@ public struct IndexSnapshot: Sendable {
         projects.filter { $0.contains(path) }.max { $0.path.count < $1.path.count }
     }
 
+    /// `deepest` for many paths against the same projects: each path's
+    /// folders are looked up from the deepest out, rather than every
+    /// project tried against it (CR-27).
+    struct ProjectFinder {
+        private let refs: Set<RootPath>
+
+        init(_ projects: [RootPath]) {
+            refs = Set(projects)
+        }
+
+        func deepest(containing other: RootPath) -> RootPath? {
+            var path = Substring(other.path)
+            while true {
+                let ref = RootPath(root: other.root, path: String(path))
+                if refs.contains(ref) { return ref }
+                if path.isEmpty { return nil }
+                path = path.lastIndex(of: "/").map { path[..<$0] } ?? ""
+            }
+        }
+    }
+
     /// A project's items: those in its folder (not in a project nested
     /// inside it), and those tagged with a tag linked to it, each in the
     /// snapshot's order. Every project's are gathered in one pass on first

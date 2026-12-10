@@ -67,6 +67,29 @@ import SpaceCommandCore
         changes.stop()
     }
 
+    /// The snapshot the panel is drawn from, made again after each change
+    /// (CR-27): after one file changed, only its items are read again.
+    @Test func snapshotAfterOneChange() async throws {
+        let tree = try Bench.world()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        _ = try await index.addRoot(tree.url)
+        let changes = Changes(index)
+        try await changes.settle()
+        let clock = ContinuousClock()
+        let first = try await clock.measure { _ = try await index.snapshot() }
+        let path = "copy-17/starter-timer/PLAN.md"
+        let seen = changes.count
+        try tree.write(path, (try String(contentsOfFile: tree.absolute(path), encoding: .utf8)) + "- [ ] One more #todo\n")
+        #expect(try await eventually { changes.count > seen })
+        var snapshot: IndexSnapshot?
+        let again = try await clock.measure { snapshot = try await index.snapshot() }
+        Bench.report("snapshot, first", first, "\(snapshot?.items.count ?? 0) items")
+        Bench.report("snapshot after one change", again, "")
+        #expect(snapshot?.items.contains { $0.item.displayText.hasPrefix("One more") } == true)
+        await index.stop()
+        changes.stop()
+    }
+
     @Test func oneChangedFileRescansOnlyItself() async throws {
         let tree = try Bench.world()
         let index = IndexService(store: try Store(), latency: 0.05)

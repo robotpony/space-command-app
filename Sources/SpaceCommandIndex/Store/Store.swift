@@ -575,6 +575,30 @@ extension Store {
         try read { try ProjectRecord.order(Column("rootID"), Column("path")).fetchAll($0) }
     }
 
+    /// Every item row with its payload as stored, undecoded, for the
+    /// snapshot's cache (CR-27).
+    struct RawItem {
+        var id: Int64
+        var rootID: RootID
+        var path: String
+        var payload: Data
+    }
+
+    func rawItems() throws -> [RawItem] {
+        try read { db in
+            try Row.fetchAll(db, sql: "SELECT id, rootID, path, payload FROM item ORDER BY rootID, path, line").map { row in
+                let value: DatabaseValue = row["payload"]
+                let payload: Data
+                switch value.storage {
+                case .blob(let data): payload = data
+                case .string(let text): payload = Data(text.utf8)
+                default: payload = Data()
+                }
+                return RawItem(id: row["id"], rootID: row["rootID"], path: row["path"], payload: payload)
+            }
+        }
+    }
+
     func itemRecords(in root: RootID? = nil) throws -> [ItemRecord] {
         try read { db in
             var request = ItemRecord.order(Column("rootID"), Column("path"), Column("line"))

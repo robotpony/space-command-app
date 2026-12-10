@@ -452,4 +452,21 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         let vault = Project(name: "notes", path: "notes", signals: [.vault])
         #expect(check("Notes Vault", vault).note == "The folder and files don't change.")
     }
+
+    /// CR-27: the snapshot's finder gives what `deepest` does, for any path.
+    @Test func theProjectFinderAgreesWithDeepest() {
+        let projects = [RootPath(root: "a", path: ""), RootPath(root: "a", path: "code"),
+                        RootPath(root: "a", path: "code/app"), RootPath(root: "a", path: "code/app/themes/fugu"),
+                        RootPath(root: "b", path: "site"), RootPath(root: "b", path: "site-old")]
+        let finder = IndexSnapshot.ProjectFinder(projects)
+        let paths = ["", "x.md", "code", "code/app", "code/app/PLAN.md", "code/apple/x.md", "code/app/themes/fugu/a/b.md",
+                     "code/app/themes/x.md", "site", "site/x.md", "site-old/x.md", "sites/x.md", "other/deep/x.md"]
+        for root in ["a", "b", "c"] {
+            for path in paths {
+                let file = RootPath(root: root, path: path)
+                #expect(finder.deepest(containing: file) == IndexSnapshot.deepest(projects, containing: file), "\(file)")
+            }
+        }
+    }
+
 }

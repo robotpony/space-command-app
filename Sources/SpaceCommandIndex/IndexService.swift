@@ -347,6 +347,18 @@ public actor IndexService {
 
     // MARK: Scanning
 
+    /// The items the last snapshot decoded, by row id, with the bytes they
+    /// came from and their keys: the next decodes only rows that changed
+    /// (CR-27). Rows that are gone drop out at each snapshot.
+    struct DecodedItem {
+        var payload: Data
+        var path: String
+        var item: Item?
+        var anchorKey: String?
+        var ideaKey: String
+    }
+    private var itemCache: [Int64: DecodedItem] = [:]
+
     /// How many times the projects were worked out again, for tests (CR-26).
     private(set) var projectRefreshes = 0
 
@@ -847,19 +859,42 @@ public actor IndexService {
 
         let doneSeen = try store.doneSeen()
         let ideasSeen = try store.ideasSeen()
-        let items = try store.itemRecords().compactMap { record -> IndexedItem? in
-            guard !covered.contains(record.rootID), let item = record.payload.item(path: record.path) else { return nil }
-            let seen = item.isDone ? try doneSeen[Store.anchorKey(item.anchor)] : nil
-            let file = RootPath(root: record.rootID, path: record.path)
-            let open = item.isDone ? nil : ideasSeen[file]?[Store.ideaKey(item.anchor)]
+        // Each file's project once, not each item's (CR-27).
+        let finder = IndexSnapshot.ProjectFinder(refs)
+        var projectOf: [RootPath: RootPath?] = [:]
+        var decoded: [Int64: DecodedItem] = [:]
+        let decoder = ItemRecord.databaseJSONDecoder(for: "payload")
+        let items = try store.rawItems().compactMap { raw -> IndexedItem? in
+            guard !covered.contains(raw.rootID) else { return nil }
+            // Decoded again only when its stored bytes changed.
+            let entry: DecodedItem
+            if let kept = itemCache[raw.id], kept.payload == raw.payload, kept.path == raw.path {
+                entry = kept
+            } else {
+                let item = (try? decoder.decode(StoredItem.self, from: raw.payload))?.item(path: raw.path)
+                entry = DecodedItem(payload: raw.payload, path: raw.path, item: item,
+                                    anchorKey: try item.flatMap { $0.isDone ? try Store.anchorKey($0.anchor) : nil },
+                                    ideaKey: item.map { Store.ideaKey($0.anchor) } ?? "")
+            }
+            decoded[raw.id] = entry
+            guard let item = entry.item else { return nil }
+            let seen = entry.anchorKey.flatMap { doneSeen[$0] }
+            let file = RootPath(root: raw.rootID, path: raw.path)
+            let project: RootPath?
+            if let known = projectOf[file] { project = known } else {
+                project = finder.deepest(containing: file)
+                projectOf[file] = project
+            }
+            let open = item.isDone ? nil : ideasSeen[file]?[entry.ideaKey]
             let openSince = open.flatMap { $0.onFirstRead ? nil : $0.firstSeen }
-            return IndexedItem(root: record.rootID, item: item,
-                               project: IndexSnapshot.deepest(refs, containing: file),
+            return IndexedItem(root: raw.rootID, item: item,
+                               project: project,
                                doneSince: seen?.firstSeen, doneBeforeFirstRead: seen?.onFirstRead ?? false,
                                squashed: seen?.squashed ?? false,
                                ideaSince: item.kind == .idea ? openSince : nil, openSince: openSince,
                                seenSince: open?.firstSeen, staleSquashed: open?.staleSquashed ?? false)
         }
+        itemCache = decoded
 
         var plans: [RootPath: Plan] = [:]
         for file in files {
@@ -904,7 +939,7 @@ public actor IndexService {
         let folderByRef = Dictionary(uniqueKeysWithValues: folders.map { (RootPath(root: $0.rootID, path: $0.path), $0) })
         var filesByProject: [RootPath: [FileRecord]] = [:]
         for file in files {
-            if let project = IndexSnapshot.deepest(refs, containing: file.rootPath) {
+            if let project = finder.deepest(containing: file.rootPath) {
                 filesByProject[project, default: []].append(file)
             }
         }
