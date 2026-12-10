@@ -5,6 +5,22 @@ import Testing
 
 /// Real FSEvents on a temporary folder. Slower than the rest; kept few.
 @Suite(.serialized) struct WatcherTests {
+    /// The stream holds its watcher while running, and lets go at `stop`,
+    /// so a stopped watcher is freed, and stopping twice is safe (CR-14).
+    @Test func aStoppedWatcherIsFreed() async throws {
+        let tree = try TempTree()
+        weak var weakWatcher: RootWatcher?
+        do {
+            let watcher = RootWatcher(path: tree.url.path, since: nil, latency: 0.05)
+            weakWatcher = watcher
+            #expect(watcher.start())
+            watcher.stop()
+            watcher.stop()
+        }
+        let freed = try await eventually(timeout: 2) { weakWatcher == nil }
+        #expect(freed)
+    }
+
     /// Collects batches until `want` is true or time runs out.
     func collect(_ watcher: RootWatcher, until want: @escaping @Sendable (RootWatcher.Batch) -> Bool) async -> RootWatcher.Batch? {
         await withTaskGroup(of: RootWatcher.Batch?.self) { group in

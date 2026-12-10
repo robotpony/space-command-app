@@ -25,6 +25,8 @@ public final class RootWatcher: @unchecked Sendable {
     public let batches: AsyncStream<Batch>
     private let continuation: AsyncStream<Batch>.Continuation
     private let queue: DispatchQueue
+    /// Taken under the lock, so `stop` from two threads tears it down once.
+    private let lock = NSLock()
     private var stream: FSEventStreamRef?
 
     /// - Parameters:
@@ -34,7 +36,17 @@ public final class RootWatcher: @unchecked Sendable {
         (batches, continuation) = AsyncStream.makeStream(of: Batch.self)
         queue = DispatchQueue(label: "space-command.watcher")
 
-        var context = FSEventStreamContext(version: 0, info: nil, retain: nil, release: nil, copyDescription: nil)
+        // The stream holds the watcher while it runs, so a callback never
+        // finds it gone; `stop` releases the stream and with it that hold
+        // (CR-14). A watcher dropped without `stop` stays until then.
+        var context = FSEventStreamContext(version: 0, info: nil, retain: { info in
+            guard let info else { return nil }
+            _ = Unmanaged<RootWatcher>.fromOpaque(info).retain()
+            return info
+        }, release: { info in
+            guard let info else { return }
+            Unmanaged<RootWatcher>.fromOpaque(info).release()
+        }, copyDescription: nil)
         context.info = Unmanaged.passUnretained(self).toOpaque()
         let flags = FSEventStreamCreateFlags(
             kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes
@@ -62,25 +74,29 @@ public final class RootWatcher: @unchecked Sendable {
 
     @discardableResult
     public func start() -> Bool {
-        guard let stream else { return false }
+        guard let stream = lock.withLock({ stream }) else { return false }
         FSEventStreamSetDispatchQueue(stream, queue)
         return FSEventStreamStart(stream)
     }
 
     /// Delivers anything pending, synchronously.
     public func flush() {
-        guard let stream else { return }
+        guard let stream = lock.withLock({ stream }) else { return }
         FSEventStreamFlushSync(stream)
     }
 
     public func stop() {
-        guard let stream else { return }
+        let taken: FSEventStreamRef? = lock.withLock {
+            defer { stream = nil }
+            return stream
+        }
+        guard let stream = taken else { return }
         FSEventStreamFlushSync(stream)
         FSEventStreamStop(stream)
         FSEventStreamInvalidate(stream)
-        FSEventStreamRelease(stream)
-        self.stream = nil
         continuation.finish()
+        // Last: releasing the stream releases its hold on this watcher.
+        FSEventStreamRelease(stream)
     }
 
     private static let lostHistory = FSEventStreamEventFlags(
