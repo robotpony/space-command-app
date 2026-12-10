@@ -20,3 +20,5 @@ The plugin zips in `docs/help/downloads/` may move too; not required.
 **Open, checked by the coder before building:**
 - Is `gh` signed in, with release rights, where the user releases?
 - Does Sparkle follow GitHub's redirect from the release URL to its storage host? One test with a throwaway feed.
+
+**Checked (the coder, 2026-12-09).** `gh` passes: signed in as robotpony with the `repo` scope and admin rights on the repo. The redirect is very likely fine: GitHub answers with one HTTPS 302 to `release-assets.githubusercontent.com`, signed for about an hour, whose 200 names the file in `Content-Disposition`. Sparkle 2's downloader is a plain `NSURLSession` download task, which follows it and names the file from that header. Not yet run end to end, since only the user's keychain has the signing identity and EdDSA key: `spikes/sparkle/run.sh --redirect` (a0311018) serves an update GitHub's way and passes when it ends "on disk now: 0.0.2 (2)". `release.sh` is built meanwhile, behind the dry run, with the old upload kept behind a flag until the first GitHub release is tested.
