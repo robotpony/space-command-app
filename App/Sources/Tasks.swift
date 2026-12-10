@@ -4238,11 +4238,6 @@ private extension View {
     }
 }
 
-/// A row in Tasks: the box completes, a click selects the row and shows its
-/// actions (a finished row opens instead), and the right-click menu holds
-/// the rest. While picking a focus, a click on the row picks it; the box
-/// still completes. A refusal or a focus confirmation sits under it.
-/// Checking off its group's focus offers the next one.
 /// The list on screen, shared by its rows (`TasksController.shown`).
 final class ShownList {
     let list: TaskList
@@ -4256,6 +4251,11 @@ final class ShownList {
     func group(_ id: String) -> TaskList.Group? { groups[id] }
 }
 
+/// A row in Tasks: the box completes, a click selects the row and shows its
+/// actions (a finished row opens instead), and the right-click menu holds
+/// the rest. While picking a focus, a click on the row picks it; the box
+/// still completes. A refusal or a focus confirmation sits under it.
+/// Checking off its group's focus offers the next one.
 private struct TaskRow: View {
     let item: IndexedItem
     let tasks: TasksController
@@ -4270,7 +4270,15 @@ private struct TaskRow: View {
 
     private var list: TaskList { shown.list }
     /// The group it's drawn in, which selection tells apart.
-    private var row: TaskList.Group { shown.group(groupID)! }
+    private var row: TaskList.Group {
+        guard let group = shown.group(groupID) else {
+            // Rows are made from the list's own groups; the p0 card keeps
+            // a row on screen rather than crashing if that ever changes.
+            assertionFailure("Row's group \(groupID) isn't in its list")
+            return list.p0Group
+        }
+        return group
+    }
     /// The group it acts in: its own, or for a row on the p0 card, the
     /// item's row's group, so the card's row does what that row does.
     private var group: TaskList.Group { tasks.home(of: item, in: row, of: list) }

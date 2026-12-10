@@ -173,7 +173,7 @@ public enum TestRound {
 /// first, set off by blank lines (questions 41 and the commander's wording):
 /// `- 2026-10-21 · 0.88.8: 30 passed, 2 failed (T28, T37), 4 not run · new round for 0.88.9`.
 /// Its lines aren't tests.
-public enum RoundLog {
+enum RoundLog {
     /// Whether a line is one of the log's.
     public static func matches(_ text: String) -> Bool {
         text.prefixMatch(of: #/- \d{4}-\d{2}-\d{2} · /#) != nil && text.contains(" · new round for ")

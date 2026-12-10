@@ -167,10 +167,6 @@ final class Preferences {
         }
     }
 
-    /// Settings › Open In › Code editor: nil until the user picks one, when
-    /// the detected editor is used. `.system` is the system default.
-    /// Where the group line's + writes a project's tasks: a file in each
-    /// project's top folder. Blank reads as the default.
     /// Quiet Mode: projects past the stale threshold fold away, and the
     /// menu bar's #p0 dot hides (docs/design/projects.md, Quiet Mode). The
     /// ⋮, the mark's menu, a hotkey and Settings › General all set it.
@@ -316,16 +312,22 @@ final class Preferences {
         didSet { defaults.set(linkParameters, forKey: Key.linkParameters) }
     }
 
+    /// Where the group line's + writes a project's tasks: a file in each
+    /// project's top folder. Blank reads as the default.
     var newTasksFile: String {
         didSet { defaults.set(newTasksFile, forKey: Key.newTasksFile) }
     }
 
     /// The file name to write to, made safe: no folders climbing out.
-    var newTasksName: String {
-        let name = newTasksFile.trimmingCharacters(in: .whitespaces)
+    var newTasksName: String { Self.safeName(newTasksFile, or: Self.defaultNewTasksFile) }
+
+    /// A file name relative to a project's top folder, or `fallback` when
+    /// it's blank, absolute, or has an empty, `.` or `..` part.
+    static func safeName(_ setting: String, or fallback: String) -> String {
+        let name = setting.trimmingCharacters(in: .whitespaces)
         let parts = name.split(separator: "/", omittingEmptySubsequences: false)
         guard !name.isEmpty, !name.hasPrefix("/"), !parts.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." })
-        else { return Self.defaultNewTasksFile }
+        else { return fallback }
         return name
     }
 
@@ -342,13 +344,7 @@ final class Preferences {
     }
 
     /// The file name to write to, made safe as `newTasksName` is.
-    var referencesName: String {
-        let name = referencesFile.trimmingCharacters(in: .whitespaces)
-        let parts = name.split(separator: "/", omittingEmptySubsequences: false)
-        guard !name.isEmpty, !name.hasPrefix("/"), !parts.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." })
-        else { return IndexSettings.defaultReferenceFile }
-        return name
-    }
+    var referencesName: String { Self.safeName(referencesFile, or: IndexSettings.defaultReferenceFile) }
 
     /// Settings › Clipboard › All copies save to: the granted folder whose
     /// top holds All copies' reference file. Nil asks, when several are
@@ -357,6 +353,8 @@ final class Preferences {
         didSet { defaults.set(referencesFolder, forKey: Key.referencesFolder) }
     }
 
+    /// Settings › Open In › Code editor: nil until the user picks one, when
+    /// the detected editor is used. `.system` is the system default.
     var codeEditor: EditorSetting? {
         didSet { defaults.set(codeEditor?.rawValue, forKey: Key.codeEditor) }
     }
@@ -415,9 +413,6 @@ final class Preferences {
 
     var onPanelLevelChange: (() -> Void)?
 
-    /// Settings › General › Dock to screen edges, on by default. Off, the
-    /// panel never docks: a drop near an edge leaves it where it's let go,
-    /// and Keep panel in front's When docked reads as Never.
     /// Settings › General › Panel › Reopen where you left it: at launch,
     /// the panel comes back shown or hidden, docked or floating, and where
     /// it was (question 74). Off by default.
@@ -425,6 +420,9 @@ final class Preferences {
         didSet { defaults.set(reopenWhereLeft, forKey: Key.reopenWhereLeft) }
     }
 
+    /// Settings › General › Dock to screen edges, on by default. Off, the
+    /// panel never docks: a drop near an edge leaves it where it's let go,
+    /// and Keep panel in front's When docked reads as Never.
     var dockToEdges: Bool {
         didSet {
             defaults.set(dockToEdges, forKey: Key.dockToEdges)

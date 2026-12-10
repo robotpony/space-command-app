@@ -11,8 +11,6 @@ public final class RootWatcher: @unchecked Sendable {
     public struct Batch: Sendable {
         /// Absolute paths, real (symlinks resolved, `/private/var` not `/var`).
         public var paths: Set<String> = []
-        /// Paths whose only events came from this process (the Writer).
-        public var ownPaths: Set<String> = []
         /// FSEvents lost history (`MustScanSubDirs`, dropped events, wrapped
         /// IDs) or the root itself moved: walk the whole root.
         public var needsFullScan = false
@@ -50,7 +48,7 @@ public final class RootWatcher: @unchecked Sendable {
         context.info = Unmanaged.passUnretained(self).toOpaque()
         let flags = FSEventStreamCreateFlags(
             kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes
-                | kFSEventStreamCreateFlagMarkSelf | kFSEventStreamCreateFlagWatchRoot
+                | kFSEventStreamCreateFlagWatchRoot
                 | kFSEventStreamCreateFlagNoDefer)
         stream = FSEventStreamCreate(nil, Self.callback, &context, [path] as CFArray,
                                      since ?? FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
@@ -79,12 +77,6 @@ public final class RootWatcher: @unchecked Sendable {
         return FSEventStreamStart(stream)
     }
 
-    /// Delivers anything pending, synchronously.
-    public func flush() {
-        guard let stream = lock.withLock({ stream }) else { return }
-        FSEventStreamFlushSync(stream)
-    }
-
     public func stop() {
         let taken: FSEventStreamRef? = lock.withLock {
             defer { stream = nil }
@@ -109,7 +101,6 @@ public final class RootWatcher: @unchecked Sendable {
         let watcher = Unmanaged<RootWatcher>.fromOpaque(info).takeUnretainedValue()
         let paths = unsafeBitCast(paths, to: NSArray.self)
         var batch = Batch()
-        var otherPaths: Set<String> = []
         for index in 0..<count {
             let flag = flags[index]
             batch.lastEventID = max(batch.lastEventID, ids[index])
@@ -120,13 +111,7 @@ public final class RootWatcher: @unchecked Sendable {
             if flag & lostHistory != 0 { batch.needsFullScan = true }
             guard let path = paths[index] as? String else { continue }
             batch.paths.insert(path)
-            if flag & FSEventStreamEventFlags(kFSEventStreamEventFlagOwnEvent) != 0 {
-                batch.ownPaths.insert(path)
-            } else {
-                otherPaths.insert(path)
-            }
         }
-        batch.ownPaths.subtract(otherPaths)
         watcher.continuation.yield(batch)
     }
 }

@@ -11,7 +11,7 @@
 ///   priority wins over a farther one's, and the file's.
 /// - `#focus` is read where it's written (a block, a file), and kind tags
 ///   keep their own rules, so neither is handed down here.
-public struct TagLevels: Sendable {
+struct TagLevels: Sendable {
     /// The file's own: from its title heading and bare tag lines.
     public private(set) var file: [Tag] = []
     /// Headings below the title that carry a project tag, a priority or `#snooze`.

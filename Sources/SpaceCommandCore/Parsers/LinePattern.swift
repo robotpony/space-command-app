@@ -58,7 +58,7 @@ public struct LinePattern: Sendable {
     }
 }
 
-public enum PatternParser {
+enum PatternParser {
     public static func parse(_ document: MarkdownDocument, path: String, pattern: LinePattern,
                              kind defaultKind: ItemKind) -> [Item] {
         let regex = pattern.regex

@@ -7,7 +7,7 @@ public struct Candidate: Equatable, Sendable {
     public var lineNumber: Int { line + 1 }
 }
 
-public enum LocateResult: Equatable, Sendable {
+enum LocateResult: Equatable, Sendable {
     case found(Item)
     case ambiguous([Candidate])
     case missing
@@ -22,7 +22,7 @@ public enum LocateResult: Equatable, Sendable {
 ///
 /// When step 1 or 2 finds several, the neighbour hash breaks the tie. Still
 /// tied is ambiguous: the app refuses and offers a picker. Nothing is missing.
-public enum Locator {
+enum Locator {
     public static func locate(_ anchor: Anchor, in items: [Item]) -> LocateResult {
         let sameText = items.filter { $0.anchor.text == anchor.text }
 

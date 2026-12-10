@@ -1608,10 +1608,17 @@ private struct FilterBar: View {
             // All and the kind, then the states.
             return [Array(all.prefix(2)), Array(all.dropFirst(2))]
         case .clipboard:
-            let symbols: [PanelState.ClipShow: String] = [.all: "square.grid.2x2", .qa: "questionmark.bubble",
-                                                          .links: "link", .saved: "bookmark"]
+            // A switch, so a new case can't be left without its icon.
+            func symbol(_ show: PanelState.ClipShow) -> String {
+                switch show {
+                case .all: "square.grid.2x2"
+                case .qa: "questionmark.bubble"
+                case .links: "link"
+                case .saved: "bookmark"
+                }
+            }
             let choice = { (show: PanelState.ClipShow) in
-                FilterChoice(title: show.title, symbol: symbols[show]!, on: state.clipShow == show) { state.show(show) }
+                FilterChoice(title: show.title, symbol: symbol(show), on: state.clipShow == show) { state.show(show) }
             }
             // All and the kinds, then what's set aside.
             return [[.all, .qa, .links].map(choice), [choice(.saved)]]

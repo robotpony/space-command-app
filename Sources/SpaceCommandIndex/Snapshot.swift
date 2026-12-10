@@ -1,5 +1,6 @@
 import Foundation
 import SpaceCommandCore
+import Synchronization
 
 /// A project the index knows, with what it read from its `.git`.
 public struct ProjectInfo: Hashable, Sendable {
@@ -570,20 +571,16 @@ public struct IndexSnapshot: Sendable {
     }
 }
 
-/// A value worked out from a snapshot on first use and kept with it. A
-/// class, so a snapshot (a value) can fill it from a read; locked, since
-/// snapshots cross actors.
 /// Recent searches of one snapshot's items: each query with the search
 /// entries it matched, newest last (question 147).
-final class SearchMemo: @unchecked Sendable {
-    private let lock = NSLock()
-    private var recent: [(query: SearchQuery, hits: [Int])] = []
+final class SearchMemo: Sendable {
+    private let recent = Mutex<[(query: SearchQuery, hits: [Int])]>([])
     private static let kept = 16
 
     /// The entries `query` matches: remembered, or found among those of a
     /// remembered query it narrows (the fewest), or among all of them.
     func hits(_ query: SearchQuery, in entries: [TaskList.SearchEntry]) -> [Int] {
-        lock.withLock {
+        recent.withLock { recent in
             if let at = recent.lastIndex(where: { $0.query == query }) {
                 let found = recent.remove(at: at)
                 recent.append(found)
@@ -599,12 +596,14 @@ final class SearchMemo: @unchecked Sendable {
     }
 }
 
-final class SnapshotCache<Value: Sendable>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var built: Value?
+/// A value worked out from a snapshot on first use and kept with it. A
+/// class, so a snapshot (a value) can fill it from a read; locked, since
+/// snapshots cross actors.
+final class SnapshotCache<Value: Sendable>: Sendable {
+    private let built = Mutex<Value?>(nil)
 
     func value(_ make: () -> Value) -> Value {
-        lock.withLock {
+        built.withLock { built in
             if let built { return built }
             let made = make()
             built = made

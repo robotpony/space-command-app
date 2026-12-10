@@ -21,7 +21,7 @@
 ///
 /// Reading never writes. warped-command synced `[x]` and `#todone` on scan;
 /// here a mismatch just reads as done.
-public enum TaggedLinesParser {
+enum TaggedLinesParser {
     public static func parse(_ document: MarkdownDocument, path: String) -> [Item] {
         var items: [Item] = []
         var section: String?
@@ -144,7 +144,7 @@ public enum TaggedLinesParser {
 /// A line marked TODO: its text starts with `TODO` in capitals, then a
 /// colon, a space or nothing ("TODO: call the bank", "- TODO fix the
 /// link"); not "todo", and not TODO later in the line (question 111).
-public enum TodoMarker {
+enum TodoMarker {
     public static func isMarked(_ line: MarkdownLine) -> Bool {
         // Struck through, it's still marked: done, not gone.
         var content = line.content.drop { $0 == " " || $0 == "\t" }

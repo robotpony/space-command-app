@@ -34,12 +34,6 @@ import Testing
         lines.replace(1..<2, with: ["b", "c"])
         #expect(lines.text == "a\r\nb\r\nc")
     }
-
-    @Test func moveKeepsTheEnding() {
-        var lines = TextLines("a\nb\nc")
-        lines.move(2..<3, to: 0)
-        #expect(lines.text == "c\na\nb")
-    }
 }
 
 @Suite struct TagExtractorTests {

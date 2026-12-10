@@ -108,26 +108,6 @@ public struct TextLines: Equatable, Sendable {
         replace(start..<oldEnd, with: Array(contents[start..<newEnd]))
     }
 
-    /// Moves the lines in `range` so they start at `destination`, an index in
-    /// the array as it was before the move. Terminators travel with lines,
-    /// except at the end of the file, which keeps its original ending.
-    public mutating func move(_ range: Range<Int>, to destination: Int) {
-        precondition(destination <= range.lowerBound || destination >= range.upperBound)
-        let wasUnterminated = !endsWithNewline
-        let eol = newline
-        var block = Array(lines[range])
-        for index in block.indices where block[index].terminator.isEmpty {
-            block[index].terminator = eol
-        }
-        if let last = lines.indices.last, range.contains(last) == false, lines[last].terminator.isEmpty {
-            lines[last].terminator = eol
-        }
-        lines.removeSubrange(range)
-        let target = destination > range.lowerBound ? destination - range.count : destination
-        lines.insert(contentsOf: block, at: target)
-        normalizeEnding(unterminated: wasUnterminated, eol: eol)
-    }
-
     private mutating func normalizeEnding(unterminated: Bool, eol: String) {
         for index in lines.indices.dropLast() where lines[index].terminator.isEmpty {
             lines[index].terminator = eol

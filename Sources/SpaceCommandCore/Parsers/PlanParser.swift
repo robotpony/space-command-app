@@ -36,7 +36,7 @@ public struct Plan: Equatable, Sendable {
 /// isn't inside a `##`, so a plan written with `###` as its top level still
 /// gets phases, while `### 3.1` steps fold into their `## Phase 3`. Sections
 /// without checkboxes (a narrative intro, notes) aren't phases.
-public enum PlanParser {
+enum PlanParser {
     public static func parse(_ document: MarkdownDocument, path: String) -> (plan: Plan, items: [Item]) {
         var phases: [Plan.Phase] = []
         var current: (phase: Plan.Phase, level: Int)?

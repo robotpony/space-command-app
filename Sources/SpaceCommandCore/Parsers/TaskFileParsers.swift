@@ -68,7 +68,7 @@ enum SectionStatus {
 /// checked box, a leading `✓`, a strike-through, or a closed section
 /// (`## Done`) for bullets without a box. Indented bullets belong to the
 /// item above.
-public enum CheckboxListParser {
+enum CheckboxListParser {
     public static func parse(_ document: MarkdownDocument, path: String, kind defaultKind: ItemKind) -> [Item] {
         var items: [Item] = []
         var section: String?
@@ -127,7 +127,7 @@ public enum CheckboxListParser {
 /// section is one item, its block running to the next `##` or `###`. A `##`
 /// heading that isn't a status section is an item of its own
 /// (`## Issue: ...`), and the `###`s under it are its body.
-public enum HeaderReportParser {
+enum HeaderReportParser {
     public static func parse(_ document: MarkdownDocument, path: String, kind defaultKind: ItemKind) -> [Item] {
         var items: [Item] = []
         var sectionClosed: Bool?

@@ -421,13 +421,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// `spacecommand://reveal?path=&line=&text=&heading=`, from the
-    /// Obsidian plugin's Open in Space Command.
     /// Set once this copy has claimed its place and launched; until then,
     /// links wait, so a second copy that's about to quit shows nothing.
     private var launched = false
     private var waitingURLs: [URL] = []
 
+    /// `spacecommand://reveal?path=&line=&text=&heading=`, from the
+    /// Obsidian plugin's Open in Space Command.
     func application(_ application: NSApplication, open urls: [URL]) {
         guard launched else { return waitingURLs += urls }
         for url in urls {
@@ -445,9 +445,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Choosing the app in ⌘-Tab: shows or brings forward the panel, unless
     /// one of our other windows (Settings, say) came forward with the app.
-    /// A turn later, once macOS has handed key back to whichever window had it.
     func applicationDidBecomeActive(_ notification: Notification) {
         guard panel.appMode else { return }
+        // A turn later, once macOS has handed key back to whichever window had it.
         DispatchQueue.main.async { [self] in
             guard NSApp.isActive, NSApp.keyWindow == nil || panel.isKey else { return }
             panel.show()
@@ -472,8 +472,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
     }
 
-    /// Runs `then` once the index has read every folder, `--grant` ones
-    /// included: two seconds at least, and a minute at most.
     /// `--treat-blog` folders not yet blogs.
     private var blogsPending: Bool {
         #if DEBUG
@@ -483,6 +481,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
     }
 
+    /// Runs `then` once the index has read every folder, `--grant` ones
+    /// included: two seconds at least, and a minute at most.
     private func waitForFirstScan(since start: Date = .now, then: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [self] in
             let waited = Date.now.timeIntervalSince(start)
