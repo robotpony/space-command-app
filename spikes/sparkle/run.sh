@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Spike: Sparkle updates from a local feed, build 1 to build 2, without clicks.
 #
-#   spikes/sparkle/run.sh
+#   spikes/sparkle/run.sh              the zip served straight
+#   spikes/sparkle/run.sh --redirect   the zip behind a 302 to another host, as GitHub Releases
+#                                      serves it (redirect_server.py); docs/design/releases.md › Open
 #
 # Builds 0.0.1 (1) and 0.0.2 (2) with the Developer ID identity, puts 2 in a feed signed
 # with the "space-command" EdDSA key from the keychain, serves it on 127.0.0.1 at a free port the system picks,
@@ -9,6 +11,8 @@
 # version left on disk.
 set -euo pipefail
 cd "$(dirname "$0")"
+REDIRECT=0
+[[ "${1:-}" == --redirect ]] && REDIRECT=1
 
 OUT=.build/run
 BIN=.build/SourcePackages/artifacts/sparkle/Sparkle/bin
@@ -38,7 +42,12 @@ ditto -c -k --keepParent "$OUT/v2/SparkleSpike.app" "$OUT/feed/SparkleSpike-0.0.
 grep -E "sparkle:version|edSignature|url=" "$OUT/feed/appcast.xml" | sed 's/^ *//' | cut -c1-140
 
 echo "== Serve and update"
-python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$OUT/feed" > "$OUT/server.log" 2>&1 &
+if [[ $REDIRECT == 1 ]]; then
+  PORT2=$(python3 -I -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+  python3 -I redirect_server.py "$OUT/feed" "$PORT" "$PORT2" > "$OUT/server.log" 2>&1 &
+else
+  python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$OUT/feed" > "$OUT/server.log" 2>&1 &
+fi
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 sleep 1
