@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code (claude.ai/code) when working on the plugin. It lives in `integrations/obsidian/` in the Space Command repo (`warped-space-command`), folded in with `git subtree` from `space-command-obsidian`, whose history it keeps. Run the commands below from `integrations/obsidian/`; the root `CLAUDE.md` covers the Mac app.
+Guidance for Claude Code (claude.ai/code) when working on the plugin. It lives in `integrations/obsidian/` in the Space Command repo (`space-command-app`), folded in with `git subtree` from `space-command-obsidian`, whose history it keeps. Run the commands below from `integrations/obsidian/`; the root `CLAUDE.md` covers the Mac app.
 
 ## Build commands
 
