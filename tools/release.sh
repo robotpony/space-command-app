@@ -3,6 +3,15 @@
 #
 #   tools/release.sh            build, notarize, staple, zip, sign into the appcast, upload, tag
 #   tools/release.sh dry-run    build, sign and zip, write the appcast locally; nothing notarized or uploaded
+#   … --site-zips               the zips to space-command.ca/releases/ as before, not GitHub Releases
+#
+# The zip and its checksum go on a GitHub Release (robotpony/space-command-app),
+# for the beta-<version> tag, marked pre-release, with the release notes as its
+# description; the feed's new item and release.toml point there. The feed
+# itself stays at space-command.ca/appcast.xml (docs/design/releases.md). This
+# needs `gh` signed in with rights to publish releases; it's checked before the
+# build. --site-zips keeps the old path until the first GitHub release is
+# tested, so a bad download redirect isn't a dead end.
 #
 # A release builds from a clean worktree of HEAD, so it ships only committed
 # files, and refuses when HEAD isn't pushed. The build is a clean Release
@@ -17,7 +26,7 @@
 # Notarizing uses the "space-command" notarytool keychain profile; the appcast
 # is signed with the "space-command" EdDSA key in the login Keychain, by the
 # Sparkle tools of this build (so they match project.yml's Sparkle). The zip
-# goes to releases/ on the site and the appcast to appcast.xml, as an item on
+# goes to GitHub Releases (or releases/ on the site) and the appcast to appcast.xml, as an item on
 # the beta channel (sparkle:channel="beta"), beside the feed's other items.
 #
 # Beside the zip goes Space-Command-<version>.zip.sha256 ("<hash>  <name>",
@@ -33,13 +42,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 
-MODE="${1:-release}"
-case "$MODE" in
-  release|dry-run) ;;
-  *) sed -n '4,5p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
-esac
+MODE="release"
+ZIPS="github"
+for arg in "$@"; do
+  case "$arg" in
+    release|dry-run) MODE="$arg" ;;
+    --site-zips) ZIPS="site" ;;
+    *) sed -n '4,6p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  esac
+done
 
 SITE_URL="https://space-command.ca"
+REPO="robotpony/space-command-app"
 FEED_URL="$SITE_URL/appcast.xml"
 CHANNEL="beta"
 WORKTREE=".build/release-worktree"
@@ -277,10 +291,35 @@ appcast() {
   notes > "$ARCHIVES/$name.md"
   "$DERIVED/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast" \
     --account space-command --channel "$CHANNEL" \
-    --download-url-prefix "$SITE_URL/releases/" --embed-release-notes \
+    --download-url-prefix "$(zip_prefix)" --embed-release-notes \
     --maximum-deltas 0 --maximum-versions 0 "$ARCHIVES"
   grep -q "sparkle:channel>$CHANNEL<" "$ARCHIVES/appcast.xml" || { echo "error: the new item isn't on the $CHANNEL channel" >&2; exit 1; }
+  grep -q "url=\"$(zip_prefix)$name.zip\"" "$ARCHIVES/appcast.xml" || { echo "error: the new item doesn't point at $(zip_prefix)$name.zip" >&2; exit 1; }
   echo "Wrote $ARCHIVES/appcast.xml and $name.zip"
+}
+
+# Where the zip is downloaded from: the GitHub Release for this version's
+# tag, or the site's releases/ folder with --site-zips.
+zip_prefix() {
+  if [[ "$ZIPS" == "github" ]]; then
+    echo "https://github.com/$REPO/releases/download/beta-$VERSION/"
+  else
+    echo "$SITE_URL/releases/"
+  fi
+}
+
+# Once the version is known, before building: `gh` signed in, with rights to
+# publish on the repo, and no release for this tag yet.
+check_gh() {
+  [[ "$ZIPS" == "github" && "$MODE" == "release" ]] || return 0
+  command -v gh >/dev/null || { echo "error: gh isn't installed (brew install gh), or use --site-zips" >&2; exit 1; }
+  gh auth status -h github.com >/dev/null 2>&1 || { echo "error: gh isn't signed in to github.com: run gh auth login" >&2; exit 1; }
+  [[ "$(gh api "repos/$REPO" --jq .permissions.push 2>/dev/null)" == "true" ]] \
+    || { echo "error: the gh account can't publish releases on $REPO" >&2; exit 1; }
+  if gh release view "beta-$VERSION" -R "$REPO" >/dev/null 2>&1; then
+    echo "error: a GitHub release for beta-$VERSION already exists; bump the version, or delete it on GitHub first" >&2
+    exit 1
+  fi
 }
 
 # CHANGELOG.md's entries newer than the feed's newest version, so a build
@@ -329,7 +368,7 @@ release_data() {
 # Written by tools/release.sh at each release.
 version = "$VERSION"
 channel = "$CHANNEL"
-url = "$SITE_URL/releases/$name.zip"
+url = "$(zip_prefix)$name.zip"
 size = $size   # bytes
 sha256 = "$sum"
 date = $(date +%F)
@@ -348,15 +387,44 @@ TOML
 # own files are deploy.sh's, and it leaves these two alone.
 upload() {
   read_target
-  local flags=(-avz)
+  local flags=(-avz) name="Space-Command-$VERSION"
   if [[ "$MODE" == "dry-run" ]]; then
     flags+=(--dry-run)
     echo "== Upload (dry run: nothing is sent)"
   else
     echo "== Upload to ${HOST}:${REMOTE_PATH}"
   fi
-  rsync "${flags[@]}" "$ARCHIVES/Space-Command-$VERSION.zip" "$ARCHIVES/Space-Command-$VERSION.zip.sha256" "${HOST}:${REMOTE_PATH}/releases/"
+  if [[ "$ZIPS" == "github" ]]; then
+    github_release
+  else
+    rsync "${flags[@]}" "$ARCHIVES/$name.zip" "$ARCHIVES/$name.zip.sha256" "${HOST}:${REMOTE_PATH}/releases/"
+  fi
   rsync "${flags[@]}" "$ARCHIVES/appcast.xml" "${HOST}:${REMOTE_PATH}/appcast.xml"
+}
+
+# The GitHub Release: the tag pushed first (it names the release), then the
+# zip and checksum as assets, the notes as its description with a link to the
+# version's /changelog/ entry. The feed goes up only once the zip downloads
+# from the address the feed gives, so no copy is offered an update it can't get.
+github_release() {
+  local name="Space-Command-$VERSION" notes="$ARCHIVES/github-notes.md" url code
+  { cat "$ARCHIVES/$name.md"; printf '\n[Every change, on space-command.ca](%s/changelog/#%s)\n' "$SITE_URL" "${VERSION//./-}"; } > "$notes"
+  local create=(gh release create "beta-$VERSION" "$ARCHIVES/$name.zip" "$ARCHIVES/$name.zip.sha256"
+                -R "$REPO" --verify-tag --prerelease --title "Space Command $VERSION (beta)" --notes-file "$notes")
+  if [[ "$MODE" == "dry-run" ]]; then
+    echo "Would tag beta-$VERSION at $REV, push the tag, then run:"
+    printf ' %q' "${create[@]}"; echo
+    return
+  fi
+  tag
+  "${create[@]}" >/dev/null
+  echo "Published the GitHub release beta-$VERSION (pre-release)."
+  url="$(zip_prefix)$name.zip"
+  code=$(curl -sSL -o /dev/null -w '%{http_code}' "$url") || code="none"
+  if [[ "$code" != "200" ]]; then
+    echo "error: $url answered $code, so the feed wasn't updated. Check the release on GitHub, then rerun with --site-zips if it can't be fixed." >&2
+    exit 1
+  fi
 }
 
 tag() {
@@ -371,6 +439,7 @@ tag() {
 }
 
 lock
+check_gh
 from_head
 build
 resign
