@@ -12,6 +12,7 @@ Grouped by what's next, then in area order within each group.
 
 ## Fixed
 
+- 2026-12-09 (0.173.2, 077845e4): from the code review: update checks were never asked about, since launch wrote Sparkle's unset answer back as off; launch now only reads it, and existing installs are asked once on their next launch. T269; T244 to re-run on a Release build.
 - 2026-12-09 (0.173.1, a8416b59): from the 2026-12-08 code review: Preview quotes the values it adds for the shell, and a Hexo preview listens only on 127.0.0.1; the clipboard's waiting tile clears on every change and never reads a concealed or transient copy; Copy for Claude uses `/tmp/space-command` only as a private folder of the user's own. T267, T268.
 - 2026-12-08 (0.172.6, 40fc8050): Squash Phase keeps an earlier squash's note (its `git show` pointer) in the new done line. The reported fold of an open item was a tick from the app 10 s before the squash; the squash refuses while any box is open. T266.
 - 2026-12-07 (0.171.1–0.171.5, 0202bbb1, 93a52ec3): clipboard copies roll off after 5 minutes by default, the newest plain copy too; session notifications, open copies and a project's questions, images and files stay. T263 passed.
