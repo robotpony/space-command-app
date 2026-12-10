@@ -300,7 +300,7 @@ final class ClipboardController {
         // Copies aren't kept across launches, so neither are their images.
         ClipImageStore.clear()
         // Copy for Claude's copies from a day ago or more.
-        if Self.offersCopyForClaude { Task.detached(priority: .utility) { Self.pruneClaudeCopies() } }
+        Task.detached(priority: .utility) { Self.pruneClaudeCopies() }
         #if DEBUG
         _ = Self.launchChange
         loadFixture()
@@ -1802,7 +1802,7 @@ private struct ClipRow: View {
                 Button("Copy") { clipboard.copy(entry) }
                     .keyboardShortcut("c")
                 // A file or image that's there to copy (question 13).
-                if ClipboardController.offersCopyForClaude, let media = entry.media,
+                if let media = entry.media,
                    media.image != nil || (media.files.map { !$0.gone } ?? false) {
                     Button("Copy for Claude") { clipboard.copyForClaude(entry) }
                 }
@@ -1870,10 +1870,9 @@ private struct ClipRow: View {
     /// (question 19); a file that's gone has only the right-click's Copy Path.
     @ViewBuilder private var mediaDetails: some View {
         let copy = Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)")
-        // Before Copy, the direct build only (question 17).
-        let claude = ClipboardController.offersCopyForClaude
-            ? [Choice(title: clipboard.claudeCopied == entry.id ? "Copied" : "Copy for Claude",
-                      help: "Copy it to /tmp/space-command and copy its path, for a Claude Code session") { clipboard.copyForClaude(entry) }] : []
+        // Before Copy (question 17).
+        let claude = [Choice(title: clipboard.claudeCopied == entry.id ? "Copied" : "Copy for Claude",
+                             help: "Copy it to /tmp/space-command and copy its path, for a Claude Code session") { clipboard.copyForClaude(entry) }]
         let save = clipboard.offersSaveToPost(entry, scope: scope)
             ? [Choice(title: "Save to Post…", help: "Save it into a draft and copy its Markdown") { clipboard.startSaveToPost(entry) }] : []
         switch entry.media {

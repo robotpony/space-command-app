@@ -12,12 +12,10 @@ final class Opener {
     private let prefs = Preferences.shared
     /// Command-line tools found on the login shell's `PATH`, by name.
     private var tools: [String: String] = [:]
-    private let sandboxed = ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil
 
     init(library: Library) {
         self.library = library
         InstalledApps.watch()
-        guard !sandboxed else { return }
         Task { tools = await Self.findTools(["zed", "codium", "windsurf"]) }
     }
 
@@ -178,8 +176,7 @@ final class Opener {
     /// works; without `urls`, its URL schemes are passed over.
     private func launch(_ editor: Editor?, file: URL, line: Int?, urls: Bool = true) async -> Bool {
         guard let editor else { return await Self.open(url: file) }
-        let launches = editor.launches(path: file.path, line: line, cliAvailable: { [tools] in tools[$0] != nil },
-                                       sandboxed: sandboxed)
+        let launches = editor.launches(path: file.path, line: line, cliAvailable: { [tools] in tools[$0] != nil })
         for launch in launches {
             switch launch {
             case .url(let url):

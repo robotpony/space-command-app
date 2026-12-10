@@ -162,7 +162,7 @@ enum HotKeyAction: Hashable {
 }
 
 /// Global hotkeys, through Carbon's `RegisterEventHotKey`, which works in
-/// both builds without Accessibility. Each action's shortcut is kept in the
+/// without Accessibility. Each action's shortcut is kept in the
 /// app's preferences; none is set until you set it.
 @MainActor @Observable
 final class HotKeys {

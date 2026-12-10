@@ -1786,8 +1786,7 @@ Since 0.159.0. Run `/reset-tests`, then `/debug`, on the direct build. Uses `~/p
 6. Right-click each tile: Copy for Claude is under Copy, and a file tile's Reveal in Finder and Copy Path follow. A file that's been moved since it was copied doesn't offer Copy for Claude.
 7. In a Claude Code session, paste a path and ask it to read the file: it can.
 8. Nothing new is in `~/projects/test/clipboard/` (`ls`).
-9. The store build (`/debug` with `store`): no tile offers Copy for Claude.
-10. Optional: `touch -t 202611010000 /tmp/space-command/*`, then quit and relaunch: the folder is empty.
+9. Optional: `touch -t 202611010000 /tmp/space-command/*`, then quit and relaunch: the folder is empty.
 
 ### T200. Screenshots and images get tiles
 
@@ -2148,7 +2147,7 @@ Since 0.154.0. Run `/debug` and test on your own copy. Needs the zip on the site
 
 ### T188. The focus file
 
-Since 0.152.2. Run `/debug` and test on your own copy. In a terminal, run `cat ~/Library/Application\ Support/Space\ Command/focus.json` after each step; the sandboxed build keeps it in its container. VS Code doesn't show it yet.
+Since 0.152.2. Run `/debug` and test on your own copy. In a terminal, run `cat ~/Library/Application\ Support/Space\ Command/focus.json` after each step. VS Code doesn't show it yet.
 
 1. It names Today's focus card: its title without tags, its project and folder, and its file and line.
 2. Set a different focus, or press Focus Now on another: the file follows within a second. Skip does too.

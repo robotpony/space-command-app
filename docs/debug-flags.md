@@ -1,6 +1,6 @@
 # Debug flags
 
-Debug builds of the app take these flags at launch, for checking the app without screen capture. Pass them with `tools/debug.sh [store] -- <flags…>`, or run the binary inside the built `.app` with them (`.build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command`). Release builds have none of them. Moved here word for word from `CLAUDE.md` on 2026-12-08 (Bruce), grouped by area; add a new flag to its area here.
+Debug builds of the app take these flags at launch, for checking the app without screen capture. Pass them with `tools/debug.sh -- <flags…>`, or run the binary inside the built `.app` with them (`.build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command`). Release builds have none of them. Moved here word for word from `CLAUDE.md` on 2026-12-08 (Bruce), grouped by area; add a new flag to its area here.
 
 ## Snapshots
 

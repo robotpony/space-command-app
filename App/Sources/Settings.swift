@@ -314,14 +314,7 @@ private struct GeneralSettings: View {
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
     ]
-    /// Updates' entries: never in the store build, which has no Sparkle.
-    static var updatesSearch: [SettingsEntry] {
-        #if canImport(Sparkle)
-        UpdatesSection.search
-        #else
-        []
-        #endif
-    }
+    static var updatesSearch: [SettingsEntry] { UpdatesSection.search }
     let updates: Updates
     @Bindable private var prefs = Preferences.shared
 
@@ -529,8 +522,8 @@ struct IntegrationStatus {
 
 /// An integration's row: its name, its status, and a button that follows
 /// it: Get… when it's not installed, Update… when it's out of date, and
-/// Learn More…, a link to its page, when it's current (question 176). With no status (the sandboxed
-/// build can't look), just Get….
+/// Learn More…, a link to its page, when it's current (question 176). With
+/// no status, just Get….
 private struct IntegrationRow: View {
     let title: String
     let status: IntegrationStatus?
@@ -631,12 +624,10 @@ enum ClaudeCodePlugin {
     struct State {
         var installed = false
         var upToDate = false
-        /// Nil in the sandboxed build, which can't read Claude Code's list.
         var status: IntegrationStatus?
     }
 
     static func state() -> State {
-        guard ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] == nil else { return State() }
         let home = getpwuid(getuid()).flatMap { $0.pointee.pw_dir.map { String(cString: $0) } } ?? NSHomeDirectory()
         guard let data = FileManager.default.contents(atPath: "\(home)/.claude/plugins/installed_plugins.json"),
               let list = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -665,10 +656,8 @@ enum VSCodeExtension {
                           ("VSCodium", ".vscode-oss/extensions")]
 
     /// On, with "VS Code and Cursor" in the tooltip; Update available, with
-    /// which need it; or Not installed. Nil in the sandboxed build, which
-    /// can't read those folders.
+    /// which need it; or Not installed.
     static func status() -> IntegrationStatus? {
-        guard ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] == nil else { return nil }
         let home = getpwuid(getuid()).flatMap { $0.pointee.pw_dir.map { String(cString: $0) } } ?? NSHomeDirectory()
         var found: [(editor: String, version: [Int])] = []
         for (editor, folder) in editors {

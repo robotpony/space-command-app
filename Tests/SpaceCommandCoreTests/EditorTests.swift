@@ -90,12 +90,10 @@ import Testing
         #expect(Editor.vscodium.launches(path: "/p/a.rs", line: 3, cliAvailable: found) == [.cli("codium", ["-g", "/p/a.rs:3:1"]), .app])
         #expect(Editor.windsurf.launches(path: "/p/a.rs", line: 3, cliAvailable: found) == [.app])
         #expect(Editor.zed.launches(path: "/p/a.rs", line: nil, cliAvailable: found) == [.app])
-        #expect(Editor.zed.launches(path: "/p/a.rs", line: 3, cliAvailable: found, sandboxed: true) == [.app])
     }
 
-    @Test func xcodeUsesXedOutsideTheSandbox() {
+    @Test func xcodeUsesXed() {
         #expect(Editor.xcode.launches(path: "/p/a.swift", line: 7) == [.cli("/usr/bin/xed", ["-l", "7", "/p/a.swift"]), .app])
-        #expect(Editor.xcode.launches(path: "/p/a.swift", line: 7, sandboxed: true) == [.app])
     }
 
     @Test func queryStyleURLs() throws {

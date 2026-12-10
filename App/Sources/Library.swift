@@ -99,7 +99,7 @@ final class Library {
     /// Forgetting every folder at launch, which a grant waits for.
     private var forgetting: Task<Void, Never>?
 
-    /// The database, in Application Support (the container, for the store build).
+    /// The database, in Application Support.
     /// Debug builds take `--store <path>`, so a test run leaves the real one alone.
     static var storeURL: URL {
         #if DEBUG

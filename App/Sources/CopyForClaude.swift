@@ -7,13 +7,10 @@ import SpaceCommandCore
 /// and that bare path on the clipboard, one a line for several files. A
 /// Claude Code session can read it there, where it can't read the Desktop,
 /// Documents or Downloads. Nothing is written in your own folders, and the
-/// app clears its copies there a day after writing them. The direct build
-/// only: the sandboxed one can't write `/tmp`.
+/// app clears its copies there a day after writing them.
 extension ClipboardController {
-    static let offersCopyForClaude = ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] == nil
-
     func copyForClaude(_ entry: Entry) {
-        guard Self.offersCopyForClaude, let media = entry.media else { return }
+        guard let media = entry.media else { return }
         let date = entry.date
         let id = entry.id
         Task.detached(priority: .userInitiated) {

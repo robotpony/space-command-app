@@ -7,12 +7,10 @@ enum BuildInfo {
     static let isBeta = Bundle.main.infoDictionary?["SCBeta"] as? String == "YES"
 }
 
-#if canImport(Sparkle)
 import Observation
 import Sparkle
 
-/// Signed Sparkle updates, in the direct build only. The store build has no
-/// Sparkle, so this compiles away there.
+/// Signed Sparkle updates.
 @MainActor @Observable
 final class Updates {
     private var controller: SPUStandardUpdaterController?
@@ -76,13 +74,3 @@ private final class Channels: NSObject, SPUUpdaterDelegate {
         BuildInfo.isBeta ? ["beta"] : []
     }
 }
-#else
-@MainActor
-final class Updates {
-    let isAvailable = false
-    var automaticallyChecks = false
-
-    func start() {}
-    func checkNow() {}
-}
-#endif

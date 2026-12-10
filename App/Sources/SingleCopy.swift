@@ -1,17 +1,16 @@
 import AppKit
 
 /// Keeps one copy of Space Command running, so two never index or write the
-/// same folders at once. It covers both builds: the direct and Store builds
-/// have different bundle IDs but share your folders. A second launch asks the
-/// running copy to bring its panel forward, and quits once it answers.
+/// same folders at once. A second launch asks the running copy to bring its
+/// panel forward, and quits once it answers.
 ///
 /// The ask and the answer are distributed notifications with nothing but a
-/// name, which the sandboxed build can send and receive. Debug runs with
+/// name. Debug runs with
 /// `--store` are test runs and sit out both ways, so they can run beside
 /// the dogfooding copy.
 @MainActor
 enum SingleCopy {
-    private static let bundleIDs = ["ca.space-command.SpaceCommand", "ca.space-command.SpaceCommand.store"]
+    private static let bundleIDs = ["ca.space-command.SpaceCommand"]
     private static let showPanel = Notification.Name("ca.space-command.show-panel")
     private static let showing = Notification.Name("ca.space-command.showing-panel")
     /// How long a second launch waits for an answer. A running copy that
@@ -26,9 +25,7 @@ enum SingleCopy {
 
     /// Held for the life of the copy that runs: an exclusive `flock` on a
     /// file in Application Support, so two launches at the same moment, or
-    /// a second launch while the first is stalled, can't both start. The
-    /// Store build's container has its own, so across builds the ask below
-    /// still decides.
+    /// a second launch while the first is stalled, can't both start.
     private static var lock: Int32 = -1
 
     private static func takeLock() -> Bool {

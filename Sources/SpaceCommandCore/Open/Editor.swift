@@ -60,8 +60,7 @@ public enum Editor: String, Sendable, CaseIterable, Codable {
 
     /// How to open `path` at `line` (1-based), in order of preference: the
     /// opener tries each and falls back to the next when one can't run.
-    public func launches(path: String, line: Int?, column: Int? = nil, cliAvailable: (String) -> Bool = { _ in false },
-                         sandboxed: Bool = false) -> [Launch] {
+    public func launches(path: String, line: Int?, column: Int? = nil, cliAvailable: (String) -> Bool = { _ in false }) -> [Launch] {
         let at = line.map { ":\($0):\(column ?? 1)" } ?? ""
         let fileURL = URL(filePath: path)
         switch self {
@@ -74,7 +73,7 @@ public enum Editor: String, Sendable, CaseIterable, Codable {
             case .vscodium: "codium"
             default: "zed"
             }
-            guard !sandboxed, line != nil, cliAvailable(cli) else { return [.app] }
+            guard line != nil, cliAvailable(cli) else { return [.app] }
             let target = path + at
             return [.cli(cli, self == .zed ? [target] : ["-g", target]), .app]
         case .bbedit:
@@ -88,7 +87,7 @@ public enum Editor: String, Sendable, CaseIterable, Codable {
                 + (line.map { [URLQueryItem(name: "line", value: "\($0):\(column ?? 1)")] } ?? [])
             return [parts.url.map(Launch.url), .app].compactMap(\.self)
         case .xcode:
-            guard !sandboxed, let line else { return [.app] }
+            guard let line else { return [.app] }
             return [.cli("/usr/bin/xed", ["-l", "\(line)", path]), .app]
         case .obsidian:
             // Obsidian takes the URL even when it can't open the file, so the

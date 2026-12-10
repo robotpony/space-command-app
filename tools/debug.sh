@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
-# Build the app as it stands and run it, replacing a copy of either build that's already running.
+# Build the app as it stands and run it, replacing a copy that's already running.
 #
-#   tools/debug.sh          the direct build (SpaceCommand), Debug
-#   tools/debug.sh store    the sandboxed build (SpaceCommandStore)
-#   tools/debug.sh [store] -- <flags…>
-#                           either, launched with those Debug flags (say
+#   tools/debug.sh          the app (SpaceCommand), Debug
+#   tools/debug.sh -- <flags…>
+#                           launched with those Debug flags (say
 #                           --trace-windows --dark); its stderr goes to
 #                           .build/debug.log
-#   tools/debug.sh release [store] [-- <flags…>]
-#                           either build in the Release configuration, on your
+#   tools/debug.sh release [-- <flags…>]
+#                           the Release configuration, on your
 #                           real folders, built locally (signed, never notarized),
 #                           into .build/xcode-release so it never mixes with
 #                           Debug's products. Debug-only flags (--snapshot,
 #                           --store, --grant, --trace-windows and the rest in
 #                           CLAUDE.md) don't exist in Release and are ignored.
 #   tools/debug.sh test [--folder <path>] [--quit | --beside]
-#                           the direct build on a throwaway index, settings and
+#                           the app on a throwaway index, settings and
 #                           folder configs (.build/test-run, cleared each run with
 #                           --reset-all; each folder's .spacecommand.toml is its own
 #                           in .build/test-run/config), so the welcome opens and your
@@ -31,7 +30,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MODE="${1:-direct}"
-# A leading -- is the direct build with app flags.
+# A leading -- is the app with its flags.
 if [[ "$MODE" == "--" ]]; then MODE=direct; set -- direct "$@"; fi
 CONFIG=Debug
 DERIVED=.build/xcode
@@ -39,12 +38,11 @@ if [[ "$MODE" == "release" ]]; then
   CONFIG=Release
   DERIVED=.build/xcode-release
   shift
-  if [[ "${1:-}" == "store" ]]; then MODE=store; else MODE=direct; set -- direct "$@"; fi
+  MODE=direct; set -- direct "$@"
 fi
 case "$MODE" in
   direct|test) SCHEME=SpaceCommand;  APP="Space Command" ;;
-  store)  SCHEME=SpaceCommandStore; APP="Space Command Store" ;;
-  *) echo "usage: tools/debug.sh [release] [direct|store] [-- <flags…>] | tools/debug.sh [test [--folder <path>] [--quit|--beside]]" >&2; exit 1 ;;
+  *) echo "usage: tools/debug.sh [release] [-- <flags…>] | tools/debug.sh [test [--folder <path>] [--quit|--beside]]" >&2; exit 1 ;;
 esac
 shift || true
 
@@ -77,7 +75,7 @@ if [[ "$MODE" == "test" ]]; then
   fi
   # Before building, so a refusal costs nothing.
   # Your own copy: never a --store run (a test run, a bench or a snapshot).
-  if [[ "$RUNNING_COPY" == "refuse" ]] && ps -axo command= | grep -E "Space Command( Store)?\.app/Contents/MacOS/" \
+  if [[ "$RUNNING_COPY" == "refuse" ]] && ps -axo command= | grep -F "Space Command.app/Contents/MacOS/" \
        | grep -v -e "grep" -e "--store" | grep -q .; then
     echo "error: Space Command is running. Pass --quit to stop it first (one copy at a time for hand tests), or --beside to run next to it." >&2
     exit 2
@@ -85,7 +83,7 @@ if [[ "$MODE" == "test" ]]; then
 fi
 BUNDLE="$DERIVED/Build/Products/$CONFIG/$APP.app"
 
-# Stops the user's own running copy of one build: never a --store run (a
+# Stops the user's own running copy: never a --store run (a
 # test run, a bench or a snapshot, which sit beside it). Says so if it did.
 stop_own_copy() {
   local pids
@@ -134,11 +132,7 @@ fi
 if [[ "$MODE" == "test" ]]; then
   # An earlier test run always goes; your own copy only with --quit.
   pkill -f -- "--store $TEST_STORE" 2>/dev/null && { echo "Stopped the earlier test run."; sleep 0.5; } || true
-  if [[ "$RUNNING_COPY" == "stop" ]]; then
-    for RUNNING in "Space Command" "Space Command Store"; do
-      stop_own_copy "$RUNNING" || true
-    done
-  fi
+  if [[ "$RUNNING_COPY" == "stop" ]]; then stop_own_copy "$APP" || true; fi
   mkdir -p "$(dirname "$TEST_STORE")"
   # Its own .spacecommand.toml for each folder, never the folder's, so
   # Leave Out, ignores, follows and formats stay in the test run.
@@ -152,11 +146,8 @@ if [[ "$MODE" == "test" ]]; then
   exit 0
 fi
 
-# Either build: only one copy runs at a time, so a copy of the other build
-# left running would take this launch's place.
-for RUNNING in "Space Command" "Space Command Store"; do
-  stop_own_copy "$RUNNING" || true
-done
+# Only one copy runs at a time, so one left running would take this launch's place.
+stop_own_copy "$APP" || true
 if (( ${#APP_ARGS[@]} )); then
   open "$BUNDLE" --stderr "$PWD/.build/debug.log" --args "${APP_ARGS[@]}"
   echo "Running $BUNDLE with ${APP_ARGS[*]}; stderr in .build/debug.log"

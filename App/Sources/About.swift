@@ -30,11 +30,7 @@ struct AboutView: View {
 
     /// What the app is built on, with their licences.
     private static let acknowledgements: [(name: String, licence: String)] = {
-        var all = [("GRDB.swift", "MIT")]
-        #if canImport(Sparkle)
-        all.append(("Sparkle", "MIT"))
-        #endif
-        return all
+        [("GRDB.swift", "MIT"), ("Sparkle", "MIT")]
     }()
 
     var body: some View {
