@@ -113,21 +113,21 @@ struct QuestionListTests {
         let list = try #require(QuestionList.parse("""
         ## Questions for you (in docs/REVIEW.md)
 
-        1. **Hosting:** this repo ignores .dh-diag/ and has the empty favicon.gif DreamHost leaves behind. That suggests the same DreamHost account as space-command. Is the site folder ~/brucealderson.ca?
-        2. **Default resumé:** which one should the splash link and the old PDF URL point to: technical leadership or engineering management?
-        3. **Facts that disagree between the two resumés:** "$300M daily platform volume" vs "$300B ecommerce revenue", your Mailchimp title for 2023–2024, and two different LinkedIn URLs.
-        4. **Phone number:** show it on the public HTML and Markdown, or keep it to the PDF and DOCX?
-        5. **Copy fixes:** the technical leadership source has a stray "(" and several hyphens standing in for dashes. Should I fix them during import?
-        6. **Headshot:** which photo should the splash use?
+        1. **Hosting:** this repo ignores .cache/ and has the empty robots.txt the old host leaves behind. That suggests the same host as the docs site. Is the site folder ~/sites/lantern-docs?
+        2. **Default guide:** which one should the home page link and the old PDF URL point to: quick start or full reference?
+        3. **Facts that disagree between the two guides:** "40 ms median latency" vs "40 s cold start", the plugin's name in version 2.3, and two different support addresses.
+        4. **Release notes:** show them on the public HTML and Markdown, or keep them to the PDF and EPUB?
+        5. **Copy fixes:** the quick start source has a stray "(" and several hyphens standing in for dashes. Should I fix them during import?
+        6. **Cover image:** which photo should the home page use?
         """))
         #expect(list.questions.count == 6)
         #expect(list.parts.first == .heading("Questions for you (in docs/REVIEW.md)"))
         #expect(list.questions[0].text.hasPrefix("Hosting: this repo"))
         // Implied yes/no, named options, and a note only where the shape isn't clear.
-        #expect(list.questions.map(\.choices) == [["Yes", "No"], ["Technical leadership", "Engineering management"],
+        #expect(list.questions.map(\.choices) == [["Yes", "No"], ["Quick start", "Full reference"],
                                                    [], [], ["Yes", "No"], []])
         // A named chip copies in its own words.
-        #expect(list.answers([1: .init(choice: "Technical leadership")]) == "2. Technical leadership")
+        #expect(list.answers([1: .init(choice: "Quick start")]) == "2. Quick start")
     }
 
     @Test func namedOptionsAndImpliedYesNo() {
