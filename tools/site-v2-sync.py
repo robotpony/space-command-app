@@ -39,6 +39,7 @@ body.home footer span:last-child { margin-left:0; }
 /* Class names the theme also styles, for the help pages, reset before the mock's own rules. */
 body.home .steps { background:none; border:0; border-radius:0; padding:0; }
 body.home ul.rows li + li { margin-top:0; }
+body.home img.mark { background:none; padding:0; border-radius:0; vertical-align:baseline; }
 """
 
 BUTTON = re.compile(r'<a class="(btn primary[^"]*)" href="[^"]+">(.*?)</a>', re.S)
