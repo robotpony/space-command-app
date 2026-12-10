@@ -30,7 +30,9 @@ public enum TagExtractor {
         while index < scalars.count {
             defer { index += 1 }
             guard scalars[index] == "#", !masked[index] else { continue }
-            if index > 0, !scalars[index - 1].properties.isWhitespace, !["(", "["].contains(scalars[index - 1]) { continue }
+            // At a line's start, after a space, or right after `(`, `[` or
+            // `~` (struck through: `~~#todo fix~~`).
+            if index > 0, !scalars[index - 1].properties.isWhitespace, !["(", "[", "~"].contains(scalars[index - 1]) { continue }
 
             var end = index + 1
             while end < scalars.count, !masked[end], isTagScalar(scalars[end]) { end += 1 }

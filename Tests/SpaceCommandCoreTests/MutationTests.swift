@@ -416,6 +416,14 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         #expect(parse("- Ship it #todo-").map(\.kind) == [.todo])
     }
 
+    @Test func aTagCanStartRightAfterATilde() {
+        // The user, 2026-12-09: a struck-through tagged line reads as done.
+        #expect(TagExtractor.tags(in: "~~#todo fix~~").map(\.raw) == ["todo"])
+        #expect(parse("- ~~#todo fix the hinge~~").map(\.status) == [.done])
+        #expect(TagExtractor.tags(in: "a~#todo").map(\.raw) == ["todo"])
+        #expect(TagExtractor.tags(in: "a#todo").isEmpty)
+    }
+
     @Test func linksAndUnclosedBracketsMatchAsBefore() {
         #expect(TagExtractor.tags(in: "See [the #plan](x.md#todo) #todo").map(\.raw) == ["plan", "todo"])
         #expect(TagExtractor.tags(in: "![alt #idea](a.png) [ref][#p1] #todo").map(\.raw) == ["todo"])

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.13 — 2026-12-09
+
+### Changed
+
+- A tag can start right after `~`, so a struck-through line like `~~#todo fix the hinge~~` reads as a done task.
+
 ## 0.173.12 — 2026-12-09
 
 ### Fixed
