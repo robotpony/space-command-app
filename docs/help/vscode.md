@@ -2,7 +2,7 @@
 
 Space Command for VS Code is an extension for writing tasks, ideas, and principles in VS Code, Cursor, and VSCodium, with the same tag rules Space Command reads. It adds commands to mark tasks done, set a focus, priority, or snooze, tidy tags, and move a task to another file. It suggests tags and dates as you type. It shows tags in Space Command's colours, in the editor and the Markdown preview, lets you tick a box with a click, and switches to Space Command at the line you're on.
 
-**It's an early test.** Version 0.11.1 is for early testers, and it will change. Tell us what works and what doesn't.
+**It's an early test.** Version 0.11.2 is for early testers, and it will change. Tell us what works and what doesn't.
 
 **You don't need it.** Space Command reads your folders the same way with or without the extension, and your editor stays an ordinary editor. The extension is handy if you write tasks in VS Code: fewer tags to type, and fewer to get wrong.
 
@@ -12,7 +12,7 @@ You need VS Code 1.90 or later, Cursor, or VSCodium.
 
 ## Download
 
-[Download Space Command for VS Code 0.11.1](/help/downloads/space-command-vscode-0.11.1.zip) (zip, 25 KB)
+[Download Space Command for VS Code 0.11.2](/help/downloads/space-command-vscode-0.11.2.zip) (zip, 25 KB)
 
 Its SHA-256 checksum is `e63cfd0d2a56cc47e4ad01d2918b3fed6ab3a19a5f6c10dc93afddd45dd2ccec`.
 
@@ -21,11 +21,11 @@ Its SHA-256 checksum is `e63cfd0d2a56cc47e4ad01d2918b3fed6ab3a19a5f6c10dc93afddd
 To install it:
 
 1. Download the zip above.
-2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.11.1.vsix`.
+2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.11.2.vsix`.
 3. In VS Code, open the Extensions view with <kbd>⇧⌘X</kbd>.
 4. Click **⋯** at the top of the view.
 5. Choose **Install from VSIX…**.
-6. Pick `space-command-0.11.1.vsix`.
+6. Pick `space-command-0.11.2.vsix`.
 7. Reload the window when VS Code asks.
 
 Cursor and VSCodium install it the same way.
@@ -33,7 +33,7 @@ Cursor and VSCodium install it the same way.
 From Terminal, you can install it with one command instead:
 
 ```
-code --install-extension space-command-0.11.1.vsix
+code --install-extension space-command-0.11.2.vsix
 ```
 
 Use `cursor` or `codium` in place of `code` for those editors.

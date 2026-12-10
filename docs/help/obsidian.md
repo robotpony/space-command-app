@@ -10,7 +10,7 @@ You need Obsidian 1.14 or later, on a Mac.
 
 ## Download
 
-[Download Space Command for Obsidian 1.4.4](/help/downloads/space-command-obsidian-1.4.4.zip) (zip, 35 KB)
+[Download Space Command for Obsidian 1.4.5](/help/downloads/space-command-obsidian-1.4.5.zip) (zip, 35 KB)
 
 Its SHA-256 checksum is `f42cb9a6b7002e7f51c990ec98cac28223677ef4b57f932bca2c0cb5ef299667`.
 
