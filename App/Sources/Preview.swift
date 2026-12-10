@@ -160,7 +160,7 @@ final class HugoPreview {
             guard let path else {
                 log.note("Not started: Preview needs \(tool).")
                 logs[folder] = nil
-                states[folder] = .missing(.notFound(lastLookup ?? HugoLookup(shell: Self.loginShell(), tool: tool), site: site, folder: folder,
+                states[folder] = .missing(.notFound(lastLookup ?? HugoLookup(shell: LoginShell.path(), tool: tool), site: site, folder: folder,
                                                     date: .now, log: Self.log(of: site).path(percentEncoded: false)))
                 pending[folder] = nil
                 failed(folder)
@@ -178,7 +178,7 @@ final class HugoPreview {
             log.note(["hugo was found earlier: \(found.hugo)", "PATH: \(found.path)"])
             return found.path
         }
-        log.note("Looking for hugo: \(Self.loginShell()) -l -c '\(HugoLookup.script)'")
+        log.note("Looking for hugo: \(LoginShell.path()) -l -c '\(HugoLookup.script)'")
         let lookup = await Self.findHugo()
         log.note(lookup.report)
         lastLookup = lookup
@@ -203,7 +203,7 @@ final class HugoPreview {
             log.note(["\(tool) was found earlier: \(found.hugo)", "PATH: \(found.path)"])
             return found.path
         }
-        log.note("Looking for \(tool): \(Self.loginShell()) -l -c '\(HugoLookup.script(for: tool))'")
+        log.note("Looking for \(tool): \(LoginShell.path()) -l -c '\(HugoLookup.script(for: tool))'")
         let lookup = await Task.detached { Self.lookForHugo(tool: tool) }.value
         log.note(lookup.report)
         lastLookup = lookup
@@ -472,7 +472,7 @@ final class HugoPreview {
     }
 
     nonisolated private static func lookForHugo(tool: String = "hugo") -> HugoLookup {
-        let shell = loginShell()
+        let shell = LoginShell.path()
         let process = Process()
         process.executableURL = URL(filePath: shell)
         process.arguments = ["-l", "-c", HugoLookup.script(for: tool)]
@@ -545,20 +545,6 @@ final class HugoPreview {
         }.value
     }
 
-    /// The user's login shell, from their account, then `$SHELL`.
-    nonisolated private static func loginShell() -> String {
-        #if DEBUG
-        // `--login-shell <path>`: looks for `hugo` through that instead, so
-        // T177 can test a shell without it, or a slow one.
-        let args = CommandLine.arguments
-        if let at = args.firstIndex(of: "--login-shell"), at + 1 < args.count { return args[at + 1] }
-        #endif
-        if let entry = getpwuid(getuid()), let shell = entry.pointee.pw_shell {
-            let path = String(cString: shell)
-            if !path.isEmpty { return path }
-        }
-        return ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
-    }
 }
 
 /// A site's Preview log: `~/Library/Logs/Space Command/Preview <site>.log`,

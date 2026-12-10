@@ -246,8 +246,7 @@ final class Opener {
     /// Asks the login shell where each tool is, once, since an app started
     /// from the Dock or at login doesn't get the user's `PATH`.
     private nonisolated static func findTools(_ names: [String]) async -> [String: String] {
-        let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
-        let output = await capture(shell, ["-l", "-c", "command -v " + names.joined(separator: " ")])
+        let output = await capture(LoginShell.path(), ["-l", "-c", "command -v " + names.joined(separator: " ")])
         var found: [String: String] = [:]
         for line in output.split(separator: "\n") where line.hasPrefix("/") {
             let path = String(line)
