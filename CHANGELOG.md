@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.17 — 2026-12-10
+
+### Fixed
+
+- A section headed "Unresolved", "Not fixed" or "Undone" holds open items, and one headed "Reopened" no longer reads as an open section.
+- Reopening an issue whose title says "resolved", such as "Unresolved crash", takes off only the ✅ RESOLVED at the end of its heading, leaving the title as written.
+
 ## 0.173.16 — 2026-12-10
 
 ### Changed

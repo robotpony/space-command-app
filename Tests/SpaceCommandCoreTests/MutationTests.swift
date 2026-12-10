@@ -253,6 +253,17 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         let reopened = try mutated(.reopen, "Issue: Current", in: text, path: "ISSUES.md")
         #expect(reopened.contains(#"## Issue: Current Directory Display Shows "." Instead of Directory Name"# + "\n"))
     }
+
+    /// Reopen takes off only the marker at the heading's end, never
+    /// "resolved" inside its title.
+    @Test func reopenTakesOffOnlyTheTrailingMarker() throws {
+        let text = doc("## Issue: Unresolved crash on save ✅ RESOLVED", "", "### Problem", "Details.")
+        #expect(try mutated(.reopen, "Issue: Unresolved", in: text, path: "ISSUES.md")
+                == doc("## Issue: Unresolved crash on save", "", "### Problem", "Details."))
+        let plain = doc("## Issue: Crash resolved by the cache ✅ resolved  ", "", "### Problem", "Details.")
+        #expect(try mutated(.reopen, "Issue: Crash", in: plain, path: "ISSUES.md")
+                == doc("## Issue: Crash resolved by the cache", "", "### Problem", "Details."))
+    }
 }
 
 @Suite struct FrontMatterEditorTests {
@@ -433,5 +444,34 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         let line = String(repeating: "[", count: 20_000) + " #todo"
         let took = ContinuousClock().measure { #expect(TagExtractor.tags(in: line).map(\.raw) == ["todo"]) }
         #expect(took < .seconds(1))
+    }
+}
+
+@Suite struct SectionStatusTests {
+    /// Whole words only, with "un…" and "not" before a closed word reading open.
+    @Test(arguments: [
+        ("Fixed", true), ("Resolved", true), ("Done ✓", true), ("Closed issues", true), ("Completed", true),
+        ("Open", false), ("TODOs", false), ("Enhancements", false), ("Future", false),
+        ("Unresolved", false), ("Not fixed", false), ("Undone", false), ("Issue: Unresolved crash", false),
+        ("Reopened", nil), ("Openness", nil), ("Fixedness", nil), ("Issue: crash on save", nil), ("Notes", nil),
+        ("Issue: crash on save ✅ RESOLVED", true),
+    ] as [(String, Bool?)])
+    func classify(heading: String, closed: Bool?) {
+        #expect(SectionStatus.classify(heading) == closed)
+    }
+
+    @Test(arguments: [
+        ("Open", false), ("Fixed", true), ("Completed ✓", true), ("**Done**", true), ("Not fixed", false),
+        ("Unresolved", false), ("Issue: crash on save ✅ RESOLVED", nil), ("Reopened", nil), ("Not", nil),
+        ("Closed issues", nil),
+    ] as [(String, Bool?)])
+    func onlyAStatusIsASection(heading: String, closed: Bool?) {
+        #expect(SectionStatus.sectionStatus(heading) == closed)
+    }
+
+    /// A bug under "Unresolved" in BUGS.md is open, not done.
+    @Test func unresolvedSectionIsOpen() throws {
+        let items = parse(doc("# Bugs", "", "## Unresolved", "", "### Crash on save", "Details."), path: "BUGS.md")
+        #expect(items.first { $0.summary.hasPrefix("Crash") }?.status == .open)
     }
 }

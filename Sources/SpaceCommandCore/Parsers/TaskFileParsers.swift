@@ -13,31 +13,54 @@ public enum TaskShape: String, Equatable, Sendable, Codable, CaseIterable {
 }
 
 /// Words that mark a section heading as closed or open. Used to read the
-/// status of items that carry none of their own.
+/// status of items that carry none of their own. They match whole words, so
+/// "Reopened" isn't "open"; a closed word after "not", or one that starts
+/// with "un" ("Unresolved", "not fixed"), reads as open.
 enum SectionStatus {
-    static let closedWords = ["fixed", "resolved", "completed", "done", "closed"]
-    static let openWords = ["open", "todo", "active", "future", "enhancement"]
+    static let closedWords: Set<String> = ["fixed", "resolved", "completed", "done", "closed"]
+    static let openWords: Set<String> = ["open", "todo", "todos", "active", "future", "enhancement", "enhancements"]
+    private static let negators: Set<String> = ["not"]
 
-    /// `true` for a closed section, `false` for an open one, `nil` when the
-    /// heading doesn't say.
-    static func classify(_ heading: String) -> Bool? {
-        let lower = heading.lowercased()
-        if closedWords.contains(where: lower.contains) { return true }
-        if openWords.contains(where: lower.contains) { return false }
+    /// The heading's words, lowercased, split at anything but letters and digits.
+    private static func words(_ heading: String) -> [Substring] {
+        heading.lowercased().split { !$0.isLetter && !$0.isNumber }
+    }
+
+    /// A word's status: closed, open, or `nil`, with "un…" and "not" before
+    /// a closed word reading as open.
+    private static func status(of word: Substring, after previous: Substring?) -> Bool? {
+        let word = String(word)
+        if closedWords.contains(word) { return previous.map { negators.contains(String($0)) } == true ? false : true }
+        if word.hasPrefix("un"), closedWords.contains(String(word.dropFirst(2))) { return false }
+        if openWords.contains(word) { return false }
         return nil
     }
 
+    /// `true` for a closed section, `false` for an open one, `nil` when the
+    /// heading doesn't say. A closed word wins over an open one, as before.
+    static func classify(_ heading: String) -> Bool? {
+        let words = words(heading)
+        var found: Bool?
+        for (i, word) in words.enumerated() {
+            guard let status = status(of: word, after: i > 0 ? words[i - 1] : nil) else { continue }
+            if status { return true }
+            found = false
+        }
+        return found
+    }
+
     /// Stricter: a heading that is only a status word (`## Open`,
-    /// `## Completed ✓`). `## Issue: crash on save ✅ RESOLVED` has a real
-    /// title, so it's an item heading, not a section.
+    /// `## Completed ✓`, `## Not fixed`). `## Issue: crash on save ✅ RESOLVED`
+    /// has a real title, so it's an item heading, not a section.
     static func sectionStatus(_ heading: String) -> Bool? {
         guard let status = classify(heading) else { return nil }
-        var stripped = heading.lowercased()
-        for word in closedWords + openWords {
-            stripped = stripped.replacing(word, with: "")
+        let words = words(heading)
+        let onlyStatus = words.enumerated().allSatisfy { i, word in
+            negators.contains(String(word)) || self.status(of: word, after: i > 0 ? words[i - 1] : nil) != nil
         }
-        stripped.removeAll { "✓✅*:._- \t".contains($0) }
-        return stripped.isEmpty ? status : nil
+        let rest = heading.filter { !$0.isLetter && !$0.isNumber }
+        guard onlyStatus, rest.allSatisfy({ "✓✅*:._- \t".contains($0) }) else { return nil }
+        return status
     }
 }
 

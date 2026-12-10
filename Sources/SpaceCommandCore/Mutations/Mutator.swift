@@ -143,7 +143,9 @@ public enum Mutator {
         }
         switch item.form {
         case .headerStandalone:
-            guard let range = line.text.firstRange(of: /\s*✅?\s*(\*\*)?RESOLVED(\*\*)?/.ignoresCase()) else {
+            // Only the marker Complete appends, at the heading's end: never
+            // "resolved" inside its title ("Unresolved crash").
+            guard let range = line.text.firstRange(of: /\s*✅?\s*(\*\*)?\bRESOLVED(\*\*)?\s*$/.ignoresCase()) else {
                 return .failure(.notApplicable("Its heading doesn't say it's resolved."))
             }
             var text = line.text
