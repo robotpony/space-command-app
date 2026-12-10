@@ -12,6 +12,7 @@ Grouped by what's next, then in area order within each group.
 
 ## Fixed
 
+- 2026-12-09 (0.173.4, 273b562e): from the code review: completing a task in a post keeps an HTML comment beside it; a disk error mid-write puts the file back, or asks as after a crash; a change across several files writes before it removes, and one left half done asks for each file. Covered by automated tests, no hand test.
 - 2026-12-09 (0.173.3, 990e046f): from the code review: completing a line tagged `#fail` and `#todo` no longer crashes; Squash Phase refuses while any open item sits in its range, rather than deleting it, and keeps every earlier squash's note whole, brackets included. T270.
 - 2026-12-09 (0.173.2, 077845e4): from the code review: update checks were never asked about, since launch wrote Sparkle's unset answer back as off; launch now only reads it, and existing installs are asked once on their next launch. T269; T244 to re-run on a Release build.
 - 2026-12-09 (0.173.1, a8416b59): from the 2026-12-08 code review: Preview quotes the values it adds for the shell, and a Hexo preview listens only on 127.0.0.1; the clipboard's waiting tile clears on every change and never reads a concealed or transient copy; Copy for Claude uses `/tmp/space-command` only as a private folder of the user's own. T267, T268.
