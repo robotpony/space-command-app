@@ -35,8 +35,13 @@ if [ "$mode" = wait ]; then
     grep -m 1 -q "Beginning installation" < <(tail -n 0 -F "$log" 2>/dev/null)
 fi
 
-pid=$(pgrep -x "Space Command" | head -1 || true)
-[ -n "$pid" ] || { echo "Space Command isn't running." >&2; exit 1; }
+# Your copy, never a test run beside it (`--store`, from /debug-test --beside).
+pid=""
+for p in $(pgrep -x "Space Command" || true); do
+    case " $(ps -o args= -p "$p" 2>/dev/null) " in *" --store "*) continue ;; esac
+    pid=$p; break
+done
+[ -n "$pid" ] || { echo "Space Command isn't running (a test run doesn't count)." >&2; exit 1; }
 stamp=".build/hang/$(date +%Y-%m-%d-%H%M%S)"
 out="$stamp-sample.txt"
 

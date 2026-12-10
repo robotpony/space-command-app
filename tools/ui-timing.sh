@@ -40,7 +40,8 @@ optimize=(SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule)
 if [[ $build == 1 ]]; then
   xcodegen generate >/dev/null
   xcodebuild -project SpaceCommand.xcodeproj -scheme SpaceCommand -configuration Debug -derivedDataPath "$derived" \
-    ${optimize[@]+"${optimize[@]}"} build 2>&1 | grep -E "error:|BUILD" || true
+    ${optimize[@]+"${optimize[@]}"} build >.build/ui-timing-build.log 2>&1 \
+    || { grep -E "error:" .build/ui-timing-build.log | sort -u >&2; echo "error: build failed; the log is .build/ui-timing-build.log" >&2; exit 1; }
 fi
 bundle="$PWD/$derived/Build/Products/Debug/Space Command.app"
 app="$bundle/Contents/MacOS/Space Command"

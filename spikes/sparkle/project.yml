@@ -30,7 +30,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # Local test feed (spikes/sparkle/run.sh serves it); the real one moves to space-command.ca near launch.
-        SUFeedURL: http://127.0.0.1:1317/appcast.xml
+        SUFeedURL: http://127.0.0.1:$(SPIKE_PORT)/appcast.xml
         SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
         SUEnableAutomaticChecks: true
         SUAutomaticallyUpdate: true

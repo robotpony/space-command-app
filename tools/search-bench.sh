@@ -28,7 +28,8 @@ mkdir -p "$out"
 if [[ $build == 1 ]]; then
   xcodegen generate >/dev/null
   xcodebuild -project SpaceCommand.xcodeproj -scheme SpaceCommand -configuration Debug -derivedDataPath .build/xcode-bench \
-    SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule build 2>&1 | grep -E "error:|BUILD" || true
+    SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule build >.build/search-bench-build.log 2>&1 \
+    || { grep -E "error:" .build/search-bench-build.log | sort -u >&2; echo "error: build failed; the log is .build/search-bench-build.log" >&2; exit 1; }
 fi
 app=".build/xcode-bench/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command"
 [[ -x "$app" ]] || { echo "No bench build at $app" >&2; exit 1; }

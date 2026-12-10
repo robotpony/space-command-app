@@ -32,22 +32,28 @@ needs() {
   if [[ $1 == eleventy-real ]] && ! command -v git >/dev/null; then echo "needs git"; return 1; fi
 }
 
+# Made in a scratch folder; the cached copy is replaced only once the new
+# one is made, so a refresh offline keeps what's there.
 make_one() {
-  local name="$1" tmp
+  local name="$1" tmp ok=1
   tmp="$(mktemp -d "$CACHE/.making-XXXXXX")"
   echo "Making ${name}…"
   case "$name" in
     jekyll-real)
-      (cd "$tmp" && jekyll new site >/dev/null) ;;
+      (cd "$tmp" && jekyll new site >/dev/null) || ok=0 ;;
     hexo-real)
-      (cd "$tmp" && npx --yes hexo-cli init site >/dev/null) ;;
+      (cd "$tmp" && npx --yes hexo-cli init site >/dev/null) || ok=0 ;;
     eleventy-real)
-      git clone --quiet --depth 1 https://github.com/11ty/eleventy-base-blog.git "$tmp/site"
-      rm -rf "$tmp/site/.git"
-      (cd "$tmp/site" && npm install --silent >/dev/null) ;;
+      { git clone --quiet --depth 1 https://github.com/11ty/eleventy-base-blog.git "$tmp/site" \
+        && rm -rf "$tmp/site/.git" \
+        && (cd "$tmp/site" && npm install --silent >/dev/null); } || ok=0 ;;
     astro-real)
-      (cd "$tmp" && npm create --yes astro@latest -- site --template blog --install --no-git --skip-houston --yes >/dev/null) ;;
+      (cd "$tmp" && npm create --yes astro@latest -- site --template blog --install --no-git --skip-houston --yes >/dev/null) || ok=0 ;;
   esac
+  if [[ $ok == 0 || ! -d "$tmp/site" ]]; then
+    rm -rf "$tmp"
+    return 1
+  fi
   rm -rf "${CACHE:?}/$name"
   mv "$tmp/site" "$CACHE/$name"
   rm -rf "$tmp"
@@ -55,13 +61,17 @@ make_one() {
 }
 
 build() {
-  local refresh="$1"
+  local refresh="$1" failed=0
   mkdir -p "$CACHE"
   for name in "${NAMES[@]}"; do
     if [[ -d "$CACHE/$name" && $refresh == 0 ]]; then echo "Have $name."; continue; fi
     if ! why="$(needs "$name")"; then echo "Skipped $name: $why."; continue; fi
-    make_one "$name" || echo "Couldn't make $name; see the output above." >&2
+    if ! make_one "$name"; then
+      echo "Couldn't make $name; see the output above.$([[ -d $CACHE/$name ]] && echo " The copy made before is kept.")" >&2
+      failed=1
+    fi
   done
+  return $failed
 }
 
 # Into the playtest folder: a clone of each cached starter, made a repo, so

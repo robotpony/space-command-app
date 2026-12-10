@@ -110,6 +110,10 @@ if [[ "$CONFIG" == "Release" ]]; then SIGNING=(OTHER_CODE_SIGN_FLAGS=); fi
 # -skipPackageUpdates: after the first build, resolve packages from the
 # cached clones in .build/xcode instead of asking GitHub every time (the
 # Package.resolved reset below would otherwise send it there).
+# Package.resolved as it was: put back after the build only if it was clean,
+# so another session's change to it is never thrown away.
+resolved_clean=0
+git diff --quiet -- Package.resolved 2>/dev/null && resolved_clean=1
 if ! xcodebuild -project SpaceCommand.xcodeproj -scheme "$SCHEME" -configuration "$CONFIG" \
      -derivedDataPath "$DERIVED" -skipPackageUpdates ${SIGNING[@]+"${SIGNING[@]}"} build >.build/xcode-build.log 2>&1; then
   grep -E "error:" .build/xcode-build.log | sort -u >&2 || true
@@ -118,8 +122,8 @@ if ! xcodebuild -project SpaceCommand.xcodeproj -scheme "$SCHEME" -configuration
 fi
 
 # An Xcode build pins Sparkle in the package's Package.resolved; put it back
-# so the churn never gets committed.
-git checkout -q -- Package.resolved 2>/dev/null || true
+# so the churn never gets committed, unless it held changes before.
+[[ $resolved_clean == 0 ]] || git checkout -q -- Package.resolved 2>/dev/null || true
 
 # Every build of a configuration lands at the same path with the same build number, so
 # Icon Services keeps serving the icon it cached for this path. Re-registering

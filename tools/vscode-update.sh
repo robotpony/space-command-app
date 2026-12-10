@@ -47,7 +47,18 @@ zip="$base/VSCode-$version-darwin-arm64.zip"
 
 copy_pids() { pgrep -f "$app/Contents/MacOS/" || true; }
 
+# hang-watch and what it started (tail, grep, sample): killing the script
+# alone leaves them running.
+stop_watcher() {
+    [ -n "${watcher:-}" ] || return 0
+    local kids; kids=$(pgrep -P "$watcher" 2>/dev/null || true)
+    for kid in $kids; do pkill -P "$kid" 2>/dev/null || true; done
+    kill $kids "$watcher" 2>/dev/null || true
+    watcher=""
+}
+
 clean() {
+    stop_watcher
     local pids; pids=$(copy_pids)
     if [ -n "$pids" ]; then
         kill $pids 2>/dev/null || true
@@ -117,7 +128,7 @@ run)
     echo "Opening the copy (VS Code $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")) behind what's in front…"
     open -g -n --env VSCODE_PORTABLE="$portable" "$app"
     sleep 5
-    [ -n "$(copy_pids)" ] || { echo "The copy quit at launch. Try it by hand: VSCODE_PORTABLE=$portable \"$app/Contents/MacOS/Code\" --verbose" >&2; kill $watcher 2>/dev/null || true; exit 1; }
+    [ -n "$(copy_pids)" ] || { echo "The copy quit at launch. Try it by hand: VSCODE_PORTABLE=$portable \"$app/Contents/MacOS/Code\" --verbose" >&2; stop_watcher; exit 1; }
     echo "Waiting for its update to download (up to 10 minutes)…"
     ready=no
     for _ in $(seq 300); do
@@ -128,7 +139,7 @@ run)
     done
     if [ $ready = no ]; then
         echo "No update was readied in 10 minutes, so nothing was sampled." >&2
-        kill $watcher 2>/dev/null || true
+        stop_watcher
         exit 1
     fi
     echo "Update ready. Quitting the copy so it installs…"
@@ -138,6 +149,7 @@ run)
     echo "Opening the updated copy, so macOS verifies it…"
     open -g -n --env VSCODE_PORTABLE="$portable" "$app"
     wait $watcher || true
+    watcher=""
     echo "Done. Samples are in .build/hang/."
     ;;
 *)

@@ -4,7 +4,7 @@
 #   spikes/sparkle/run.sh
 #
 # Builds 0.0.1 (1) and 0.0.2 (2) with the Developer ID identity, puts 2 in a feed signed
-# with the "space-command" EdDSA key from the keychain, serves it on 127.0.0.1:1317,
+# with the "space-command" EdDSA key from the keychain, serves it on 127.0.0.1 at a free port the system picks,
 # installs 1, runs a background check (automatic updates on), quits, and reports the
 # version left on disk.
 set -euo pipefail
@@ -12,7 +12,9 @@ cd "$(dirname "$0")"
 
 OUT=.build/run
 BIN=.build/SourcePackages/artifacts/sparkle/Sparkle/bin
-PORT=1317
+# A free port from the system, never one of the sites' fixed ports
+# (~/.claude/rules/site-ports.md); the build bakes it into SUFeedURL.
+PORT=$(python3 -I -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
 rm -rf "$OUT" && mkdir -p "$OUT/feed" "$OUT/install"
 xcodegen generate -q
 
@@ -20,7 +22,7 @@ build() { # version build
   rm -rf .build/Build # a clean build each time; a stale Sparkle.cstemp breaks the framework's seal
   xcodebuild -project SparkleSpike.xcodeproj -scheme SparkleSpike -configuration Release \
     -destination 'generic/platform=macOS' -derivedDataPath .build build -quiet \
-    MARKETING_VERSION="$1" CURRENT_PROJECT_VERSION="$2" > "$OUT/build-$2.log" 2>&1 \
+    MARKETING_VERSION="$1" CURRENT_PROJECT_VERSION="$2" SPIKE_PORT="$PORT" > "$OUT/build-$2.log" 2>&1 \
     || { grep -E "error:" "$OUT/build-$2.log" | head; exit 1; }
   ditto .build/Build/Products/Release/SparkleSpike.app "$OUT/v$2/SparkleSpike.app"
 }

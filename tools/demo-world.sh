@@ -25,8 +25,18 @@ NOW=$(date +%s)
 # N days ago, ten minutes back so "today" stays today.
 ago() { echo $((NOW - $1 * 86400 - 600)); }
 
+# It's emptied first, so only a folder under .build/, or one this script
+# made before (it holds the marker), is ever removed.
+MARK=".space-command-demo-world"
+if [[ -e "$OUT" ]]; then
+  case "$(cd "$OUT" && pwd -P)/" in
+    "$(pwd -P)/.build/"?*) ;;
+    *) [[ -f "$OUT/$MARK" ]] || { echo "error: $OUT isn't under .build/ and wasn't made by this script; not removing it." >&2; exit 1; } ;;
+  esac
+fi
 rm -rf "$OUT"
 mkdir -p "$OUT"
+touch "$OUT/$MARK"
 cp -R "$SOURCE/world/." "$OUT/"
 [[ -n "$OVERLAY" ]] && cp -R "$OVERLAY/world/." "$OUT/"
 find "$OUT" -type f -name '*.tmpl' | while read -r f; do mv "$f" "${f%.tmpl}"; done

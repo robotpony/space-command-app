@@ -30,14 +30,17 @@ done
 if [[ $BUILD == 1 ]]; then
   xcodegen generate --quiet
   echo "Building SpaceCommand…"
+  resolved_clean=0
+  git diff --quiet -- Package.resolved 2>/dev/null && resolved_clean=1
   if ! xcodebuild -project SpaceCommand.xcodeproj -scheme SpaceCommand -configuration Debug \
        -derivedDataPath .build/xcode -skipPackageUpdates build >.build/xcode-build.log 2>&1; then
     grep -E "error:" .build/xcode-build.log | sort -u >&2 || true
     echo "error: build failed; the full log is .build/xcode-build.log" >&2
     exit 1
   fi
-  # As in debug.sh: an Xcode build pins Sparkle in Package.resolved, so put it back.
-  git checkout -q -- Package.resolved 2>/dev/null || true
+  # As in debug.sh: an Xcode build pins Sparkle in Package.resolved, so put it back
+  # when it was clean before.
+  [[ $resolved_clean == 0 ]] || git checkout -q -- Package.resolved 2>/dev/null || true
 fi
 
 # Each shot: its name, the panel's size, and how to launch it. A help shot can be one part of the
