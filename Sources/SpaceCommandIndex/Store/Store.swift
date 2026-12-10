@@ -11,10 +11,13 @@ public final class Store: Sendable {
 
     static let cacheTables = ["rootState", "folder", "file", "item", "project"]
 
-    /// Opens or creates the database at `url` (in the app's container).
+    /// Opens or creates the database at `url` (in the app's container), in
+    /// WAL mode: a commit appends rather than rewriting pages.
     public convenience init(url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try self.init(DatabaseQueue(path: url.path))
+        var config = Configuration()
+        config.journalMode = .wal
+        try self.init(DatabaseQueue(path: url.path, configuration: config))
     }
 
     /// An in-memory database, for tests and tools.
@@ -25,6 +28,33 @@ public final class Store: Sendable {
     init(_ db: DatabaseQueue) throws {
         self.db = db
         try Self.migrator.migrate(db)
+    }
+
+    // MARK: Access
+
+    /// Every write is a savepoint: its own transaction on its own, or nested
+    /// in a `batch`'s, so a failed one is rolled back alone and the batch's
+    /// other writes still commit together.
+    func write<T>(_ body: (Database) throws -> T) throws -> T {
+        try db.unsafeReentrantWrite { db in
+            var result: T?
+            try db.inSavepoint {
+                result = try body(db)
+                return .commit
+            }
+            return result!
+        }
+    }
+
+    func read<T>(_ body: (Database) throws -> T) throws -> T {
+        try db.unsafeReentrantRead(body)
+    }
+
+    /// Runs `body`'s store calls in one transaction: a walk's folder of
+    /// files is one commit rather than one per file. Other threads' calls
+    /// wait for it; the same thread's run inside it.
+    public func batch<T>(_ body: () throws -> T) throws -> T {
+        try write { _ in try body() }
     }
 
     static var migrator: DatabaseMigrator {
@@ -325,7 +355,7 @@ public final class Store: Sendable {
 
     /// Empties every cache table. App-side state stays.
     public func clearCache() throws {
-        try db.write { db in
+        try write { db in
             for table in Self.cacheTables {
                 try db.execute(sql: "DELETE FROM \(table)")
             }
@@ -348,21 +378,21 @@ extension Store {
 
 extension Store {
     func grants() throws -> [GrantRecord] {
-        try db.read { try GrantRecord.order(Column("position")).fetchAll($0) }
+        try read { try GrantRecord.order(Column("position")).fetchAll($0) }
     }
 
     func save(_ grant: GrantRecord) throws {
-        try db.write { try grant.save($0) }
+        try write { try grant.save($0) }
     }
 
     func nextGrantPosition() throws -> Int {
-        try db.read { try Int.fetchOne($0, sql: "SELECT MAX(position) FROM rootGrant") ?? -1 } + 1
+        try read { try Int.fetchOne($0, sql: "SELECT MAX(position) FROM rootGrant") ?? -1 } + 1
     }
 
     /// Removes a root: its grant and everything cached for it. App-side
     /// state keyed by the root is dropped too, since the root is gone.
     func removeRoot(_ root: RootID) throws {
-        try db.write { db in
+        try write { db in
             for table in Self.cacheTables + ["rootGrant", "promotion", "dismissedSuggestion", "driftDoc", "hiddenHealth", "doneSeen",
                                              "ideaSeen", "projectName", "projectEarlierName", "blog"] {
                 try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
@@ -375,32 +405,46 @@ extension Store {
 
 extension Store {
     func rootState(_ root: RootID) throws -> RootStateRecord? {
-        try db.read { try RootStateRecord.fetchOne($0, key: root) }
+        try read { try RootStateRecord.fetchOne($0, key: root) }
     }
 
     func save(_ state: RootStateRecord) throws {
-        try db.write { try state.save($0) }
+        try write { try state.save($0) }
     }
 
     func files(in root: RootID) throws -> [String: FileRecord] {
-        let rows = try db.read { try FileRecord.filter(Column("rootID") == root).fetchAll($0) }
+        let rows = try read { try FileRecord.filter(Column("rootID") == root).fetchAll($0) }
         return Dictionary(uniqueKeysWithValues: rows.map { ($0.path, $0) })
     }
 
+    /// The files at and under `path` only: a folder's walk needn't load the root.
+    func files(in root: RootID, under path: String) throws -> [String: FileRecord] {
+        guard !path.isEmpty else { return try files(in: root) }
+        let rows = try read {
+            try FileRecord.fetchAll($0, sql: "SELECT * FROM file WHERE rootID = ? AND \(Self.underPrefix)",
+                                    arguments: [root] + Self.underArguments(path))
+        }
+        return Dictionary(uniqueKeysWithValues: rows.map { ($0.path, $0) })
+    }
+
+    func fileCount(in root: RootID) throws -> Int {
+        try read { try FileRecord.filter(Column("rootID") == root).fetchCount($0) }
+    }
+
     func file(_ root: RootID, _ path: String) throws -> FileRecord? {
-        try db.read { try FileRecord.fetchOne($0, key: ["rootID": root, "path": path]) }
+        try read { try FileRecord.fetchOne($0, key: ["rootID": root, "path": path]) }
     }
 
     func allFiles() throws -> [FileRecord] {
-        try db.read { try FileRecord.fetchAll($0) }
+        try read { try FileRecord.fetchAll($0) }
     }
 
     func folders(in root: RootID) throws -> [FolderRecord] {
-        try db.read { try FolderRecord.filter(Column("rootID") == root).order(Column("path")).fetchAll($0) }
+        try read { try FolderRecord.filter(Column("rootID") == root).order(Column("path")).fetchAll($0) }
     }
 
     func allFolders() throws -> [FolderRecord] {
-        try db.read { try FolderRecord.order(Column("rootID"), Column("path")).fetchAll($0) }
+        try read { try FolderRecord.order(Column("rootID"), Column("path")).fetchAll($0) }
     }
 
     /// Stores a file read from disk, with the items parsed from it, and
@@ -414,7 +458,7 @@ extension Store {
         let ideaKeys = items.map { items in
             Set(items.filter { !$0.isDone }.map { Self.ideaKey($0.anchor) })
         }
-        try db.write { db in
+        try write { db in
             let firstRead = try FileRecord.fetchOne(db, key: ["rootID": file.rootID, "path": file.path]) == nil
             try file.save(db)
             guard let items, let doneKeys else { return }
@@ -459,12 +503,12 @@ extension Store {
     }
 
     func save(_ folder: FolderRecord) throws {
-        try db.write { try folder.save($0) }
+        try write { try folder.save($0) }
     }
 
     /// Forgets a file, or a folder and everything under it.
     func forget(_ root: RootID, under path: String) throws {
-        try db.write { db in
+        try write { db in
             for table in ["file", "item", "folder", "doneSeen", "ideaSeen"] {
                 if path.isEmpty {
                     try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
@@ -477,11 +521,18 @@ extension Store {
     }
 
     /// Drops files and folders a full walk didn't see, under `path`.
-    func forgetUnseen(_ root: RootID, under path: String, files seenFiles: Set<String>, folders seenFolders: Set<String>) throws {
-        let scope = RootPath(root: root, path: path)
-        let staleFiles = try files(in: root).keys.filter { scope.contains(RootPath(root: root, path: $0)) && !seenFiles.contains($0) }
-        let staleFolders = try folders(in: root).map(\.path).filter { scope.contains(RootPath(root: root, path: $0)) && !seenFolders.contains($0) }
-        try db.write { db in
+    /// Returns how many files went.
+    @discardableResult
+    func forgetUnseen(_ root: RootID, under path: String, files seenFiles: Set<String>, folders seenFolders: Set<String>) throws -> Int {
+        let (filePaths, folderPaths) = try read { db -> ([String], [String]) in
+            let filter = path.isEmpty ? "rootID = ?" : "rootID = ? AND \(Self.underPrefix)"
+            let arguments: StatementArguments = path.isEmpty ? [root] : [root] + Self.underArguments(path)
+            return (try String.fetchAll(db, sql: "SELECT path FROM file WHERE \(filter)", arguments: arguments),
+                    try String.fetchAll(db, sql: "SELECT path FROM folder WHERE \(filter)", arguments: arguments))
+        }
+        let staleFiles = filePaths.filter { !seenFiles.contains($0) }
+        let staleFolders = folderPaths.filter { !seenFolders.contains($0) }
+        try write { db in
             for file in staleFiles {
                 for table in ["file", "item", "doneSeen", "ideaSeen"] {
                     try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ? AND path = ?", arguments: [root, file])
@@ -491,21 +542,22 @@ extension Store {
                 try db.execute(sql: "DELETE FROM folder WHERE rootID = ? AND path = ?", arguments: [root, folder])
             }
         }
+        return staleFiles.count
     }
 
     func replaceProjects(_ projects: [ProjectRecord], in root: RootID) throws {
-        try db.write { db in
+        try write { db in
             try db.execute(sql: "DELETE FROM project WHERE rootID = ?", arguments: [root])
             for project in projects { try project.insert(db) }
         }
     }
 
     func projectRecords() throws -> [ProjectRecord] {
-        try db.read { try ProjectRecord.order(Column("rootID"), Column("path")).fetchAll($0) }
+        try read { try ProjectRecord.order(Column("rootID"), Column("path")).fetchAll($0) }
     }
 
     func itemRecords(in root: RootID? = nil) throws -> [ItemRecord] {
-        try db.read { db in
+        try read { db in
             var request = ItemRecord.order(Column("rootID"), Column("path"), Column("line"))
             if let root { request = request.filter(Column("rootID") == root) }
             return try request.fetchAll(db)
@@ -517,11 +569,11 @@ extension Store {
 
 extension Store {
     func promotions() throws -> [PromotionRecord] {
-        try db.read { try PromotionRecord.fetchAll($0) }
+        try read { try PromotionRecord.fetchAll($0) }
     }
 
     func setPromoted(_ folder: RootPath, _ promoted: Bool) throws {
-        try db.write { db in
+        try write { db in
             if promoted {
                 try PromotionRecord(rootID: folder.root, path: folder.path).save(db)
             } else {
@@ -532,13 +584,13 @@ extension Store {
 
     /// Folders Treat as Blog made blogs.
     func blogs() throws -> [RootPath] {
-        try db.read { db in
+        try read { db in
             try Row.fetchAll(db, sql: "SELECT rootID, path FROM blog").map { RootPath(root: $0["rootID"], path: $0["path"]) }
         }
     }
 
     func setBlog(_ folder: RootPath, _ on: Bool) throws {
-        try db.write { db in
+        try write { db in
             if on {
                 try db.execute(sql: "INSERT OR IGNORE INTO blog (rootID, path) VALUES (?, ?)", arguments: [folder.root, folder.path])
             } else {
@@ -548,11 +600,11 @@ extension Store {
     }
 
     func dismissedSuggestions() throws -> [DismissedSuggestionRecord] {
-        try db.read { try DismissedSuggestionRecord.fetchAll($0) }
+        try read { try DismissedSuggestionRecord.fetchAll($0) }
     }
 
     func dismiss(_ folder: RootPath, kind: String, dismissed: Bool) throws {
-        try db.write { db in
+        try write { db in
             let record = DismissedSuggestionRecord(rootID: folder.root, path: folder.path, kind: kind)
             if dismissed { try record.save(db) } else { _ = try record.delete(db) }
         }
@@ -560,7 +612,7 @@ extension Store {
 
     /// Squash Done, or its undo: done items rolled off now, by anchor key.
     func setSquashed(_ anchors: [String], _ squashed: Bool) throws {
-        _ = try db.write { db in
+        _ = try write { db in
             try DoneSeenRecord.filter(anchors.contains(Column("anchor")))
                 .updateAll(db, Column("squashed").set(to: squashed))
         }
@@ -569,7 +621,7 @@ extension Store {
     /// Done lines as finished at `at`, after the first read, so they keep
     /// their roll-off delay: a Debug snapshot's (`--keep-done`).
     func markDone(_ anchors: [String], at: Date) throws {
-        _ = try db.write { db in
+        _ = try write { db in
             try DoneSeenRecord.filter(anchors.contains(Column("anchor")))
                 .updateAll(db, Column("firstSeen").set(to: at), Column("onFirstRead").set(to: false), Column("squashed").set(to: false))
         }
@@ -578,7 +630,7 @@ extension Store {
     /// Open lines as first seen at those times, after the first read: New's
     /// lines for a Debug snapshot (`--new-lines`).
     func markSeen(_ lines: [(file: RootPath, key: String, at: Date)]) throws {
-        _ = try db.write { db in
+        _ = try write { db in
             for line in lines {
                 try IdeaSeenRecord.filter(Column("rootID") == line.file.root && Column("path") == line.file.path
                                           && Column("key") == line.key)
@@ -589,7 +641,7 @@ extension Store {
 
     /// Squash Stale on open lines, by file and key, or its undo.
     func setStaleSquashed(_ lines: [(file: RootPath, key: String)], _ squashed: Bool) throws {
-        _ = try db.write { db in
+        _ = try write { db in
             for line in lines {
                 try IdeaSeenRecord.filter(Column("rootID") == line.file.root && Column("path") == line.file.path
                                           && Column("key") == line.key)
@@ -599,12 +651,12 @@ extension Store {
     }
 
     func projectNames() throws -> [RootPath: String] {
-        let rows = try db.read { try ProjectNameRecord.fetchAll($0) }
+        let rows = try read { try ProjectNameRecord.fetchAll($0) }
         return Dictionary(rows.map { (RootPath(root: $0.rootID, path: $0.path), $0.name) }, uniquingKeysWith: { first, _ in first })
     }
 
     func setProjectName(_ project: RootPath, _ name: String?) throws {
-        try db.write { db in
+        try write { db in
             if let name {
                 try ProjectNameRecord(rootID: project.root, path: project.path, name: name).save(db)
             } else {
@@ -615,12 +667,12 @@ extension Store {
 
     /// Each project's earlier names, oldest first.
     func projectEarlierNames() throws -> [RootPath: [String]] {
-        let rows = try db.read { try ProjectEarlierNameRecord.order(Column("position")).fetchAll($0) }
+        let rows = try read { try ProjectEarlierNameRecord.order(Column("position")).fetchAll($0) }
         return Dictionary(grouping: rows) { RootPath(root: $0.rootID, path: $0.path) }.mapValues { $0.map(\.name) }
     }
 
     func setProjectEarlierNames(_ project: RootPath, _ names: [String]) throws {
-        try db.write { db in
+        try write { db in
             try db.execute(sql: "DELETE FROM projectEarlierName WHERE rootID = ? AND path = ?", arguments: [project.root, project.path])
             for (position, name) in names.enumerated() {
                 try ProjectEarlierNameRecord(rootID: project.root, path: project.path, name: name, position: position).save(db)
@@ -629,25 +681,25 @@ extension Store {
     }
 
     func tagLinks() throws -> [String: TagLinkRecord] {
-        let rows = try db.read { try TagLinkRecord.fetchAll($0) }
+        let rows = try read { try TagLinkRecord.fetchAll($0) }
         return Dictionary(uniqueKeysWithValues: rows.map { ($0.tag, $0) })
     }
 
     func save(_ link: TagLinkRecord) throws {
-        try db.write { try link.save($0) }
+        try write { try link.save($0) }
     }
 
     func clearTagLink(_ tag: String) throws {
-        _ = try db.write { try TagLinkRecord.deleteOne($0, key: tag) }
+        _ = try write { try TagLinkRecord.deleteOne($0, key: tag) }
     }
 
     func driftDocs() throws -> [RootPath: String] {
-        let rows = try db.read { try DriftDocRecord.fetchAll($0) }
+        let rows = try read { try DriftDocRecord.fetchAll($0) }
         return Dictionary(uniqueKeysWithValues: rows.map { (RootPath(root: $0.rootID, path: $0.projectPath), $0.doc) })
     }
 
     func setDriftDoc(_ project: RootPath, doc: String?) throws {
-        try db.write { db in
+        try write { db in
             if let doc {
                 try DriftDocRecord(rootID: project.root, projectPath: project.path, doc: doc).save(db)
             } else {
@@ -657,12 +709,12 @@ extension Store {
     }
 
     func hiddenHealth() throws -> Set<HiddenHealthKey> {
-        let rows = try db.read { try HiddenHealthRecord.fetchAll($0) }
+        let rows = try read { try HiddenHealthRecord.fetchAll($0) }
         return Set(rows.map { HiddenHealthKey(project: RootPath(root: $0.rootID, path: $0.projectPath), check: $0.check) })
     }
 
     func setHidden(_ key: HiddenHealthKey, _ hidden: Bool) throws {
-        try db.write { db in
+        try write { db in
             let record = HiddenHealthRecord(rootID: key.project.root, projectPath: key.project.path, check: key.check)
             if hidden { try record.save(db) } else { _ = try record.delete(db) }
         }
@@ -678,13 +730,13 @@ struct HiddenHealthKey: Hashable {
 
 extension Store {
     func doneSeen() throws -> [String: DoneSeenRecord] {
-        let rows = try db.read { try DoneSeenRecord.fetchAll($0) }
+        let rows = try read { try DoneSeenRecord.fetchAll($0) }
         return Dictionary(uniqueKeysWithValues: rows.map { ($0.anchor, $0) })
     }
 
     /// When each open item was first seen, by file, then by `ideaKey`.
     func ideasSeen() throws -> [RootPath: [String: IdeaSeenRecord]] {
-        let rows = try db.read { try IdeaSeenRecord.fetchAll($0) }
+        let rows = try read { try IdeaSeenRecord.fetchAll($0) }
         return Dictionary(grouping: rows) { RootPath(root: $0.rootID, path: $0.path) }
             .mapValues { Dictionary($0.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a }) }
     }
@@ -704,7 +756,7 @@ extension Store {
     /// Stores a value for an item, found again later by its anchor.
     public func setUIState(_ key: String, for anchor: Anchor, value: Data?) throws {
         let anchorKey = try Self.anchorKey(anchor)
-        try db.write { db in
+        try write { db in
             if let value {
                 try UIStateRecord(key: key, anchor: anchorKey, value: value).save(db)
             } else {
@@ -715,6 +767,6 @@ extension Store {
 
     public func uiState(_ key: String, for anchor: Anchor) throws -> Data? {
         let anchorKey = try Self.anchorKey(anchor)
-        return try db.read { try UIStateRecord.fetchOne($0, key: ["key": key, "anchor": anchorKey])?.value }
+        return try read { try UIStateRecord.fetchOne($0, key: ["key": key, "anchor": anchorKey])?.value }
     }
 }

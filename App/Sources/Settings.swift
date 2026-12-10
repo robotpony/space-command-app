@@ -585,7 +585,7 @@ private struct ClaudeCodeRow: View {
 enum ClaudeCodePlugin {
     /// The version space-command.ca offers: keep in step with
     /// integrations/claude-code/.claude-plugin/plugin.json.
-    static let offered = "0.3.1"
+    static let offered = "0.3.2"
     static var download: URL {
         URL(string: "https://space-command.ca/help/downloads/space-command-claude-code-\(offered).zip")!
     }

@@ -130,7 +130,7 @@ struct RootScanner {
         }
         var report = ScanReport()
         var rules = folder.isEmpty ? baseRules(root) : rulesAbove(folder, root)
-        let known = try store.files(in: root.id)
+        let known = try store.files(in: root.id, under: folder)
         var seenFiles: Set<String> = []
         var seenFolders: Set<String> = []
         var pending = [folder]
@@ -148,35 +148,36 @@ struct RootScanner {
                 }
                 continue
             }
-            seenFolders.insert(current)
-            if settings.honourGitignore, names.contains(".gitignore"),
-               let text = read(root.absolute(join(current, ".gitignore"))) {
-                rules.addGitignore(text, base: current)
-            }
-            if !current.isEmpty, names.contains(Self.configName) { addProjectIgnores(in: current, to: &rules, root) }
-            try store.save(folderRecord(current, names: names, root: root, rules: rules))
-            progress?.read(folder: names, files: names.count)
+            // One commit per folder, not one per file.
+            try store.batch {
+                seenFolders.insert(current)
+                if settings.honourGitignore, names.contains(".gitignore"),
+                   let text = read(root.absolute(join(current, ".gitignore"))) {
+                    rules.addGitignore(text, base: current)
+                }
+                if !current.isEmpty, names.contains(Self.configName) { addProjectIgnores(in: current, to: &rules, root) }
+                try store.save(folderRecord(current, names: names, root: root, rules: rules))
+                progress?.read(folder: names, files: names.count)
 
-            for name in names.sorted().reversed() {
-                let child = join(current, name)
-                guard let stat = FileStat(path: root.absolute(child)) else { continue }
-                switch stat.kind {
-                case .directory:
-                    if !rules.ignores(child, isDirectory: true), !root.isNested(child) { pending.append(child) }
-                case .file:
-                    guard !rules.ignores(child, isDirectory: false), indexable(child, root) else { continue }
-                    seenFiles.insert(child)
-                    if try process(child, stat: stat, existing: known[child], root: root, reparse: reparse) {
-                        report.changedFiles += 1
+                for name in names.sorted().reversed() {
+                    let child = join(current, name)
+                    guard let stat = FileStat(path: root.absolute(child)) else { continue }
+                    switch stat.kind {
+                    case .directory:
+                        if !rules.ignores(child, isDirectory: true), !root.isNested(child) { pending.append(child) }
+                    case .file:
+                        guard !rules.ignores(child, isDirectory: false), indexable(child, root) else { continue }
+                        seenFiles.insert(child)
+                        if try process(child, stat: stat, existing: known[child], root: root, reparse: reparse) {
+                            report.changedFiles += 1
+                        }
+                    case .symlink, .other:
+                        continue
                     }
-                case .symlink, .other:
-                    continue
                 }
             }
         }
-        let before = try store.files(in: root.id).count
-        try store.forgetUnseen(root.id, under: folder, files: seenFiles, folders: seenFolders)
-        report.changedFiles += before - (try store.files(in: root.id).count)
+        report.changedFiles += try store.forgetUnseen(root.id, under: folder, files: seenFiles, folders: seenFolders)
         return report
     }
 
@@ -189,7 +190,7 @@ struct RootScanner {
     @discardableResult
     func updateIgnores(from old: RootContext, to new: RootContext) throws -> Int {
         let (before, after) = (baseRules(old), baseRules(new))
-        let filesBefore = try store.files(in: new.id).count
+        let filesBefore = try store.fileCount(in: new.id)
         let folders = try store.folders(in: new.id).map(\.path)
 
         // Newly ignored: the topmost folders and files under no such folder.
@@ -240,7 +241,7 @@ struct RootScanner {
             guard let names = try? FileManager.default.contentsOfDirectory(atPath: new.absolute(folder)) else { continue }
             try store.save(folderRecord(folder, names: names, root: new, rules: rulesAbove(folder, new, including: true)))
         }
-        return abs(try store.files(in: new.id).count - filesBefore) + dropped.count
+        return abs(try store.fileCount(in: new.id) - filesBefore) + dropped.count
     }
 
     private func parentFolder(_ path: String) -> String {
@@ -282,6 +283,11 @@ struct RootScanner {
     /// Applies a batch of changed paths (absolute) from the watcher. Each
     /// one is stat-checked against the index, since event flags are hints.
     func apply(_ paths: Set<String>, root: RootContext) throws -> ScanReport {
+        // One commit for the batch of events.
+        try store.batch { try applying(paths, root: root) }
+    }
+
+    private func applying(_ paths: Set<String>, root: RootContext) throws -> ScanReport {
         var report = ScanReport()
         var touchedFolders: Set<String> = []
         var rulesCache: [String: IgnoreRules] = [:]

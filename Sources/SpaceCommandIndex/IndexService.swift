@@ -158,7 +158,7 @@ public actor IndexService {
                 unavailable[id] = "\(error)"
             }
             if let trace {
-                let files = (try? store.files(in: id).count) ?? 0
+                let files = (try? store.fileCount(in: id)) ?? 0
                 trace("opened \(url.lastPathComponent): \(files) files in \(Self.seconds(ContinuousClock.now - began))")
             }
         }

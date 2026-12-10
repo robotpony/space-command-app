@@ -2,12 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.10 — 2026-12-09
+
+### Changed
+
+- The first scan of your folders, and each round of changes after it, saves to the index in far fewer steps: about 45% quicker on a first scan of 200 projects.
+- Settings › Integrations offers Space Command for Claude Code 0.3.2.
+
 ## 0.173.9 — 2026-12-09
 
 ### Fixed
 
 - A squash that couldn't be saved no longer leaves its notice up, and Squash on Today puts its copies and draft back with the rows.
-- A refused Complete leaves its row open rather than showing it as finished.
 - Snoozed lines with the same heading name in different files, and two sites with the same name on Today's drafts, show as separate rows.
 - An Open in Space Command link from Obsidian that arrives while Space Command is starting goes to its task once your folders are read.
 - Launching Space Command twice at once, or while it's slow to answer, leaves one copy running.

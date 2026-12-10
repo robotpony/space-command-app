@@ -25,6 +25,21 @@ import SpaceCommandCore
         if Bench.release { #expect(took < Bench.scanBudget, "first scan took \(took), budget \(Bench.scanBudget)") }
     }
 
+    /// The same scan on a store on disk, as the app's is: each commit
+    /// costs a sync there that an in-memory store never pays.
+    @Test func firstScanOnDisk() async throws {
+        let tree = try Bench.world()
+        let folder = FileManager.default.temporaryDirectory.appending(path: "sc-bench-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let index = IndexService(store: try Store(url: folder.appending(path: "index.sqlite")), watching: false)
+        let clock = ContinuousClock()
+        let took = try await clock.measure { _ = try await index.addRoot(tree.url) }
+        let snapshot = try await index.snapshot()
+        Bench.report("first scan on disk", took, "\(snapshot.projects.count) projects, \(snapshot.items.count) items")
+        #expect(snapshot.projects.count >= Bench.copies * 5)
+        if Bench.release { #expect(took < Bench.scanBudget, "first scan on disk took \(took), budget \(Bench.scanBudget)") }
+    }
+
     @Test func idleOnceScanned() async throws {
         let tree = try Bench.world()
         let index = IndexService(store: try Store(), latency: 0.05)
