@@ -382,8 +382,23 @@ final class Preferences {
         didSet { defaults.set(folderNames, forKey: Key.folderNames); indexSettingsChanged() }
     }
 
-    /// Mirrors the login item's state, which System Settings can change too.
-    private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
+    /// Mirrors the login item's state, which System Settings can change too:
+    /// read again when Settings or the welcome shows it and when the app
+    /// comes forward (`refreshLaunchAtLogin`, CR-18). On while it waits for
+    /// approval in System Settings, which `launchAtLoginNeedsApproval` says.
+    private(set) var launchAtLogin = Preferences.loginItemOn
+    private(set) var launchAtLoginNeedsApproval = SMAppService.mainApp.status == .requiresApproval
+
+    private static var loginItemOn: Bool {
+        [.enabled, .requiresApproval].contains(SMAppService.mainApp.status)
+    }
+
+    /// Reads the login item's state again, in case System Settings changed it.
+    func refreshLaunchAtLogin() {
+        let on = Self.loginItemOn, approval = SMAppService.mainApp.status == .requiresApproval
+        if on != launchAtLogin { launchAtLogin = on }
+        if approval != launchAtLoginNeedsApproval { launchAtLoginNeedsApproval = approval }
+    }
 
     /// Told when anything the index reads changes.
     var onIndexSettingsChange: ((IndexSettings) -> Void)?
@@ -597,7 +612,7 @@ final class Preferences {
         } catch {
             NSLog("Launch at login: \(error)")
         }
-        launchAtLogin = SMAppService.mainApp.status == .enabled
+        refreshLaunchAtLogin()
     }
 
     private func indexSettingsChanged() {

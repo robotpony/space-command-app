@@ -1,6 +1,7 @@
 import AppKit
 import SpaceCommandCore
 import SpaceCommandIndex
+import ServiceManagement
 import SwiftUI
 
 /// Settings is the native window: toolbar tabs, plain grouped rows, system
@@ -334,6 +335,18 @@ private struct GeneralSettings: View {
             PaneCard(tab: .general)
             Section(settings: "Startup", explain: "What happens when you log in.") {
                 Toggle("Launch at login", isOn: Binding(get: { prefs.launchAtLogin }, set: { prefs.setLaunchAtLogin($0) }))
+                if prefs.launchAtLoginNeedsApproval {
+                    LabeledContent {
+                        Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                    } label: {
+                        Text("Waiting for you to allow it in System Settings › General › Login Items.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .onAppear { prefs.refreshLaunchAtLogin() }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                prefs.refreshLaunchAtLogin()
             }
             Section(settings: "Panel", explain: "How you open the panel, where it sits, and what it stays in front of.") {
                 LabeledContent {

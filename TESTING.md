@@ -29,6 +29,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### First run and the panel
 
+- [ ] T280. Launch at login follows System Settings
 - [x] T246. Faint text is readable, and darker under Increase Contrast
 - [ ] T269. An "off" from before 0.173.2 is asked about once
 - [x] T244. A fresh install asks about update checks on its second launch

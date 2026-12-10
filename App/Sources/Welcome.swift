@@ -317,6 +317,7 @@ struct WelcomeView: View {
             }
             Switch("Show in Dock and app switcher", nil, isOn: $prefs.showInDock)
             Switch("Open at login", nil, isOn: Binding(get: { prefs.launchAtLogin }, set: { prefs.setLaunchAtLogin($0) }))
+                .onAppear { prefs.refreshLaunchAtLogin() }
         }
         Buttons {
             Button("Back") { flow.step = .count }

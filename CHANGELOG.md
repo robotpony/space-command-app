@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.30 — 2026-12-10
+
+### Fixed
+
+- Settings › General › Launch at login shows what's true after you change it in System Settings › General › Login Items. When macOS is waiting for you to allow it, Settings says so, with a button that opens Login Items.
+
 ## 0.173.29 — 2026-12-10
 
 ### Fixed

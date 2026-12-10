@@ -260,6 +260,15 @@ Since 0.69.1. This writes to the file.
 
 ## First run and the panel
 
+### T280. Launch at login follows System Settings
+
+Since 0.173.30. Run `/debug-release` (a signed build; a Debug build can't register a login item).
+
+1. Turn on Settings › General › Launch at login. Space Command shows in System Settings › General › Login Items.
+2. Turn it off there, then click back into Space Command's Settings: the switch is off.
+3. Turn it on there, and back in Settings it's on.
+4. If macOS asks for approval instead, Settings shows "Waiting for you to allow it…" with Open Login Items…, which opens that pane.
+
 ### T234. Watched folders open their own pages
 
 Since 0.165.1, reworded in 0.166.0. `/debug`, your own folders, with at least two watched folders (or `/debug-test` with two `--folder`s).
