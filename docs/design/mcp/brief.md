@@ -32,6 +32,8 @@ Two problems: the clipboard round trip for questions is clumsy, and nothing teac
 - **Today's hooks once the server is in (review, 2026-12-07).** A session that posts questions through the server would still have them copied by the Stop hook. What becomes of the copy-questions hook, `sc answers` and Send to Session.
 - **Posts, drafts and health in the first version (review, 2026-12-07).** Use case 11 has no evidence, and every tool's schema costs context in every session. Proposed: left out of the first tool set.
 
+- **Sources of truth, or facts (the user, 2026-12-10; a future feature, not yet specced).** The MCP serves a project's sources of truth: the files, or the facts in them, that agents should treat as settled. Still to decide: what marks a file or a line as one (a tag, a file name like the vault's `kb/`, a setting), whether a fact is a fifth item kind beside tasks, ideas, principles and `#triage` lists, how an agent reads them (a tool, the server's instructions, a prompt), and how one goes stale.
+
 The other open questions sit with their area: [`architecture.md`](architecture.md), [`ui.md`](ui.md) and [`server.md`](server.md).
 
 ## What the MCP session delivers
