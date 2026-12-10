@@ -55,6 +55,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
+- [ ] T278. Links in task text open only web and mail addresses
 - [ ] T273. The picked row follows its item, and Settings ⌘Z leaves panel ticks alone
 - [x] T255. A testing guide has no tests #p0
 - [x] T254. Tasks with a project picked counts as its page does #p0
@@ -122,6 +123,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T277. An Eleventy preview answers only on this Mac
 - [ ] T275. Stopping a Preview stops its whole server, and a crash's leftovers go at launch
 - [ ] T272. Unpublish a TOML post with a [params] table
 - [ ] T267. Preview on a Hugo site whose path has a space, and Hexo kept to this Mac
@@ -175,6 +177,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Clipboard and Q&A
 
+- [ ] T276. A big image copy lists without a beachball
 - [ ] T268. A private copy never fills the waiting tile, and Copy for Claude's folder is yours alone
 - [x] T263. Copies squash after 5 minutes, and a project's questions, images and files stay
 - [x] T219. An open image's tile fits the image

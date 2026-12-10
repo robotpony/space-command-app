@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.21 — 2026-12-10
+
+### Fixed
+
+- Copying a large image, such as a photo or a big TIFF, no longer freezes the panel while the Clipboard tab reads it. Its tile shows a moment later.
+
 ## 0.173.20 — 2026-12-10
 
 ### Fixed

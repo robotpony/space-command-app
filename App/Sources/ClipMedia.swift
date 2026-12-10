@@ -84,30 +84,45 @@ struct ClipImage {
     /// The extension Copy and Save write.
     var ext: String { jpeg || (!half && type.conforms(to: .jpeg)) ? "jpg" : "png" }
 
+    /// What ImageIO reads of an image, off the main thread: its type, size,
+    /// density and thumbnail (CR-7).
+    struct Decoded: Sendable {
+        let typeID: String
+        let pixels: CGSize
+        let dpi: Double
+        let thumbnail: CGImage?
+
+        nonisolated init?(_ imageSource: CGImageSource) {
+            guard let typeID = CGImageSourceGetType(imageSource) as String?,
+                  let props = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil) as? [CFString: Any],
+                  var width = props[kCGImagePropertyPixelWidth] as? Int, var height = props[kCGImagePropertyPixelHeight] as? Int
+            else { return nil }
+            // Turned by its orientation, as it shows.
+            if let orientation = props[kCGImagePropertyOrientation] as? Int, (5...8).contains(orientation) { swap(&width, &height) }
+            self.typeID = typeID
+            pixels = CGSize(width: width, height: height)
+            dpi = (props[kCGImagePropertyDPIWidth] as? Double) ?? 72
+            let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                                            kCGImageSourceThumbnailMaxPixelSize: 600,
+                                            kCGImageSourceCreateThumbnailWithTransform: true]
+            thumbnail = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, options as CFDictionary)
+        }
+    }
+
     /// An image from bytes kept at `url`, or a file where it lies; nil when
     /// ImageIO can't read it. `screenshot`: nothing came with it but the image.
     static func make(_ imageSource: CGImageSource, url: URL, bytes: Int, screenshot hint: Bool, source: String?) -> ClipImage? {
-        guard let typeID = CGImageSourceGetType(imageSource) as String?,
-              let props = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil) as? [CFString: Any],
-              var width = props[kCGImagePropertyPixelWidth] as? Int, var height = props[kCGImagePropertyPixelHeight] as? Int
-        else { return nil }
-        // Turned by its orientation, as it shows.
-        if let orientation = props[kCGImagePropertyOrientation] as? Int, (5...8).contains(orientation) { swap(&width, &height) }
-        let dpi = (props[kCGImagePropertyDPIWidth] as? Double) ?? 72
-        let retina = dpi >= 140
-        let thumb = thumbnail(imageSource, max: 600) ?? NSImage()
-        let screenshot = hint && retina
-        return ClipImage(url: url, type: UTType(typeID) ?? .png, pixels: CGSize(width: width, height: height), bytes: bytes,
-                         thumbnail: thumb, kind: screenshot ? "Screenshot" : "Image", source: screenshot ? nil : source,
-                         retina: retina, half: screenshot, jpeg: false)
+        Decoded(imageSource).map { make($0, url: url, bytes: bytes, screenshot: hint, source: source) }
     }
 
-    static func thumbnail(_ source: CGImageSource, max: Int) -> NSImage? {
-        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                                        kCGImageSourceThumbnailMaxPixelSize: max,
-                                        kCGImageSourceCreateThumbnailWithTransform: true]
-        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
-        return NSImage(cgImage: image, size: .zero)
+    /// The image from what was decoded off the main thread.
+    static func make(_ decoded: Decoded, url: URL, bytes: Int, screenshot hint: Bool, source: String?) -> ClipImage {
+        let retina = decoded.dpi >= 140
+        let thumb = decoded.thumbnail.map { NSImage(cgImage: $0, size: .zero) } ?? NSImage()
+        let screenshot = hint && retina
+        return ClipImage(url: url, type: UTType(decoded.typeID) ?? .png, pixels: decoded.pixels, bytes: bytes,
+                         thumbnail: thumb, kind: screenshot ? "Screenshot" : "Image", source: screenshot ? nil : source,
+                         retina: retina, half: screenshot, jpeg: false)
     }
 
     /// The bytes Copy and Save to Post write: the original when no option
@@ -174,7 +189,7 @@ struct ClipFiles {
 /// caches folder, emptied at launch, since copies aren't kept across launches.
 @MainActor
 enum ClipImageStore {
-    static let folder: URL = {
+    nonisolated static let folder: URL = {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         var name = "Clipboard Images"
         #if DEBUG
@@ -189,7 +204,7 @@ enum ClipImageStore {
         try? FileManager.default.removeItem(at: folder)
     }
 
-    static func keep(_ data: Data, ext: String) -> URL? {
+    nonisolated static func keep(_ data: Data, ext: String) -> URL? {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appending(path: UUID().uuidString + "." + ext)
         return (try? data.write(to: url)) == nil ? nil : url
@@ -205,31 +220,53 @@ enum ClipImageStore {
     }
 
     /// A short key for an image's bytes, so the same image copied again moves up.
-    static func key(_ data: Data) -> String {
+    nonisolated static func key(_ data: Data) -> String {
         "image:" + SHA256.hash(data: data).prefix(12).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// The pasteboard's image, as bytes and the type to keep them in: a PNG
-    /// or JPEG as it came; TIFF or HEIC as PNG. A TIFF or HEIC so big its
-    /// PNG couldn't come in under the limit comes back as it is, unconverted,
-    /// so it reads as too large without decoding and encoding it first.
-    static func imageData(from pasteboard: NSPasteboard) -> (data: Data, type: UTType)? {
+    /// The pasteboard's image bytes as they came, with their type: read on
+    /// the main thread, then turned into what's kept by `converted`, off it.
+    static func rawImage(from pasteboard: NSPasteboard) -> (data: Data, type: UTType)? {
         if let png = pasteboard.data(forType: .png) { return (png, .png) }
         if let jpeg = pasteboard.data(forType: NSPasteboard.PasteboardType(UTType.jpeg.identifier)) { return (jpeg, .jpeg) }
-        for type in [NSPasteboard.PasteboardType.tiff, NSPasteboard.PasteboardType(UTType.heic.identifier)] {
-            guard let data = pasteboard.data(forType: type) else { continue }
-            // 200 MB: a 50-megapixel TIFF; a 6K screenshot is about 80 MB and fits.
-            if data.count > ClipMedia.limit * 10 { return (data, .tiff) }
-            guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-                  let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { continue }
-            let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
-            let out = NSMutableData()
-            guard let destination = CGImageDestinationCreateWithData(out, UTType.png.identifier as CFString, 1, nil) else { continue }
-            let dpi = (props?[kCGImagePropertyDPIWidth] as? Double) ?? 72
-            CGImageDestinationAddImage(destination, image, [kCGImagePropertyDPIWidth: dpi, kCGImagePropertyDPIHeight: dpi] as CFDictionary)
-            if CGImageDestinationFinalize(destination) { return (out as Data, .png) }
-        }
+        if let tiff = pasteboard.data(forType: .tiff) { return (tiff, .tiff) }
+        if let heic = pasteboard.data(forType: NSPasteboard.PasteboardType(UTType.heic.identifier)) { return (heic, .heic) }
         return nil
+    }
+
+    /// The image as bytes and the type to keep them in: a PNG or JPEG as it
+    /// came; TIFF or HEIC as PNG. A TIFF or HEIC so big its PNG couldn't
+    /// come in under the limit comes back as it is, unconverted, so it reads
+    /// as too large without decoding and encoding it first.
+    nonisolated static func converted(_ data: Data, type: UTType) -> (data: Data, type: UTType)? {
+        if type == .png || type == .jpeg { return (data, type) }
+        // 200 MB: a 50-megapixel TIFF; a 6K screenshot is about 80 MB and fits.
+        if data.count > ClipMedia.limit * 10 { return (data, .tiff) }
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let out = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(out, UTType.png.identifier as CFString, 1, nil) else { return nil }
+        let dpi = (props?[kCGImagePropertyDPIWidth] as? Double) ?? 72
+        CGImageDestinationAddImage(destination, image, [kCGImagePropertyDPIWidth: dpi, kCGImagePropertyDPIHeight: dpi] as CFDictionary)
+        return CGImageDestinationFinalize(destination) ? (out as Data, .png) : nil
+    }
+
+    /// A copied image, made ready off the main thread: converted, hashed,
+    /// kept in the caches folder and decoded (CR-7).
+    enum Prepared: Sendable {
+        case image(url: URL, bytes: Int, key: String, decoded: ClipImage.Decoded)
+        case tooLarge(bytes: Int, key: String)
+    }
+
+    nonisolated static func prepare(_ data: Data, type: UTType) -> Prepared? {
+        guard let (data, type) = converted(data, type: type) else { return nil }
+        let key = key(data)
+        guard data.count <= ClipMedia.limit else { return .tooLarge(bytes: data.count, key: key) }
+        guard let url = keep(data, ext: type.preferredFilenameExtension ?? "png"),
+              let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
+              let decoded = ClipImage.Decoded(imageSource) else { return nil }
+        return .image(url: url, bytes: data.count, key: key, decoded: decoded)
     }
 
     /// The pasteboard types that mean an image.

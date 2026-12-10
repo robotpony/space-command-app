@@ -510,9 +510,11 @@ final class ClipboardController {
         waiting = nil
         // Only the copy it showed: anything copied since is checked afresh.
         guard NSPasteboard.general.changeCount == noticed.changeCount else { return check(force: true) }
-        read(NSPasteboard.general, project: noticed.project)
-        expanded = entries.first?.id
-        if !entries.isEmpty { entries[0].unopened = false }
+        read(NSPasteboard.general, project: noticed.project) { [weak self] in
+            guard let self else { return }
+            expanded = entries.first?.id
+            if !entries.isEmpty { entries[0].unopened = false }
+        }
     }
 
     /// Password managers mark what they copy; it's never read or listed.
@@ -520,13 +522,19 @@ final class ClipboardController {
         types.contains { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }
     }
 
-    private func read(_ pasteboard: NSPasteboard, project: RootPath?? = nil) {
+    /// Reads the copy and lists it; `then` runs once it's listed. An image or
+    /// a file is made ready off the main thread, so it's listed a moment later.
+    private func read(_ pasteboard: NSPasteboard, project: RootPath?? = nil, then: (() -> Void)? = nil) {
         let types = pasteboard.types ?? []
         if Self.isPrivate(types) { return }
         if let kind = Self.kind(of: types), kind != .text {
-            guard let media = readMedia(pasteboard, kind: kind, types: types) else { return }
-            cleared = false
-            add(Entry(media: media.media, key: media.key, project: project ?? currentProject()))
+            let project = project ?? currentProject()
+            readMedia(pasteboard, kind: kind, types: types) { [weak self] media in
+                guard let self else { return }
+                cleared = false
+                add(Entry(media: media.media, key: media.key, project: project))
+                then?()
+            }
             return
         }
         let plain = pasteboard.string(forType: .string)
@@ -584,40 +592,61 @@ final class ClipboardController {
     // MARK: Images and files
 
     /// An image or Finder files from the pasteboard, with the key that
-    /// finds the same copy again. An image over 20 MB isn't kept.
-    private func readMedia(_ pasteboard: NSPasteboard, kind: Kind, types: [NSPasteboard.PasteboardType]) -> (media: ClipMedia, key: String)? {
+    /// finds the same copy again. An image over 20 MB isn't kept. The
+    /// pasteboard is read here; converting, hashing, keeping and decoding
+    /// happen off the main thread (an image can be 200 MB), then `done` runs
+    /// on it (CR-7).
+    private func readMedia(_ pasteboard: NSPasteboard, kind: Kind, types: [NSPasteboard.PasteboardType],
+                           done: @escaping @MainActor ((media: ClipMedia, key: String)) -> Void) {
         let front = NSWorkspace.shared.frontmostApplication
         let source = front?.processIdentifier == getpid() ? nil : front?.localizedName
         switch kind {
         case .files:
             let urls = (pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []
-            guard !urls.isEmpty else { return nil }
-            return (.files(Self.files(urls)), "file:" + urls.map(\.path).joined(separator: "\n"))
+            guard !urls.isEmpty else { return }
+            let key = "file:" + urls.map(\.path).joined(separator: "\n")
+            Task {
+                let decoded = await Task.detached(priority: .userInitiated) { Self.decodedFile(urls) }.value
+                done((.files(Self.files(urls, decoded: decoded)), key))
+            }
         case .image:
-            guard let (data, type) = ClipImageStore.imageData(from: pasteboard) else { return nil }
-            let key = ClipImageStore.key(data)
-            guard data.count <= ClipMedia.limit else { return (.tooLarge(bytes: data.count), key) }
-            guard let url = ClipImageStore.keep(data, ext: type.preferredFilenameExtension ?? "png"),
-                  let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
-                  let image = ClipImage.make(imageSource, url: url, bytes: data.count,
-                                             screenshot: !types.contains(.html), source: source) else { return nil }
-            return (.image(image), key)
+            guard let (data, type) = ClipImageStore.rawImage(from: pasteboard) else { return }
+            let screenshot = !types.contains(.html)
+            Task {
+                let prepared = await Task.detached(priority: .userInitiated) { ClipImageStore.prepare(data, type: type) }.value
+                switch prepared {
+                case .image(let url, let bytes, let key, let decoded)?:
+                    done((.image(ClipImage.make(decoded, url: url, bytes: bytes, screenshot: screenshot, source: source)), key))
+                case .tooLarge(let bytes, let key)?:
+                    done((.tooLarge(bytes: bytes), key))
+                case nil:
+                    break
+                }
+            }
         case .text:
-            return nil
+            break
         }
+    }
+
+    /// A single Finder image file, decoded for its thumbnail: off the main thread.
+    nonisolated private static func decodedFile(_ urls: [URL]) -> (decoded: ClipImage.Decoded, bytes: Int)? {
+        guard urls.count == 1, let url = urls.first, UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true,
+              let imageSource = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let decoded = ClipImage.Decoded(imageSource) else { return nil }
+        return (decoded, (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
     }
 
     /// Finder files: the first one's thumbnail when it's an image.
     static func files(_ urls: [URL]) -> ClipFiles {
+        files(urls, decoded: decodedFile(urls))
+    }
+
+    private static func files(_ urls: [URL], decoded: (decoded: ClipImage.Decoded, bytes: Int)?) -> ClipFiles {
         var files = ClipFiles(urls: urls)
-        if urls.count == 1, let url = urls.first, UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true,
-           let imageSource = CGImageSourceCreateWithURL(url as CFURL, nil) {
-            let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-            files.image = ClipImage.make(imageSource, url: url, bytes: bytes, screenshot: false, source: nil).map { image in
-                var image = image
-                image.half = false
-                return image
-            }
+        if let decoded, let url = urls.first {
+            var image = ClipImage.make(decoded.decoded, url: url, bytes: decoded.bytes, screenshot: false, source: nil)
+            image.half = false
+            files.image = image
         }
         return files
     }

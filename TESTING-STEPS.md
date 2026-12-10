@@ -541,6 +541,20 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T278. Links in task text open only web and mail addresses
+
+Since 0.173.14. In a test folder's `TODO.md`, add these tasks, then run `/debug`:
+
+    - [ ] Read [the guide](https://example.com/guide)
+    - [ ] Write to [support](mailto:someone@example.com)
+    - [ ] Run [setup](file:///Applications/Calculator.app)
+    - [ ] Mount [the share](smb://server/share)
+    - [ ] See [[an existing note]]
+
+1. The first two show their link text in Sage, and a click opens the browser or Mail.
+2. "setup" and "the share" show as plain text: no colour, no hover underline, nothing in the tooltip, and a click on them selects the row and opens nothing.
+3. The wiki link opens its note in its editor, when a note of that name is in the folder.
+
 ### T273. The picked row follows its item, and Settings ⌘Z leaves panel ticks alone
 
 Since 0.173.7. Run `/reset-tests`, then `/debug`. Uses a scratch `TODO.md` in `~/projects/test`.
@@ -1167,6 +1181,14 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T277. An Eleventy preview answers only on this Mac
+
+Since 0.173.15. Needs `/test-starters` run once. Run `/reset-tests`, then `/debug`.
+
+1. Press ▶ on `eleventy-real`. Once it's up, run `lsof -nP -iTCP -sTCP:LISTEN | grep node`: its port is on `127.0.0.1`, never `*` or `[::]`.
+2. Show Log: it has a line saying the server listens on 127.0.0.1 only.
+3. Press ■, then ▶ on `hexo-real` and `jekyll-real` in turn: `lsof` shows each on `127.0.0.1` too.
+
 ### T275. Stopping a Preview stops its whole server, and a crash's leftovers go at launch
 
 Since 0.173.9. Needs `/test-starters` run once. Run `/reset-tests`, then `/debug`.
@@ -1676,6 +1698,15 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 14. Start preview-site, then quit the app. `pgrep -fl "hugo server"`: none of the app's servers are left.
 
 ## Clipboard and Q&A
+
+### T276. A big image copy lists without a beachball
+
+Since 0.173.21. Run `/debug`, with the Clipboard tab in view.
+
+1. In Preview, open a large photo (a 40-megapixel HEIC or TIFF is ideal), select all and copy. The panel keeps responding to scrolling while the copy is read, and the tile shows a moment later with its thumbnail and size.
+2. Copy a PNG screenshot (⌘⇧⌃4): its tile reads Screenshot, with Half Size on.
+3. In Finder, copy one image file: its tile shows the file's name and thumbnail.
+4. Make the panel show a waiting tile (paste access set to Ask), copy an image, and click the tile: it opens expanded once listed.
 
 ### T268. A private copy never fills the waiting tile, and Copy for Claude's folder is yours alone
 
