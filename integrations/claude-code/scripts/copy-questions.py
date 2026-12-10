@@ -9,6 +9,12 @@ A sub-line indented under a question joins it, so its options stay with it.
 Lines in code fences are skipped. Nothing is copied when there are no
 questions, or when the clipboard already holds the same text.
 
+Nor when the user copied something during the turn, so their copy is never
+replaced: `--turn-start`, run by the UserPromptSubmit hook, notes the
+pasteboard's change count for the session, and the Stop hook copies only if
+it hasn't moved since. macOS gives a count, not a time, so any copy during
+the turn counts. With no note (the plugin's first turn), it copies as before.
+
 Input is the Stop hook's JSON on stdin; output is a systemMessage naming what
 was copied. It never blocks the stop.
 """
@@ -17,9 +23,60 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import date
 
 NUMBERED = re.compile(r"^(\d+)\.\s+(.*)$")
+TURNS = os.path.expanduser("~/Library/Caches/space-command-claude-code/turns")
+TURNS_KEPT = 7 * 24 * 3600
+
+
+def change_count():
+    """The pasteboard's change count, which goes up with every copy; None
+    when it can't be read."""
+    try:
+        out = subprocess.run(["osascript", "-l", "JavaScript", "-e",
+                              'ObjC.import("AppKit"); $.NSPasteboard.generalPasteboard.changeCount'],
+                             capture_output=True, text=True, timeout=5).stdout.strip()
+        return int(out)
+    except Exception:
+        return None
+
+
+def turn_file(session):
+    safe = re.sub(r"[^A-Za-z0-9_-]", "", str(session or ""))
+    return os.path.join(TURNS, safe) if safe else None
+
+
+def turn_start(data):
+    """Notes the change count as the user's prompt goes in; drops notes
+    older than a week."""
+    path, count = turn_file(data.get("session_id")), change_count()
+    if not path or count is None:
+        return
+    try:
+        os.makedirs(TURNS, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(str(count))
+        now = time.time()
+        for name in os.listdir(TURNS):
+            old = os.path.join(TURNS, name)
+            if now - os.path.getmtime(old) > TURNS_KEPT:
+                os.remove(old)
+    except OSError:
+        pass
+
+
+def copied_during_turn(data):
+    """Whether the clipboard changed since the turn's prompt."""
+    path = turn_file(data.get("session_id"))
+    try:
+        with open(path, encoding="utf-8") as f:
+            then = int(f.read().strip())
+    except (OSError, TypeError, ValueError):
+        return False
+    now = change_count()
+    return now is not None and now != then
 
 
 def read_input():
@@ -114,6 +171,9 @@ def scope(cwd):
 
 def main():
     data = read_input()
+    if "--turn-start" in sys.argv[1:]:
+        turn_start(data)
+        return
     text = data.get("last_assistant_message")
     text_from_log, name = last_message_and_name(data.get("transcript_path", ""))
     text = text if isinstance(text, str) and text.strip() else text_from_log
@@ -133,12 +193,18 @@ def main():
         # The same questions are already there (copied by hand, or a repeat): leave it.
         if [l for l in now.splitlines()[1:] if l.strip()] == qs:
             return
+        if copied_during_turn(data):
+            print(json.dumps({"systemMessage": f"Questions {span(qs)} not copied: you copied something during this turn"}))
+            return
         subprocess.run(["pbcopy"], input=body, text=True, env=env, timeout=5, check=True)
     except Exception:
         return
+    print(json.dumps({"systemMessage": f"Questions {span(qs)} copied for Space Command"}))
+
+
+def span(qs):
     nums = [q.split(".", 1)[0] for q in qs]
-    label = nums[0] if len(nums) == 1 else f"{nums[0]}–{nums[-1]}"
-    print(json.dumps({"systemMessage": f"Questions {label} copied for Space Command"}))
+    return nums[0] if len(nums) == 1 else f"{nums[0]}–{nums[-1]}"
 
 
 if __name__ == "__main__":

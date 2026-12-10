@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.4 — 2026-12-10
+
+### Changed
+
+- Questions are no longer copied over something you copied while Claude was working. The message at the end of the turn says they weren't copied, and why.
+
 ## 0.3.3 — 2026-12-10
 
 ### Fixed
