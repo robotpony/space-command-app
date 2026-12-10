@@ -1,3 +1,6 @@
+import Foundation
+
+
 /// A row's inline Markdown: bold, italic and code spans, and links, with
 /// their markers taken out (docs/design/tasks.md, Rows render inline
 /// Markdown). A link is `[text](url)`, `<url>`, or a bare `https://` URL;
@@ -28,6 +31,15 @@ public enum InlineMarkdown {
             self.link = link
             self.wiki = wiki
         }
+    }
+
+    /// The URL a row may open for a span's link: http and https with a
+    /// host, or mailto, as `LinkCleaner` takes them; anything else (file,
+    /// smb, an app's own scheme, a relative path) is `nil`, and the row shows
+    /// the link's text plainly. Scanned files come from anywhere, a cloned
+    /// repo included, so a link's text can't be trusted to say where it goes.
+    public static func openable(_ link: String) -> URL? {
+        LinkCleaner.link(in: link)
     }
 
     public static func spans(_ text: String) -> [Span] {

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.14 — 2026-12-10
+
+### Fixed
+
+- Links in task text open only web and mail addresses. A link to anything else, such as a file on disk or another app, shows as plain text. Wiki links still open their notes.
+
 ## 0.173.13 — 2026-12-09
 
 ### Changed

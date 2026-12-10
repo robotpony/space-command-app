@@ -46,4 +46,23 @@ import Testing
         #expect(InlineMarkdown.spans("at https://a.b/c, then") == [Span("at "), Span("https://a.b/c", link: "https://a.b/c"), Span(", then")])
         #expect(InlineMarkdown.spans("not [a link] (here) or `[x](y)`") == [Span("not [a link] (here) or "), Span("[x](y)", code: true)])
     }
+
+    /// A row opens only web and mail links; a scanned file's other links show
+    /// their text and open nothing, whatever the text claims.
+    @Test(arguments: [
+        ("https://example.com/a?b=c", true), ("http://localhost:1313/recipes/", true), ("HTTPS://Example.com", true),
+        ("mailto:someone@example.com", true),
+        ("file:///Users/someone/Downloads/setup.command", false), ("file://localhost/etc/passwd", false),
+        ("smb://server/share", false), ("afp://server/share", false), ("vscode://file/tmp/x", false),
+        ("x-apple.systempreferences:com.apple.preference.security", false), ("javascript:alert%281%29", false),
+        ("ftp://example.com/x", false), ("ssh://example.com", false), ("tel:5551234", false),
+        ("docs/notes.md", false), ("/Applications/Calculator.app", false), ("https://", false), ("mailto:", false),
+        ("", false),
+    ])
+    func onlyWebAndMailLinksOpen(link: String, opens: Bool) {
+        #expect((InlineMarkdown.openable(link) != nil) == opens)
+        // The span keeps what was written; the row decides what opens.
+        let spans = InlineMarkdown.spans("see [setup](\(link)) now")
+        if !link.isEmpty, spans.count == 3 { #expect(spans[1].link == link && spans[1].text == "setup") }
+    }
 }

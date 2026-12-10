@@ -408,7 +408,7 @@ struct TaggedText: View {
                 var offset = 0
                 let styled = spans.reduce(Text("")) { text, span in
                     defer { offset += span.text.count }
-                    let url = span.link.flatMap(URL.init(string:)) ?? span.wiki.flatMap { wikiNotes?.resolve($0) }
+                    let url = span.link.flatMap(InlineMarkdown.openable) ?? span.wiki.flatMap { wikiNotes?.resolve($0) }
                     let run = Self.text(span, url: url, quiet: struck || dim, found: found, at: offset)
                     return text.followed(by: (marking ? run : run.customAttribute(SpanMark(segment: index, offset: offset, count: span.text.count)))
                         .font(span.code ? Typeface.mono(size - 1, weight: weight)
@@ -481,8 +481,10 @@ struct TaggedText: View {
         // into it. A click on one opens it; a click anywhere else is the row's.
         .tint(struck ? Palette.faint : dim ? Palette.dim : Palette.sage)
         .environment(\.openURL, OpenURLAction { url in
-            // A wiki link's note opens in its editor, as a row's file does.
-            if url.isFileURL, let wikiNotes { wikiNotes.open(url) } else { NSWorkspace.shared.open(url) }
+            // A wiki link's note opens in its editor, as a row's file does; a
+            // file URL only ever comes from one (resolved inside the root).
+            // Anything else opens only as a web or mail address.
+            if url.isFileURL { wikiNotes?.open(url) } else if InlineMarkdown.openable(url.absoluteString) != nil { NSWorkspace.shared.open(url) }
             return .handled
         })
         // Where the text's links go, for the tooltip.
@@ -601,14 +603,14 @@ struct TaggedText: View {
                 words.trailing = String(words.text.dropFirst(trimmed.count))
                 words.spans = trimmed.isEmpty ? [] : InlineMarkdown.spans(trimmed)
                 shown += words.spans.map(\.text).joined()
-                links += InlineMarkdown.spans(words.text).compactMap(\.link)
+                links += InlineMarkdown.spans(words.text).compactMap(\.link).filter { InlineMarkdown.openable($0) != nil }
                 return .words(words)
             }
             self.shown = shown
             self.links = links
             hasLinks = self.segments.contains { segment in
                 guard case .words(let words) = segment else { return false }
-                return words.spans.contains { $0.link != nil || $0.wiki != nil }
+                return words.spans.contains { $0.link.flatMap(InlineMarkdown.openable) != nil || $0.wiki != nil }
             }
             hasChips = self.segments.contains { if case .words = $0 { false } else { true } }
         }
