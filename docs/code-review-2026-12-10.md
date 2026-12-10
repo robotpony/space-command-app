@@ -150,6 +150,9 @@ Held back from this file while unfixed; Bruce has the list. None is high severit
 | CR-16 | `Mutator` takes the time and calendar (0.173.27) | 0.173.27 |
 | CR-17 | `--store` side files are Debug-only (0.173.28) | 0.173.28 |
 | Found in T276 | SIGTERM hung the app instead of quitting, so `tools/debug.sh` always fell back to `kill -9` (0.173.29) | ca2d0db0 |
+| CR-18 | Launch at login follows System Settings, with a note while macOS waits for approval (0.173.30; T280) | 96afc235 |
+| CR-19, CR-25 | Tasks keeps its last six built lists and does its change bookkeeping only for a fresh build (0.173.31) | ae71512c |
+| CR-20 | VoiceOver can press the overlay controls; chips announce "selected" only when on (0.173.32; T281) | 4c008f2a |
 | CR-23 | `sc` logs unexpected errors and exits 0; hooks skip when there's no real `python3` | 3bae046c |
 | CR-24 | Hooks run from `$CLAUDE_PROJECT_DIR` | 2cf72d14 |
 | CR-9 | Boxes in code fences no longer tick or write tags (Obsidian 1.4.5, VS Code 0.11.2) | 02bc9945 |
