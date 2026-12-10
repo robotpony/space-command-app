@@ -119,6 +119,15 @@ describe("TagLevels", () => {
     const lines = ["## Someday #snooze", "### Tasks #todo", "- [ ] a", "- [x] b"];
     expect(headingProgress(lines, 1)).toBeNull();
   });
+
+  it("reads a spent dated snooze as awake, its own or a heading's, in progress and sorts", () => {
+    const spent = ["## Someday #snooze/2020-01-01", "### Tasks #todo", "- [ ] a", "- [x] b"];
+    expect(headingProgress(spent, 1)).toEqual({ done: 1, total: 2 });
+    const own = ["### Tasks #todo #snooze", "- [ ] woke #snooze/2020-01-01", "- [ ] none"];
+    expect(headingProgress(own, 0)).toEqual({ done: 0, total: 1 });
+    const sort = ["### Tasks #todo", "- [ ] later #snooze", "- [ ] woke #snooze/2020-01-01"];
+    expect(sortBlock(sort, blockAtHeading(sort, 0)!)!.lines).toEqual(["- [ ] woke #snooze/2020-01-01", "- [ ] later #snooze"]);
+  });
 });
 
 describe("a kind tag on the title (question 110)", () => {

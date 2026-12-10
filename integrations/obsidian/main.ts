@@ -40,7 +40,7 @@ export default class SpaceCommandPlugin extends Plugin {
 
     // Initialize team manager
     this.teamManager = new TeamManager(this.app, this.settings.teamFilePath);
-    this.teamManager.watchFile();
+    this.teamManager.watchFile((ref) => this.registerEvent(ref));
 
     // Initialize help note manager
     this.helpNoteManager = new HelpNoteManager(this.app);
@@ -251,16 +251,12 @@ export default class SpaceCommandPlugin extends Plugin {
 
 /**
  * Native OS file/folder picker for settings that store a vault-relative
- * path — as opposed to chooseFolder() above, whose Projects base folder
- * setting stores an absolute filesystem path to a folder of git repos
- * outside the vault entirely. Opens starting at the vault's own root plus
- * the current value, and relativizes the result back against the vault's
- * base path: Electron's dialog has no way to restrict navigation to a
- * subtree, so a pick outside the vault is rejected with a notice rather
- * than silently writing a broken value into a vault-relative setting.
- * Folder results get a trailing slash, matching this plugin's own
- * folder-path convention (e.g. defaultProjectsFolder's "projects/").
- * Returns null on cancel, a pick outside the vault, or failure (mobile
+ * path (the team note's). Opens at the vault's root plus the current
+ * value, and relativizes the result back against the vault's base path:
+ * Electron's dialog can't restrict navigation to a subtree, so a pick
+ * outside the vault is rejected with a notice rather than silently writing
+ * a broken value into a vault-relative setting. Folder results get a
+ * trailing slash. Returns null on cancel, a pick outside the vault, or failure (mobile
  * has no FileSystemAdapter, but this plugin is desktop-only anyway).
  */
 function chooseVaultPath(vault: Vault, kind: "file" | "folder", title: string, currentValue: string): string | null {

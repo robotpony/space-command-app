@@ -48,7 +48,7 @@ export const ACTIONS: TagAction[] = [
   },
   {
     id: "toggleSnooze", title: "Toggle Snooze",
-    run: (lines, targets, path) => applyToggle(lines, targets, isSnoozed, toggleSnooze, toggleSnooze, path),
+    run: (lines, targets, path) => applyToggle(lines, targets, (line) => isSnoozed(line), toggleSnooze, toggleSnooze, path),
   },
   ...PRIORITY_TAGS.map((_tag, p): TagAction => ({
     id: `setPriority${p}`, title: `Set Priority P${p}`, run: op((line) => setPriority(line, p)),

@@ -1,4 +1,4 @@
-import { App, TFile, Events } from "obsidian";
+import { App, EventRef, TFile, Events } from "obsidian";
 import { TeamMember } from "./types";
 import { appendTeamLines, parseTeam, taskLineHandles, uniqueHandles } from "../../shared/src/mentions";
 import { DONE_TAGS, TASK_TAGS } from "../../shared/src/tags";
@@ -103,23 +103,25 @@ export class TeamManager extends Events {
     return `# Team\n\n- @${username} — ${username} (me)\n`;
   }
 
-  watchFile(): void {
-    this.app.vault.on("modify", (file) => {
-      if (file instanceof TFile && file.path === this.filePath) {
-        this.parse();
-      }
-    });
-    this.app.vault.on("create", (file) => {
-      if (file instanceof TFile && file.path === this.filePath) {
-        this.parse();
-      }
-    });
-    this.app.vault.on("delete", (file) => {
-      if (file instanceof TFile && file.path === this.filePath) {
+  /**
+   * Watch the team note. Each vault listener goes through `register` (the
+   * plugin's `registerEvent`), so it's removed when the plugin unloads and
+   * listeners don't pile up across disable and enable.
+   */
+  watchFile(register: (ref: EventRef) => void): void {
+    const isTeamNote = (file: unknown) => file instanceof TFile && file.path === this.filePath;
+    register(this.app.vault.on("modify", (file) => {
+      if (isTeamNote(file)) this.parse();
+    }));
+    register(this.app.vault.on("create", (file) => {
+      if (isTeamNote(file)) this.parse();
+    }));
+    register(this.app.vault.on("delete", (file) => {
+      if (isTeamNote(file)) {
         this.members = [];
         this.trigger("team-updated");
       }
-    });
+    }));
   }
 
   private async parse(): Promise<void> {

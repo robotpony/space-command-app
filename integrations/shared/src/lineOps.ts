@@ -40,9 +40,15 @@ export interface Selection {
  * outside a fence), and whether it's a heading with children. `path` is the
  * file's path, for the task-file rule; without it that rule is skipped. A
  * task file doesn't read `#triage`, so there a triage heading or file kind
- * gives way to the file's own.
+ * gives way to the file's own. A line in a code fence is marked `fenced`.
  */
 export function lineContext(lines: string[], line: number, path?: string): LineContext {
+  const ctx = readContext(lines, line, path);
+  // Fenced code is never an item: say so, for box sync to skip it.
+  return fencedLines(lines)[line] ? { ...ctx, fenced: true } : ctx;
+}
+
+function readContext(lines: string[], line: number, path?: string): LineContext {
   const inTaskFile = taskFileKind(path) !== null;
   const block = findBlock(lines, line);
   if (block?.headingLine === line) {

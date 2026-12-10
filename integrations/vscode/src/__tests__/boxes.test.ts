@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boxSpan, clickBox, isBoxClick, typedBoxSync } from "../boxes";
+import { boxSpan, clickableBoxes, clickBox, isBoxClick, typedBoxSync } from "../boxes";
 
 describe("box clicks", () => {
   it("finds the box and counts only a click between its brackets", () => {
@@ -24,6 +24,14 @@ describe("box clicks", () => {
   it("leaves a line without a box alone", () => {
     expect(clickBox(["- feed the dragon #todo"], 0)).toBeNull();
   });
+
+  it("leaves a box in a code fence alone, and offers no hand there", () => {
+    const doc = ["```", "- [ ] feed the dragon #todo", "```", "~~~md", "- [x] done #todone", "~~~", "- [ ] real #todo"];
+    expect(clickBox(doc, 1)).toBeNull();
+    expect(clickBox(doc, 4)).toBeNull();
+    expect(clickBox(doc, 6)).toBe("- [x] real #todone");
+    expect(clickableBoxes(doc).map((span) => span !== null)).toEqual([false, false, false, false, false, false, true]);
+  });
 });
 
 describe("typing into a box", () => {
@@ -39,5 +47,10 @@ describe("typing into a box", () => {
   it("does nothing when the box and tag agree, or under a tagged heading", () => {
     expect(typedBoxSync(["- [x] feed the dragon #todone"], 0, 3, 4)).toBeNull();
     expect(typedBoxSync(["### Moon base #todo", "- [x] pack the cheese"], 1, 3, 4)).toBeNull();
+  });
+
+  it("writes no tag when typing into a box in a code fence", () => {
+    expect(typedBoxSync(["```", "- [x] feed the dragon #todo", "```"], 1, 3, 4)).toBeNull();
+    expect(typedBoxSync(["```", "- [ ] feed the dragon #todone", "```"], 1, 3, 4)).toBeNull();
   });
 });

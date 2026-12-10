@@ -29,6 +29,12 @@ describe("checkbox sync extension", () => {
     expect(toggleAt("- [ ] ~~old~~ #todo", 0)).toBe("- [x] ~~old~~ #todo");
   });
 
+  it("writes no tag for a box in a code fence", () => {
+    expect(toggleAt("```\n- [ ] a #todo\n```", 1)).toBe("```\n- [x] a #todo\n```");
+    expect(toggleAt("~~~\n- [x] a #todone\n~~~\n- [ ] b #todo", 1)).toBe("~~~\n- [ ] a #todone\n~~~\n- [ ] b #todo");
+    expect(toggleAt("```\ncode\n```\n- [ ] b #todo", 3)).toBe("```\ncode\n```\n- [x] b #todone");
+  });
+
   it("is one undoable transaction (the tag change rides on the toggle)", () => {
     const s = state("- [ ] a #todo");
     const tr = s.update({ changes: { from: 3, to: 4, insert: "x" } });

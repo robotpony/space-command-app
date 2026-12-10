@@ -20,7 +20,7 @@ import {
   lineTags,
   ownKind,
   readsAsDone,
-  tagRole,
+  snoozedByTags,
   tagsRank,
 } from "./tags";
 import { fileKind, isFileKindLine, sectionKind, TagLevels } from "./levels";
@@ -103,7 +103,8 @@ function hasContent(line: string): boolean {
 /**
  * "3/7" for a tagged heading: its task children done over all, as Space
  * Command counts progress. Ideas and principles aren't progress, and
- * snoozed items, by their own tag or one above them, are set aside. Null
+ * snoozed items, by their own tag or one above them, are set aside (a
+ * spent dated snooze is awake, and counts). Null
  * when it has no task children.
  */
 export function headingProgress(lines: string[], headingLine: number, levels = new TagLevels(lines)): { done: number; total: number } | null {
@@ -113,7 +114,7 @@ export function headingProgress(lines: string[], headingLine: number, levels = n
   let total = 0;
   for (const child of sectionChildren(lines, block)) {
     if (child.kind !== "task") continue;
-    if (levels.tags(child.line, lines[child.line]).some((t) => tagRole(t) === "snooze")) continue;
+    if (snoozedByTags(levels.tags(child.line, lines[child.line]))) continue;
     total++;
     if (readsAsDone(lines[child.line])) done++;
   }

@@ -18,6 +18,8 @@ import {
   kindTagForDetachedChild,
   taggedHeadingKind,
   priorityRank,
+  isSnoozed,
+  snoozeDay,
   readsAsDone,
   isStruck,
 } from "../tags";
@@ -117,6 +119,10 @@ describe("reopenLine", () => {
 });
 
 describe("syncCheckboxToggle", () => {
+  it("writes nothing for a line in a code fence", () => {
+    expect(syncCheckboxToggle("- [x] Task #todo", { fenced: true })).toBeNull();
+  });
+
   it("checked box on #todo → #todone", () => {
     expect(syncCheckboxToggle("- [x] Task #todo")).toBe("- [x] Task #todone");
   });
@@ -345,6 +351,48 @@ describe("focus and snooze", () => {
 
   it("leaves tags in code spans alone", () => {
     expect(unsnoozeLine("- `#snooze` is a tag #snooze")).toEqual({ ok: true, line: "- `#snooze` is a tag" });
+  });
+});
+
+describe("dated snoozes (Space Command 0.171.0)", () => {
+  // Noon on 2026-12-10, local time.
+  const now = new Date(2026, 11, 10, 12);
+
+  it("reads the day strictly; anything else is a bare snooze", () => {
+    expect(snoozeDay("#snooze/2026-12-20")).toEqual({ year: 2026, month: 12, day: 20 });
+    expect(snoozeDay("#future/2027-01-07")).toEqual({ year: 2027, month: 1, day: 7 });
+    expect(["#snooze", "#snooze/2026-02-30", "#snooze/2026-1-07", "#snooze/someday", "#p1/2026-12-20"].map(snoozeDay))
+      .toEqual([null, null, null, null, null]);
+  });
+
+  it("snoozes until the start of its day, local time", () => {
+    expect(isSnoozed("- x #todo #snooze/2026-12-11", now)).toBe(true);
+    expect(isSnoozed("- x #todo #snooze/2026-12-10", now)).toBe(false);
+    expect(isSnoozed("- x #todo #snooze/2026-12-10", new Date(2026, 11, 9, 23, 59))).toBe(true);
+    expect(isSnoozed("- x #todo #snooze/2026-01-01", now)).toBe(false);
+    expect(isSnoozed("- x #todo #snooze/someday", now)).toBe(true);
+    expect(isSnoozed("- x #todo #snooze", now)).toBe(true);
+  });
+
+  it("the first snooze tag rules", () => {
+    expect(isSnoozed("- x #snooze/2026-01-01 #snooze", now)).toBe(false);
+    expect(isSnoozed("- x #snooze #snooze/2026-01-01", now)).toBe(true);
+  });
+
+  it("unsnooze refuses a spent date and leaves the tag as the record", () => {
+    expect(unsnoozeLine("- x #todo #snooze/2026-01-01", {}, now)).toEqual({ ok: false, reason: "It isn't snoozed." });
+    expect(unsnoozeLine("- x #todo #snooze/2027-01-01", {}, now)).toEqual({ ok: true, line: "- x #todo" });
+  });
+
+  it("snooze replaces a spent date in place with #snooze; toggle snoozes it again", () => {
+    expect(snoozeLine("- x #snooze/2026-01-01 #todo", now)).toEqual({ ok: true, line: "- x #snooze #todo" });
+    expect(toggleSnooze("- x #todo #future/2026-01-01 #snooze/2026-02-01", {}, now)).toEqual({ ok: true, line: "- x #todo #snooze" });
+    expect(snoozeLine("- x #todo #snooze/2027-01-01", now).ok).toBe(false);
+  });
+
+  it("a spent date sorts as awake", () => {
+    expect(priorityRank("x #snooze/2026-01-01", now)).toBe(priorityRank("x"));
+    expect(priorityRank("x #snooze/2027-01-01", now)).toBe(priorityRank("x #snooze"));
   });
 });
 

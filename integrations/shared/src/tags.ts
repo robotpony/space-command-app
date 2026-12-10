@@ -50,8 +50,8 @@ export function tagRole(tag: string): TagRole {
   if ((PRIORITY_TAGS as readonly string[]).includes(name)) return "priority";
   if ((SNOOZE_TAGS as readonly string[]).includes(name)) return "snooze";
   // A dated snooze, `#snooze/2026-12-20`, as Space Command reads it (0.171.0);
-  // a date that doesn't parse is still a snooze. Waking on the day is the
-  // integrations' to build (docs/design/tasks.md, Snooze dates, round 1).
+  // a date that doesn't parse is still a snooze. It wakes at the start of
+  // its day (snoozedByTags).
   const slash = name.indexOf("/");
   if (slash > 0 && (SNOOZE_TAGS as readonly string[]).includes(name.slice(0, slash))) return "snooze";
   if (name === FAIL_TAG) return "fail";
@@ -77,6 +77,8 @@ export interface LineContext {
    * `#triage` isn't read: its boxes are tasks there, as in Space Command.
    */
   inTaskFile?: boolean;
+  /** The line is inside (or opens or closes) a code fence, where tags are never items. */
+  fenced?: boolean;
 }
 
 export type WriteResult = { ok: true; line: string } | { ok: false; reason: string };
@@ -496,8 +498,10 @@ export function reopenLine(line: string): WriteResult {
  * - checked with `#todo(s)` → `#todone(s)`; unchecked with `#todone(s)` → `#todo(s)`
  * - under a tagged heading: nothing (the heading carries the tag)
  * - struck lines, idea, principle and triage lines: nothing
+ * - lines in a code fence: nothing (tags there are never items)
  */
 export function syncCheckboxToggle(line: string, ctx: LineContext = {}): string | null {
+  if (ctx.fenced) return null;
   const box = boxState(line);
   if (box === null || isStruck(line) || isTriageItem(line, ctx)) return null;
   if (hasAnyTag(line, [...IDEA_TAGS, ...PRINCIPLE_TAGS])) return null;
@@ -548,27 +552,66 @@ export function toggleFocus(line: string): WriteResult {
     : { ok: true, line: appendTag(line, FOCUS_TAG) };
 }
 
-export function isSnoozed(line: string): boolean {
-  return tagsWithRole(line, "snooze").length > 0;
+/**
+ * The day a dated snooze tag (`#snooze/2026-12-20`, or an alias) wakes, or
+ * null for a bare snooze or a date that doesn't parse (read as bare), as
+ * Space Command's SnoozeDay reads it: four digits, two, two, a real date.
+ */
+export function snoozeDay(tag: string): { year: number; month: number; day: number } | null {
+  const match = tag.match(/\/(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match || tagRole(tag) !== "snooze") return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  return { year, month, day };
 }
 
-/** Snooze appends `#snooze`; never `#future` or `#snoozed`. */
-export function snoozeLine(line: string): WriteResult {
-  if (isSnoozed(line)) return { ok: false, reason: "Already snoozed." };
-  return { ok: true, line: appendTag(line, SNOOZE_TAG) };
+/**
+ * Whether a list of tags (a line's own, then what it inherits, levels.ts)
+ * reads as snoozed at `now`: the first snooze tag rules, a bare one until
+ * it's taken off, a dated one until the start of its day, local time. A
+ * spent date is awake, and stays as the record (Space Command 0.171.0).
+ */
+export function snoozedByTags(tags: readonly string[], now: Date = new Date()): boolean {
+  const tag = tags.find((t) => tagRole(t) === "snooze");
+  if (!tag) return false;
+  const day = snoozeDay(tag);
+  return day === null || now < new Date(day.year, day.month - 1, day.day);
 }
 
-/** Unsnooze removes every snooze tag on the line, `#future` and `#snoozed` included. */
-export function unsnoozeLine(line: string, ctx: LineContext = {}): WriteResult {
+/** Snoozed by the line's own tags at `now`; a spent dated snooze isn't. */
+export function isSnoozed(line: string, now: Date = new Date()): boolean {
+  return snoozedByTags(lineTags(line), now);
+}
+
+/**
+ * Snooze writes `#snooze`; never `#future` or `#snoozed`. A spent dated
+ * snooze is replaced in place (any others dropped), as Space Command does.
+ */
+export function snoozeLine(line: string, now: Date = new Date()): WriteResult {
+  if (isSnoozed(line, now)) return { ok: false, reason: "Already snoozed." };
+  const [first, ...others] = tagsWithRole(line, "snooze");
+  if (!first) return { ok: true, line: appendTag(line, SNOOZE_TAG) };
+  // `first` is leftmost, so removing the others leaves its offsets valid.
+  return { ok: true, line: splice(removeTags(line, others), first.from, first.to, SNOOZE_TAG) };
+}
+
+/**
+ * Unsnooze removes every snooze tag on the line, `#future` and `#snoozed`
+ * included. It refuses a spent dated snooze: that tag is the record that
+ * it was snoozed, and stays (Space Command's rule).
+ */
+export function unsnoozeLine(line: string, ctx: LineContext = {}, now: Date = new Date()): WriteResult {
   const snoozes = tagsWithRole(line, "snooze");
   if (snoozes.length === 0) {
     return { ok: false, reason: ctx.headingKind ? "It isn't snoozed on this line." : "It isn't snoozed." };
   }
+  if (!isSnoozed(line, now)) return { ok: false, reason: "It isn't snoozed." };
   return { ok: true, line: removeTags(line, snoozes) };
 }
 
-export function toggleSnooze(line: string, ctx: LineContext = {}): WriteResult {
-  return isSnoozed(line) ? unsnoozeLine(line, ctx) : snoozeLine(line);
+export function toggleSnooze(line: string, ctx: LineContext = {}, now: Date = new Date()): WriteResult {
+  return isSnoozed(line, now) ? unsnoozeLine(line, ctx, now) : snoozeLine(line, now);
 }
 
 /**
@@ -692,17 +735,18 @@ export function readsAsDone(line: string): boolean {
 
 /**
  * Sort rank for a task line by priority: `#focus` first, then `#p0`–`#p4`,
- * then unprioritized, then snoozed. Lower sorts first.
+ * then unprioritized, then snoozed (a spent dated snooze sorts as awake).
+ * Lower sorts first.
  */
-export function priorityRank(line: string): number {
-  return tagsRank(lineTags(line));
+export function priorityRank(line: string, now: Date = new Date()): number {
+  return tagsRank(lineTags(line), now);
 }
 
 /** priorityRank over a list of lower-cased tags: a line's own plus what it inherits (levels.ts). */
-export function tagsRank(tags: readonly string[]): number {
+export function tagsRank(tags: readonly string[], now: Date = new Date()): number {
   if (tags.includes(FOCUS_TAG)) return 0;
   for (let p = 0; p < PRIORITY_TAGS.length; p++) if (tags.includes(PRIORITY_TAGS[p])) return 1 + p;
-  if (tags.some((t) => tagRole(t) === "snooze")) return 7;
+  if (snoozedByTags(tags, now)) return 7;
   return 6;
 }
 

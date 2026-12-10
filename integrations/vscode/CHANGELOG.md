@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.2 (2026-12-10)
+
+### Fixed
+
+- A box inside a code block is code, not a task: clicking it does nothing (and the hand pointer no longer shows over it), and typing `x` into it leaves its `#todo` alone.
+- A dated snooze, such as `#snooze/2026-12-20`, reads as a snooze until the start of that day, as in Space Command 0.171.0. Once the day comes, the item sorts and counts as awake, Toggle Snooze snoozes it again with a plain `#snooze`, and the dated tag otherwise stays as a record.
+
 ## 0.11.1 (2026-10-29)
 
 ### Fixed

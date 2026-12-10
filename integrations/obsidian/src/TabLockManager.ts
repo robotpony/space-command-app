@@ -25,8 +25,6 @@ export class TabLockManager {
     if (this.enabled) return;
     this.enabled = true;
 
-    console.log("[TabLockManager] Enabling...");
-
     // Add buttons to existing tabs
     this.updateAllTabs();
 
@@ -39,8 +37,6 @@ export class TabLockManager {
 
     // Also use MutationObserver as fallback for DOM changes
     this.startObserving();
-
-    console.log("[TabLockManager] Enabled");
   }
 
   /**
@@ -172,7 +168,6 @@ export class TabLockManager {
     if (!this.enabled) return;
 
     const leaves = this.getAllLeaves();
-    console.log(`[TabLockManager] updateAllTabs: found ${leaves.length} leaves`);
     for (const leaf of leaves) {
       this.addButtonToLeaf(leaf);
     }
@@ -198,23 +193,14 @@ export class TabLockManager {
     // Access the tab header element (undocumented but stable API)
     // @ts-expect-error - tabHeaderEl is not in the public API
     const tabHeader = leaf.tabHeaderEl as HTMLElement | undefined;
-    if (!tabHeader) {
-      console.log(`[TabLockManager] Leaf has no tabHeaderEl`, leaf.getViewState());
-      return;
-    }
+    if (!tabHeader) return;
 
     // Verify this is actually a tab header (has the workspace-tab-header class)
-    if (!tabHeader.classList.contains("workspace-tab-header")) {
-      console.log(`[TabLockManager] tabHeader missing workspace-tab-header class`, tabHeader.className);
-      return;
-    }
+    if (!tabHeader.classList.contains("workspace-tab-header")) return;
 
     // Only add to markdown document tabs, not sidebar tabs
     const dataType = tabHeader.getAttribute("data-type");
-    if (dataType !== "markdown") {
-      console.log(`[TabLockManager] Skipping non-markdown tab: data-type="${dataType}"`);
-      return;
-    }
+    if (dataType !== "markdown") return;
 
     // Check for existing button - if present, just update its state
     const existingBtn = tabHeader.querySelector(".space-command-tab-lock-btn") as HTMLElement | null;
@@ -228,12 +214,7 @@ export class TabLockManager {
 
     // Find the inner container where we'll insert the button
     const innerContainer = tabHeader.querySelector(".workspace-tab-header-inner");
-    if (!innerContainer) {
-      console.log(`[TabLockManager] No inner container found in tabHeader`);
-      return;
-    }
-
-    console.log(`[TabLockManager] Adding button to leaf`);
+    if (!innerContainer) return;
 
     // Find the close button to insert before it
     const closeButton = innerContainer.querySelector(".workspace-tab-header-inner-close-button");

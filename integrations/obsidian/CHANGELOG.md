@@ -2,6 +2,20 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.4.5] - 2026-12-10
+
+### Fixed
+
+- A checkbox inside a code block is code, not a task: ticking it or typing
+  `x` into it no longer changes its `#todo` to `#todone`.
+- A dated snooze, such as `#snooze/2026-12-20`, reads as a snooze until the
+  start of that day, as in Space Command 0.171.0. Once the day comes, the
+  item sorts and counts as awake, Toggle snooze snoozes it again with a
+  plain `#snooze`, and the dated tag otherwise stays as a record.
+- Turning the plugin off and on again no longer leaves extra watchers on
+  the team note behind.
+- Tab lock no longer writes messages to Obsidian's developer console.
+
 ## [1.4.4] - 2026-10-29
 
 ### Fixed

@@ -51,7 +51,7 @@ const ACTIONS: TagAction[] = [
   },
   {
     id: "toggle-snooze", name: "Toggle snooze", icon: "alarm-clock-off",
-    run: (lines, targets, path) => applyToggle(lines, targets, isSnoozed, toggleSnooze, toggleSnooze, path),
+    run: (lines, targets, path) => applyToggle(lines, targets, (line) => isSnoozed(line), toggleSnooze, toggleSnooze, path),
   },
   ...PRIORITY_TAGS.map((tag, p): TagAction => ({
     id: `set-priority-${p}`, name: `Set priority: P${p}`, icon: "signal", priority: true,
