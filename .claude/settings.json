@@ -1,10 +1,5 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
-      "Bash(git push:*)"
-    ],
     "deny": [
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
@@ -18,11 +13,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh .claude/hooks/check-commit-message.sh"
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-commit-message.sh\""
           },
           {
             "type": "command",
-            "command": "bash integrations/obsidian/.claude/hooks/check-version-bump.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/integrations/obsidian/.claude/hooks/check-version-bump.sh\""
           }
         ]
       }
