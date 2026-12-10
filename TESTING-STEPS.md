@@ -260,6 +260,15 @@ Since 0.69.1. This writes to the file.
 
 ## First run and the panel
 
+### T281. VoiceOver presses the panel's menus and chips
+
+Since 0.173.32. Turn on VoiceOver (⌘F5) with the panel open.
+
+1. Move to the title (Project: …) and press VO-Space: the project picker opens.
+2. Move to the ⋮ (Space Command menu) and press VO-Space: its menu opens.
+3. On Clipboard, a chip with a ▾ (a transform with a menu) opens its menu with VO-Space, and is read as selected only when it's on.
+4. On Posts, a site's name that isn't in scope shows every post when pressed.
+
 ### T280. Launch at login follows System Settings
 
 Since 0.173.30. Run `/debug-release` (a signed build; a Debug build can't register a login item).

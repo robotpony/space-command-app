@@ -38,6 +38,8 @@ struct EditCard: View {
     var choose: ((NSView) -> Void)?
     var chooseHelp = "Choose where it goes"
     var anchor: MenuAnchor?
+    /// The chooser's view when no `anchor` is given, for VoiceOver's press.
+    @State private var ownAnchor = MenuAnchor()
     /// The faint line on what's written and where.
     var note: Text?
     /// The note as a warning, in Amber (New post's clash).
@@ -108,12 +110,15 @@ struct EditCard: View {
                 .padding(.horizontal, -3)
                 .overlay {
                     if let choose {
-                        ClickTarget(toolTip: chooseHelp, opensMenu: true, onHover: { hovering = $0 }, anchor: anchor) {
+                        ClickTarget(toolTip: chooseHelp, opensMenu: true, onHover: { hovering = $0 }, anchor: anchor ?? ownAnchor) {
                             choose($0)
                         }
                     }
                 }
                 .accessibilityAddTraits(choose != nil ? .isButton : [])
+                .accessibilityAction {
+                    if let choose, let view = (anchor ?? ownAnchor).view { choose(view) }
+                }
             }
             Spacer(minLength: 0)
         }

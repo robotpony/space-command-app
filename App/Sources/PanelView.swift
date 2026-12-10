@@ -1004,9 +1004,7 @@ private struct ScopeTitle: View {
         .overlay(ClickTarget(toolTip: state.focusDetail != nil ? state.backScope.map { "Back to \($0)" } : "Pick a project",
                              opensMenu: true, onHover: { hovering = $0 },
                              contextMenu: { [state] in state.pickName == nil || state.focusDetail != nil ? nil : state.scopeMenu(state.scope) }) { _ in
-            // A focus's detail: its menu goes back (Focus blocks, simpler).
-            if state.closeFocusDetail() { return }
-            state.pickerOpen.toggle()
+            press()
         })
         .popover(isPresented: $state.pickerOpen, arrowEdge: .bottom) {
             ProjectPicker(state: state)
@@ -1015,6 +1013,13 @@ private struct ScopeTitle: View {
         .accessibilityLabel("Project: \(state.title)")
         .accessibilityHint("Picks the project")
         .accessibilityAddTraits(.isButton)
+        .accessibilityAction { press() }
+    }
+
+    private func press() {
+        // A focus's detail: its menu goes back (Focus blocks, simpler).
+        if state.closeFocusDetail() { return }
+        state.pickerOpen.toggle()
     }
 }
 
@@ -1240,6 +1245,7 @@ struct BackButton: View {
 /// secondary rather than as another tab. Unlike the tabs, it has no hover state.
 struct MoreButton: View {
     let menu: () -> NSMenu
+    @State private var anchor = MenuAnchor()
 
     var body: some View {
         VStack(spacing: 2.5) {
@@ -1250,10 +1256,13 @@ struct MoreButton: View {
         .foregroundStyle(Palette.dim)
         // The affordance floor: a 24pt-wide hit area, the tabs' height.
         .frame(width: 24, height: 28)
-        .overlay(ClickTarget(toolTip: "Hide Panel, Settings…, About, Help, Quit", opensMenu: true) { menu().popUp(below: $0, trailing: true) })
+        .overlay(ClickTarget(toolTip: "Hide Panel, Settings…, About, Help, Quit", opensMenu: true, anchor: anchor) {
+            menu().popUp(below: $0, trailing: true)
+        })
         .accessibilityElement()
         .accessibilityLabel("Space Command menu")
         .accessibilityAddTraits(.isButton)
+        .accessibilityAction { if let view = anchor.view { menu().popUp(below: view, trailing: true) } }
     }
 }
 

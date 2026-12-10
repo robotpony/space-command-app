@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.32 — 2026-12-10
+
+### Fixed
+
+- With VoiceOver, the panel's title, its ⋮ menu, Clipboard's chips with a menu, the destination in an edit card and a site's name in Posts all work when pressed, and a chip is read as selected only when it's on.
+
 ## 0.173.31 — 2026-12-10
 
 ### Changed

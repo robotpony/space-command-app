@@ -2523,13 +2523,15 @@ private struct Chip: View {
     var menu: (() -> NSMenu)?
     let action: () -> Void
     @State private var hovering = false
+    @State private var anchor = MenuAnchor()
 
     var body: some View {
         if let menu {
             label
-                .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 }) { menu().popUp(below: $0) })
+                .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 }, anchor: anchor) { menu().popUp(below: $0) })
                 .accessibilityElement(children: .combine)
-                .accessibilityAddTraits([.isButton, .isSelected])
+                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAction { if let view = anchor.view { menu().popUp(below: view) } }
         } else {
             Button(action: action) { label }
                 .buttonStyle(.plain)

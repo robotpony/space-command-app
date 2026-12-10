@@ -187,6 +187,7 @@ private struct ShelfName: View {
                 if !inScope { state.setScope(shelf.name) }
             })
             .accessibilityAddTraits(inScope ? [] : .isButton)
+            .accessibilityAction { if !inScope { state.setScope(shelf.name) } }
     }
 }
 
