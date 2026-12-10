@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.26 — 2026-12-10
+
+### Fixed
+
+- An image folder in Settings › Sites that reaches above the site with `..` is passed over, so Save to Post never puts an image outside your site's folder.
+
 ## 0.173.24 — 2026-12-10
 
 ### Fixed

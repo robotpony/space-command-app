@@ -120,9 +120,18 @@ public enum PostImages {
     }
 
     /// The same, with the system's own default.
+    /// A setting that climbs out with `..` is passed over, as a learned rule
+    /// that would is never learned: an image never lands outside the site.
     public static func siteRule(setting: String?, learned: String?, fallback: String) -> String {
-        if let setting = setting?.trimmingCharacters(in: .whitespaces), !setting.isEmpty { return normalised(setting) }
+        if let setting = setting?.trimmingCharacters(in: .whitespaces), !setting.isEmpty, !climbsOut(setting) {
+            return normalised(setting)
+        }
         return learned ?? fallback
+    }
+
+    /// Whether a rule has a `..` part, which would reach above the post or site.
+    public static func climbsOut(_ rule: String) -> Bool {
+        rule.split(separator: "/").contains { $0.trimmingCharacters(in: .whitespaces) == ".." }
     }
 
     /// A rule as typed in Settings: no trailing slash; `.` or `./` is beside the post.
@@ -157,7 +166,8 @@ public enum PostImages {
         let postFolder = (post as NSString).deletingLastPathComponent
         func joined(_ parts: String...) -> String { parts.filter { !$0.isEmpty }.joined(separator: "/") }
         let slug = slug(of: post)
-        let folder = rule.replacingOccurrences(of: slugToken, with: slug)
+        // A rule that climbs out goes nowhere outside: the image goes beside the post.
+        let folder = climbsOut(rule) ? "" : rule.replacingOccurrences(of: slugToken, with: slug)
         if isBundle(post) && !folder.hasPrefix("/") || folder.isEmpty {
             // Beside the post. A bundle with a relative rule keeps it inside the bundle.
             let inside = isBundle(post) && !folder.isEmpty ? folder : ""

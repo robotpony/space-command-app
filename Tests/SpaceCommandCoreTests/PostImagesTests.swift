@@ -45,6 +45,20 @@ import Testing
         #expect(!PostImages.usesBundles(["a.md", "b.md", "c/index.md"]))
     }
 
+    /// A rule from Settings with `..` never places an image outside the site
+    /// (CR-15): the setting is passed over, and placement keeps it by the post.
+    @Test func rulesThatClimbOutArePassedOver() {
+        #expect(PostImages.siteRule(setting: "../../outside", learned: "images", hugo: false) == "images")
+        #expect(PostImages.siteRule(setting: "/static/../../x", learned: nil, hugo: true) == "/images/<slug>")
+        #expect(PostImages.siteRule(setting: "images/..", learned: nil, hugo: false) == "images/<slug>")
+        #expect(PostImages.siteRule(setting: "images/..x", learned: nil, hugo: false) == "images/..x")
+        let placed = PostImages.placement(of: "a.png", post: "blog/_posts/2026-01-01-hi.md", rule: "../../../etc", site: "blog",
+                                          staticDir: "")
+        #expect(placed.file == "blog/_posts/a.png")
+        #expect(!PostImages.placement(of: "a.png", post: "site/content/posts/hi.md", rule: "/../../x", site: "site", hugo: true)
+            .file.contains(".."))
+    }
+
     @Test func siteRules() {
         #expect(PostImages.siteRule(setting: nil, learned: nil, hugo: true) == "/images/<slug>")
         #expect(PostImages.siteRule(setting: nil, learned: nil, hugo: false) == "images/<slug>")
