@@ -120,6 +120,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T272. Unpublish a TOML post with a [params] table
 - [ ] T267. Preview on a Hugo site whose path has a space, and Hexo kept to this Mac
 - [x] T242. Preview opens the site behind the panel, in front, or not at all #p0
 - [x] T241. Site info's Preview row is its own line while Preview starts #p0

@@ -97,6 +97,18 @@ import Testing
             "- 2026-10-20: An old one."))
     }
 
+    @Test func mixedLineEndingsStayAsTheyWere() throws {
+        // Only the lines it adds take the file's usual ending (review 2026-12-08).
+        let bugs = "# Bugs\r\n\r\n## Open\r\n\r\n- [ ] **Old.** One.\n\r\n## Fixed\r\n"
+        let failed = TestRound.summary(of: tests, path: "TESTING.md").failed
+        let logged = TestRound.logging(failed, ran: "0.88.8", in: bugs, path: "BUGS.md")
+        #expect(logged.hasPrefix("# Bugs\r\n\r\n## Open\r\n\r\n- [ ] **Old.** One.\n- [ ] **T2"))
+        #expect(logged.hasSuffix("\r\n\r\n## Fixed\r\n"))
+        let file = "# Tests\n\n- [x] T1. One\r\n- [ ] T2. Two\n"
+        let round = try TestRound.newRound(file, path: "TESTING.md", version: "0.2.0", date: "2026-12-09", clearResults: false).get()
+        #expect(round.hasSuffix("- [ ] T1. One\r\n- [ ] T2. Two\n"))
+    }
+
     @Test func oneAlreadyLoggedAndOpenIsLeftOut() {
         let bugs = doc("## Open", "", "- **T2 failed: Dragging the panel (0.88.7).** Jumps back.")
         let failed = TestRound.summary(of: tests, path: "TESTING.md").failed

@@ -20,22 +20,29 @@ public enum FrontMatterEditor {
             }
             let afterSeparator = line[line.index(after: split)...]
             let spacing = afterSeparator.prefix(while: { $0 == " " || $0 == "\t" })
+            // A trailing comment stays.
+            let comment = FrontMatter.withoutComment(afterSeparator.dropFirst(spacing.count)).comment
             let quote = afterSeparator.dropFirst(spacing.count).first.flatMap { $0 == "\"" || $0 == "'" ? $0 : nil }
             let isString = Int(value) == nil && !["true", "false"].contains(value)
             let written = quote.map { "\($0)\(value)\($0)" } ?? (frontMatter.format == .toml && isString ? "\"\(value)\"" : value)
-            lines[field.line] = String(line[...split]) + (spacing.isEmpty ? " " : String(spacing)) + written
-            // A YAML block list under the key goes with the old value.
-            var end = field.line + 1
-            while end < frontMatter.range.upperBound - 1, lines[end].first == " " { end += 1 }
-            if end > field.line + 1 { lines.lines.removeSubrange((field.line + 1)..<end) }
+            lines[field.line] = String(line[...split]) + (spacing.isEmpty ? " " : String(spacing)) + written + comment
+            // A YAML block list or map under the key goes with the old value.
+            if frontMatter.format == .yaml, field.value.isEmpty {
+                var end = field.line + 1
+                while end < frontMatter.keysEnd, let first = lines[end].first, first == " " || first == "\t" || first == "-" { end += 1 }
+                if end > field.line + 1 { lines.lines.removeSubrange((field.line + 1)..<end) }
+            }
             return .success(lines.text)
         }
 
         let written = frontMatter.format == .toml
             ? "\(key) = \(Int(value) == nil && !["true", "false"].contains(value) ? "\"\(value)\"" : value)"
             : "\(key): \(value)"
-        let closing = frontMatter.range.upperBound - 1
-        lines.lines.insert(TextLines.Line(written, terminator: lines.newline), at: closing)
+        // Before a TOML table, and the blank lines above it.
+        var at = frontMatter.keysEnd
+        while at > frontMatter.range.lowerBound + 1, at < frontMatter.range.upperBound - 1,
+              lines[at - 1].trimmingWhitespace().isEmpty { at -= 1 }
+        lines.lines.insert(TextLines.Line(written, terminator: lines.newline), at: at)
         return .success(lines.text)
     }
 

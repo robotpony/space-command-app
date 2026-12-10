@@ -26,16 +26,26 @@ public struct FrontMatter: Sendable, Equatable {
     /// Lines, delimiters included.
     public var range: Range<Int>
     public var fields: [Field]
+    /// Where a new top-level key goes: the closing delimiter, or in TOML
+    /// the first `[table]`, since a key after it belongs to that table.
+    public var keysEnd: Int
 
     public init?(_ document: MarkdownDocument) {
         guard let range = document.frontMatterRange else { return nil }
         format = document[range.lowerBound].text.trimmingWhitespace() == "+++" ? .toml : .yaml
         self.range = range
         fields = []
+        keysEnd = range.upperBound - 1
 
         let separator: Character = format == .toml ? "=" : ":"
         for index in (range.lowerBound + 1)..<(range.upperBound - 1) {
             let text = document[index].text
+            // Everything after a TOML table header is that table's, not the
+            // page's (`[params]`, `[cascade]`, `[[menu.main]]`).
+            if format == .toml, text.trimmingWhitespace().hasPrefix("[") {
+                keysEnd = index
+                break
+            }
             if format == .yaml, let last = fields.indices.last,
                let first = text.first, first == " " || first == "-" {
                 let trimmed = text.trimmingWhitespace()
@@ -83,12 +93,33 @@ public struct FrontMatter: Sendable, Equatable {
     }
 
     static func unquote(_ raw: String) -> String {
-        guard raw.count >= 2, let first = raw.first, first == "\"" || first == "'", raw.last == first else {
-            // A bare YAML value may carry a trailing comment.
-            if let comment = raw.range(of: " #") { return raw[..<comment.lowerBound].trimmingWhitespace() }
-            return raw
+        let value = String(withoutComment(raw).value)
+        guard value.count >= 2, let first = value.first, first == "\"" || first == "'", value.last == first else { return value }
+        return String(value.dropFirst().dropLast())
+    }
+
+    /// A value and the trailing comment after it (` # …`, its space
+    /// included), as YAML and TOML both write one; a `#` inside quotes, or
+    /// with no space before it, is part of the value.
+    public static func withoutComment(_ raw: some StringProtocol) -> (value: Substring, comment: Substring) {
+        let text = Substring(raw)
+        var quote: Character?
+        var previous: Character = " "
+        for at in text.indices {
+            let character = text[at]
+            if let open = quote {
+                if character == open, previous != "\\" { quote = nil }
+            } else if character == "\"" || character == "'" {
+                quote = character
+            } else if character == "#", previous == " " || previous == "\t" {
+                let value = text[..<at]
+                let trimmed = value.reversed().prefix { $0 == " " || $0 == "\t" }.count
+                let cut = text.index(at, offsetBy: -trimmed)
+                return (text[..<cut], text[cut...])
+            }
+            previous = character
         }
-        return String(raw.dropFirst().dropLast())
+        return (text, text[text.endIndex...])
     }
 
     static func inlineList(_ raw: String) -> [String]? {

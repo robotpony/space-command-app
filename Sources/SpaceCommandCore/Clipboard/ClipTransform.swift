@@ -242,6 +242,24 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     /// Lifecycle and priority tags, which mean nothing outside Space Command.
     static var appTags: Regex<Substring> { /\s*#(?:todos?|todones?|ideas?|ideation|principle|p[0-4]|focus|(?:snoozed?|future)(?:\/[\w-]+)?|moved)\b/ }
 
+    /// The line without its lifecycle, priority, focus and snooze tags,
+    /// read as the app reads tags, so a URL's `#fragment`, inline code and
+    /// words like `#ideas-board` stay.
+    static func withoutAppTags(_ line: String) -> String {
+        var result = line
+        for tag in TagExtractor.tags(in: line).reversed() where isAppTag(tag) {
+            result = LineEdit.removing(result, tag: tag)
+        }
+        return result
+    }
+
+    private static func isAppTag(_ tag: Tag) -> Bool {
+        switch tag.role {
+        case .todo, .todone, .idea, .principle, .focus, .priority, .snooze: true
+        default: tag.name == "moved"
+        }
+    }
+
     /// Obsidian's syntax, for pasting into Notion (from warped-command's
     /// Notion converter): wiki links become their text, embeds go, callouts
     /// become a bold label, and the app's own tags go.
@@ -255,7 +273,7 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
             result.replace(/!\[\[[^\]]+\]\]/, with: "")
             result.replace(/\[\[[^\]|]+\|([^\]]+)\]\]/) { String($0.output.1) }
             result.replace(/\[\[([^\]|]+)\]\]/) { String($0.output.1) }
-            result.replace(appTags, with: "")
+            result = withoutAppTags(result)
             return trimTrailing(result)
         }
     }

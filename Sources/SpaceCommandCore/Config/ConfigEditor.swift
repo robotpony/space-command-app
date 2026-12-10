@@ -82,9 +82,17 @@ public enum ConfigEditor {
             // Several lines: one new line per entry, indented like the last.
             let previous = contents[end - 1]
             let indent = String(previous.prefix { $0 == " " || $0 == "\t" })
-            if !RootConfig.stripComment(previous).trimmingWhitespace().hasSuffix(","),
-               !RootConfig.stripComment(previous).trimmingWhitespace().hasSuffix("[") {
-                lines[end - 1] = previous + ","
+            // The last line with an entry on it, past commented-out ones,
+            // gets its comma before any comment of its own.
+            if let last = (0..<end).last(where: { !RootConfig.stripComment(contents[$0]).trimmingWhitespace().isEmpty }) {
+                let line = contents[last]
+                let code = RootConfig.stripComment(line)
+                let trimmed = code.trimmingWhitespace()
+                if !trimmed.hasSuffix(","), !trimmed.hasSuffix("[") {
+                    let kept = code.reversed().drop { $0 == " " || $0 == "\t" }.count
+                    let cut = line.index(line.startIndex, offsetBy: kept)
+                    lines[last] = String(line[..<cut]) + "," + line[cut...]
+                }
             }
             let added = adding.map { TextLines.Line(indent + quoted($0) + ",", terminator: lines.newline) }
             lines.lines.insert(contentsOf: added, at: end)

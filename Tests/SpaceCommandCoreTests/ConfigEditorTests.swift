@@ -16,6 +16,14 @@ import Testing
         #expect(remove(["tests/"], "ignore = [\"tests/\"]\n") == "ignore = []\n")
     }
 
+    @Test func addingAfterACommentedEntryKeepsTheArrayValid() {
+        // The comma goes on the last real entry, before its comment (review 2026-12-08).
+        let text = "ignore = [\n  \"a\" # mine\n  # \"b\"\n]\n"
+        let added = add(["c/"], text)
+        #expect(added == "ignore = [\n  \"a\", # mine\n  # \"b\"\n  \"c/\",\n]\n")
+        #expect(RootConfig(toml: added ?? "").ignore == ["a", "c/"])
+    }
+
     @Test func removingFromSeveralLinesTakesTheEntrysLine() {
         let text = "ignore = [\n  \"drafts/\", # old work\n  \"tests/\",\n  \"a\", \"b\",\n]\n"
         #expect(remove(["tests/"], text) == "ignore = [\n  \"drafts/\", # old work\n  \"a\", \"b\",\n]\n")

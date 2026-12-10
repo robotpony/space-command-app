@@ -95,6 +95,19 @@ public struct TextLines: Equatable, Sendable {
         normalizeEnding(unterminated: wasUnterminated, eol: eol)
     }
 
+    /// Changes every line's contents to `contents`, replacing only the run
+    /// between the lines both have in common at the start and the end, so
+    /// every other line keeps its own terminator.
+    public mutating func setContents(_ contents: [String]) {
+        let old = self.contents
+        var start = 0
+        while start < old.count, start < contents.count, old[start] == contents[start] { start += 1 }
+        var oldEnd = old.count, newEnd = contents.count
+        while oldEnd > start, newEnd > start, old[oldEnd - 1] == contents[newEnd - 1] { oldEnd -= 1; newEnd -= 1 }
+        guard start < oldEnd || start < newEnd else { return }
+        replace(start..<oldEnd, with: Array(contents[start..<newEnd]))
+    }
+
     /// Moves the lines in `range` so they start at `destination`, an index in
     /// the array as it was before the move. Terminators travel with lines,
     /// except at the end of the file, which keeps its original ending.

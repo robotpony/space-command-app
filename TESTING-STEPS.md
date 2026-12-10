@@ -1147,6 +1147,15 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T272. Unpublish a TOML post with a [params] table
+
+Since 0.173.6. Needs `hugo`. Run `/reset-tests`, then `/debug`.
+
+1. In a test Hugo site, give a published post TOML front matter: `+++`, `title = "Tables"`, a blank line, `[params]`, `  author = "me"`, `+++`.
+2. Unpublish it from Posts. The file now has `draft = true` under the title, above the blank line and `[params]`; `author` is still there.
+3. Press ▶: the post is listed only as a draft (it's served with drafts, and `hugo` without `-D` leaves it out).
+4. Add ` # for now` after `draft = true` and Publish: the line reads `draft = false # for now`.
+
 ### T267. Preview on a Hugo site whose path has a space, and Hexo kept to this Mac
 
 Since 0.173.1. Needs `hugo`. Run `/reset-tests`, then `/debug`.

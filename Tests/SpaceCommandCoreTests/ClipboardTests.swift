@@ -79,6 +79,10 @@ import Testing
         #expect(ClipTransform.notion("> [!warning]") == "> **Warning**")
         #expect(ClipTransform.notion("- [ ] Fix API #todo #p1 #backend") == "- [ ] Fix API #backend")
         #expect(ClipTransform.notion("Later #idea") == "Later")
+        // Only real tags go: a URL's fragment, inline code and a longer word stay (review 2026-12-08).
+        #expect(ClipTransform.notion("See https://x.org/a#todo and `#p1` #todo") == "See https://x.org/a#todo and `#p1`")
+        #expect(ClipTransform.notion("[the docs](https://x.org/#focus) #ideas-board") == "[the docs](https://x.org/#focus) #ideas-board")
+        #expect(ClipTransform.notion("Soon #snooze/2026-12-20 #p2") == "Soon")
         #expect(ClipTransform.notion("## My Section\n**bold** and *italic*") == "## My Section\n**bold** and *italic*")
     }
 

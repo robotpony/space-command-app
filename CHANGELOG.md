@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.6 — 2026-12-09
+
+### Fixed
+
+- Unpublish on a post with TOML front matter and a table, such as `[params]`, now makes it a draft. A table's own `draft` no longer shows the post as one.
+- Publish, Unpublish and Mark Reviewed keep a comment after the value, and no longer remove indented lines under a TOML key.
+- New Round and logging failed tests to `BUGS.md` keep each line's own line ending.
+- Adding a folder to ignore after a commented-out entry in `.spacecommand.toml` keeps the file valid.
+- Clipboard's Clean Up for Notion leaves links, inline code and words that only start like a tag alone.
+
 ## 0.173.5 — 2026-12-09
 
 ### Fixed

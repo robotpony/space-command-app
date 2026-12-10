@@ -284,6 +284,28 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         #expect(try FrontMatterEditor.set("updated", to: "2026-10-16", in: text).get() == doc("---", "updated:   '2026-10-16'", "---"))
     }
 
+    @Test func tomlTablesAreLeftToTheirKeys() throws {
+        // draft lands before [params], where Hugo reads it, and a table's
+        // own draft isn't the page's (review 2026-12-08).
+        let text = doc("+++", "title = \"Hi\"", "", "[params]", "  draft = false", "+++", "Body")
+        #expect(FrontMatter(MarkdownDocument(text))?["draft"] == nil)
+        #expect(try FrontMatterEditor.unpublish(text).get()
+            == doc("+++", "title = \"Hi\"", "draft = true", "", "[params]", "  draft = false", "+++", "Body"))
+        let cascade = doc("+++", "title = \"Hi\"", "[cascade]", "draft = true", "+++")
+        #expect(FrontMatter(MarkdownDocument(cascade))?.bool("draft") == nil)
+    }
+
+    @Test func aCommentAndIndentedTOMLKeysStay() throws {
+        let toml = doc("+++", "draft = true # until it's edited", "[params]", "  author = \"me\"", "+++")
+        #expect(FrontMatter(MarkdownDocument(toml))?.bool("draft") == true)
+        #expect(try FrontMatterEditor.publish(toml).get()
+            == doc("+++", "draft = false # until it's edited", "[params]", "  author = \"me\"", "+++"))
+        let yaml = doc("---", "title: \"A # in it\" # a note", "tags:", "  - a", "draft: true", "---")
+        #expect(FrontMatter(MarkdownDocument(yaml))?.string("title") == "A # in it")
+        #expect(try FrontMatterEditor.set("tags", to: "b", in: yaml).get()
+            == doc("---", "title: \"A # in it\" # a note", "tags: b", "draft: true", "---"))
+    }
+
     @Test func noFrontMatterRefuses() {
         #expect(FrontMatterEditor.unpublish("Just text\n") == .failure(.notApplicable("It has no front-matter.")))
     }

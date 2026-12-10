@@ -64,7 +64,7 @@ public enum TestRound {
             }
         }
         let entry = RoundLog.line(date: date, summary: summary, next: version)
-        lines.replace(0..<lines.count, with: RoundLog.inserting(entry, into: lines.contents, document: document))
+        lines.setContents(RoundLog.inserting(entry, into: lines.contents, document: document))
         return .success(lines.text)
     }
 
@@ -93,7 +93,7 @@ public enum TestRound {
             lines.append(contentsOf: entries)
         }
         var file = TextLines(text.isEmpty ? "\n" : text)
-        file.replace(0..<file.count, with: lines)
+        file.setContents(lines)
         if !file.endsWithNewline, var last = file.lines.popLast() {
             last.terminator = file.newline
             file.lines.append(last)
