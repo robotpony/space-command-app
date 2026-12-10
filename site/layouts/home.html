@@ -7,7 +7,7 @@
 {{ define "header" }}<div class="stripe" aria-hidden="true"></div>{{ end }}
 {{ define "main" }}
 <main class="col">
-{{ range slice "hero" "features" "how" "download" "faq" }}
+{{ range slice "hero" "features" "download" "faq" }}
 {{ partial (printf "home/%s.html" .) $ }}
 {{ end }}
 </main>

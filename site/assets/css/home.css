@@ -53,11 +53,6 @@ body.home .three { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr))
 @media (max-width: 640px) { body.home .three { grid-template-columns:1fr; gap:18px; } }
 body.home h3 { margin:0; font-size:16px; letter-spacing:-.01em; }
 body.home .three p { margin:6px 0 0; font-size:15px; color:var(--dim); }
-body.home ol.how { margin:18px 0 0; padding-left:1.4em; color:var(--dim); }
-body.home ol.how li { padding-left:4px; }
-body.home ol.how li + li { margin-top:6px; }
-body.home ol.how li::marker { color:var(--faint); font-variant-numeric:tabular-nums; }
-body.home ol.how b { color:var(--text); font-weight:600; }
 
 /* Download: no title (the big button says it). The section breaks out of the 760 px column to 1000 px so the card and the
    Plugins panel sit side by side; they stack below 820 px, card first. GitHub runs under both. */
