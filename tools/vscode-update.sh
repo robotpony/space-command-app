@@ -41,6 +41,9 @@ app="$run/Visual Studio Code.app"
 portable="$HOME/.sc-vsu"
 shipit="$HOME/Library/Caches/com.microsoft.VSCode.ShipIt"
 backup="$PWD/$base/shipit-backup"
+# Left when there was no cache to back up: clean then removes the one the
+# run made, rather than leaving it behind.
+absent="$PWD/$base/shipit-absent"
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 version="${2:-1.144.0}"
 zip="$base/VSCode-$version-darwin-arm64.zip"
@@ -72,6 +75,9 @@ clean() {
     if [ -d "$backup" ]; then
         rm -rf "$shipit" && cp -Rp "$backup" "$shipit" && rm -rf "$backup"
         echo "Restored $shipit"
+    elif [ -e "$absent" ]; then
+        rm -rf "$shipit" "$absent"
+        echo "Removed $shipit, which the run made."
     fi
     rm -rf "$portable" 2>/dev/null || true
     [ -d "$portable" ] && echo "Couldn't remove $portable; trash it by hand." >&2
@@ -116,7 +122,13 @@ run)
         [ -d "$ext" ] && cp -Rp "$ext" "$portable/extensions/"
     done
 
-    rm -rf "$backup"; [ -d "$shipit" ] && cp -Rp "$shipit" "$backup"
+    # A backup or marker still here is from a run that wasn't cleaned up:
+    # overwriting it would lose the real cache.
+    if [ -d "$backup" ] || [ -e "$absent" ]; then
+        echo "A previous run's updater cache backup is still in $base; run: tools/vscode-update.sh clean" >&2
+        exit 1
+    fi
+    if [ -d "$shipit" ]; then cp -Rp "$shipit" "$backup"; else touch "$absent"; fi
     state="$shipit/ShipItState.plist"
     log="$shipit/ShipIt_stderr.log"
     lines=$(wc -l < "$log" 2>/dev/null || echo 0)
