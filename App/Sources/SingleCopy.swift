@@ -18,13 +18,7 @@ enum SingleCopy {
     /// doesn't answer is a test run, so this one goes ahead.
     private static let patience: TimeInterval = 1
 
-    private static var isTestRun: Bool {
-        #if DEBUG
-        CommandLine.arguments.contains("--store")
-        #else
-        false
-        #endif
-    }
+    private static var isTestRun: Bool { Library.isTestRun }
 
     private static var center: DistributedNotificationCenter { .default() }
     private static var asking: NSObjectProtocol?

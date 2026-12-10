@@ -6,12 +6,7 @@ import SpaceCommandCore
 /// deletes a file once it has told the session.
 @MainActor
 enum AnswerDrops {
-    static let directory: URL = {
-        let store = Library.storeURL
-        return CommandLine.arguments.contains("--store")
-            ? store.deletingPathExtension().appendingPathExtension("answers")
-            : store.deletingLastPathComponent().appending(path: "answers")
-    }()
+    static let directory: URL = Library.besideIndex("answers")
 
     /// Answers no session took within a week aren't waited on any more.
     static let kept: TimeInterval = 7 * 24 * 60 * 60

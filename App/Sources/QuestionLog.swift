@@ -24,12 +24,7 @@ import SpaceCommandCore
 enum QuestionLog {
     /// `questions.jsonl` beside the index, or `<store>.questions.jsonl` for a
     /// `--store` run, so a test run logs apart.
-    static let url: URL = {
-        let store = Library.storeURL
-        return CommandLine.arguments.contains("--store")
-            ? store.deletingPathExtension().appendingPathExtension("questions.jsonl")
-            : store.deletingLastPathComponent().appending(path: "questions.jsonl")
-    }()
+    static let url: URL = Library.besideIndex("questions.jsonl")
 
     static let kept: TimeInterval = 30 * 24 * 60 * 60
 

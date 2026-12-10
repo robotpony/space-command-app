@@ -111,6 +111,24 @@ final class Library {
         return URL.applicationSupportDirectory.appending(path: "Space Command/index.sqlite")
     }
 
+    /// A Debug run on a test index (`--store <path>`); never in Release,
+    /// where `storeURL` ignores the flag too (CR-17).
+    static var isTestRun: Bool {
+        #if DEBUG
+        let args = CommandLine.arguments
+        return args.firstIndex(of: "--store").map { $0 + 1 < args.count } ?? false
+        #else
+        return false
+        #endif
+    }
+
+    /// A file the app keeps beside the index (`name`), or beside a test
+    /// index as `<store>.<name>`, so a test run keeps its own.
+    static func besideIndex(_ name: String) -> URL {
+        isTestRun ? storeURL.deletingPathExtension().appendingPathExtension(name)
+                  : storeURL.deletingLastPathComponent().appending(path: name)
+    }
+
     /// Debug builds take `--config-dir <dir>`: each folder's
     /// `.spacecommand.toml` is read from and written to a file of its own
     /// there, never the folder's, so a test run keeps its ignores, follows,

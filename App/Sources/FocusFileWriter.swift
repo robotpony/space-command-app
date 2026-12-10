@@ -9,12 +9,7 @@ import SpaceCommandIndex
 /// launch doesn't say there's none.
 @MainActor
 final class FocusFileWriter {
-    static let url: URL = {
-        let store = Library.storeURL
-        return CommandLine.arguments.contains("--store")
-            ? store.deletingPathExtension().appendingPathExtension("focus.json")
-            : store.deletingLastPathComponent().appending(path: "focus.json")
-    }()
+    static let url: URL = Library.besideIndex("focus.json")
 
     private var written: FocusFile?
 

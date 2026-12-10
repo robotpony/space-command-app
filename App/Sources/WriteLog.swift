@@ -12,12 +12,7 @@ import SpaceCommandIndex
 enum WriteLog {
     /// `writes.jsonl` beside the index, or `<store>.writes.jsonl` for a
     /// `--store` run, so a test run logs apart.
-    static let url: URL = {
-        let store = Library.storeURL
-        return CommandLine.arguments.contains("--store")
-            ? store.deletingPathExtension().appendingPathExtension("writes.jsonl")
-            : store.deletingLastPathComponent().appending(path: "writes.jsonl")
-    }()
+    static let url: URL = Library.besideIndex("writes.jsonl")
 
     static let kept: TimeInterval = 7 * 24 * 60 * 60
 
