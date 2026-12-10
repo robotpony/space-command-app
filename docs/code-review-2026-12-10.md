@@ -141,6 +141,8 @@ Held back from this file while unfixed; Bruce has the list. None is high severit
 | CR-6 | Done items saved through a map built once; 2,000 in 0.17 s, from 2.7 s (0.173.20) | e22db4d6 |
 | CR-7 | Clipboard images are converted, hashed, saved and thumbnailed off the main thread (0.173.21; hand test T276) | e914e4c6 |
 | CR-8 | Stopping a server signals its process group; quit waits for servers to stop; launch sweeps orphans (0.173.22; hand test T279) | 9b368278 |
+| Security | Branches with the signup code deleted from GitHub; Bruce removed the key server and its files from the host. The code stays in main's history (no secret values), by choice | — |
+| Repo hygiene | `SECURITY.md` added | this commit |
 | CR-23 | `sc` logs unexpected errors and exits 0; hooks skip when there's no real `python3` | 3bae046c |
 | CR-24 | Hooks run from `$CLAUDE_PROJECT_DIR` | 2cf72d14 |
 | CR-9 | Boxes in code fences no longer tick or write tags (Obsidian 1.4.5, VS Code 0.11.2) | 02bc9945 |
