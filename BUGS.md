@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- **The panel stays in front with Keep panel in front set to Never.** 0.173.48, Bruce, 2026-12-10. T282.
 
 
 ## Fixed
