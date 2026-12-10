@@ -132,7 +132,10 @@ Held back from this file while unfixed; Bruce has the list. None is high severit
 
 | ID | What | Commit |
 |---|---|---|
+| Stop hook | Skips the copy when you copied during the turn (plugin 0.3.4) | 21189722 |
 | Security | All four held-back findings fixed (app 0.173.14–0.173.15, Claude Code plugin 0.3.3, fixtures); details stay with Bruce | 77b5c5e5, d958c622, 3d8c20f7, 3bae046c, 2cf72d14 |
+| CR-1 | `release.sh` reads the version before the GitHub check; the next beta is unblocked | ee219cc7 |
+| CR-2, CR-3 | Status words match whole words with negation; Reopen removes only the trailing marker (0.173.17) | a35b7c84 |
 | CR-23 | `sc` logs unexpected errors and exits 0; hooks skip when there's no real `python3` | 3bae046c |
 | CR-24 | Hooks run from `$CLAUDE_PROJECT_DIR` | 2cf72d14 |
 | CR-9 | Boxes in code fences no longer tick or write tags (Obsidian 1.4.5, VS Code 0.11.2) | 02bc9945 |
