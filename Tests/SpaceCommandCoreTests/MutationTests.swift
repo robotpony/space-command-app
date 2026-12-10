@@ -415,4 +415,15 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         #expect(TagExtractor.tags(in: "Issue #12-").isEmpty)
         #expect(parse("- Ship it #todo-").map(\.kind) == [.todo])
     }
+
+    @Test func linksAndUnclosedBracketsMatchAsBefore() {
+        #expect(TagExtractor.tags(in: "See [the #plan](x.md#todo) #todo").map(\.raw) == ["plan", "todo"])
+        #expect(TagExtractor.tags(in: "![alt #idea](a.png) [ref][#p1] #todo").map(\.raw) == ["todo"])
+        #expect(TagExtractor.tags(in: "\\[not a link](#todo) and (#idea)").map(\.raw) == ["todo", "idea"])
+        #expect(TagExtractor.tags(in: "[a [b](c #x) #todo").map(\.raw) == ["todo"])
+        // Thousands of unclosed brackets: one pass, not one per bracket.
+        let line = String(repeating: "[", count: 20_000) + " #todo"
+        let took = ContinuousClock().measure { #expect(TagExtractor.tags(in: line).map(\.raw) == ["todo"]) }
+        #expect(took < .seconds(1))
+    }
 }

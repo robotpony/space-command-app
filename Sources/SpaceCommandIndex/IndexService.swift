@@ -973,7 +973,7 @@ public actor IndexService {
             guard let context = live[grant.rootID]?.context else { continue }
             let markers = ProjectDetector.markersByFolder(folders.filter { $0.rootID == grant.rootID })
             let found = StaticSiteIndex.find(markers: markers) { path in
-                (try? Data(contentsOf: context.url.appending(path: path))).flatMap(FileText.decode)
+                SiteFiles.read(context.url.appending(path: path)).flatMap(FileText.decode)
             }
             for (path, system) in found {
                 let ref = RootPath(root: grant.rootID, path: path)
@@ -995,7 +995,7 @@ public actor IndexService {
         var eleventyRoots: [EleventyIndex.Root] = []
         for grant in grants {
             guard let context = live[grant.rootID]?.context else { continue }
-            let read = { (path: String) in try? Data(contentsOf: context.url.appending(path: path)) }
+            let read = { (path: String) in SiteFiles.read(context.url.appending(path: path)) }
             let markers = ProjectDetector.markersByFolder(folders.filter { $0.rootID == grant.rootID })
             for root in EleventyIndex.roots(markers: markers, root: grant.rootID, read: read)
             where !snapshot.sites.contains(where: { $0.ref.contains(root.ref) || root.ref.contains($0.ref) }) {
@@ -1021,7 +1021,7 @@ public actor IndexService {
         var astroOffers: [BlogSuggestion] = []
         for grant in grants {
             guard let context = live[grant.rootID]?.context else { continue }
-            let read = { (path: String) in try? Data(contentsOf: context.url.appending(path: path)) }
+            let read = { (path: String) in SiteFiles.read(context.url.appending(path: path)) }
             let markers = ProjectDetector.markersByFolder(folders.filter { $0.rootID == grant.rootID })
             for root in AstroIndex.roots(markers: markers, root: grant.rootID, files: files, read: read)
             where !snapshot.sites.contains(where: { $0.ref.contains(root.ref) || root.ref.contains($0.ref) }) {
@@ -1058,7 +1058,7 @@ public actor IndexService {
             // A collection of an Astro site you made a blog is that site's.
             if let root = astroRoots.first(where: { $0.ref.contains(blog) }), let context = live[blog.root]?.context {
                 snapshot.sites.append(AstroIndex.site(blog, in: root, name: title, nestedIn: own == nil ? outer : nil, chosen: true,
-                                                      files: files, read: { try? Data(contentsOf: context.url.appending(path: $0)) }))
+                                                      files: files, read: { SiteFiles.read(context.url.appending(path: $0)) }))
                 continue
             }
             // A folder of an Eleventy site you made a blog is that site's.

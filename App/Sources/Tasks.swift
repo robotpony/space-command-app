@@ -2509,10 +2509,16 @@ final class TasksController {
             guard let self, var held = self.hold, held.id == id else { return }
             // An undo: what it changed is known now.
             if held.items.isEmpty {
+                // Done or not, by file and text: one pass over the snapshot,
+                // not one per row.
+                struct Key: Hashable { var file: RootPath; var text: String }
+                var done: [Key: Bool] = [:]
+                for item in self.library.snapshot?.items ?? [] {
+                    let key = Key(file: item.file, text: item.item.anchor.text)
+                    if done[key] == nil { done[key] = item.item.isDone }
+                }
                 let changed = Self.rows(of: held.list).filter { row in
-                    self.library.snapshot?.items.first {
-                        $0.file == row.file && $0.item.anchor.text == row.item.anchor.text
-                    }.map { $0.item.isDone != row.item.isDone } == true
+                    done[Key(file: row.file, text: row.item.anchor.text)].map { $0 != row.item.isDone } == true
                 }
                 guard !changed.isEmpty else { return self.hold = nil }
                 held.items = changed.map { ($0.file, $0.item.anchor.text) }

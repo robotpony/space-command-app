@@ -42,7 +42,7 @@ enum StaticSiteIndex {
     static func config(at url: URL, system: SiteSystem) -> (config: StaticBlog.Config, file: String?) {
         let names = system == .hexo ? StaticBlog.hexoConfigs : StaticBlog.jekyllConfigs
         for name in names {
-            guard let data = try? Data(contentsOf: url.appending(path: name)), let text = FileText.decode(data) else { continue }
+            guard let data = SiteFiles.read(url.appending(path: name)), let text = FileText.decode(data) else { continue }
             return (StaticBlog.Config(text: text), name)
         }
         return (StaticBlog.Config(), nil)

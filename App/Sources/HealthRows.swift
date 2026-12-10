@@ -88,8 +88,25 @@ struct HealthFlag: Identifiable {
 
     /// An open task naming `names` as a word, ignoring case.
     func isNamed(by text: String) -> Bool {
-        guard let names, let pattern = try? Regex("\\b\(NSRegularExpression.escapedPattern(for: names))\\b") else { return false }
-        return text.contains(pattern.ignoresCase())
+        guard let names, !names.isEmpty else { return false }
+        return Self.containsWord(names, in: text)
+    }
+
+    /// `word` in `text` with no letter, digit or underscore on either side,
+    /// ignoring case: a regex's `\b…\b` without compiling one per task.
+    static func containsWord(_ word: String, in text: String) -> Bool {
+        func isWordCharacter(_ c: Character) -> Bool { c.isLetter || c.isNumber || c == "_" }
+        var rest = text[...]
+        while let found = rest.range(of: word, options: .caseInsensitive) {
+            let before = found.lowerBound == text.startIndex ? nil : text[text.index(before: found.lowerBound)]
+            let after = found.upperBound == text.endIndex ? nil : text[found.upperBound]
+            // Matches \b: a boundary is needed only where the word itself starts or ends with a word character.
+            let startsOK = !(word.first.map(isWordCharacter) ?? false) || !(before.map(isWordCharacter) ?? false)
+            let endsOK = !(word.last.map(isWordCharacter) ?? false) || !(after.map(isWordCharacter) ?? false)
+            if startsOK && endsOK { return true }
+            rest = text[text.index(after: found.lowerBound)...]
+        }
+        return false
     }
 }
 

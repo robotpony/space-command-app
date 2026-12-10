@@ -371,7 +371,15 @@ struct RootScanner {
     // MARK: One file
 
     /// Brings one file's row up to date. Returns true when its items changed.
+    /// Text files larger than this aren't read: a log or a data dump, not
+    /// notes, and reading and parsing one would stall the scan.
+    static let largestFile: Int64 = 10 * 1024 * 1024
+
     func process(_ path: String, stat: FileStat, existing: FileRecord?, root: RootContext, reparse: Bool) throws -> Bool {
+        if stat.size > Self.largestFile {
+            if existing != nil { try store.forget(root.id, under: path) }
+            return existing != nil
+        }
         if stat.isDataless {
             // Evicted: never read (that would download it). Items read before
             // eviction stay, since the text didn't change by being evicted.

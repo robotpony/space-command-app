@@ -89,22 +89,28 @@ public enum TagExtractor {
     /// Code spans are skipped, so a bracket in one doesn't count.
     static func linkMask(_ scalars: [Unicode.Scalar], code: [Bool]) -> [Bool] {
         var mask = Array(repeating: false, count: scalars.count)
-        /// The index of the closer matching the opener at `start`, or nil.
-        func closer(from start: Int, open: Unicode.Scalar, close: Unicode.Scalar) -> Int? {
-            var depth = 0
-            var index = start
+        guard scalars.contains("[") else { return mask }
+        /// Each opener's matching closer (-1 when unclosed), found in one
+        /// pass, so a line of unclosed brackets isn't rescanned per bracket.
+        /// Brackets in code and escaped ones are text.
+        func closers(open: Unicode.Scalar, close: Unicode.Scalar) -> [Int] {
+            var matched = Array(repeating: -1, count: scalars.count)
+            var openers: [Int] = []
+            var index = 0
             while index < scalars.count {
                 defer { index += 1 }
                 if code[index] { continue }
-                // An escaped bracket is text.
                 if scalars[index] == "\\" { index += 1; continue }
-                if scalars[index] == open { depth += 1 }
-                if scalars[index] == close {
-                    depth -= 1
-                    if depth == 0 { return index }
-                }
+                if scalars[index] == open { openers.append(index) }
+                else if scalars[index] == close, let opener = openers.popLast() { matched[opener] = index }
             }
-            return nil
+            return matched
+        }
+        let squares = closers(open: "[", close: "]")
+        let parens = closers(open: "(", close: ")")
+        func closer(from start: Int, open: Unicode.Scalar, close: Unicode.Scalar) -> Int? {
+            let found = (open == "[" ? squares : parens)[start]
+            return found < 0 ? nil : found
         }
         var index = 0
         while index < scalars.count {

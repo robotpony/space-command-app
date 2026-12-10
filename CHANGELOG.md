@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.11 — 2026-12-09
+
+### Changed
+
+- Reading your files is quicker: a long file of tagged lines takes about a seventh of the time it did.
+- Text files over 10 MB, usually logs or exported data, are no longer read for tasks.
+- Posts no longer reread each site's settings every time the panel updates, and never download a site file that iCloud has moved off this Mac.
+- An image copied as a TIFF over 200 MB shows as too large to keep at once, instead of being converted first.
+
+### Fixed
+
+- A project's health flag for a missing file, such as `.gitignore`, now counts a task that names it as tracking it.
+- A line with thousands of unclosed square brackets no longer takes seconds to read.
+
 ## 0.173.10 — 2026-12-09
 
 ### Changed

@@ -90,7 +90,7 @@ enum PostIndex {
     /// over the config folder's, key by key. Also returns the first file read.
     static func config(site: URL) -> (config: HugoConfig, file: String?) {
         HugoConfig.candidates.reduce((HugoConfig(), nil)) { found, name in
-            guard let data = try? Data(contentsOf: site.appending(path: name)), let text = FileText.decode(data) else {
+            guard let data = SiteFiles.read(site.appending(path: name)), let text = FileText.decode(data) else {
                 return found
             }
             return (found.config.merged(with: HugoConfig(text: text, name: name)), found.file ?? name)

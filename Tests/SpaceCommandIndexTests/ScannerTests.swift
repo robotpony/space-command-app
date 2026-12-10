@@ -18,6 +18,21 @@ import SpaceCommandCore
         #expect(try harness.items("notes/a.md").map(\.displayText) == ["Ship it #todo"])
     }
 
+    @Test func aFileOverTheSizeCapIsntRead() throws {
+        let tree = try TempTree()
+        try tree.write("notes/a.md", "- Ship it #todo\n")
+        let big = "- Line #todo\n" + String(repeating: "x", count: Int(RootScanner.largestFile))
+        try tree.write("logs/huge.txt", big)
+        let harness = try Harness(tree)
+        try harness.walk()
+        #expect(try harness.paths() == ["notes/a.md"])
+
+        // Grown past it: forgotten.
+        try tree.write("notes/a.md", "- Ship it #todo\n" + String(repeating: "x", count: Int(RootScanner.largestFile)))
+        try harness.walk()
+        #expect(try harness.paths() == [])
+    }
+
     @Test func honoursGitignoreUnlessTurnedOff() throws {
         let tree = try TempTree()
         try tree.write(".gitignore", "drafts/\n")

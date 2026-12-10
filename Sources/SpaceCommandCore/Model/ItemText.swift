@@ -11,9 +11,10 @@ enum ItemText {
 
     static func normalized(content: String) -> String {
         var text = removingTags(from: content)
-        text = text.replacing(/@\d{4}-\d{2}-\d{2}/, with: "")
-        text = text.replacing(/\^[A-Za-z0-9-]+\s*$/, with: "")
-        text = text.replacing("~~", with: "")
+        // Regex is slow per line, so each runs only when its marker is there.
+        if text.contains("@") { text = text.replacing(/@\d{4}-\d{2}-\d{2}/, with: "") }
+        if text.contains("^") { text = text.replacing(/\^[A-Za-z0-9-]+\s*$/, with: "") }
+        if text.contains("~~") { text = text.replacing("~~", with: "") }
         return text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
@@ -72,7 +73,7 @@ enum ItemText {
     /// tags and `@mentions` removed.
     static func label(_ text: String) -> String {
         var label = removingTags(from: text)
-        label = label.replacing(/@\w[\w.-]*/, with: "")
+        if label.contains("@") { label = label.replacing(/@\w[\w.-]*/, with: "") }
         label = label.replacing("**", with: "").replacing("__", with: "")
         return label.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
@@ -80,6 +81,8 @@ enum ItemText {
     /// A line that is only bold text, maybe followed by tags or mentions
     /// (`**Tuesday**`, `**Tuesday** #weekly`), acts as a section label.
     static func isBoldSubheading(_ text: String) -> Bool {
-        text.trimmingWhitespace().wholeMatch(of: /(\*\*|__)[^*_]+?\1(\s+[#@][\w.\/-]+)*/) != nil
+        let text = text.trimmingWhitespace()
+        guard text.hasPrefix("**") || text.hasPrefix("__") else { return false }
+        return text.wholeMatch(of: /(\*\*|__)[^*_]+?\1(\s+[#@][\w.\/-]+)*/) != nil
     }
 }

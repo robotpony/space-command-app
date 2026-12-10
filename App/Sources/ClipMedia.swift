@@ -210,12 +210,17 @@ enum ClipImageStore {
     }
 
     /// The pasteboard's image, as bytes and the type to keep them in: a PNG
-    /// or JPEG as it came; TIFF or HEIC as PNG.
+    /// or JPEG as it came; TIFF or HEIC as PNG. A TIFF or HEIC so big its
+    /// PNG couldn't come in under the limit comes back as it is, unconverted,
+    /// so it reads as too large without decoding and encoding it first.
     static func imageData(from pasteboard: NSPasteboard) -> (data: Data, type: UTType)? {
         if let png = pasteboard.data(forType: .png) { return (png, .png) }
         if let jpeg = pasteboard.data(forType: NSPasteboard.PasteboardType(UTType.jpeg.identifier)) { return (jpeg, .jpeg) }
         for type in [NSPasteboard.PasteboardType.tiff, NSPasteboard.PasteboardType(UTType.heic.identifier)] {
-            guard let data = pasteboard.data(forType: type), let source = CGImageSourceCreateWithData(data as CFData, nil),
+            guard let data = pasteboard.data(forType: type) else { continue }
+            // 200 MB: a 50-megapixel TIFF; a 6K screenshot is about 80 MB and fits.
+            if data.count > ClipMedia.limit * 10 { return (data, .tiff) }
+            guard let source = CGImageSourceCreateWithData(data as CFData, nil),
                   let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { continue }
             let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
             let out = NSMutableData()

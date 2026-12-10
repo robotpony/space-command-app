@@ -40,6 +40,16 @@ import SpaceCommandCore
         if Bench.release { #expect(took < Bench.scanBudget, "first scan on disk took \(took), budget \(Bench.scanBudget)") }
     }
 
+    /// Parsing a long file of tagged lines, the parsers' per-line cost.
+    @Test func parseTwentyThousandTaggedLines() throws {
+        let text = (0..<20_000).map { "- Line \($0) about the thing #todo #p\($0 % 5)" }.joined(separator: "\n")
+        var count = 0
+        let took = ContinuousClock().measure { count = DocumentParser.parse(text, path: "notes.md").items.count }
+        Bench.report("parse 20,000 tagged lines", took, "\(count) items")
+        #expect(count == 20_000)
+        if Bench.release { #expect(took < Bench.parseBudget, "parse took \(took), budget \(Bench.parseBudget)") }
+    }
+
     @Test func idleOnceScanned() async throws {
         let tree = try Bench.world()
         let index = IndexService(store: try Store(), latency: 0.05)
@@ -187,6 +197,8 @@ enum Bench {
     static let scanBudget: Duration = .seconds(3)
     static let idleSpan: Duration = .seconds(3)
     static let idleBudget: Duration = .milliseconds(30)
+    /// 20,000 tagged lines in one file (3.3 s before 0.173.11).
+    static let parseBudget: Duration = .seconds(1)
     /// Search's filter for one keystroke on about 4,000 items.
     static let filterBudget: Duration = .milliseconds(30)
     /// Items in one copy of the demo world, for sizing `world(copies:)`.
