@@ -71,7 +71,7 @@ def entries(paths):
                         entry = json.loads(line)
                         entry["at"] = datetime.fromisoformat(entry["at"].replace("Z", "+00:00"))
                         yield entry
-                    except (ValueError, KeyError, TypeError):
+                    except (ValueError, KeyError, TypeError, AttributeError):
                         continue
         except OSError:
             continue
@@ -102,12 +102,16 @@ def writes(args, run):
         if now - entry["at"] > args.since:
             continue
         files = []
-        for f in entry.get("files", []):
-            path = os.path.realpath(f.get("path", ""))
-            if path == top or path.startswith(top + os.sep):
-                where = os.path.relpath(path, top)
-                nums = f.get("lines") or []
-                files.append(where + (f" (line{'s' if len(nums) > 1 else ''} {', '.join(map(str, nums))})" if nums else ""))
+        try:
+            for f in entry.get("files", []):
+                path = os.path.realpath(f.get("path", ""))
+                if path == top or path.startswith(top + os.sep):
+                    where = os.path.relpath(path, top)
+                    nums = list(f.get("lines") or [])
+                    files.append(where + (f" (line{'s' if len(nums) > 1 else ''} {', '.join(map(str, nums))})" if nums else ""))
+        except (AttributeError, TypeError, ValueError):
+            # A malformed entry is skipped, never a loud SessionStart.
+            continue
         if files:
             lines.append(f"- {ago(now - entry['at'])}: {entry.get('label', 'A write')} in {'; '.join(files)}")
     run["count"] = len(lines)
@@ -152,9 +156,10 @@ def answers(args, run, hook):
     if top == os.path.realpath(os.path.expanduser("~")):
         run["skipped"] = "home"
         return
-    # A session without a name is headed by its folder's name.
-    name = session_name(hook.get("transcript_path")) or os.path.basename(top)
-    found = []
+    # The drops for this folder first: listing them is cheap, and reading
+    # the session's name means reading its whole transcript, so that waits
+    # until one is there.
+    drops = []
     for directory in ANSWERS:
         try:
             files = os.listdir(os.path.expanduser(directory))
@@ -172,7 +177,14 @@ def answers(args, run, hook):
                 where = drop["folder"]
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 continue
-            if os.path.realpath(where) != top or (drop.get("session") not in (None, name)):
+            if os.path.realpath(where) == top:
+                drops.append((path, at, drop, text))
+    found = []
+    if drops:
+        # A session without a name is headed by its folder's name.
+        name = session_name(hook.get("transcript_path")) or os.path.basename(top)
+        for path, at, drop, text in drops:
+            if drop.get("session") not in (None, name):
                 continue
             # Removing it claims it: two sessions never both get one.
             try:

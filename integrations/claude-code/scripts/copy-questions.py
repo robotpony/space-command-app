@@ -81,19 +81,32 @@ def questions(text):
             current = None
     joined = [" ".join(q) for q in out]
     clean = [re.sub(r"\*\*(.+?)\*\*", r"\1", q) for q in joined]
-    return [q for q in clean if "?" in q]
+    return [c for c in clean if asks(c)]
+
+
+def asks(line):
+    """It asks something: a "?" outside URLs and code.
+    A numbered list of links ("1. https://x.org/?q=1") isn't questions."""
+    prose = re.sub(r"`[^`]*`", "", line)
+    prose = re.sub(r"\b[a-z][a-z0-9+.-]*://\S+", "", prose, flags=re.I)
+    return "?" in prose
+
+
+def top_folder(cwd):
+    """The git folder holding cwd, else cwd, as `sc` reads it."""
+    try:
+        top = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, timeout=5).stdout.strip()
+    except Exception:
+        top = ""
+    return os.path.realpath(top or cwd)
 
 
 def scope(cwd):
     home = os.path.expanduser("~")
     if not cwd or os.path.realpath(cwd) == os.path.realpath(home):
         return None
-    try:
-        top = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"],
-                             capture_output=True, text=True, timeout=5).stdout.strip()
-    except Exception:
-        top = ""
-    path = os.path.realpath(top or cwd)
+    path = top_folder(cwd)
     # A path, not the folder's name, so nested and renamed projects still file right.
     real_home = os.path.realpath(home)
     return "~" + path[len(real_home):] if path.startswith(real_home + "/") else path
@@ -109,7 +122,9 @@ def main():
         return
     cwd = data.get("cwd") or os.getcwd()
     where = scope(cwd)
-    head = " · ".join(["␣⌘ Questions", name or os.path.basename(cwd.rstrip("/")), date.today().isoformat()]
+    # Unnamed, it's headed by its git folder's name, as `sc answers` looks
+    # for it, so answers sent from a subfolder's session still find it.
+    head = " · ".join(["␣⌘ Questions", name or os.path.basename(top_folder(cwd)), date.today().isoformat()]
                       + ([f"in {where}"] if where else []))
     body = "\n".join([head] + qs) + "\n"
     env = dict(os.environ, LANG="en_US.UTF-8", LC_ALL="en_US.UTF-8")

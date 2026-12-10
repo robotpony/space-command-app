@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2 — 2026-12-09
+
+### Fixed
+
+- A numbered list of links, or of commands with a `?` in them, is no longer copied as questions.
+- Answers sent from Space Command reach a session started in a subfolder of its project when the session has no name.
+- A damaged line in Space Command's record of your edits no longer makes a session's start report an error.
+- Checking for answers before each prompt is quicker in long sessions: the session is read only when an answer is waiting.
+
 ## 0.3.1 — 2026-12-05
 
 ### Changed
