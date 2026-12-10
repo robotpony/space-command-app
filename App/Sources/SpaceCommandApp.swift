@@ -55,7 +55,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         signal(SIGTERM, SIG_IGN)
         let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
-        source.setEventHandler { NSApp.terminate(nil) }
+        // From the run loop, not inside this main-queue block: terminate
+        // waits for the index and servers in a nested run loop, and the
+        // MainActor work that ends that wait runs on the main queue, which
+        // can't run while this block does.
+        source.setEventHandler { RunLoop.main.perform { NSApp.terminate(nil) } }
         source.resume()
         terminateSignal = source
         // Before anything else: a second copy hands over to the running one.

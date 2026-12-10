@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.29 — 2026-12-10
+
+### Fixed
+
+- Space Command quits when a script or the system asks it to (a `kill`, say), rather than staying open until it's forced to.
+
 ## 0.173.26 — 2026-12-10
 
 ### Fixed
