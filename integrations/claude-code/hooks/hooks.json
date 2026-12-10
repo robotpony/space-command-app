@@ -6,12 +6,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/sc\" writes --since 1h --in \"${CLAUDE_PROJECT_DIR:-.}\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/python\" \"${CLAUDE_PLUGIN_ROOT}/scripts/sc\" writes --since 1h --in \"${CLAUDE_PROJECT_DIR:-.}\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/sc\" answers --in \"${CLAUDE_PROJECT_DIR:-.}\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/python\" \"${CLAUDE_PLUGIN_ROOT}/scripts/sc\" answers --in \"${CLAUDE_PROJECT_DIR:-.}\"",
             "timeout": 10
           }
         ]
@@ -22,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/sc\" answers --in \"${CLAUDE_PROJECT_DIR:-.}\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/python\" \"${CLAUDE_PLUGIN_ROOT}/scripts/sc\" answers --in \"${CLAUDE_PROJECT_DIR:-.}\"",
             "timeout": 10
           }
         ]
@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/copy-questions.py\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/python\" \"${CLAUDE_PLUGIN_ROOT}/scripts/copy-questions.py\"",
             "timeout": 10
           }
         ]

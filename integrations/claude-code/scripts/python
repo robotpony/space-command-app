@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs one of the plugin's scripts with python3, or quietly does nothing when
+# there's no python3 to run it with, so a hook never fails a session.
+# Without the Command Line Tools, /usr/bin/python3 is only a stub that asks
+# to install them, in a dialog, on every hook, so it's used only when
+# xcode-select names a developer folder (which never asks).
+py=$(command -v python3 2>/dev/null) || exit 0
+if [ "$py" = /usr/bin/python3 ] && ! /usr/bin/xcode-select -p >/dev/null 2>&1; then
+    exit 0
+fi
+exec "$py" "$@"

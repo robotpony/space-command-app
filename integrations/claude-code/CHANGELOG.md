@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.3 — 2026-12-10
+
+### Fixed
+
+- The note of your edits that a session sees at its start quotes each edit's description on one line, shortened when long, so text from your files reads as text.
+- Without Python, or without the Command Line Tools, the hooks quietly do nothing, rather than asking to install the tools each time.
+- A problem reading Space Command's records no longer makes a session's start report an error.
+
 ## 0.3.2 — 2026-12-09
 
 ### Fixed
