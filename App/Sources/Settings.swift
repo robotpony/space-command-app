@@ -256,22 +256,22 @@ private final class SettingsPanelWindow: KeyWindow {
     var forward: () -> Void = {}
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else {
+        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.numericPad, .function, .capsLock]) == .command else {
             return super.performKeyEquivalent(with: event)
         }
-        if event.charactersIgnoringModifiers == "z", !(firstResponder is NSText) {
+        if event.charactersIgnoringModifiers?.lowercased() == "z", !(firstResponder is NSText) {
             undo()
             return true
         }
-        if event.charactersIgnoringModifiers == "w" {
+        if event.charactersIgnoringModifiers?.lowercased() == "w" {
             close()
             return true
         }
-        if event.charactersIgnoringModifiers == "[" {
+        if event.charactersIgnoringModifiers?.lowercased() == "[" {
             back()
             return true
         }
-        if event.charactersIgnoringModifiers == "]" {
+        if event.charactersIgnoringModifiers?.lowercased() == "]" {
             forward()
             return true
         }

@@ -30,14 +30,37 @@ enum SingleCopy {
     private static var asking: NSObjectProtocol?
     private static var answering: NSObjectProtocol?
 
+    /// Held for the life of the copy that runs: an exclusive `flock` on a
+    /// file in Application Support, so two launches at the same moment, or
+    /// a second launch while the first is stalled, can't both start. The
+    /// Store build's container has its own, so across builds the ask below
+    /// still decides.
+    private static var lock: Int32 = -1
+
+    private static func takeLock() -> Bool {
+        let folder = URL.applicationSupportDirectory.appending(path: "Space Command")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let fd = open(folder.appending(path: "running.lock").path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
+        guard fd >= 0 else { return true }  // Can't lock: fall back to asking.
+        guard flock(fd, LOCK_EX | LOCK_NB) == 0 else {
+            close(fd)
+            return false
+        }
+        lock = fd
+        return true
+    }
+
     /// Runs `proceed` when this copy should start. With no other copy
     /// running that's right away; otherwise it asks first, and quits if a
-    /// running copy answers.
+    /// running copy answers. A copy of this build holding the lock means
+    /// this one quits even unanswered: that copy is running, only slow.
     static func claim(then proceed: @escaping @MainActor () -> Void) {
+        guard !isTestRun else { return proceed() }
+        let locked = takeLock()
         let me = ProcessInfo.processInfo.processIdentifier
         let others = bundleIDs.flatMap(NSRunningApplication.runningApplications(withBundleIdentifier:))
             .filter { $0.processIdentifier != me }
-        guard !isTestRun, !others.isEmpty else { return proceed() }
+        guard !others.isEmpty || !locked else { return proceed() }
         asking = center.addObserver(forName: showing, object: nil, queue: .main) { _ in
             // The running copy has its panel up: this one never started anything.
             exit(0)
@@ -46,6 +69,7 @@ enum SingleCopy {
         DispatchQueue.main.asyncAfter(deadline: .now() + patience) {
             if let asking { center.removeObserver(asking) }
             asking = nil
+            if !locked { exit(0) }
             proceed()
         }
     }

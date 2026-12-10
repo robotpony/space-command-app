@@ -704,25 +704,30 @@ final class PostsController {
         return RootPath(root: post.file.root, path: (swapped ?? drafts) + "/" + StaticBlog.draftName(of: name, kind: kind))
     }
 
-    /// The moves for a Hexo post's asset folder (`<name>/` beside it): none
-    /// when it has none, nil when one is already where it would go.
-    private func assetMoves(from: RootPath, to target: RootPath) -> [FileChange]? {
+    /// A Hexo post's asset folder (`<name>/` beside it), its new place, and
+    /// where it is on disk: nil when it has none; `blocked` when one is
+    /// already where it would go.
+    private func assetFolder(from: RootPath, to target: RootPath) -> (folder: String, moved: String, source: URL)?? {
         let folder = (from.path as NSString).deletingPathExtension
         let moved = (target.path as NSString).deletingPathExtension
-        guard let source = url(of: RootPath(root: from.root, path: folder)) else { return [] }
+        guard let source = url(of: RootPath(root: from.root, path: folder)) else { return .some(nil) }
         var isFolder: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: source.path(percentEncoded: false), isDirectory: &isFolder), isFolder.boolValue else { return [] }
+        guard FileManager.default.fileExists(atPath: source.path(percentEncoded: false), isDirectory: &isFolder), isFolder.boolValue else { return .some(nil) }
         if exists(RootPath(root: target.root, path: moved)) { return nil }
-        var changes: [FileChange] = []
+        return (folder, moved, source)
+    }
+
+    /// Every file in an asset folder, by its path inside it, read off the
+    /// main thread; nil when one can't be read, so nothing is left behind.
+    private nonisolated static func assetFiles(in source: URL) -> [(inside: String, data: Data)]? {
+        var files: [(String, Data)] = []
         let walker = FileManager.default.enumerator(at: source, includingPropertiesForKeys: [.isRegularFileKey])
         while let file = walker?.nextObject() as? URL {
-            guard (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
-                  let data = try? Data(contentsOf: file) else { continue }
-            let inside = String(file.standardizedFileURL.path.dropFirst(source.standardizedFileURL.path.count + 1))
-            changes += [FileChange(RootPath(root: from.root, path: folder + "/" + inside), .remove),
-                        FileChange(RootPath(root: target.root, path: moved + "/" + inside), .createData(data))]
+            guard (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
+            guard let data = try? Data(contentsOf: file) else { return nil }
+            files.append((String(file.standardizedFileURL.path.dropFirst(source.standardizedFileURL.path.count + 1)), data))
         }
-        return changes
+        return files
     }
 
     /// Publish or Unpublish on Jekyll or Hexo: a move, as one ⌘Z, with the
@@ -754,13 +759,25 @@ final class PostsController {
         let from = post.file
         var changes = [FileChange(from, .remove), FileChange(target, .createData(Data(edited(text).utf8)))]
         // Hexo's post asset folder goes with its post, as `hexo publish` moves it.
-        if site.postAssets, let assets = assetMoves(from: from, to: target) {
-            changes += assets
-        } else if site.postAssets {
-            refusal = (post.file, RefusalText(message: "Its asset folder is already in \((target.path as NSString).deletingLastPathComponent).", open: target))
-            return
+        var assets: (folder: String, moved: String, source: URL)?
+        if site.postAssets {
+            guard let found = assetFolder(from: from, to: target) else {
+                refusal = (post.file, RefusalText(message: "Its asset folder is already in \((target.path as NSString).deletingLastPathComponent).", open: target))
+                return
+            }
+            assets = found
         }
         Task {
+            if let assets {
+                guard let files = await Task.detached(operation: { Self.assetFiles(in: assets.source) }).value else {
+                    refusal = (from, RefusalText(message: "Couldn't read every file in its asset folder, so it wasn't moved.", open: from))
+                    return
+                }
+                for file in files {
+                    changes += [FileChange(RootPath(root: from.root, path: assets.folder + "/" + file.inside), .remove),
+                                FileChange(RootPath(root: target.root, path: assets.moved + "/" + file.inside), .createData(file.data))]
+                }
+            }
             if let refused = await library.perform(label, changes) {
                 if let text = RefusalText(refused, rootName: rootName, rootURL: rootURL) { refusal = (from, text) }
                 return

@@ -142,8 +142,8 @@ extension AppMenu {
     /// panel and About answer it themselves. Returns the monitor, to keep.
     func appKeys() -> Any? {
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return event }
-            switch event.charactersIgnoringModifiers {
+            guard event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.numericPad, .function, .capsLock]) == .command else { return event }
+            switch event.charactersIgnoringModifiers?.lowercased() {
             case "q":
                 NSApp.terminate(nil)
                 return nil

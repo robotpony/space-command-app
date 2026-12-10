@@ -1167,6 +1167,16 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T275. Stopping a Preview stops its whole server, and a crash's leftovers go at launch
+
+Since 0.173.9. Needs `/test-starters` run once. Run `/reset-tests`, then `/debug`.
+
+1. Press ▶ on `eleventy-real` (an `npx` server). Once it's up, run `pgrep -fl eleventy`: it lists the server.
+2. Press ■. `pgrep -fl eleventy` lists nothing within two seconds.
+3. Press ▶ again, then run `kill -9 $(pgrep -x "Space Command")` to stand in for a crash. `pgrep -fl eleventy` still lists the server.
+4. Run `/debug`. Within a moment of launch, `pgrep -fl eleventy` lists nothing.
+5. With Caps Lock on, press ⌘W with the panel in front: it hides. Press ⌘, : Settings opens.
+
 ### T272. Unpublish a TOML post with a [params] table
 
 Since 0.173.6. Needs `hugo`. Run `/reset-tests`, then `/debug`.

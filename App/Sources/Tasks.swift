@@ -1060,7 +1060,9 @@ final class TasksController {
                 takenOut.insert(key)
                 saveTakenOut()
             }
-            write("Complete", item, isPost(item.file) ? .completeInPost : .complete) { [weak self] in self?.finished.remove(key) }
+            // Refused, it isn't finished: its row goes back to open.
+            write("Complete", item, isPost(item.file) ? .completeInPost : .complete,
+                  onRefusal: { [weak self] in self?.finished.remove(key) })
         }
     }
 
@@ -1079,9 +1081,9 @@ final class TasksController {
         case .pass: "Pass Test"
         case .fail: "Fail Test"
         }
-        write(title, item, .setTest(next)) { [weak self] in
+        write(title, item, .setTest(next), onRefusal: { [weak self] in
             if next == .pass { self?.finished.remove(key) }
-        }
+        })
     }
 
     // MARK: New Round
@@ -2322,6 +2324,9 @@ final class TasksController {
         Task {
             if let undo = await library.squash(items, undone: { notices.undid(.tasks, part: part.id) }) {
                 notices.attach(.tasks, part: part.id, appSide: undo)
+            } else {
+                // It didn't happen, so the notice goes.
+                notices.undid(.tasks, part: part.id)
             }
         }
     }
@@ -2352,6 +2357,9 @@ final class TasksController {
         Task {
             if let undo = await library.squash(finished, undone: undone) {
                 notices.attach(.today, part: part.id, appSide: undo)
+            } else {
+                // The rows stayed, so the copies and draft come back too, and the notice goes.
+                undone()
             }
         }
     }
@@ -2369,6 +2377,8 @@ final class TasksController {
         Task {
             if let undo = await library.squashStale(items, undone: { notices.undid(.stale, part: part.id) }) {
                 notices.attach(.stale, part: part.id, appSide: undo)
+            } else {
+                notices.undid(.stale, part: part.id)
             }
         }
     }
@@ -3436,7 +3446,8 @@ struct TaskGroupLines: View {
             VStack(alignment: .leading, spacing: 0) {
                 if !group.sections.isEmpty { Rectangle().fill(Palette.edge).frame(height: 1) }
                 VStack(alignment: .leading, spacing: 2) {
-                    ForEach(group.snoozed, id: \.title) { snoozed in
+                    // By file and title: two files can share a heading's name.
+                    ForEach(group.snoozed, id: \.id) { snoozed in
                         SnoozedLine(snoozed: snoozed) { tasks.open(snoozed.file) }
                     }
                 }

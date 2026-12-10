@@ -47,32 +47,33 @@ extension PostsController {
 /// live), the title, and how long since it was edited, in Amber once it's
 /// gone cold.
 struct DraftCards: View {
-    let groups: [(name: String, drafts: PostsController.Draft)]
+    /// Each place's drafts, in order; two sites with one name stay two cards.
+    let groups: [(name: String, drafts: [PostsController.Draft])]
     let posts: PostsController
     let state: PanelState
     var cold = false
 
     init(groups: [(name: String, drafts: [PostsController.Draft])], posts: PostsController, state: PanelState, cold: Bool = false) {
-        self.groups = groups.flatMap { group in group.drafts.map { (group.name, $0) } }
+        self.groups = groups
         self.posts = posts
         self.state = state
         self.cold = cold
     }
 
     var body: some View {
-        let names = groups.reduce(into: [String]()) { if !$0.contains($1.name) { $0.append($1.name) } }
         VStack(alignment: .leading, spacing: 12) {
-            ForEach(names, id: \.self) { name in
+            ForEach(groups.indices, id: \.self) { at in
                 GroupCard {
-                    Text(name)
+                    Text(groups[at].name)
                         .font(Typeface.body(.semibold))
                         .foregroundStyle(Palette.text)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 } content: {
                     VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(groups.filter { $0.name == name }.enumerated()), id: \.offset) { _, entry in
-                            DraftRow(draft: entry.drafts, posts: posts, state: state, cold: cold)
+                        // By file, so a row keeps its identity when another leaves.
+                        ForEach(groups[at].drafts, id: \.file) { draft in
+                            DraftRow(draft: draft, posts: posts, state: state, cold: cold)
                         }
                     }
                 }

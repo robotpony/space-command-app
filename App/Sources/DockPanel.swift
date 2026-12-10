@@ -24,8 +24,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private static let oldHeightKeys = ["panel.dockedTop", "panel.dockedHeight"]
     /// The panel's state kept across launches: its side, the tab and
     /// scopes, the focus prompts, open cards and offers. Folders, editor
-    /// settings and the index aren't part of it.
-    static let stateKeys = [edgeKey, widthKey, shownKey, floatingKey, placeKey] + PanelState.keys + TasksController.keys + ProjectLooks.keys
+    /// settings, the index and when you last reviewed each project
+    /// (`ProjectLooks`, your say, not the panel's) aren't part of it.
+    static let stateKeys = [edgeKey, widthKey, shownKey, floatingKey, placeKey] + PanelState.keys + TasksController.keys
         + [ObsidianHint.key]
         + ClipboardController.keys + PostsController.stateKeys
 
@@ -735,9 +736,19 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// landing rule, `ObsidianLink.land`). A file in no project shows All
     /// tasks; one in no granted folder just shows the panel.
     func reveal(_ link: ObsidianLink.Reveal, showing: Bool = true) {
+        let library = tasks.library
+        // At launch, before the index has its first read: the link waits
+        // for it (up to 30 s) rather than finding nothing.
+        if library.snapshot == nil {
+            if showing { show() }
+            Task { [weak self] in
+                for _ in 0..<120 where library.snapshot == nil { try? await Task.sleep(for: .milliseconds(250)) }
+                if library.snapshot != nil { self?.reveal(link, showing: false) }
+            }
+            return
+        }
         state.tab = .tasks
         defer { if showing { show() } }
-        let library = tasks.library
         let target = URL(filePath: link.path).standardizedFileURL.path
         // The deepest granted folder holding it.
         var found: (root: RootID, path: String)?
@@ -1228,9 +1239,15 @@ final class DockPanel: NSObject, NSWindowDelegate {
         return away
     }
 
+    /// Bumped by each show or hide, so a hide's completion that lands after
+    /// a show (the hotkey pressed twice quickly) leaves the panel up.
+    private var animation = 0
+
     private func animate(to target: NSRect, from start: NSRect, appearing: Bool, fade: Bool = false) {
         let reduceMotion = fade || Preferences.shared.reducesMotion
         moving = true
+        animation += 1
+        let current = animation
         if reduceMotion {
             // Fades in place instead of sliding.
             panel.setFrame(appearing ? target : start, display: true)
@@ -1249,6 +1266,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             }
         } completionHandler: {
             MainActor.assumeIsolated {
+                guard self.animation == current else { return }
                 self.moving = false
                 if !appearing {
                     self.panel.orderOut(nil)

@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.9 — 2026-12-09
+
+### Fixed
+
+- A squash that couldn't be saved no longer leaves its notice up, and Squash on Today puts its copies and draft back with the rows.
+- A refused Complete leaves its row open rather than showing it as finished.
+- Snoozed lines with the same heading name in different files, and two sites with the same name on Today's drafts, show as separate rows.
+- An Open in Space Command link from Obsidian that arrives while Space Command is starting goes to its task once your folders are read.
+- Launching Space Command twice at once, or while it's slow to answer, leaves one copy running.
+- The panel no longer hides itself when you show it again during its hide.
+- ⌘Q, ⌘W, ⌘Z, ⌘, and the tab shortcuts work with Caps Lock on.
+- Opening a project in its editor no longer waits forever on a shell profile that doesn't finish.
+- Stopping a Preview, or quitting, stops every process its server started, and servers left running by a crash are stopped at the next launch.
+- Publish and Unpublish on a Hexo post with a large asset folder no longer pause the panel, and leave the post alone if a file in it can't be read.
+- Reset Panel State keeps when you last reviewed each project.
+
 ## 0.173.8 — 2026-12-09
 
 ### Fixed

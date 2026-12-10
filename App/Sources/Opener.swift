@@ -271,19 +271,51 @@ final class Opener {
         }
     }
 
-    private nonisolated static func capture(_ path: String, _ arguments: [String]) async -> String {
-        await withCheckedContinuation { done in
+    /// What `path` prints, read as it comes (a full pipe would stall it),
+    /// with no input to wait on. A login shell whose profile hangs is
+    /// stopped after `timeout` seconds, and what it printed so far is used.
+    private nonisolated static func capture(_ path: String, _ arguments: [String], timeout: Double = 10) async -> String {
+        final class Output: @unchecked Sendable {
+            private let lock = NSLock()
+            private var data = Data()
+            private var done: CheckedContinuation<String, Never>?
+            init(_ done: CheckedContinuation<String, Never>) { self.done = done }
+            func append(_ more: Data) { lock.withLock { data.append(more) } }
+            /// The first call wins: the exit or the timeout.
+            func finish() {
+                let (resume, text) = lock.withLock { () -> (CheckedContinuation<String, Never>?, String) in
+                    defer { done = nil }
+                    return (done, String(decoding: data, as: UTF8.self))
+                }
+                resume?.resume(returning: text)
+            }
+        }
+        return await withCheckedContinuation { done in
+            let output = Output(done)
             let process = Process()
             let pipe = Pipe()
             process.executableURL = URL(filePath: path)
             process.arguments = arguments
+            process.standardInput = FileHandle.nullDevice
             process.standardOutput = pipe
             process.standardError = FileHandle.nullDevice
-            process.terminationHandler = { _ in
-                let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                done.resume(returning: String(decoding: data, as: UTF8.self))
+            pipe.fileHandleForReading.readabilityHandler = { handle in
+                let more = handle.availableData
+                if more.isEmpty { handle.readabilityHandler = nil } else { output.append(more) }
             }
-            do { try process.run() } catch { done.resume(returning: "") }
+            process.terminationHandler = { _ in
+                // A moment for the last of it to be read.
+                DispatchQueue.global().asyncAfter(deadline: .now() + 0.1) { output.finish() }
+            }
+            do { try process.run() } catch { return output.finish() }
+            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+                guard process.isRunning else { return }
+                process.terminate()
+                output.finish()
+                DispatchQueue.global().asyncAfter(deadline: .now() + 1) {
+                    if process.isRunning { kill(process.processIdentifier, SIGKILL) }
+                }
+            }
         }
     }
 }

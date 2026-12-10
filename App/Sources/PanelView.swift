@@ -784,15 +784,15 @@ final class PanelState {
     /// The panel's own keys, which work whenever it's key. They're answered
     /// here, ahead of the main menu, which holds only the app-wide keys.
     func handleKey(_ event: NSEvent) -> Bool {
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.numericPad, .function, .capsLock])
         // ⌥⌘1: All, in the picker (question 52).
         if flags == [.command, .option] {
-            guard event.charactersIgnoringModifiers == "1" else { return false }
+            guard event.charactersIgnoringModifiers?.lowercased() == "1" else { return false }
             pick(nil)
             return true
         }
         guard flags == .command else { return false }
-        switch event.charactersIgnoringModifiers {
+        switch event.charactersIgnoringModifiers?.lowercased() {
         // ⌘F shows the filter bar, then opens search in it, then hides it;
         // from the list, it hands the keyboard back to search.
         case "f":

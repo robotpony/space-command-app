@@ -43,6 +43,9 @@ public struct TaskList: Equatable, Sendable {
         public var file: RootPath
         public var isFile: Bool
         public var count: Int
+
+        /// Unique in a group's list: its file, then its heading.
+        public var id: String { "\(file.root)/\(file.path)#\(isFile ? "" : title)" }
     }
 
     /// The open tasks snoozed from above, not by their own `#snooze`, as one

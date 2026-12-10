@@ -219,7 +219,9 @@ final class HugoPreview {
         runs[folder] = nil
         rebuildErrors[folder] = nil
         ports[folder] = nil
-        servers.removeValue(forKey: folder)?.terminate()
+        if let process = servers.removeValue(forKey: folder), process.isRunning {
+            ServerProcesses.stop(process.processIdentifier)
+        }
     }
 
     func stopAll() {
@@ -293,6 +295,8 @@ final class HugoPreview {
             }
         }
         process.terminationHandler = { [weak self] ended in
+            let pid = ended.processIdentifier
+            Task { @MainActor in ServerProcesses.ended(pid) }
             // What's left to read, so a quick exit's error isn't lost.
             for (pipe, isError) in [(out, false), (err, true)] {
                 pipe.fileHandleForReading.readabilityHandler = nil
@@ -308,6 +312,7 @@ final class HugoPreview {
         do {
             try process.run()
             servers[folder] = process
+            ServerProcesses.started(process.processIdentifier)
             warnIfStillStarting(folder, process, tool: Self.tool(of: command), command: command, log: log)
         } catch {
             log.note("Couldn't run it: \(error.localizedDescription)")

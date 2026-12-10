@@ -59,18 +59,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         source.resume()
         terminateSignal = source
         // Before anything else: a second copy hands over to the running one.
-        SingleCopy.claim { [self] in launch() }
+        SingleCopy.claim { [self] in
+            launch()
+            launched = true
+            // Links that came while this copy was deciding whether to run.
+            let waiting = waitingURLs
+            waitingURLs = []
+            application(NSApp, open: waiting)
+        }
     }
 
     private func launch() {
         // Before anything reads what they clear. --reset-all is the only
         // one that touches folders and editor settings, and is never implied.
         var forgettingFolders = false
+        // Preview servers a crash left running.
+        ServerProcesses.sweep()
         #if DEBUG
         let resetAll = CommandLine.arguments.contains("--reset-all")
         if resetAll || CommandLine.arguments.contains("--reset-state") { DockPanel.forgetState() }
         if resetAll {
-            for key in Preferences.editorKeys + Preferences.folderKeys + PostsController.keys + Tour.keys + TasksController.keptKeys { UserDefaults.app.removeObject(forKey: key) }
+            for key in Preferences.editorKeys + Preferences.folderKeys + PostsController.keys + Tour.keys + TasksController.keptKeys + ProjectLooks.keys { UserDefaults.app.removeObject(forKey: key) }
             forgettingFolders = true
         }
         #endif
@@ -410,7 +419,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// `spacecommand://reveal?path=&line=&text=&heading=`, from the
     /// Obsidian plugin's Open in Space Command.
+    /// Set once this copy has claimed its place and launched; until then,
+    /// links wait, so a second copy that's about to quit shows nothing.
+    private var launched = false
+    private var waitingURLs: [URL] = []
+
     func application(_ application: NSApplication, open urls: [URL]) {
+        guard launched else { return waitingURLs += urls }
         for url in urls {
             if let link = ObsidianLink.reveal(url) { panel.reveal(link) }
         }
@@ -639,8 +654,8 @@ class KeyWindow: NSPanel {
 
     /// ⌘W too, since the menu bar app's hidden main menu may have no Close (T168).
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if closesOnEscape, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-           event.charactersIgnoringModifiers == "w" {
+        if closesOnEscape, event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.numericPad, .function, .capsLock]) == .command,
+           event.charactersIgnoringModifiers?.lowercased() == "w" {
             close()
             return true
         }
@@ -682,8 +697,8 @@ final class TransientWindow: NSPanel {
     /// ⌘W here rather than through the main menu's Close, since the
     /// window's close button is hidden.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-           event.charactersIgnoringModifiers == "w" {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.numericPad, .function, .capsLock]) == .command,
+           event.charactersIgnoringModifiers?.lowercased() == "w" {
             close()
             return true
         }

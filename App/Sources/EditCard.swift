@@ -294,7 +294,7 @@ private struct GrowingField: NSViewRepresentable {
         /// ⌘Return isn't a text command, so it's caught on its way to the menus.
         override func performKeyEquivalent(with event: NSEvent) -> Bool {
             if currentEditor() != nil, [36, 76].contains(event.keyCode),
-               event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
+               event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.numericPad, .function, .capsLock]) == .command {
                 commandReturn()
                 return true
             }
