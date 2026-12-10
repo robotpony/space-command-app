@@ -2,7 +2,11 @@
 
 A study of whether Space Command can run on Windows and Linux, and how. Bruce picked the two platforms on 2026-12-10. This work lives on the `porting` branch, which is kept up to date with `main`. It starts with requirements ([`requirements.md`](requirements.md)), then design specifications. Nothing in the app has changed.
 
-## Summary
+## Direction (Bruce, 2026-12-10)
+
+Linux first, headless: the engine as a service, an MCP server and a simple config tool, with no desktop app. The same headless engine could run on macOS too, and could be the base for a hosted (SaaS) version. Windows waits until there are people willing to test it, or until Bruce has a Windows machine. The file watcher is the biggest risk, so it has its own survey: [`watching.md`](watching.md).
+
+## Summary of the first study
 
 A port is viable, and should start with the engine. About 18,500 lines of Swift (`SpaceCommandCore` and `SpaceCommandIndex`) should build on Windows and Linux with small, contained changes. The 32,100-line Mac app does not carry over: SwiftUI and AppKit exist only on Apple platforms.
 
@@ -115,5 +119,6 @@ What can be reversed: steps 1 to 3 are cheap, and they help the Mac app too (the
 
 ## Files
 
-- [`requirements.md`](requirements.md): what a Windows or Linux Space Command must do. Draft, for Bruce's review.
+- [`requirements.md`](requirements.md): what headless Space Command on Linux must do. Draft 2, for Bruce's review.
+- [`watching.md`](watching.md): how other projects watch files on Linux, and the proposed watcher.
 - Design specifications follow once the requirements are agreed.
