@@ -731,16 +731,23 @@ final class ClipboardController {
         case .tooLarge:
             return
         }
-        ownChange = pasteboard.changeCount
-        lastChange = ownChange ?? lastChange
-        flashCopied(entry.id)
+        markOwn(pasteboard)
+        flash(\.copied, entry.id)
     }
 
-    private func flashCopied(_ id: UUID) {
-        copied = id
+    /// The pasteboard's change is the app's own, so it isn't listed as a new copy.
+    private func markOwn(_ pasteboard: NSPasteboard) {
+        ownChange = pasteboard.changeCount
+        lastChange = ownChange ?? lastChange
+    }
+
+    /// A control's "Copied", for a moment: `value` in `state` for 1.2 s,
+    /// unless another copy has taken its place by then.
+    func flash<Value: Equatable>(_ state: ReferenceWritableKeyPath<ClipboardController, Value?>, _ value: Value) {
+        self[keyPath: state] = value
         Task {
             try? await Task.sleep(for: .seconds(1.2))
-            if copied == id { copied = nil }
+            if self[keyPath: state] == value { self[keyPath: state] = nil }
         }
     }
 
@@ -764,11 +771,7 @@ final class ClipboardController {
     func copyPath(_ entry: Entry) {
         guard case .files(let files)? = entry.media else { return }
         writeOwn(files.urls.map(\.path).joined(separator: "\n"), project: nil)
-        pathCopied = entry.id
-        Task {
-            try? await Task.sleep(for: .seconds(1.2))
-            if pathCopied == entry.id { pathCopied = nil }
-        }
+        flash(\.pathCopied, entry.id)
     }
 
     private(set) var pathCopied: UUID?
@@ -989,11 +992,7 @@ final class ClipboardController {
         }.joined(separator: "\n")
         guard !text.isEmpty else { return }
         writeOwn(text, project: entry.project)
-        answersCopied = entry.id
-        Task {
-            try? await Task.sleep(for: .seconds(1.2))
-            if answersCopied == entry.id { answersCopied = nil }
-        }
+        flash(\.answersCopied, entry.id)
     }
 
     /// The app's own copy, so it isn't listed as a new one.
@@ -1002,8 +1001,7 @@ final class ClipboardController {
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
         if let project { pasteboard.setString(library.folder(of: project), forType: Self.scopeType) }
-        ownChange = pasteboard.changeCount
-        lastChange = ownChange ?? lastChange
+        markOwn(pasteboard)
     }
 
     /// Copy Answers: "N. answer" lines, as the app's own copy, so it isn't
@@ -1012,18 +1010,9 @@ final class ClipboardController {
         guard let questions = entry.questions else { return }
         let text = questions.answers(entry.answers)
         guard !text.isEmpty else { return }
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
-        if let project = entry.project { pasteboard.setString(library.folder(of: project), forType: Self.scopeType) }
-        ownChange = pasteboard.changeCount
-        lastChange = ownChange ?? lastChange
+        writeOwn(text, project: entry.project)
         QuestionLog.answered(entry.id, by: .copyAnswers, questions: questions, answers: entry.answers)
-        answersCopied = entry.id
-        Task {
-            try? await Task.sleep(for: .seconds(1.2))
-            if answersCopied == entry.id { answersCopied = nil }
-        }
+        flash(\.answersCopied, entry.id)
     }
 
     private(set) var answersCopied: UUID?
@@ -1117,13 +1106,8 @@ final class ClipboardController {
         if entry.media != nil { return copyMedia(entry) }
         let pasteboard = NSPasteboard.general
         Self.write(result(entry), to: pasteboard, scope: entry.project.map(library.folder(of:)))
-        ownChange = pasteboard.changeCount
-        lastChange = ownChange ?? lastChange
-        copied = entry.id
-        Task {
-            try? await Task.sleep(for: .seconds(1.2))
-            if copied == entry.id { copied = nil }
-        }
+        markOwn(pasteboard)
+        flash(\.copied, entry.id)
     }
 
     /// What Open opens for a copy that's one link or one path: the link, as
@@ -1277,14 +1261,8 @@ final class ClipboardController {
     func copy(_ item: ReferenceFile.Item, from project: RootPath, allCopies: Bool = false) {
         let pasteboard = NSPasteboard.general
         Self.write(item.text, to: pasteboard, scope: allCopies ? nil : library.folder(of: project))
-        ownChange = pasteboard.changeCount
-        lastChange = ownChange ?? lastChange
-        let key = "\(referenceFile(for: project).path):\(item.line)"
-        copiedSaved = key
-        Task {
-            try? await Task.sleep(for: .seconds(1.2))
-            if copiedSaved == key { copiedSaved = nil }
-        }
+        markOwn(pasteboard)
+        flash(\.copiedSaved, "\(referenceFile(for: project).path):\(item.line)")
     }
 
     func isCopied(_ item: ReferenceFile.Item, in project: RootPath) -> Bool {

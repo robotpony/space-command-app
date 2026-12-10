@@ -19,11 +19,7 @@ extension ClipboardController {
                 guard let self else { return }
                 guard !paths.isEmpty else { return NSSound.beep() }
                 writeOwn(paths.joined(separator: "\n"), project: nil)
-                claudeCopied = id
-                Task {
-                    try? await Task.sleep(for: .seconds(1.2))
-                    if self.claudeCopied == id { self.claudeCopied = nil }
-                }
+                flash(\.claudeCopied, id)
             }
         }
     }
