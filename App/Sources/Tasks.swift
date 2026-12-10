@@ -413,12 +413,16 @@ final class TasksController {
                                     pick: pick, project: project)
         // A search is built off the main thread (question 147); the rest here.
         // A search put away is forgotten, so the next never opens on its results.
-        if looking { return Self.build(request, snapshot, now: now).list }
+        if looking { return cachedBuild(request, snapshot, now: now).built.list }
         if search.isEmpty { searchDone = nil; searchNext = nil }
-        let built = search.isEmpty ? Self.build(request, snapshot, now: now) : searched(request, snapshot, now: now)
+        let (built, fresh) = search.isEmpty ? cachedBuild(request, snapshot, now: now) : (searched(request, snapshot, now: now), true)
         let list = built.list
-        scheduleClear(list.nextClear)
-        if scope == .today, search.isEmpty { noteArrivals(list, now: now) }
+        // Only for a list built afresh: a body pass that draws the same list
+        // again changes nothing (CR-19).
+        if fresh {
+            scheduleClear(list.nextClear)
+            if scope == .today, search.isEmpty { noteArrivals(list, now: now) }
+        }
         var shown = list
         // Quiet Mode: All tasks ends with its quiet projects folded away;
         // search still finds everything (docs/design/projects.md).
@@ -462,9 +466,45 @@ final class TasksController {
         }
         if seen != prompts {
             prompts = seen
-            savePrompts()
+            savePromptsSoon()
         }
         return shown
+    }
+
+    /// The lists built lately, by what they were built from, the minute and
+    /// the clear clock: a body pass that asks for one again gets it without
+    /// building (CR-25). A few, since one pass can build several scopes.
+    struct BuildKey: Equatable {
+        var request: SearchRequest
+        var minute: Int
+        var clock: Date
+    }
+    @ObservationIgnored private var builds: [(key: BuildKey, built: Built)] = []
+    private static let buildsKept = 6
+
+    private func cachedBuild(_ request: SearchRequest, _ snapshot: IndexSnapshot, now: Date) -> (built: Built, fresh: Bool) {
+        let key = BuildKey(request: request, minute: Int(now.timeIntervalSinceReferenceDate / 60), clock: clock)
+        if let found = builds.first(where: { $0.key == key }) { return (found.built, false) }
+        let built = Self.build(request, snapshot, now: now)
+        // A new snapshot makes every older build stale.
+        builds.removeAll { $0.key.request.refresh != request.refresh }
+        builds.insert((key, built), at: 0)
+        if builds.count > Self.buildsKept { builds.removeLast(builds.count - Self.buildsKept) }
+        return (built, true)
+    }
+
+    /// Saves the prompts once the view update is over, not in it (CR-19);
+    /// several changes in one pass save once.
+    @ObservationIgnored private var promptsSaveQueued = false
+
+    private func savePromptsSoon() {
+        guard !promptsSaveQueued else { return }
+        promptsSaveQueued = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            promptsSaveQueued = false
+            savePrompts()
+        }
     }
 
     /// What a list is built from, but the snapshot and the time: a search's

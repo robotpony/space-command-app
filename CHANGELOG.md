@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.31 — 2026-12-10
+
+### Changed
+
+- Moving through Tasks with the arrow keys, and folding and unfolding, is quicker in big lists: the list is no longer worked out again each time it's drawn.
+
 ## 0.173.30 — 2026-12-10
 
 ### Fixed
