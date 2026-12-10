@@ -251,6 +251,9 @@ struct JournalRecord: Codable, FetchableRecord, MutablePersistableRecord {
     var undoOf: Int64?
     var state: State
     var createdAt: Date
+    /// A removed file's permissions, creation date and extended attributes
+    /// (`FileIO.Attributes`, as JSON), so Undo brings it back the same.
+    var originalAttributes: Data? = nil
 
     var file: RootPath { RootPath(root: rootID, path: path) }
 

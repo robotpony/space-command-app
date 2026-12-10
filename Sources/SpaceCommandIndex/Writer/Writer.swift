@@ -22,6 +22,9 @@ struct Writer {
         var stat: @Sendable (String) -> FileStat? = { FileStat(path: $0) }
         /// Runs after the journal is committed, before each file is touched.
         var beforeWrite: @Sendable (String) throws -> Void = { _ in }
+        /// Runs once an edited file's bytes have been checked through the
+        /// descriptor that writes them, just before it writes.
+        var afterCheck: @Sendable (String) throws -> Void = { _ in }
         var crash: CrashPoint?
 
         init() {}
@@ -52,6 +55,9 @@ struct Writer {
         var createdFolders: [String] = []
         /// Root-relative folders to remove, if empty, after removing it.
         var tidyFolders: [String] = []
+        /// A removed file's attributes, read before it goes and put back on
+        /// it when it's made again (undo, roll back, Restore Original).
+        var attributes: FileIO.Attributes?
     }
 
     /// Another app wrote the file between our read and our write.
@@ -96,7 +102,8 @@ struct Writer {
                 guard !stat.isDataless else { throw .evicted(file) }
                 guard let data = FileIO.read(absolute) else { throw .missing(file) }
                 stepIndex[file] = steps.count
-                steps.append(Step(file: file, absolute: absolute, before: data, after: nil))
+                steps.append(Step(file: file, absolute: absolute, before: data, after: nil,
+                                  attributes: FileIO.Attributes.of(absolute)))
                 continue
             }
 
@@ -224,7 +231,8 @@ struct Writer {
                       original: step.before, originalHash: step.before.map(FileText.sha256),
                       written: step.after, writtenHash: step.after.map(FileText.sha256) ?? Data(),
                       removesFile: step.after == nil, createdFolders: step.createdFolders,
-                      undoOf: undoOf, state: .pending, createdAt: Date())
+                      undoOf: undoOf, state: .pending, createdAt: Date(),
+                      originalAttributes: step.after == nil ? step.attributes.flatMap { try? JSONEncoder().encode($0) } : nil)
     }
 
     /// The bytes on disk now: nil if there's no file. An evicted file reads
@@ -240,9 +248,11 @@ struct Writer {
         guard try current(step) == step.before else { throw Conflict(file: step.file) }
         do {
             switch (step.before, step.after) {
-            case (.some, .some(let after)):
-                try FileIO.overwrite(step.absolute, with: after, stopHalfway: hooks.crash == .midWrite,
-                                     failHalfway: hooks.crash == .failMidWrite)
+            case (.some(let before), .some(let after)):
+                // Checked again through the descriptor that writes it, so
+                // another app's save in between is never overwritten.
+                try FileIO.overwrite(step.absolute, with: after, expecting: before, afterCheck: hooks.afterCheck,
+                                     stopHalfway: hooks.crash == .midWrite, failHalfway: hooks.crash == .failMidWrite)
             case (nil, .some(let after)):
                 // The folders this made, so a failed create takes them back
                 // rather than leaving empty ones behind.
@@ -253,7 +263,8 @@ struct Writer {
                         if mkdir(path, 0o755) == 0 { made.append(path); continue }
                         guard errno == EEXIST else { throw FileIO.Failure(path: path, code: errno) }
                     }
-                    try FileIO.create(step.absolute, with: after, failHalfway: hooks.crash == .failMidWrite)
+                    try FileIO.create(step.absolute, with: after, attributes: step.attributes,
+                                      failHalfway: hooks.crash == .failMidWrite)
                 } catch {
                     for path in made.reversed() { rmdir(path) }
                     throw error
@@ -266,6 +277,9 @@ struct Writer {
             }
         } catch let failure as FileIO.Failure where [ENOENT, EEXIST].contains(failure.code) {
             // Deleted or created under us: prepare again, which refuses it.
+            throw Conflict(file: step.file)
+        } catch is FileIO.Changed {
+            // Saved by another app while this wrote: prepare again from its bytes.
             throw Conflict(file: step.file)
         }
     }
@@ -314,7 +328,7 @@ struct Writer {
                     try FileIO.remove(step.absolute)
                     FileIO.removeEmptyFolders(step.createdFolders.map { absolute($0, step.file.root) })
                 case (.some(let before), nil):
-                    try FileIO.create(step.absolute, with: before)
+                    try FileIO.create(step.absolute, with: before, attributes: step.attributes)
                 case (nil, nil):
                     break
                 }
@@ -373,6 +387,7 @@ struct Writer {
             guard now == nil else { throw .changedSince(file) }
             step.after = original
             step.createdFolders = missingFolders(for: file.path, in: root)
+            step.attributes = Self.attributes(of: entry)
             return step
         }
         guard let now else { throw .missing(file) }
@@ -388,6 +403,11 @@ struct Writer {
               let after = theirs.encoded(reversed) else { throw .changedSince(file) }
         step.after = after
         return step
+    }
+
+    /// The attributes a journal entry kept for the file it removed.
+    private static func attributes(of entry: JournalRecord) -> FileIO.Attributes? {
+        entry.originalAttributes.flatMap { try? JSONDecoder().decode(FileIO.Attributes.self, from: $0) }
     }
 
     private func bytesNow(_ file: RootPath, _ absolute: String) throws(WriteRefusal) -> Data? {
@@ -464,7 +484,8 @@ struct Writer {
             guard now != entry.original else { return [] }
             return [Step(file: entry.file, absolute: absolute, before: now, after: entry.original,
                          createdFolders: now == nil ? missingFolders(for: entry.path, in: root) : [],
-                         tidyFolders: entry.original == nil ? entry.createdFolders : [])]
+                         tidyFolders: entry.original == nil ? entry.createdFolders : [],
+                         attributes: now == nil ? Self.attributes(of: entry) : nil)]
         }
         try database { try store.setJournalState([id], .restored) }
         return receipt

@@ -350,6 +350,10 @@ public final class Store: Sendable {
             // Every root reads its files again, for `published:` and `#draft` on their own.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v26: removed files' attributes") { db in
+            // Undo of a removal brings back the file's mode, dates and tags (CR-13).
+            try db.alter(table: "journal") { t in t.add(column: "originalAttributes", .blob) }
+        }
         return migrator
     }
 

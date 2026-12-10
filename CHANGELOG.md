@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.23 — 2026-12-10
+
+### Fixed
+
+- When another app saves a file at the very moment Space Command writes to it, the other app's version is kept and Space Command's change is made again on top of it, rather than one of them being lost.
+- Undoing a change that removed a file brings it back with its Finder tags, permissions and creation date, not only its text.
+- Space Command's writes reach the disk itself before they count as done, so a power cut just after one can't lose it.
+
 ## 0.173.22 — 2026-12-10
 
 ### Fixed

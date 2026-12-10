@@ -219,6 +219,29 @@ import SpaceCommandCore
         try Data(text.utf8).write(to: URL(filePath: path), options: .atomic)
     }
 
+    /// An editor's safe save landing after the Writer's check, before its
+    /// write: the write went to the file the save replaced, so it's tried
+    /// again on the editor's bytes rather than lost or overwriting them (CR-11).
+    @Test func retriesWhenAnEditorReplacesTheFileAfterTheCheck() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        let calls = Mutex(0)
+        var hooks = Writer.Hooks()
+        hooks.afterCheck = { path in
+            let first = calls.withLock { count in
+                count += 1
+                return count == 1
+            }
+            if first { try saveByReplacing(path, "- Buy milk #todo\n- Added in iA Writer\n") }
+        }
+        await fixture.index.setWriterHooks(hooks)
+
+        try await fixture.perform("Complete", .item(item, in: fixture.root, .complete))
+        #expect(try fixture.read("todo.md") == "- Buy milk #todone\n- Added in iA Writer\n")
+        #expect(calls.withLock { $0 } == 2)
+        #expect(try fixture.journal().map(\.state) == [.abandoned, .written])
+    }
+
     @Test func retriesWhenAnEditorReplacesTheFileMidWrite() async throws {
         let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
         let item = try await fixture.item("Buy milk")
@@ -642,6 +665,31 @@ import SpaceCommandCore
         try await fixture.index.undo(receipt.change)
         #expect(try fixture.read("content/posts/on-notebooks.md") == text)
         #expect(!FileManager.default.fileExists(atPath: fixture.tree.absolute("content/posts/on-notebooks")))
+    }
+
+    /// Undo brings a removed file back with its permissions, creation date
+    /// and extended attributes (a Finder tag), not only its bytes (CR-13).
+    @Test func undoOfARemovalBringsBackTheFilesAttributes() async throws {
+        let fixture = try await Fixture(["a.md": "Old\n"])
+        let path = fixture.tree.absolute("a.md")
+        let created = Date(timeIntervalSince1970: 1_600_000_000)
+        try FileManager.default.setAttributes([.creationDate: created, .posixPermissions: 0o600], ofItemAtPath: path)
+        let tag = Data("bplist00\u{a1}\u{01}UBlue\n\u{08}\u{0a}".utf8)
+        #expect(tag.withUnsafeBytes { setxattr(path, "com.apple.metadata:_kMDItemUserTags", $0.baseAddress, tag.count, 0, 0) } == 0)
+        #expect(Data("x".utf8).withUnsafeBytes { setxattr(path, "ca.space-command.test", $0.baseAddress, 1, 0, 0) } == 0)
+        let before = try #require(FileIO.Attributes.of(path))
+
+        let receipt = try await fixture.perform("Move", FileChange(fixture.file("a.md"), .remove))
+        #expect(!FileManager.default.fileExists(atPath: path))
+        try await fixture.index.undo(receipt.change)
+
+        #expect(try fixture.read("a.md") == "Old\n")
+        let after = try #require(FileIO.Attributes.of(path))
+        #expect(after.mode == 0o600)
+        #expect(after.created == created)
+        #expect(after.xattrs["com.apple.metadata:_kMDItemUserTags"] == tag)
+        #expect(after.xattrs["ca.space-command.test"] == Data("x".utf8))
+        #expect(after == before)
     }
 
     @Test func undoOfARemovalKeepsAFileMadeInItsPlace() async throws {
