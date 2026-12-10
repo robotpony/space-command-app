@@ -122,10 +122,10 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 
 The app's zips move to GitHub Releases; the update feed stays on space-command.ca (the user, 2026-12-09; before the MCP). Spec in `docs/design/releases.md`.
 
-- [ ] Check first: `gh` signed in with release rights where releases run, and Sparkle following GitHub's download redirect (`docs/design/releases.md` › Open)
+- [ ] Check first: `gh` signed in with release rights (passes), and Sparkle following GitHub's download redirect (`spikes/sparkle/run.sh --redirect`, for the user to run; `docs/design/releases.md` › Open)
 - [ ] `release.sh` uploads the zip and `.sha256` to a pre-release on the `beta-<version>` tag, with the CHANGELOG notes, and points the feed's new items and `release.toml` at it (`docs/design/releases.md` › 1–4)
-- [ ] Old `/releases/*.zip` links keep working, kept or redirected (`docs/design/releases.md` › 5)
-- [ ] The privacy page names GitHub for downloads and updates (`docs/design/releases.md` › 6)
+- [x] Old `/releases/*.zip` links keep working: `deploy.sh`'s `--delete` leaves `releases/` and `appcast.xml` on the host (checked by the website dev at 14cdef47, 2026-12-09; `docs/design/releases.md` › 5)
+- [x] The privacy page names GitHub for downloads and updates (14cdef47; `docs/design/releases.md` › 6)
 
 ## Helper · obsidian-command
 
