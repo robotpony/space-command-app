@@ -192,6 +192,20 @@ import Testing
         #expect(HugoServer.oldDefaults.contains("hugo server -D -F"))
     }
 
+    @Test func previewQuotesTheSitesOwnValues() {
+        let free = { 1316 }
+        // A baseURL path or a config name is one word, never shell syntax.
+        #expect(HugoServer.prepared("hugo server", basePath: "/$(touch x)/", freePort: free)
+            == "hugo server --port 1316 --baseURL 'http://127.0.0.1:1316/$(touch x)/'")
+        #expect(HugoServer.prepared("hugo server", basePath: "/my blog/", freePort: free)
+            == "hugo server --port 1316 --baseURL 'http://127.0.0.1:1316/my blog/'")
+        #expect(HugoServer.command(config: "hugo.toml", preview: "a;b'c.preview.toml")
+            == #"hugo server -D -F --renderToMemory --config 'hugo.toml,a;b'\''c.preview.toml'"#)
+        #expect(Shell.quoted("hugo") == "hugo")
+        #expect(Shell.quoted("") == "''")
+        #expect(HugoLookup.script(for: "x;y") == "printenv PATH; command -v 'x;y'")
+    }
+
     @Test func aSitesPreviewConfig() {
         #expect(HugoServer.isPreviewConfig("hugo.preview.toml"))
         #expect(HugoServer.isPreviewConfig("site.preview.yaml"))

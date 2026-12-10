@@ -478,10 +478,11 @@ final class ClipboardController {
         // started isn't listed, only what's copied while it runs.
         if Self.testRun, change == Self.launchChange { return }
         #endif
+        // A new copy replaces whatever was waiting: a click must never read
+        // something newer than the copy it shows (a password, say).
+        waiting = nil
         let types = pasteboard.types ?? []
-        // Password managers mark what they copy; it's never read or listed.
-        let dropped = types.first { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }
-        if change == ownChange || dropped != nil { return }
+        if change == ownChange || Self.isPrivate(types) { return }
         guard let kind = Self.kind(of: types) else { return }
         if canRead {
             read(pasteboard)
@@ -504,13 +505,21 @@ final class ClipboardController {
     func readWaiting() {
         guard let noticed = waiting else { return }
         waiting = nil
+        // Only the copy it showed: anything copied since is checked afresh.
+        guard NSPasteboard.general.changeCount == noticed.changeCount else { return check(force: true) }
         read(NSPasteboard.general, project: noticed.project)
         expanded = entries.first?.id
         if !entries.isEmpty { entries[0].unopened = false }
     }
 
+    /// Password managers mark what they copy; it's never read or listed.
+    private static func isPrivate(_ types: [NSPasteboard.PasteboardType]) -> Bool {
+        types.contains { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }
+    }
+
     private func read(_ pasteboard: NSPasteboard, project: RootPath?? = nil) {
         let types = pasteboard.types ?? []
+        if Self.isPrivate(types) { return }
         if let kind = Self.kind(of: types), kind != .text {
             guard let media = readMedia(pasteboard, kind: kind, types: types) else { return }
             cleared = false

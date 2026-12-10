@@ -1117,6 +1117,15 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T267. Preview on a Hugo site whose path has a space, and Hexo kept to this Mac
+
+Since 0.173.1. Needs `hugo`. Run `/reset-tests`, then `/debug`.
+
+1. In a test Hugo site's config, set `baseURL = "https://example.org/my blog/"`. Press ▶ on its Posts group.
+2. The preview starts and opens `http://127.0.0.1:<port>/my%20blog/` with the site's pages. Show Log's "Running:" line has the `--baseURL` value in single quotes.
+3. Put the `baseURL` back. Run `/test-starters` if `hexo-real` isn't there, reset again, and press ▶ on `hexo-real`.
+4. Show Log's "Running:" line ends with `-i 127.0.0.1 -p <port>`. From another device on your network, `http://<this Mac's address>:<port>/` doesn't answer.
+
 ### T242. Preview opens the site behind the panel, in front, or not at all
 
 Since 0.168.0 (a post's Preview under "Don't open it" since 0.168.1). Needs `hugo`. Run `/reset-tests`, then `/debug`, and pick test on Posts. Have your browser open behind the panel.
@@ -1598,6 +1607,16 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 14. Start preview-site, then quit the app. `pgrep -fl "hugo server"`: none of the app's servers are left.
 
 ## Clipboard and Q&A
+
+### T268. A private copy never fills the waiting tile, and Copy for Claude's folder is yours alone
+
+Since 0.173.1. Needs a password manager that marks its copies private (1Password, or Passwords). Run `/debug`, with Space Command's paste access in System Settings › Privacy & Security › Paste from Other Apps set to Ask.
+
+1. Copy some text in TextEdit. The Clipboard tab shows a waiting tile for it.
+2. Without clicking it, copy a password from the password manager. The waiting tile goes.
+3. Copy text in TextEdit again, then the password again, then click anything left on the Clipboard tab. No tile shows the password, and History doesn't list it.
+4. Run `rm -rf /tmp/space-command`, then Copy for Claude on any image tile. `ls -ld /tmp/space-command` reads `drwx------` with your name.
+5. Run `rm -rf /tmp/space-command && ln -s ~/Desktop /tmp/space-command`, then Copy for Claude again: it beeps and writes nothing to the Desktop. Run `rm /tmp/space-command` after.
 
 ### T263. Copies squash after 5 minutes, and a project's questions, images and files stay
 

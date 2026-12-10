@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.1 — 2026-12-09
+
+### Fixed
+
+- Preview starts a Hugo site whose address has a space or other unusual characters in its path, and a site's preview config with such a name.
+- A Hexo blog's Preview is served to this Mac only, not to other devices on your network.
+- On the Clipboard tab, a copy a password manager marks private is never listed, even when it replaced a copy that was waiting for your click.
+- Copy for Claude keeps its folder in `/tmp` private to you, and won't write into one that isn't.
+
 ## 0.172.6 — 2026-12-08
 
 ### Fixed

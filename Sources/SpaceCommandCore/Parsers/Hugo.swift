@@ -503,7 +503,8 @@ public enum HugoServer {
         let setsBase = words.contains { $0 == "-b" || $0 == "--baseURL" || $0.hasPrefix("--baseURL=") || $0.hasPrefix("-b=") }
         if !setsBase, let port {
             let path = "/" + basePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-            command += " --baseURL http://127.0.0.1:\(port)\(path == "/" ? "/" : path + "/")"
+            // Quoted: the path comes from the site's own config.
+            command += " --baseURL " + Shell.quoted("http://127.0.0.1:\(port)\(path == "/" ? "/" : path + "/")")
         }
         return command
     }
@@ -549,7 +550,8 @@ public enum HugoServer {
     /// The command Preview runs with a site's preview config: the default,
     /// with the main config and the preview one, in that order.
     public static func command(config: String, preview: String) -> String {
-        "\(defaultCommand) --config \(config),\(preview)"
+        // Quoted: both are the site's own file names.
+        "\(defaultCommand) --config " + Shell.quoted("\(config),\(preview)")
     }
 
     /// Whether `command` names its own port, which Preview then leaves alone.

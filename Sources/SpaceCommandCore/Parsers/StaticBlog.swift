@@ -280,8 +280,15 @@ public enum StaticBlog {
 
     /// A command with a free port named, when it names none (`--port` for
     /// Jekyll, `-p` for Hexo), so two sites never share one.
+    /// Hexo listens on every interface unless told otherwise, which would
+    /// serve drafts to the local network, so it's given `-i 127.0.0.1`
+    /// unless the command names an address.
     public static func prepared(_ command: String, freePort: () -> Int?) -> String {
         let words = command.split(whereSeparator: \.isWhitespace).map(String.init)
+        var command = command
+        if words.contains("hexo"), !words.contains(where: { $0 == "-i" || $0 == "--ip" || $0.hasPrefix("--ip=") }) {
+            command += " -i 127.0.0.1"
+        }
         guard !words.contains(where: { $0 == "-P" || $0 == "-p" || $0 == "--port" || $0.hasPrefix("--port=") }),
               let port = freePort() else { return command }
         if words.contains("jekyll") { return command + " --port \(port)" }

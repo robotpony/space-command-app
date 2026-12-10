@@ -8,7 +8,7 @@ public struct HugoLookup: Equatable, Sendable {
     /// `found` reads around whatever else comes out.
     public static let script = "printenv PATH; command -v hugo"
     /// The same for another site's tool: `jekyll`, `bundle` or `npx` (0.158.0).
-    public static func script(for tool: String) -> String { "printenv PATH; command -v \(tool)" }
+    public static func script(for tool: String) -> String { "printenv PATH; command -v " + Shell.quoted(tool) }
     public var script: String { Self.script(for: tool) }
     /// How long a slow profile gets before the shell is stopped.
     public static let timeout = 10

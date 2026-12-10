@@ -117,6 +117,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T267. Preview on a Hugo site whose path has a space, and Hexo kept to this Mac
 - [x] T242. Preview opens the site behind the panel, in front, or not at all #p0
 - [x] T241. Site info's Preview row is its own line while Preview starts #p0
 - [x] T232. Preview starts and stops, with its details in the site card #p0
@@ -167,6 +168,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Clipboard and Q&A
 
+- [ ] T268. A private copy never fills the waiting tile, and Copy for Claude's folder is yours alone
 - [x] T263. Copies squash after 5 minutes, and a project's questions, images and files stay
 - [x] T219. An open image's tile fits the image
 - [x] T211. Copy for Claude on file and image tiles

@@ -100,7 +100,10 @@ import Testing
         #expect(StaticBlog.address(in: "INFO  Hexo is running at http://localhost:4000/ . Press Ctrl+C to stop.")?.absoluteString
             == "http://127.0.0.1:4000")
         #expect(StaticBlog.prepared("bundle exec jekyll serve --drafts", freePort: { 4001 }) == "bundle exec jekyll serve --drafts --port 4001")
-        #expect(StaticBlog.prepared("npx hexo server --draft", freePort: { 4002 }) == "npx hexo server --draft -p 4002")
+        #expect(StaticBlog.prepared("npx hexo server --draft", freePort: { 4002 }) == "npx hexo server --draft -i 127.0.0.1 -p 4002")
+        // Hexo listens only on this Mac unless the command names an address.
+        #expect(StaticBlog.prepared("npx hexo server -p 5000", freePort: { 4002 }) == "npx hexo server -p 5000 -i 127.0.0.1")
+        #expect(StaticBlog.prepared("npx hexo server --ip 0.0.0.0", freePort: { 4002 }) == "npx hexo server --ip 0.0.0.0 -p 4002")
         #expect(StaticBlog.prepared("jekyll serve -P 5000", freePort: { 4001 }) == "jekyll serve -P 5000")
         #expect(StaticBlog.isHexoPackage(#"{"dependencies": {"hexo": "^7.0.0"}}"#))
     }

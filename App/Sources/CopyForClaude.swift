@@ -34,8 +34,7 @@ extension ClipboardController {
     /// Writes the copies and gives their paths; none when nothing could be.
     nonisolated static func writeForClaude(_ media: ClipMedia, date: Date) -> [String] {
         let manager = FileManager.default
-        let folder = URL(filePath: ClaudeCopy.folder)
-        try? manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        guard let folder = ownFolder() else { return [] }
         pruneClaudeCopies()
         var taken = Set((try? manager.contentsOfDirectory(atPath: folder.path)) ?? [])
         func place(_ name: String) -> URL {
@@ -45,7 +44,7 @@ extension ClipboardController {
         }
         func written(_ data: Data, as name: String) -> String? {
             let url = place(name)
-            return (try? data.write(to: url)) == nil ? nil : url.path
+            return (try? data.write(to: url, options: .withoutOverwriting)) == nil ? nil : url.path
         }
         switch media {
         case .image(let image):
@@ -71,11 +70,23 @@ extension ClipboardController {
         }
     }
 
+    /// The folder, made private to this user (0700) when it isn't there;
+    /// nil, so nothing is written or cleared, when it's a link, not a
+    /// folder, or someone else's, since `/tmp` is shared by every user.
+    nonisolated static func ownFolder() -> URL? {
+        let path = ClaudeCopy.folder
+        if mkdir(path, 0o700) != 0, errno != EEXIST { return nil }
+        var info = stat()
+        guard lstat(path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR, info.st_uid == getuid() else { return nil }
+        if info.st_mode & 0o077 != 0, chmod(path, 0o700) != 0 { return nil }
+        return URL(filePath: path, directoryHint: .isDirectory)
+    }
+
     /// The app's copies there a day old or more go (macOS also empties
     /// `/tmp` at restart).
     nonisolated static func pruneClaudeCopies(now: Date = .now) {
         let manager = FileManager.default
-        let folder = URL(filePath: ClaudeCopy.folder)
+        guard let folder = ownFolder() else { return }
         let items = (try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         for item in items {
             let changed = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? now
