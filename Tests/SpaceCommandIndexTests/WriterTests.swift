@@ -542,6 +542,49 @@ import SpaceCommandCore
         #expect(try fixture.journal().map(\.state) == [.kept])
     }
 
+    @Test func anIOErrorMidWritePutsTheFileBack() async throws {
+        // A real write error (a full disk, say), the app still running: the
+        // half-written file gets its old bytes back (review 2026-12-08).
+        let original = "- Ship it #todo\n" + String(repeating: "Some notes that run on.\n", count: 20)
+        let fixture = try await Fixture(["todo.md": original])
+        var hooks = Writer.Hooks()
+        hooks.crash = .failMidWrite
+        await fixture.index.setWriterHooks(hooks)
+        let refusal = await fixture.refusal(.item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+        guard case .failed(_, let file) = refusal else { Issue.record("Not refused as failed: \(String(describing: refusal))"); return }
+        #expect(file == fixture.file("todo.md"))
+        #expect(try fixture.read("todo.md") == original)
+        #expect(try fixture.journal().map(\.state) == [.abandoned])
+        #expect(try await fixture.index.interruptedWrites().isEmpty)
+    }
+
+    @Test func aChangeCutOffPartWayWaitsForTheUser() async throws {
+        // Save to Post written in part when the app died: the post's new
+        // copy is there and the old one too. Each file waits, so nothing is
+        // left half applied without a word (review 2026-12-08).
+        let fixture = try await Fixture(["content/posts/on-notebooks.md": "---\ntitle: On notebooks\n---\nBody\n"])
+        let text = try fixture.read("content/posts/on-notebooks.md")
+        try await fixture.perform("Save to Post",
+            FileChange(fixture.file("content/posts/on-notebooks.md"), .remove),
+            FileChange(fixture.file("content/posts/on-notebooks/index.md"), .create(text)))
+        try fixture.tree.write("content/posts/on-notebooks.md", text)
+        try fixture.index.store.setJournalState(try fixture.journal().compactMap(\.id), .pending)
+
+        try await relaunch(fixture)
+        #expect(try fixture.journal().map(\.state) == [.interrupted, .interrupted])
+        #expect(Set(try await fixture.index.interruptedWrites().map(\.file))
+            == [fixture.file("content/posts/on-notebooks.md"), fixture.file("content/posts/on-notebooks/index.md")])
+    }
+
+    @Test func removalsAreWrittenLast() {
+        func step(_ path: String, _ before: String?, _ after: String?) -> Writer.Step {
+            Writer.Step(file: RootPath(root: "r", path: path), absolute: "/x/" + path,
+                        before: before.map { Data($0.utf8) }, after: after.map { Data($0.utf8) })
+        }
+        let order = Writer.removesLast([step("a.md", "a", nil), step("a/index.md", nil, "a"), step("b.md", "b", "c")])
+        #expect(order.map(\.file.path) == ["a/index.md", "b.md", "a.md"])
+    }
+
     /// Stop and start the index, as quitting and launching would.
     func relaunch(_ fixture: Fixture) async throws {
         await fixture.index.stop()

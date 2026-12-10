@@ -41,15 +41,25 @@ enum CommentTask {
         return lines
     }
 
-    /// A `<!-- … -->` on the line holding a tag.
+    /// The `<!-- … -->` on the line that holds its task tag; nil when the
+    /// line's own text is tagged as a task, so a comment beside a task
+    /// ("Find the photo `#todo` <!-- ask Sam -->") stays, and the task is
+    /// done as usual.
     private static func inlineComment(in line: String) -> Range<String.Index>? {
+        var spans: [Range<String.Index>] = []
         var from = line.startIndex
         while let open = line[from...].range(of: "<!--"), let close = line[open.upperBound...].range(of: "-->") {
-            let span = open.lowerBound..<close.upperBound
-            if !TagExtractor.tags(in: String(line[span])).isEmpty { return span }
+            spans.append(open.lowerBound..<close.upperBound)
             from = close.upperBound
         }
-        return nil
+        var outside = line
+        for span in spans.reversed() { outside.replaceSubrange(span, with: " ") }
+        if hasTask(outside) { return nil }
+        return spans.first { hasTask(String(line[$0])) }
+    }
+
+    private static func hasTask(_ text: String) -> Bool {
+        TagExtractor.tags(in: text).contains { $0.role == .todo }
     }
 
     /// The line a comment still open at `index` began on: a `<!--` above

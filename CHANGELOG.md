@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.4 — 2026-12-09
+
+### Fixed
+
+- Completing a task in a post no longer deletes an HTML comment on the same line that isn't the task.
+- A write that fails part way, on a full disk say, puts the file back as it was. If it can't, Space Command asks what to do, as after a crash.
+- Make It a Folder Post and Save to Post write the new post before removing the old one. A change cut off part way now asks what to do with each file, rather than staying half done.
+
 ## 0.173.3 — 2026-12-09
 
 ### Fixed

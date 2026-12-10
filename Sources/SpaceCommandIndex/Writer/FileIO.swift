@@ -17,12 +17,13 @@ enum FileIO {
 
     /// Overwrites the file's bytes in place: write, truncate to length, sync.
     /// `stopHalfway` writes half and throws, as a crash would leave it.
-    static func overwrite(_ path: String, with data: Data, stopHalfway: Bool = false) throws {
+    static func overwrite(_ path: String, with data: Data, stopHalfway: Bool = false, failHalfway: Bool = false) throws {
         let fd = open(path, O_WRONLY | O_NOFOLLOW | O_CLOEXEC)
         guard fd >= 0 else { throw Failure(path: path, code: errno) }
         defer { close(fd) }
-        if stopHalfway {
+        if stopHalfway || failHalfway {
             try writeAll(fd, data.prefix(data.count / 2), path: path)
+            if failHalfway { throw Failure(path: path, code: EIO) }
             throw SimulatedCrash()
         }
         try writeAll(fd, data, path: path)

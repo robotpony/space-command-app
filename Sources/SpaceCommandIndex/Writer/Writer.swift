@@ -27,8 +27,9 @@ struct Writer {
         init() {}
     }
 
-    /// Where a test makes the "app" die.
-    enum CrashPoint: Sendable { case afterJournal, midWrite }
+    /// Where a test makes the "app" die, or (`failMidWrite`) a write fail
+    /// half done with an I/O error, the app still running.
+    enum CrashPoint: Sendable { case afterJournal, midWrite, failMidWrite }
 
     let store: Store
     let roots: [RootID: RootContext]
@@ -171,7 +172,7 @@ struct Writer {
                         prepare: () throws(WriteRefusal) -> [Step]) throws(WriteRefusal) -> WriteReceipt {
         var conflicted: RootPath?
         for _ in 0..<Self.attempts {
-            let steps = try prepare()
+            let steps = Self.removesLast(try prepare())
             guard !steps.isEmpty else { return WriteReceipt(change: 0, label: label, files: []) }
 
             let entries = try database {
@@ -181,18 +182,22 @@ struct Writer {
             if hooks.crash == .afterJournal { throw .failed("Stopped after the journal (test crash).") }
 
             var written: [Step] = []
-            var saving: RootPath?
+            var saving: Step?
             do {
                 for step in steps {
-                    saving = step.file
+                    saving = step
                     try write(step)
                     written.append(step)
                 }
             } catch is FileIO.SimulatedCrash {
                 throw .failed("Stopped part way through a write (test crash).")
             } catch {
-                // What couldn't be put back waits for the user, like a crash.
-                let stuck = Set(rollBack(written).map(\.file))
+                // What couldn't be put back waits for the user, like a crash:
+                // what this attempt wrote, and the step that failed, which
+                // may be half written. A conflict's file is someone else's.
+                var stuckSteps = rollBack(written)
+                if let saving, !(error is Conflict), !putBack(saving) { stuckSteps.append(saving) }
+                let stuck = Set(stuckSteps.map(\.file))
                 let stuckIDs = entries.filter { stuck.contains($0.file) }.compactMap(\.id)
                 try? store.setJournalState(ids.filter { !stuckIDs.contains($0) }, .abandoned)
                 try? store.setJournalState(stuckIDs, .interrupted)
@@ -201,7 +206,7 @@ struct Writer {
                     conflicted = conflict.file
                     continue
                 }
-                throw .failed("\(error)", file: saving)
+                throw .failed("\(error)", file: saving?.file)
             }
             // If this fails, launch finds the entries pending with the
             // written hash on disk, and marks them written then.
@@ -236,7 +241,8 @@ struct Writer {
         do {
             switch (step.before, step.after) {
             case (.some, .some(let after)):
-                try FileIO.overwrite(step.absolute, with: after, stopHalfway: hooks.crash == .midWrite)
+                try FileIO.overwrite(step.absolute, with: after, stopHalfway: hooks.crash == .midWrite,
+                                     failHalfway: hooks.crash == .failMidWrite)
             case (nil, .some(let after)):
                 for folder in step.createdFolders {
                     let path = absolute(folder, step.file.root)
@@ -252,6 +258,33 @@ struct Writer {
         } catch let failure as FileIO.Failure where [ENOENT, EEXIST].contains(failure.code) {
             // Deleted or created under us: prepare again, which refuses it.
             throw Conflict(file: step.file)
+        }
+    }
+
+    /// Edits and new files before removals, in their order otherwise, so a
+    /// change cut off part way (Make It a Folder Post) never has removed a
+    /// file before its replacement is written.
+    static func removesLast(_ steps: [Step]) -> [Step] {
+        steps.filter { $0.after != nil } + steps.filter { $0.after == nil }
+    }
+
+    /// The step that failed back as it was before, when it isn't already:
+    /// a half-written file gets its old bytes, a half-made one goes. False
+    /// when that couldn't be done.
+    private func putBack(_ step: Step) -> Bool {
+        let now: Data?
+        do { now = try current(step) } catch { return false }
+        if now == step.before { return true }
+        do {
+            if let before = step.before {
+                try FileIO.overwrite(step.absolute, with: before)
+            } else {
+                try FileIO.remove(step.absolute)
+                FileIO.removeEmptyFolders(step.createdFolders.map { absolute($0, step.file.root) })
+            }
+            return true
+        } catch {
+            return false
         }
     }
 
@@ -363,6 +396,7 @@ struct Writer {
     /// user. Roots that aren't available are left for another launch.
     func recover() throws(WriteRefusal) {
         let pending = try database { try store.journalEntries(in: .pending) }
+        var states: [Int64: (change: Int64, state: JournalRecord.State)] = [:]
         for entry in pending {
             guard let root = roots[entry.rootID] else { continue }
             let absolute = root.absolute(entry.path)
@@ -379,7 +413,19 @@ struct Writer {
             } else {
                 state = .interrupted
             }
-            try database { try store.setJournalState([entry.id].compactMap { $0 }, state) }
+            if let id = entry.id { states[id] = (entry.change, state) }
+        }
+        // A change of several files written in part (one file done, another
+        // not) waits for the user as a whole, file by file, rather than
+        // being left half applied.
+        var mixed: Set<Int64> = []
+        for change in Set(states.values.map(\.change)) {
+            let found = Set(states.values.filter { $0.change == change }.map(\.state))
+            if found.count > 1 { mixed.insert(change) }
+        }
+        for (id, entry) in states {
+            let state = mixed.contains(entry.change) ? .interrupted : entry.state
+            try database { try store.setJournalState([id], state) }
         }
     }
 

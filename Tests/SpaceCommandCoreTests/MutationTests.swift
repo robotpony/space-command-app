@@ -334,4 +334,13 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         #expect(try mutated(.completeInPost, "Call", in: text) == doc("<!-- a note -->", "Call the bank #todone"))
         #expect(try mutated(.complete, "#todo find", in: doc("<!-- #todo find it -->")) == doc("<!-- #todone find it -->"))
     }
+
+    @Test func aCommentBesideATaskStays() throws {
+        // The comment isn't the task, so it isn't taken out (review 2026-12-08).
+        let text = doc("Find the photo #todo <!-- ask #sam first -->")
+        #expect(try mutated(.completeInPost, "Find", in: text) == doc("Find the photo #todone <!-- ask #sam first -->"))
+        // A tagged comment after a plain one: only the tagged one goes.
+        let two = doc("Soup. <!-- a note --> Stock. <!-- #todo check it -->")
+        #expect(try mutated(.completeInPost, "Soup", in: two) == doc("Soup. <!-- a note --> Stock."))
+    }
 }
