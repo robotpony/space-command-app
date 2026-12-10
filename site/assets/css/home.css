@@ -104,7 +104,10 @@ body.home ul.rows .beta { margin-left:3px; padding:0 5px; border:1px solid var(-
 body.home ul.rows span { grid-column:1; font-size:12.5px; color:var(--dim); }
 body.home ul.rows span.also { font-size:11.5px; color:var(--faint); white-space:nowrap; }
 body.home .note { margin:10px 0 0; font-size:13px; color:var(--faint); }
-body.home .gh { margin:36px 0 0; font-size:15px; color:var(--dim); }
+body.home .links { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 0; }
+body.home .btn.small { gap:7px; padding:7px 13px; font-size:14px; border-radius:7px; }
+body.home .btn.small svg { color:var(--dim); }
+@media (max-width: 480px) { body.home .btn.small { padding:7px 12px; } body.home .btn.small svg { display:none; } }
 
 /* The FAQ. */
 body.home details { border-bottom:1px solid var(--rule); }
