@@ -85,6 +85,21 @@ import Testing
         #expect(try refusal(.unsnooze, "Desk", in: "- [ ] Desk #todo #snooze/\(earlier)\n") == .notApplicable("It isn't snoozed."))
     }
 
+    /// Whether a dated snooze has woken is read at the `now` given, so the
+    /// answer doesn't flip with the clock (CR-16).
+    @Test func unsnoozeReadsTheTimeItsGiven() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let text = "- [ ] Desk #todo #snooze/2026-12-14\n"
+        let before = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 23, minute: 59)))
+        let after = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 0, minute: 1)))
+        func unsnooze(at now: Date) -> Result<Edit, Refusal> {
+            Mutator.apply(.unsnooze, toItemOn: 0, path: "note.md", in: text, now: now, calendar: calendar)
+        }
+        #expect(try unsnooze(at: before).get().text == "- [ ] Desk #todo\n")
+        #expect(unsnooze(at: after) == .failure(.notApplicable("It isn't snoozed.")))
+    }
+
     @Test func tickingKeepsTheDate() throws {
         let earlier = SnoozeDay(Date()).adding(days: -1)
         #expect(try mutated(.complete, "Desk", in: "- [ ] Desk #todo #snooze/\(earlier)\n") == "- [x] Desk #todone #snooze/\(earlier)\n")

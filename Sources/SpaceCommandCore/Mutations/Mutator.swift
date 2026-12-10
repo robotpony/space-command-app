@@ -1,10 +1,14 @@
+import Foundation
+
 /// Applies mutations to file text. Pure: the Writer reads the file, calls
 /// this, and writes what comes back.
 public enum Mutator {
     /// Locates the anchored item in `text` (re-parsed, never by line
     /// number), then applies the change.
+    /// `now` and `calendar` say whether a dated snooze has woken, so a
+    /// test can fix them (CR-16).
     public static func apply(_ mutation: Mutation, to anchor: Anchor, in text: String,
-                             formats: [TaskFormat] = []) -> Result<Edit, Refusal> {
+                             formats: [TaskFormat] = [], now: Date = Date(), calendar: Calendar = .current) -> Result<Edit, Refusal> {
         let parsed = parse(text, path: anchor.path, formats: formats)
         switch Locator.locate(anchor, in: parsed.items) {
         case .missing:
@@ -12,7 +16,8 @@ public enum Mutator {
         case .ambiguous(let candidates):
             return .failure(.ambiguous(candidates))
         case .found(let item):
-            return apply(mutation, to: item, lines: parsed.lines, document: parsed.document, format: parsed.format)
+            return apply(mutation, to: item, lines: parsed.lines, document: parsed.document, format: parsed.format,
+                         now: now, calendar: calendar)
         }
     }
 
@@ -21,13 +26,15 @@ public enum Mutator {
     /// With `expecting`, refused unless the item there still has that
     /// anchor text: the file may have moved since the user picked.
     public static func apply(_ mutation: Mutation, toItemOn line: Int, path: String, in text: String,
-                             formats: [TaskFormat] = [], expecting: String? = nil) -> Result<Edit, Refusal> {
+                             formats: [TaskFormat] = [], expecting: String? = nil, now: Date = Date(),
+                             calendar: Calendar = .current) -> Result<Edit, Refusal> {
         let parsed = parse(text, path: path, formats: formats)
         guard let item = parsed.items.first(where: { $0.line == line }),
               expecting.map({ $0 == item.anchor.text }) ?? true else {
             return .failure(.missing(path: path))
         }
-        return apply(mutation, to: item, lines: parsed.lines, document: parsed.document, format: parsed.format)
+        return apply(mutation, to: item, lines: parsed.lines, document: parsed.document, format: parsed.format,
+                     now: now, calendar: calendar)
     }
 
     private static func parse(_ text: String, path: String, formats: [TaskFormat])
@@ -39,15 +46,15 @@ public enum Mutator {
         return (lines, document, items, format)
     }
 
-    static func apply(_ mutation: Mutation, to item: Item, lines: TextLines,
-                      document: MarkdownDocument, format: TaskFormat) -> Result<Edit, Refusal> {
+    static func apply(_ mutation: Mutation, to item: Item, lines: TextLines, document: MarkdownDocument, format: TaskFormat,
+                      now: Date = Date(), calendar: Calendar = .current) -> Result<Edit, Refusal> {
         if mutation == .completeInPost {
             guard item.status == .open else { return .failure(.notApplicable("Already done.")) }
             if item.form != .pattern, item.form != .headerNested, item.source != .taggedHeading,
                let removed = CommentTask.removing(line: item.line, in: lines) {
                 return .success(Edit(text: removed.text, line: min(item.line, max(removed.count - 1, 0))))
             }
-            return apply(.complete, to: item, lines: lines, document: document, format: format)
+            return apply(.complete, to: item, lines: lines, document: document, format: format, now: now, calendar: calendar)
         }
         if item.form == .pattern, mutation == .complete || mutation == .reopen {
             guard case .pattern(let pattern) = format.reader else {
@@ -71,8 +78,8 @@ public enum Mutator {
         case .complete, .completeInPost: edited = complete(item, line)
         case .reopen: edited = reopen(item, line)
         case .setPriority(let priority): edited = setPriority(priority, item, line)
-        case .snooze(let day): edited = snooze(item, line, until: day)
-        case .unsnooze: edited = unsnooze(item, line)
+        case .snooze(let day): edited = snooze(item, line, until: day, snoozedNow: item.isSnoozed(at: now, calendar: calendar))
+        case .unsnooze: edited = unsnooze(item, line, snoozedNow: item.isSnoozed(at: now, calendar: calendar))
         case .focus: edited = focus(item, line)
         case .unfocus: edited = unfocus(item, line)
         case .makeTask: edited = makeTask(item, line)
@@ -222,13 +229,13 @@ public enum Mutator {
         return .success(LineEdit.renaming(others, tag: first, to: priority.tag))
     }
 
-    static func snooze(_ item: Item, _ line: MarkdownLine, until day: SnoozeDay?) -> Result<String, Refusal> {
+    static func snooze(_ item: Item, _ line: MarkdownLine, until day: SnoozeDay?, snoozedNow: Bool) -> Result<String, Refusal> {
         let name = day?.tag ?? "snooze"
         let existing = line.tags.filter { $0.role == .snooze }
         guard let first = existing.first else {
             // Under a heading or file that's snoozed now, the line has
             // nothing of its own to change.
-            guard !item.isSnoozed else { return .failure(.notApplicable("Its heading is snoozed.")) }
+            guard !snoozedNow else { return .failure(.notApplicable("Its heading is snoozed.")) }
             return .success(LineEdit.appending(line.text, tag: name))
         }
         // Bare for bare, any alias, or the same day already written so.
@@ -244,13 +251,13 @@ public enum Mutator {
         return .success(LineEdit.replacing(others, utf16: first.range, with: "#" + name))
     }
 
-    static func unsnooze(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+    static func unsnooze(_ item: Item, _ line: MarkdownLine, snoozedNow: Bool) -> Result<String, Refusal> {
         let snoozes = line.tags.filter { $0.role == .snooze }
         guard !snoozes.isEmpty else {
-            return .failure(.notApplicable(item.isSnoozed ? "Its heading is snoozed." : "It isn't snoozed."))
+            return .failure(.notApplicable(snoozedNow ? "Its heading is snoozed." : "It isn't snoozed."))
         }
         // A spent date is the record that it was snoozed: it stays.
-        guard item.isSnoozed else { return .failure(.notApplicable("It isn't snoozed.")) }
+        guard snoozedNow else { return .failure(.notApplicable("It isn't snoozed.")) }
         return .success(LineEdit.removing(line.text, tags: snoozes))
     }
 
