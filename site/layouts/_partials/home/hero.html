@@ -3,5 +3,12 @@
     <h1>Space Command</h1>
     <p class="one">A Mac sidebar that reads the Markdown you already keep, and shows you the one thing to do next.</p>
     <p class="jump"><a href="#download">Download for Mac ↓</a></p>
-    <div class="shot">{{ partial "shot.html" (dict "name" "today" "alt" "Space Command’s panel on Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas." "eager" false) }}</div>
+    <div class="shot" role="group" aria-label="The Space Command panel, showing its views in turn">
+      {{ partial "shot.html" (dict "name" "today" "alt" "Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas." "eager" true) }}
+      {{ partial "shot.html" (dict "name" "projects" "alt" "All projects: the focus, then five projects, busiest first, each with its plan’s phase or when it was last active, and its activity bars. dotfiles has gone quiet." "eager" false) }}
+      {{ partial "shot.html" (dict "name" "project" "alt" "Today, with the sourdough-book project picked: its focus, then Active today with its activity bars, and the next four of its five tasks." "eager" false) }}
+      {{ partial "shot.html" (dict "name" "tasks" "alt" "Tasks, the sourdough-book project: its focus and progress, then its #p1 task and the plan’s Drafting phase, 6 of 9, with its open chapters." "eager" false) }}
+      {{ partial "shot.html" (dict "name" "posts" "alt" "Posts, All posts: crumb-notes.blog with one draft and three published posts, each with its section and date, then kitchen-notes with its README.md under Docs." "eager" false) }}
+      {{ partial "shot.html" (dict "name" "clipboard" "alt" "Clipboard, All copies: recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Reflow showing it as one paragraph." "eager" false) }}
+    </div>
   </section>

@@ -43,7 +43,8 @@ body.home img.mark { background:none; padding:0; border-radius:0; vertical-align
 """
 
 BUTTON = re.compile(r'<a class="(btn primary[^"]*)" href="[^"]+">(.*?)</a>', re.S)
-SHOT = re.compile(r'(?s)<div class="shot">(.*?)srcset="shots/([a-z]+)-dark\.png".*?alt="([^"]*)"></picture>\s*</div>')
+# One light and dark shot: <picture><source data-dark srcset="shots/<name>-dark.png" …><img … alt="…"></picture>.
+PICTURE = re.compile(r'(?s)<picture><source[^>]*srcset="shots/([a-z]+)-dark\.png"[^>]*>.*?alt="([^"]*)"></picture>')
 SUM = re.compile(r'(?s)(?:[ \t]*<!--[^>]*-->\n)?([ \t]*)<p class="sum">SHA-256 <code data-release="sha256">[^<]*</code></p>')
 
 
@@ -64,11 +65,16 @@ def partial(html: str, sid: str) -> str:
     html = re.sub(r"[ \t]*<!--.*?-->\n?", "", html, flags=re.S)
     html = html.replace('src="favicon.svg"', 'src="/favicon.svg"')
 
+    # Each picture becomes the shot partial. Only the hero's first loads eagerly (it's the
+    # page's largest paint); every other shot, the hero's crossfade included, loads lazily.
+    first = [sid == "hero"]
+
     def shot(m):
-        eager = "true" if "above the fold" in m.group(1) else "false"
-        alt = m.group(3).replace('"', '\\"')
-        return f'<div class="shot">{{{{ partial "shot.html" (dict "name" "{m.group(2)}" "alt" "{alt}" "eager" {eager}) }}}}</div>'
-    html = SHOT.sub(shot, html)
+        eager = "true" if first[0] else "false"
+        first[0] = False
+        alt = m.group(2).replace('"', '\\"')
+        return f'{{{{ partial "shot.html" (dict "name" "{m.group(1)}" "alt" "{alt}" "eager" {eager}) }}}}'
+    html = PICTURE.sub(shot, html)
     left = [w for w in ("data-release", "shots/") if w in html]
     if left:
         sys.exit(f"error: #{sid} still has {', '.join(left)} after conversion; teach this script the new markup.")
@@ -76,18 +82,20 @@ def partial(html: str, sid: str) -> str:
 
 
 def scope(text: str) -> str:
-    rule = re.compile(r"([^{}@][^{}]*?)\{([^{}]*)\}|(@media[^{]*)\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}", re.S)
+    rule = re.compile(r"(@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\})|([^{}@][^{}]*?)\{([^{}]*)\}|(@media[^{]*)\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}", re.S)
     out, pos = "", 0
     for m in rule.finditer(text):
         out += text[pos:m.start()]
-        if m.group(3):
-            out += m.group(3) + "{" + scope(m.group(4)) + "}"
+        if m.group(1):
+            out += m.group(1)  # keyframes are global and their steps aren't selectors
+        elif m.group(4):
+            out += m.group(4) + "{" + scope(m.group(5)) + "}"
         else:
-            lead = re.match(r"\s*((?:/\*.*?\*/\s*)*)", m.group(1), re.S).group(0)
-            sel = m.group(1)[len(lead):]
+            lead = re.match(r"\s*((?:/\*.*?\*/\s*)*)", m.group(2), re.S).group(0)
+            sel = m.group(2)[len(lead):]
             parts = [s.strip() for s in sel.split(",")]
             sel = ", ".join("body.home" if s == "body" else "body.home " + s.replace("footer.col", "footer") for s in parts)
-            out += lead + sel + " {" + m.group(2) + "}"
+            out += lead + sel + " {" + m.group(3) + "}"
         pos = m.end()
     return out + text[pos:]
 

@@ -46,6 +46,21 @@ body.home .meta span + span::before { content:"·"; margin:0 7px; }
 body.home .jump { margin:14px 0 0; font-size:15px; font-weight:600; }
 body.home .shot { width:min(100%, 380px); margin:40px auto 0; border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
 body.home .shot img { display:block; width:100%; height:auto; }
+body.home .shot { display:grid; background:var(--surface); }
+body.home .shot picture { grid-area:1 / 1; }
+body.home .shot picture + picture { opacity:0; }
+@media (prefers-reduced-motion: no-preference) {
+  body.home .shot picture { opacity:0; animation:fade 24s linear infinite both; }
+  body.home .shot picture:nth-child(1) { animation-delay:-.6s; }
+  body.home .shot picture:nth-child(2) { animation-delay:3.4s; }
+  body.home .shot picture:nth-child(3) { animation-delay:7.4s; }
+  body.home .shot picture:nth-child(4) { animation-delay:11.4s; }
+  body.home .shot picture:nth-child(5) { animation-delay:15.4s; }
+  body.home .shot picture:nth-child(6) { animation-delay:19.4s; }
+  body.home .shot:hover picture { animation-play-state:paused; }
+}
+/* Each shot: in over .6 s, held, out over .6 s as the next comes in (16.67% = 4 s of 24). */
+@keyframes fade { 0% { opacity:0; } 2.5% { opacity:1; } 16.67% { opacity:1; } 19.17% { opacity:0; } 100% { opacity:0; } }
 
 /* Sections, with README-style headings: a hairline under each. */
 body.home section.part { margin-top:64px; }
