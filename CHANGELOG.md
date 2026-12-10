@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.173.3 — 2026-12-09
+
+### Fixed
+
+- Ticking a failed test whose line also has a `#todo` tag no longer quits Space Command.
+- Squash Phase isn't offered while a task, idea or TODO line nested under a done item is still open, so it can't be deleted with its parent.
+- Squash Phase keeps every earlier squashed line's note, and a note with brackets in it whole.
+
 ## 0.173.2 — 2026-12-09
 
 ### Fixed

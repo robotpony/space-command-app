@@ -55,6 +55,11 @@ import Testing
     @Test func completingAFailedTestPassesIt() throws {
         #expect(try mutated(.complete, "T3", in: file, path: "TESTING.md").contains("- [x] T3. Failed\n"))
         #expect(try mutated(.complete, "T5", in: file, path: "TESTING.md").contains("- [x] T5. Ticked but failed\n"))
+        // A fail tag before a todo tag: the todo tag's place is read after
+        // the fail tag goes (it crashed on a stale range, review 2026-12-08).
+        let tagged = doc("# Hand tests", "- [ ] T7. Both tags #fail #todo", "- [ ] T8. #fail first #todo then text")
+        #expect(try mutated(.complete, "T7", in: tagged, path: "TESTING.md").contains("- [x] T7. Both tags #todone\n"))
+        #expect(try mutated(.complete, "T8", in: tagged, path: "TESTING.md").contains("- [x] T8. first #todone then text\n"))
     }
 
     @Test func aClickStepsThrough() {

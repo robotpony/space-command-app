@@ -20,12 +20,12 @@ public enum PhaseSquash {
         let document = MarkdownDocument(text)
         guard let range = range(of: name, near: line, in: document) else { return nil }
         let blocks = doneBlocks(in: range, of: document)
-        guard blocks.count > 1, !hasOpenBox(in: range, of: document) else { return nil }
+        guard blocks.count > 1, !hasOpenItem(in: range, of: document) else { return nil }
         let parts = blocks.map { part(document[$0.lowerBound]) }
-        // An earlier squash's note (its versions, its pointer to the full
+        // Every earlier squash's note (its versions, its pointer to the full
         // list in git) carries over, so the line still says where the rest is.
-        let note = blocks.lazy.compactMap { note(of: document[$0.lowerBound]) }.first
-        let lead = note.map { "Done (squashed\($0)): " } ?? prefix
+        let notes = blocks.compactMap { note(of: document[$0.lowerBound]) }
+        let lead = notes.isEmpty ? prefix : "Done (squashed\(notes.joined())): "
         return Preview(line: lead + parts.joined(separator: "; "), replaces: blocks.count)
     }
 
@@ -41,7 +41,7 @@ public enum PhaseSquash {
         guard let range = range(of: name, near: line, in: document) else {
             return .failure(.notApplicable("The phase \(name) isn't in the file any more."))
         }
-        guard !hasOpenBox(in: range, of: document) else {
+        guard !hasOpenItem(in: range, of: document) else {
             return .failure(.notApplicable("\(name) has an open task again."))
         }
         let blocks = doneBlocks(in: range, of: document)
@@ -70,18 +70,41 @@ public enum PhaseSquash {
     /// for a plain done line or a squash without one.
     static func note(of line: MarkdownLine) -> String? {
         let content = ItemText.display(line)
-        guard let match = content.firstMatch(of: /(?i)\bdone \(squashed([^)]*)\)/) else { return nil }
-        let note = String(match.1)
+        guard let found = squashed(in: content) else { return nil }
+        let note = String(found.note)
         return note.trimmingWhitespace().isEmpty ? nil : note
+    }
+
+    /// "Done (squashed…)" in `content`: its note, up to the `)` that closes
+    /// it (a `(…)` or code span inside the note doesn't), and where the
+    /// line goes on after it.
+    static func squashed(in content: String) -> (note: Substring, end: String.Index)? {
+        guard let open = content.firstMatch(of: /(?i)\bdone \(squashed/) else { return nil }
+        var depth = 0
+        var inCode = false
+        var at = open.range.upperBound
+        while at < content.endIndex {
+            let character = content[at]
+            if character == "`" { inCode.toggle() }
+            else if !inCode, character == "(" { depth += 1 }
+            else if !inCode, character == ")" {
+                if depth == 0 { return (content[open.range.upperBound..<at], content.index(after: at)) }
+                depth -= 1
+            }
+            at = content.index(after: at)
+        }
+        return nil
     }
 
     /// One done line's part: an earlier squash's list as it stands, else its
     /// text without tags, cut at its first colon.
     static func part(_ line: MarkdownLine) -> String {
         let content = ItemText.display(line)
-        if let squashed = content.firstMatch(of: /(?i)\bdone \(squashed[^)]*\)\s*:?\s*/) {
-            let rest = String(content[squashed.range.upperBound...]).trimmingWhitespace()
-            return rest.isEmpty ? content.trimmingWhitespace() : rest
+        if let squashed = squashed(in: content) {
+            var rest = content[squashed.end...].drop { $0 == " " || $0 == "\t" }
+            if rest.first == ":" { rest = rest.dropFirst() }
+            let list = String(rest).trimmingWhitespace()
+            return list.isEmpty ? content.trimmingWhitespace() : list
         }
         var label = ItemText.label(content)
         if let colon = label.firstIndex(of: ":") { label = String(label[..<colon]) }
@@ -130,10 +153,18 @@ public enum PhaseSquash {
         return blocks
     }
 
-    static func hasOpenBox(in range: Range<Int>, of document: MarkdownDocument) -> Bool {
+    /// An open box, or any line not done that's an item of its own: a
+    /// tagged task, idea, principle, bug, failed test or triage line, or a
+    /// TODO line, nested under a done one or not. Squash would delete it.
+    static func hasOpenItem(in range: Range<Int>, of document: MarkdownDocument) -> Bool {
         range.contains { at in
             let line = document[at]
-            return line.isBody && line.listItem?.checkbox != nil && !isDone(line) && ItemText.hasContent(line)
+            guard line.isBody, !isDone(line), ItemText.hasContent(line) else { return false }
+            if line.listItem?.checkbox != nil { return true }
+            if ItemText.isStruckThrough(content: line.content) { return false }
+            let open: [TagRole] = [.todo, .idea, .principle, .bug, .fail, .triage]
+            if line.tags.contains(where: { $0.role == .todone }) { return false }
+            return line.tags.contains { open.contains($0.role) } || TodoMarker.isMarked(line)
         }
     }
 

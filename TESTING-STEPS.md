@@ -17,6 +17,15 @@ Some older steps have drifted since they were written (a setting moved, a row no
 
 ## Reading and writing files
 
+### T270. Squash waits for an open item nested under a done one
+
+Since 0.173.3. Run `/reset-tests`, then `/debug`. Uses a scratch `PLAN.md` in `~/projects/test`.
+
+1. Write a phase with `- [x] A`, then an indented `- Still to do` with a `#todo` tag under it, then `- [x] B`. Tasks shows the phase without Squash Phase.
+2. Tick the nested task. Squash Phase is offered; its preview reads `Done (squashed): A; B`.
+3. Add a second phase with two earlier squashed lines, each with its own note (`Done (squashed; 0.1; in full with \`git show a:PLAN.md\`): a`), plus `- [x] c`. Its preview keeps both notes, in order.
+4. In `TESTING.md`, tag a test line with `#fail` and then `#todo`, and tick it in Show › Tests. The box is ticked, the fail tag gone and the todo tag reads todone; the app keeps running.
+
 ### T173. Every in-place write uses the edit card
 
 Since 0.145.0. Uses `edit-card/`, `edit-card-no-todo/` and `hugo-site/`.

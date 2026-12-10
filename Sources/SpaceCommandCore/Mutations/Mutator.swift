@@ -112,7 +112,8 @@ public enum Mutator {
             text = checked
             changed = true
         }
-        for tag in line.tags.reversed() where tag.role == .todo {
+        // Re-read: removing a fail tag moved every range after it.
+        for tag in MarkdownLine(index: line.index, text: text, region: .body).tags.reversed() where tag.role == .todo {
             text = LineEdit.renaming(text, tag: tag, to: tag.name == "todos" ? "todones" : "todone")
             changed = true
         }

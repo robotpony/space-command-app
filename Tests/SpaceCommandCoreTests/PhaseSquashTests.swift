@@ -72,6 +72,33 @@ import Testing
         #expect(throws: Refusal.self) { try PhaseSquash.squash(text, phase: "One", near: 0, to: "Done (squashed): A; B").get() }
     }
 
+    @Test func anOpenItemNestedUnderADoneOneRefusesTheSquash() {
+        // Squash would delete it with its parent (review 2026-12-08).
+        for nested in ["    - Still to do #todo", "    - An idea #idea", "    TODO: check the logs", "    - [!] T4 failed"] {
+            let text = doc("## One", "- [x] A", nested, "- [x] B")
+            #expect(PhaseSquash.preview(text, phase: "One", near: 0) == nil, "\(nested)")
+            #expect(throws: Refusal.self) { try PhaseSquash.squash(text, phase: "One", near: 0, to: "Done (squashed): A; B").get() }
+        }
+        // Done or plain nested lines go with their parent, as before.
+        for nested in ["    - Done now #todone", "    - ~~Dropped #todo~~", "    Notes under it.", "    - [x] Sub #todo"] {
+            let text = doc("## One", "- [x] A", nested, "- [x] B")
+            #expect(PhaseSquash.preview(text, phase: "One", near: 0) != nil, "\(nested)")
+        }
+    }
+
+    @Test func everyEarlierSquashKeepsItsNote() throws {
+        let text = doc("## One", "- [x] Done (squashed; 0.90–0.93; in full with `git show aaa:PLAN.md`): a",
+                       "- [x] Done (squashed; 0.94–0.99; in full with `git show bbb:PLAN.md`): b", "- [x] c")
+        let preview = try #require(PhaseSquash.preview(text, phase: "One", near: 0))
+        #expect(preview.line == "Done (squashed; 0.90–0.93; in full with `git show aaa:PLAN.md`; 0.94–0.99; in full with `git show bbb:PLAN.md`): a; b; c")
+    }
+
+    @Test func aNoteWithBracketsIsKeptWhole() throws {
+        let text = doc("## One", "- [x] Done (squashed; in full (see git) with `git show a:x)`): a; b", "- [x] c")
+        let preview = try #require(PhaseSquash.preview(text, phase: "One", near: 0))
+        #expect(preview.line == "Done (squashed; in full (see git) with `git show a:x)`): a; b; c")
+    }
+
     @Test func itsOfferedOnlyForAFinishedPhaseWithMoreThanOneDoneLine() {
         #expect(PhaseSquash.preview(plan, phase: "Phase 19 · Beta", near: 15) == nil)
         #expect(PhaseSquash.preview(doc("## One", "- [x] Only"), phase: "One", near: 0) == nil)
