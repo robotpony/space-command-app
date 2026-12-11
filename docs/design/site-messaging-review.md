@@ -146,7 +146,7 @@ Trade-off: it narrows the audience for some visitors and must describe only what
 Gaps visitors will have:
 
 - **Do I have to tag everything?** No. `PLAN.md`, `TODO.md` and `BUGS.md` work with no tags at all.
-- **Does it work with my Obsidian vault, iCloud or Dropbox folders?** (Answer to confirm with the coder before publishing.)
+- **Does it work with my Obsidian vault, iCloud or Dropbox folders?** Yes. iCloud Drive folders work as roots; Dropbox is untested but assumed to work (Bruce, 2026-12-11), so the copy can say both.
 - **What happens if I stop using it?** Nothing. Your files never held anything of the app's.
 - **How is it different from Things or Todoist?** (Folds into suggestion 6.)
 
@@ -183,7 +183,6 @@ Three patterns across them:
 
 - Who actually visits. The site has no analytics by design, so these rankings are judgment, not data.
 - Whether visitors arrive knowing what `PLAN.md` is. If most come from Hacker News or the blog, the developer framing is right; from a general Mac audience, the hero needs plainer words.
-- Whether iCloud and Dropbox folders work as roots (suggestion 13); to confirm before any copy claims it.
 
 ## Next
 
