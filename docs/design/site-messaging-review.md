@@ -16,6 +16,18 @@ The five suggestions worth doing first:
 
 None of these needs a redesign. They fit the README layout the user chose on 2026-12-08.
 
+## Decision (Bruce, 2026-12-11)
+
+Bruce took the commander's groupings rather than scoring each row. Work stays local (mock at :1315, site preview at :1320) with nothing deployed until he says.
+
+- **Do now, as copy:** 1 (the problem in the hero), 5 (Free · No account · macOS 26 or later under the hero link), 7 (ticked in the file), 12 (calm card), 13 (three new questions; iCloud and Dropbox answered), 14 (Claude Code hint "Tells sessions what you ticked").
+- **Do now, as structure:** 3 (a "your files stay yours" section; the two overlapping questions shrink to a line each), 4 (caption the six shots, option 1, not trim), 6 (the FAQ line "Already happy with Things or Reminders? Keep them." only, no line near the top).
+- **Mock first:** 2 (a demo-world file beside the panel section it becomes, after the Annotated file concept).
+- **Waiting for Bruce:** 10 (the maker's note, in his words) and 11 (working beside coding agents; where it sits on the page).
+- **Skipped for now:** 8 (panel beside an editor), 9 (covered by the captions), 15 (version in the hero).
+
+How it's built: the designer makes all of it as a variant of `mocks/site-v2-readme.html`, `mocks/site-v2-readme-messaging.html`, so the live page and the proposal sit side by side. Once Bruce approves, the variant replaces `site-v2-readme.html` and the web agent syncs it into `site/` with `tools/site-v2-sync.py` and checks it at :1320.
+
 ## How to score
 
 Each suggestion has my impact and effort estimate and a blank Score column. Fill in Score (1–5, or `cut`), then sort. Mocks come next, for whatever scores 4 or 5.
@@ -186,4 +198,4 @@ Three patterns across them:
 
 ## Next
 
-Score the table. I'll mock the top-scoring suggestions as a variant of `docs/design/mocks/site-v2-readme.html`, so the current page and the proposal sit side by side.
+Superseded by the decision above. The designer mocks the chosen suggestions as a variant of `docs/design/mocks/site-v2-readme.html`, so the current page and the proposal sit side by side.
