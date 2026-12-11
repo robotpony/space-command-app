@@ -107,6 +107,9 @@ def build() -> dict[Path, str]:
     for html, sid in re.findall(r'(?s)(  <section[^>]*id="([a-z]+)".*?</section>)', mock):
         ids.append(sid)
         files[PARTIALS / f"{sid}.html"] = partial(html, sid)
+    # A section whose id isn't plain lowercase letters (or that has none) would be skipped silently.
+    if len(ids) != len(re.findall(r"(?m)^  <section\b", mock)):
+        sys.exit("error: every top-level <section> needs an id of lowercase letters only (no hyphens or digits).")
     css = re.search(r"(?s)<style>(.*?)</style>", mock).group(1).split("/* Mock-only")[0]
     css = re.sub(r"(?s)^.*?\n\* \{ box-sizing:border-box; \}\n", "", css)
     files[CSS] = CSS_HEAD + scope(css).rstrip() + "\n"
