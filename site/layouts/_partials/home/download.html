@@ -6,7 +6,7 @@
           {{ partial "download-button.html" (dict "class" "btn primary big" "label" "Download for Mac") }}
           <p class="meta"><span>{{ partial "release.html" (dict "part" "version") }}</span><span>{{ partial "release.html" (dict "part" "size") }}</span><span>macOS 26 or later</span></p>
         </div>
-        <p class="trust"><b>Free, with no limits.</b> Notarized by Apple. Once you allow update checks, new builds come through the app.</p>
+        <p class="trust"><b>Free, with no limits.</b> Notarized by Apple. New builds come through the app.</p>
         {{- with site.Data.release.sha256 }}
         <p class="sum">SHA-256 <code>{{ . }}</code></p>
         {{- end }}
