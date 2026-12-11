@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site v2 · README, messaging (mock)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Site v2: README with the messaging review's decided changes. The website designer, 2026-12-11, a variant of site-v2-readme.html;
+   docs/design/site-messaging-review.md › Decision. Suggestions 1, 5, 7, 12, 13, 14 (copy), 3 (#yours), 4 (hero captions),
+   6 (one FAQ line) and 2 (#file, mocked). 10 and 11 left out.
+   One centred column, like a good project README. The whole one-page site, top to bottom:
+   #hero · #file · #features · #yours · #download · #faq · footer.
+   Footer: the theme's (© and Built in Canada first, then the site's links). Header: the theme's header block, holding only the stripe on home.
+   Build: each <section> is one partial of site/layouts/home.html, with one id each; the deploy check looks for id="download".
+   Values marked data-release="…" come from site/data/release.toml. Headings in the current site's sans (700, -.02em) at a
+   modest size. System fonts, the palette, no motion but the hero shots' CSS crossfade (off with Reduce Motion); <details> needs no JavaScript. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
+  --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895; --overlay:#ebe3d8; --moss:#5c9a2a; --clay:#b04e2b;
+  --b-sage:#1398b9; --b-amber:#f5ae2e; --b-terracotta:#ff645a; --b-moss:#85c54c;
+  --shadow:0 18px 44px rgba(80,60,30,.16);
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731; --moss:#85c54c; --clay:#d0633d;
+  --shadow:0 18px 44px rgba(0,0,0,.5); color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731; --moss:#85c54c; --clay:#d0633d;
+  --shadow:0 18px 44px rgba(0,0,0,.5); color-scheme:dark; }
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+a { color:var(--sage); text-underline-offset:3px; }
+:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
+code { font-family:var(--mono); font-size:.86em; padding:1px 5px; border-radius:5px; background:var(--overlay); }
+.stripe { --b:14px; height:6px; background:linear-gradient(to right,
+  var(--b-moss) 0 var(--b), var(--b-amber) 0 calc(var(--b)*2), #d0633d 0 calc(var(--b)*3), var(--b-terracotta) 0 calc(var(--b)*4),
+  var(--b-sage) 0 calc(100% - var(--b)*4), var(--b-terracotta) 0 calc(100% - var(--b)*3), #d0633d 0 calc(100% - var(--b)*2),
+  var(--b-amber) 0 calc(100% - var(--b)), var(--b-moss) 0); }
+
+.col { max-width:760px; margin:0 auto; padding:0 20px; }
+h1, h2, h3 { font-family:var(--ui); font-weight:700; letter-spacing:-.02em; line-height:1.05; }
+
+/* The top: the mark, the name, one line, the shot. */
+#hero { padding:64px 0 0; text-align:center; }
+#hero img.mark { width:64px; height:64px; display:block; margin:0 auto; }
+h1 { margin:18px 0 0; font-size:clamp(30px, 4vw, 40px); }
+.one { margin:10px auto 0; max-width:30em; font-size:18px; color:var(--dim); line-height:1.45; }
+.btn { display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:8px; font-weight:600; font-size:15px; text-decoration:none; }
+.btn.primary { color:#fff; background:var(--b-sage); }
+.btn.primary:hover { background:color-mix(in srgb, var(--b-sage) 88%, #000); }
+.btn.secondary { color:var(--text); background:var(--surface); box-shadow:inset 0 0 0 1px var(--rule); }
+.btn.secondary:hover { box-shadow:inset 0 0 0 1px var(--faint); }
+.meta { margin:12px 0 0; font-size:13px; color:var(--faint); }
+.meta span { white-space:nowrap; }
+.meta span + span::before { content:"·"; margin:0 7px; }
+.jump { margin:14px 0 0; font-size:15px; font-weight:600; }
+/* Hero meta: price and requirements under the link (suggestion 5). */
+#hero .meta { margin:8px 0 0; font-size:13.5px; color:var(--dim); }
+/* The shots: each view is a <figure> holding its <picture> and its caption (suggestion 4), so a screen reader gets both.
+   The figures are display:contents, so every picture shares row 1 of the grid and every caption row 2; the ::before is the
+   panel's backdrop and shadow, drawn once under the crossfading pictures. */
+.shot { display:grid; width:min(100%, 380px); margin:40px auto 0; }
+.shot::before { content:""; grid-area:1 / 1; border-radius:14px; background:var(--surface); box-shadow:var(--shadow); }
+.shot figure { display:contents; }
+.shot picture { grid-area:1 / 1; border-radius:14px; overflow:hidden; }
+.shot img { display:block; width:100%; height:auto; }
+.shot figcaption { grid-area:2 / 1; margin-top:14px; font-size:14px; line-height:1.4; color:var(--dim); }
+.shot figcaption b { color:var(--text); font-weight:600; }
+.shot figure + figure > * { opacity:0; }
+@media (prefers-reduced-motion: no-preference) {
+  .shot picture, .shot figcaption { opacity:0; animation:fade 24s linear infinite both; }
+  .shot figure:nth-child(1) > * { animation-delay:-.6s; }
+  .shot figure:nth-child(2) > * { animation-delay:3.4s; }
+  .shot figure:nth-child(3) > * { animation-delay:7.4s; }
+  .shot figure:nth-child(4) > * { animation-delay:11.4s; }
+  .shot figure:nth-child(5) > * { animation-delay:15.4s; }
+  .shot figure:nth-child(6) > * { animation-delay:19.4s; }
+  .shot:hover picture, .shot:hover figcaption { animation-play-state:paused; }
+}
+/* Each shot: in over .6 s, held, out over .6 s as the next comes in (16.67% = 4 s of 24). */
+@keyframes fade { 0% { opacity:0; } 2.5% { opacity:1; } 16.67% { opacity:1; } 19.17% { opacity:0; } 100% { opacity:0; } }
+
+/* Sections, with README-style headings: a hairline under each. */
+section.part { margin-top:64px; }
+h2 { margin:0; padding-bottom:10px; font-size:22px; border-bottom:1px solid var(--rule); }
+.three { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:28px; margin-top:20px; }
+@media (max-width: 640px) { .three { grid-template-columns:1fr; gap:18px; } }
+h3 { margin:0; font-size:16px; letter-spacing:-.01em; }
+.three p { margin:6px 0 0; font-size:15px; color:var(--dim); }
+
+/* A file becoming the panel (suggestion 2): a real demo-world PLAN.md as mono text under its path, beside the panel section
+   it becomes. Side by side from 640 px, stacked below. The panel half is a CSS crop of shots/tasks-*.png for the mock only:
+   the build wants its own shot of the Plan card (a note to the web agent and the coder). */
+.becomes { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:28px; align-items:start; margin-top:20px; }
+@media (max-width: 640px) { .becomes { grid-template-columns:1fr; gap:18px; } }
+.file { margin:0; background:var(--surface); border:1px solid var(--rule); border-radius:10px; overflow:hidden; }
+.file figcaption { padding:9px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:12px; color:var(--dim); }
+.file pre { margin:0; padding:12px 14px 14px; font-family:var(--mono); font-size:12.5px; line-height:1.7; color:var(--text); white-space:pre-wrap; }
+.file .h { color:var(--dim); }
+.file .x { color:var(--moss); }
+.file .done { color:var(--faint); }
+.crop { position:relative; margin:0; aspect-ratio:380 / 177; border-radius:12px; overflow:hidden; background:var(--surface); box-shadow:0 10px 30px rgba(80,60,30,.12); }
+.crop img { display:block; width:106.4%; max-width:none; height:auto; margin-left:-3.2%; transform:translateY(-61.5%); }
+.becomes-cap { margin:14px 0 0; font-size:15px; color:var(--dim); }
+
+/* Your files stay yours (suggestion 3): four short points, two by two. */
+.yours { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px 28px; margin-top:20px; }
+@media (max-width: 640px) { .yours { grid-template-columns:1fr; gap:16px; } }
+.yours p { margin:6px 0 0; font-size:15px; color:var(--dim); }
+
+/* Download: no title (the big button says it). The section breaks out of the 760 px column to 1000 px so the card and the
+   Plugins panel sit side by side; they stack below 820 px, card first. GitHub runs under both. */
+#download { margin-inline:calc(50% - min(396px, 50vw - 20px)); }
+.dl { display:grid; grid-template-columns:minmax(0, 1fr) 236px; align-items:stretch; }
+.card { position:relative; z-index:1; display:flex; flex-direction:column; }
+.card .after { flex:1; }
+/* Plugins: a quieter panel tucked behind the card's right edge, like a drawer pulled out of it: inset top and bottom, the
+   deeper tint, a hairline with no edge where it meets the card, no shadow, smaller type. */
+.plugins { margin:22px 0; padding:18px 20px 16px 22px; background:color-mix(in srgb, var(--surface) 55%, var(--page));
+  border:1px solid var(--rule); border-left:0; border-radius:0 12px 12px 0; }
+@media (max-width: 820px) {
+  .dl { grid-template-columns:1fr; }
+  .plugins { margin:0 18px; padding:18px 20px 16px; border-left:1px solid var(--rule); border-top:0; border-radius:0 0 12px 12px; }
+}
+h2.sub { margin:0; padding:0; border:0; font-size:16px; letter-spacing:-.01em; }
+.plugins h2.sub { font-size:16px; }
+.card { background:var(--surface); background:var(--surface); border:1px solid var(--rule); border-radius:16px; box-shadow:0 10px 30px rgba(80,60,30,.08); overflow:hidden; }
+.card .top { padding:30px 32px 26px; }
+.card .get { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
+.btn.big { padding:14px 26px; font-size:17px; border-radius:10px; }
+.card .meta { margin:0; font-size:14px; color:var(--dim); }
+.trust { margin:16px 0 0; font-size:15px; color:var(--dim); }
+.trust b { color:var(--text); font-weight:600; }
+.sum { margin:6px 0 0; font-size:12.5px; color:var(--faint); overflow-wrap:anywhere; }
+.sum code { font-size:11.5px; background:none; padding:0; color:var(--dim); }
+.card .after { padding:22px 32px 26px; border-top:1px solid var(--rule); background:color-mix(in srgb, var(--surface) 55%, var(--page)); }
+@media (max-width: 560px) { .card .top, .card .after { padding-left:20px; padding-right:20px; } }
+ol.steps { margin:12px 0 0; padding-left:1.4em; color:var(--dim); font-size:15px; }
+ol.steps li { padding-left:4px; }
+ol.steps li + li { margin-top:5px; }
+ol.steps li::marker { color:var(--faint); font-variant-numeric:tabular-nums; }
+ol.steps b { color:var(--text); font-weight:600; }
+ol.steps a { white-space:nowrap; }
+ul.rows { list-style:none; margin:10px 0 0; padding:0; border-top:1px solid var(--rule); }
+ul.rows li { border-bottom:1px solid var(--rule); }
+ul.rows li:last-child { border-bottom:0; }
+/* Each row is one link: the name, a two-word hint under it, an arrow on the right. */
+ul.rows a { display:grid; grid-template-columns:1fr auto; column-gap:12px; padding:9px 0; text-decoration:none; color:var(--text); font-size:14px; line-height:1.35; }
+ul.rows a::after { content:"→"; grid-column:2; grid-row:1 / 4; align-self:center; color:var(--sage); }
+ul.rows a:hover b { text-decoration:underline; text-underline-offset:3px; }
+ul.rows b { font-weight:600; }
+ul.rows .beta { margin-left:3px; padding:0 5px; border:1px solid var(--rule); border-radius:999px; font-size:10.5px; font-weight:500; letter-spacing:.02em; color:var(--faint); vertical-align:1px; }
+ul.rows span { grid-column:1; font-size:12.5px; color:var(--dim); }
+ul.rows span.also { font-size:11.5px; color:var(--faint); white-space:nowrap; }
+.note { margin:10px 0 0; font-size:13px; font-style:italic; color:var(--faint); }
+.links { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 0; }
+.btn.small { gap:7px; padding:7px 13px; font-size:14px; border-radius:7px; }
+.btn.small svg { color:var(--dim); }
+@media (max-width: 480px) { .btn.small { padding:7px 12px; } .btn.small svg { display:none; } }
+
+/* The FAQ. */
+details { border-bottom:1px solid var(--rule); }
+details:first-of-type { margin-top:8px; }
+summary { padding:13px 0; cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap:16px; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:"+"; color:var(--faint); font-weight:400; }
+details[open] summary::after { content:"–"; }
+details p { margin:0 0 14px; color:var(--dim); max-width:38em; }
+
+footer.col { margin:80px auto 0; padding:24px 0 48px; border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; justify-content:center; gap:6px 22px; font-size:14px; color:var(--faint); }
+footer a { color:var(--dim); text-decoration:none; }
+footer a:hover { color:var(--text); text-decoration:underline; }
+
+/* Mock-only: ?nosum hides the SHA-256 line, as the live page does until release.sh writes one. */
+.nosum .sum { display:none; }
+
+/* Mock-only: a theme switch for reviewing. Not part of the design. */
+.mockbar { position:fixed; right:14px; bottom:14px; z-index:9; display:flex; gap:2px; padding:3px; font:12px var(--ui); background:var(--surface);
+  border:1px solid var(--rule); border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+.mockbar span { padding:4px 8px; color:var(--faint); }
+.mockbar button { font:inherit; border:0; background:none; color:var(--dim); padding:4px 10px; border-radius:999px; cursor:pointer; }
+.mockbar button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<main class="col">
+  <section id="hero">
+    <img class="mark" src="favicon.svg" alt="␣⌘">
+    <h1>Space Command</h1>
+    <p class="one">Your tasks are already written down, in <code>TODO.md</code> files and notes across every project. Space Command gathers them into one Mac sidebar and shows you what to do next.</p>
+    <p class="jump"><a href="#download">Download for Mac ↓</a></p>
+    <p class="meta"><span>Free</span><span>No account</span><span>macOS 26 or later</span></p>
+    <!-- Six views in one grid cell, crossfading in CSS only: 4 s each, a 24 s loop; paused on hover. Each view is a <figure>,
+         its caption changing with its shot; with Reduce Motion only the first (Today) and its caption show.
+         The first loads eagerly, the rest lazily (the website dev). -->
+    <div class="shot" role="group" aria-label="The Space Command panel, showing its views in turn">
+      <figure><picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
+        alt="Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
+        <figcaption><b>Today.</b> Your focus first, then what’s next across every project.</figcaption></figure>
+      <figure><picture><source data-dark srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
+        alt="All projects: the focus, then five projects, busiest first, each with its plan’s phase or when it was last active, and its activity bars. dotfiles has gone quiet."></picture>
+        <figcaption><b>All projects.</b> Busiest first, each with its plan’s phase, and the quiet ones marked.</figcaption></figure>
+      <figure><picture><source data-dark srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
+        alt="Today, with the sourdough-book project picked: its focus, then Active today with its activity bars, and the next four of its five tasks."></picture>
+        <figcaption><b>One project.</b> Pick one, and Today shows only its focus and next tasks.</figcaption></figure>
+      <figure><picture><source data-dark srcset="shots/tasks-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/tasks-light.png" width="380" height="520"
+        alt="Tasks, the sourdough-book project: its focus and progress, then its #p1 task and the plan’s Drafting phase, 6 of 9, with its open chapters."></picture>
+        <figcaption><b>Tasks.</b> A project’s priorities, then its plan, phase by phase.</figcaption></figure>
+      <figure><picture><source data-dark srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="520"
+        alt="Posts, All posts: crumb-notes.blog with one draft and three published posts, each with its section and date, then kitchen-notes with its README.md under Docs."></picture>
+        <figcaption><b>Posts.</b> Drafts and published posts from your Hugo, Jekyll and other blogs.</figcaption></figure>
+      <figure><picture><source data-dark srcset="shots/clipboard-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/clipboard-light.png" width="380" height="520"
+        alt="Clipboard, All copies: recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Reflow showing it as one paragraph."></picture>
+        <figcaption><b>Clipboard.</b> Recent copies, each with what it can fix, such as hard-wrapped text.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="part" id="file" aria-labelledby="file-h">
+    <h2 id="file-h">One file, one panel</h2>
+    <div class="becomes">
+      <figure class="file">
+        <figcaption>~/projects/sourdough-book/PLAN.md</figcaption>
+<pre><span class="h"># Plan</span>
+
+<span class="h">## Outline</span>
+
+<span class="done">- <span class="x">[x]</span> Pick the nine chapters</span>
+<span class="done">- <span class="x">[x]</span> Agree the voice with the editor</span>
+
+<span class="h">## Drafting</span>
+
+<span class="done">- <span class="x">[x]</span> Chapter 1 · Flour</span>
+<span class="done">- <span class="x">[x]</span> Chapter 2 · Water and salt</span>
+- [ ] Chapter 3 · Starters
+<span class="done">- <span class="x">[x]</span> Chapter 4 · Mixing and folding</span>
+<span class="done">- <span class="x">[x]</span> Chapter 5 · The first rise</span>
+<span class="done">- <span class="x">[x]</span> Chapter 6 · Shaping</span>
+<span class="done">- <span class="x">[x]</span> Chapter 7 · Proofing in the fridge</span>
+- [ ] Chapter 8 · Baking in a Dutch oven
+- [ ] Chapter 9 · When it goes wrong</pre>
+      </figure>
+      <div>
+        <!-- Mock: a CSS crop of the Tasks shot, showing its Plan card. The build needs its own shot of that card (to route to the coder). -->
+        <div class="crop"><picture><source data-dark srcset="shots/tasks-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/tasks-light.png" width="380" height="520" loading="lazy"
+          alt="The sourdough-book project’s Plan card: 1 phase done, then Drafting, 6 of 9, with Chapters 3, 8 and 9 open."></picture></div>
+        <p class="becomes-cap">No tags, no import. The plan’s headings become its phases, and only the open chapters wait in the panel. Tick one there and it’s ticked here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="features" aria-labelledby="f-h">
+    <h2 id="f-h">What it does</h2>
+    <div class="three">
+      <div><h3>Finds your projects</h3><p>Point it at <code>~/projects</code>. Repos, note folders and blogs show up, each with its plan’s progress.</p></div>
+      <div><h3>Finds your tasks</h3><p><code>PLAN.md</code>, <code>TODO.md</code>, <code>BUGS.md</code> and tagged lines from your notes, per project. Tick one in the panel and it’s ticked in the file.</p></div>
+      <div><h3>Puts one thing first</h3><p>Tag a line <code>#focus</code> and it leads every view. The rest waits, sorted, until you want it.</p></div>
+    </div>
+  </section>
+
+  <section class="part" id="yours" aria-labelledby="yours-h">
+    <h2 id="yours-h">Your files stay yours</h2>
+    <div class="yours">
+      <div><h3>Nothing to import</h3><p>Space Command has no format of its own. Its index is a cache of your files, rebuilt from them whenever it needs to be.</p></div>
+      <div><h3>Any editor still works</h3><p>Your files read the same in VS Code, Obsidian or Vim, and keep working if you stop using the app.</p></div>
+      <div><h3>Writes only when you ask</h3><p>Scanning never writes. A tick changes only its line, after checking the file hasn’t changed, and ⌘Z puts it back.</p></div>
+      <div><h3>Stays on your Mac</h3><p>No account, no cloud, no tracking. Update checks send only the version number.</p></div>
+    </div>
+  </section>
+
+
+  <section class="part" id="download" aria-label="Download">
+    <div class="dl">
+    <div class="card">
+      <div class="top">
+        <div class="get">
+          <a class="btn primary big" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
+          <p class="meta"><span data-release="version">0.172.3 beta</span><span data-release="size">18 MB</span><span>macOS 26 or later</span></p>
+        </div>
+        <p class="trust"><b>Free, with no limits.</b> Notarized by Apple. Once you allow update checks, new builds come through the app.</p>
+        <!-- Shown only when release.toml has a sha256 (the website dev). -->
+        <p class="sum">SHA-256 <code data-release="sha256">stamped at build from release.toml</code></p>
+      </div>
+      <div class="after">
+        <h2 class="sub">After you download</h2>
+        <ol class="steps">
+          <li><b>Unzip it.</b> Open the zip from your Downloads folder.</li>
+          <li><b>Move it.</b> Drag Space Command to Applications.</li>
+          <li><b>Open it.</b> The ␣⌘ mark appears in the menu bar.</li>
+          <li><b>Choose your folders.</b> The welcome asks which to read. <a href="/help/setup/">Setup help</a></li>
+        </ol>
+        <p class="links">
+          <a class="btn secondary small" href="https://github.com/robotpony/space-command-app"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Source</a>
+          <a class="btn secondary small" href="https://github.com/robotpony/space-command-app/issues"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg>Issues</a>
+          <a class="btn secondary small" href="https://github.com/robotpony/space-command-app/discussions"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.75 3.25h10.5v7h-6l-3 2.5v-2.5h-1.5z"/></svg>Discussions</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="plugins">
+    <h2 class="sub">Plugins</h2>
+    <ul class="rows">
+      <li><a href="/help/obsidian/"><b>Obsidian</b><span>Tags as you type</span></a></li>
+      <li><a href="/help/vscode/"><b>VS Code <small class="beta">beta</small></b><span>Tasks from your editor</span><span class="also">VS Code · Cursor · VSCodium</span></a></li>
+      <li><a href="/help/claude-code/"><b>Claude Code</b><span>Tells sessions what you ticked</span></a></li>
+    </ul>
+    <p class="note">Plugins are optional.</p>
+    </div>
+    </div>
+  </section>
+
+  <section class="part" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <details>
+      <summary>Is it really free?</summary>
+      <p>Yes. Version 1 is free, with every project and every feature, and no key. The source is on GitHub.</p>
+    </details>
+    <details>
+      <summary>Which files does it read?</summary>
+      <p>Markdown and plain text in the folders you choose: <code>PLAN.md</code>, <code>TODO.md</code>, <code>BUGS.md</code>, checkboxes and tagged lines in any note, and the posts of your Hugo, Jekyll, Hexo, Eleventy and Astro sites. <a href="/help/">The help</a> lists them all.</p>
+    </details>
+    <details>
+      <summary>Do I have to tag everything?</summary>
+      <p>No. <code>PLAN.md</code>, <code>TODO.md</code>, <code>BUGS.md</code> and <code>IDEAS.md</code> need no tags at all. Tags are for tasks in your other notes.</p>
+    </details>
+    <details>
+      <summary>Does it work with my Obsidian vault, or folders in iCloud Drive or Dropbox?</summary>
+      <p>Yes. Choose the vault or folder in Settings › Folders, wherever it lives.</p>
+    </details>
+    <details>
+      <summary>Will it change my files?</summary>
+      <p>Only as you ask in the panel, such as ticking a task or publishing a post, and ⌘Z puts it back. <a href="#yours">Your files stay yours</a></p>
+    </details>
+    <details>
+      <summary>Does anything leave my Mac?</summary>
+      <p>No. Update checks send only the version number. <a href="/privacy.html">Privacy</a></p>
+    </details>
+    <details>
+      <summary>What happens if I stop using it?</summary>
+      <p>Nothing. Your files hold only Markdown and your own tags, so they read the same without the app.</p>
+    </details>
+    <details>
+      <summary>Already happy with Things or Reminders?</summary>
+      <p>Keep them. Space Command is for tasks that live in files.</p>
+    </details>
+    <details>
+      <summary>Is there a Windows or iPhone version?</summary>
+      <p>No. Space Command is a Mac app, for macOS 26 or later.</p>
+    </details>
+  </section>
+</main>
+<footer class="col">
+  <span>© 2026 Bruce Alderson</span><span>Built in Canada 🇨🇦</span><a href="/help/">Help</a><a href="/changelog/">Changelog</a><a href="/privacy.html">Privacy</a><a href="https://github.com/robotpony/space-command-app">GitHub</a><span>No cookies, no tracking.</span>
+</footer>
+
+<div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+<script>
+// Mock-only theme switch: sets data-theme and points each <picture>'s dark source at the forced theme.
+const bar = document.querySelector('.mockbar');
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('source[data-dark]').forEach(s => s.media = t === 'dark' ? 'all' : t === 'light' ? 'not all' : '(prefers-color-scheme: dark)');
+  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t || ''))));
+}
+bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
+setTheme(new URLSearchParams(location.search).get('theme') || '');
+if (new URLSearchParams(location.search).has('nosum')) document.documentElement.classList.add('nosum');
+</script>
+</body>
+</html>
