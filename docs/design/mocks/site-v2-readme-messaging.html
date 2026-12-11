@@ -9,9 +9,10 @@
 <style>
 /* Site v2: README with the messaging review's decided changes. The website designer, 2026-12-11, a variant of site-v2-readme.html;
    docs/design/site-messaging-review.md › Decision. Suggestions 1, 5, 7, 12, 13, 14 (copy), 3 (#yours), 4 (hero captions),
-   6 (one FAQ line) and 2 (#file, mocked). 10 and 11 left out.
+   6 (one FAQ line) and 2, merged into the hero after Bruce's first review (review › After the first mock): each of the six
+   views pairs the lines of file it comes from with its shot. 10 and 11 left out. No update checks named, no Dropbox.
    One centred column, like a good project README. The whole one-page site, top to bottom:
-   #hero · #file · #features · #yours · #download · #faq · footer.
+   #hero · #features · #yours · #download · #faq · footer.
    Footer: the theme's (© and Built in Canada first, then the site's links). Header: the theme's header block, holding only the stripe on home.
    Build: each <section> is one partial of site/layouts/home.html, with one id each; the deploy check looks for id="download".
    Values marked data-release="…" come from site/data/release.toml. Headings in the current site's sans (700, -.02em) at a
@@ -62,27 +63,45 @@ h1 { margin:18px 0 0; font-size:clamp(30px, 4vw, 40px); }
 .jump { margin:14px 0 0; font-size:15px; font-weight:600; }
 /* Hero meta: price and requirements under the link (suggestion 5). */
 #hero .meta { margin:8px 0 0; font-size:13.5px; color:var(--dim); }
-/* The shots: each view is a <figure> holding its <picture> and its caption (suggestion 4), so a screen reader gets both.
-   The figures are display:contents, so every picture shares row 1 of the grid and every caption row 2; the ::before is the
-   panel's backdrop and shadow, drawn once under the crossfading pictures. */
-.shot { display:grid; width:min(100%, 380px); margin:40px auto 0; }
-.shot::before { content:""; grid-area:1 / 1; border-radius:14px; background:var(--surface); box-shadow:var(--shadow); }
+/* The views: each is a <figure> pairing the lines of file it comes from (.src, left) with its shot (right), and one caption
+   under both (suggestions 2 and 4), so a screen reader gets the file, the alt text and the caption together. The figures are
+   display:contents, so every pair shares row 1 of the grid and every caption row 2; all three parts fade on one 24 s loop.
+   The ::before is the panel's backdrop and shadow, drawn once under the crossfading shots. 792 px wide, like #download,
+   breaking out of the column the same way. Below 700 px the file pane hides and the shot and captions stay. */
+.shot { display:grid; grid-template-columns:minmax(0, 1fr) 380px; column-gap:24px; margin:40px calc(50% - min(396px, 50vw - 20px)) 0; text-align:left; }
+.shot::before { content:""; grid-area:1 / 2; border-radius:14px; background:var(--surface); box-shadow:var(--shadow); }
 .shot figure { display:contents; }
-.shot picture { grid-area:1 / 1; border-radius:14px; overflow:hidden; }
+.shot picture { grid-area:1 / 2; border-radius:14px; overflow:hidden; }
 .shot img { display:block; width:100%; height:auto; }
-.shot figcaption { grid-area:2 / 1; margin-top:14px; font-size:14px; line-height:1.4; color:var(--dim); }
-.shot figcaption b { color:var(--text); font-weight:600; }
+.shot .src { grid-area:1 / 1; display:flex; flex-direction:column; justify-content:center; gap:12px; }
+.shot figcaption.cap { grid-area:2 / 1 / 3 / 3; margin-top:16px; font-size:14px; line-height:1.4; color:var(--dim); text-align:center; }
+.shot figcaption.cap b { color:var(--text); font-weight:600; }
 .shot figure + figure > * { opacity:0; }
+@media (max-width: 700px) {
+  .shot { grid-template-columns:minmax(0, 380px); justify-content:center; margin-inline:0; }
+  .shot .src { display:none; }
+  .shot::before, .shot picture { grid-column:1; }
+  .shot figcaption.cap { grid-column:1; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .shot picture, .shot figcaption { opacity:0; animation:fade 24s linear infinite both; }
+  .shot figure > * { opacity:0; animation:fade 24s linear infinite both; }
   .shot figure:nth-child(1) > * { animation-delay:-.6s; }
   .shot figure:nth-child(2) > * { animation-delay:3.4s; }
   .shot figure:nth-child(3) > * { animation-delay:7.4s; }
   .shot figure:nth-child(4) > * { animation-delay:11.4s; }
   .shot figure:nth-child(5) > * { animation-delay:15.4s; }
   .shot figure:nth-child(6) > * { animation-delay:19.4s; }
-  .shot:hover picture, .shot:hover figcaption { animation-play-state:paused; }
+  .shot:hover figure > * { animation-play-state:paused; }
 }
+/* A file, as text: its path, then its lines in mono. A cut is a faint ⋯ line. */
+.file { margin:0; background:var(--surface); border:1px solid var(--rule); border-radius:10px; overflow:hidden; }
+.file .path { padding:8px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:11.5px; color:var(--dim); overflow-wrap:anywhere; }
+.file pre { margin:0; padding:11px 14px 13px; font-family:var(--mono); font-size:12px; line-height:1.65; color:var(--text); white-space:pre-wrap; }
+.file .h { color:var(--dim); }
+.file .x { color:var(--moss); }
+.file .done { color:var(--faint); }
+.file .cut { color:var(--faint); }
+.file .t { color:var(--sage); }
 /* Each shot: in over .6 s, held, out over .6 s as the next comes in (16.67% = 4 s of 24). */
 @keyframes fade { 0% { opacity:0; } 2.5% { opacity:1; } 16.67% { opacity:1; } 19.17% { opacity:0; } 100% { opacity:0; } }
 
@@ -93,21 +112,6 @@ h2 { margin:0; padding-bottom:10px; font-size:22px; border-bottom:1px solid var(
 @media (max-width: 640px) { .three { grid-template-columns:1fr; gap:18px; } }
 h3 { margin:0; font-size:16px; letter-spacing:-.01em; }
 .three p { margin:6px 0 0; font-size:15px; color:var(--dim); }
-
-/* A file becoming the panel (suggestion 2): a real demo-world PLAN.md as mono text under its path, beside the panel section
-   it becomes. Side by side from 640 px, stacked below. The panel half is a CSS crop of shots/tasks-*.png for the mock only:
-   the build wants its own shot of the Plan card (a note to the web agent and the coder). */
-.becomes { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:28px; align-items:start; margin-top:20px; }
-@media (max-width: 640px) { .becomes { grid-template-columns:1fr; gap:18px; } }
-.file { margin:0; background:var(--surface); border:1px solid var(--rule); border-radius:10px; overflow:hidden; }
-.file figcaption { padding:9px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:12px; color:var(--dim); }
-.file pre { margin:0; padding:12px 14px 14px; font-family:var(--mono); font-size:12.5px; line-height:1.7; color:var(--text); white-space:pre-wrap; }
-.file .h { color:var(--dim); }
-.file .x { color:var(--moss); }
-.file .done { color:var(--faint); }
-.crop { position:relative; margin:0; aspect-ratio:380 / 177; border-radius:12px; overflow:hidden; background:var(--surface); box-shadow:0 10px 30px rgba(80,60,30,.12); }
-.crop img { display:block; width:106.4%; max-width:none; height:auto; margin-left:-3.2%; transform:translateY(-61.5%); }
-.becomes-cap { margin:14px 0 0; font-size:15px; color:var(--dim); }
 
 /* Your files stay yours (suggestion 3): four short points, two by two. */
 .yours { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px 28px; margin-top:20px; }
@@ -197,36 +201,73 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     <p class="one">Your tasks are already written down, in <code>TODO.md</code> files and notes across every project. Space Command gathers them into one Mac sidebar and shows you what to do next.</p>
     <p class="jump"><a href="#download">Download for Mac ↓</a></p>
     <p class="meta"><span>Free</span><span>No account</span><span>macOS 26 or later</span></p>
-    <!-- Six views in one grid cell, crossfading in CSS only: 4 s each, a 24 s loop; paused on hover. Each view is a <figure>,
-         its caption changing with its shot; with Reduce Motion only the first (Today) and its caption show.
-         The first loads eagerly, the rest lazily (the website dev). -->
-    <div class="shot" role="group" aria-label="The Space Command panel, showing its views in turn">
-      <figure><picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
-        alt="Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
-        <figcaption><b>Today.</b> Your focus first, then what’s next across every project.</figcaption></figure>
-      <figure><picture><source data-dark srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
-        alt="All projects: the focus, then five projects, busiest first, each with its plan’s phase or when it was last active, and its activity bars. dotfiles has gone quiet."></picture>
-        <figcaption><b>All projects.</b> Busiest first, each with its plan’s phase, and the quiet ones marked.</figcaption></figure>
-      <figure><picture><source data-dark srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
-        alt="Today, with the sourdough-book project picked: its focus, then Active today with its activity bars, and the next four of its five tasks."></picture>
-        <figcaption><b>One project.</b> Pick one, and Today shows only its focus and next tasks.</figcaption></figure>
-      <figure><picture><source data-dark srcset="shots/tasks-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/tasks-light.png" width="380" height="520"
-        alt="Tasks, the sourdough-book project: its focus and progress, then its #p1 task and the plan’s Drafting phase, 6 of 9, with its open chapters."></picture>
-        <figcaption><b>Tasks.</b> A project’s priorities, then its plan, phase by phase.</figcaption></figure>
-      <figure><picture><source data-dark srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="520"
-        alt="Posts, All posts: crumb-notes.blog with one draft and three published posts, each with its section and date, then kitchen-notes with its README.md under Docs."></picture>
-        <figcaption><b>Posts.</b> Drafts and published posts from your Hugo, Jekyll and other blogs.</figcaption></figure>
-      <figure><picture><source data-dark srcset="shots/clipboard-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/clipboard-light.png" width="380" height="520"
-        alt="Clipboard, All copies: recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Reflow showing it as one paragraph."></picture>
-        <figcaption><b>Clipboard.</b> Recent copies, each with what it can fix, such as hard-wrapped text.</figcaption></figure>
-    </div>
-  </section>
+    <!-- Six views in one grid, crossfading in CSS only: 4 s each, a 24 s loop; paused on hover. Each view is a <figure>: the
+         demo world's lines it comes from, its shot, and one caption, all fading together. With Reduce Motion only the first
+         (Today) shows. On a phone the file pane hides. The first shot loads eagerly, the rest lazily (the website dev). -->
+    <div class="shot" role="group" aria-label="Files from the demo world beside the Space Command panel views they become, in turn">
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/sourdough-book/chapters/03-starters.md</div>
+<pre><span class="h">### Chapter 3 · Starters <span class="t">#todo</span></span>
 
-  <section class="part" id="file" aria-labelledby="file-h">
-    <h2 id="file-h">One file, one panel</h2>
-    <div class="becomes">
-      <figure class="file">
-        <figcaption>~/projects/sourdough-book/PLAN.md</figcaption>
+- [ ] Finish the chapter on sourdough starters <span class="t">#focus</span>
+- [ ] Retest the rye starter at a cooler 21°C <span class="t">#p1</span>
+<span class="done">- <span class="x">[x]</span> Write the "is it dead?" sidebar</span></pre></div>
+          <div class="file"><div class="path">~/projects/starter-timer/PLAN.md</div>
+<pre><span class="h">## Release</span>
+<span class="cut">⋯</span>
+- [ ] Feeding reminder fires twice after a time-zone change <span class="t">#p0</span>
+- [ ] Write the download page</pre></div>
+        </div>
+        <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
+          alt="Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
+        <figcaption class="cap"><b>Today.</b> Your focus first, then what’s next across every project.</figcaption>
+      </figure>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/sourdough-book/PLAN.md</div>
+<pre><span class="h">## Drafting</span>
+
+<span class="done">- <span class="x">[x]</span> Chapter 1 · Flour</span>
+<span class="done">- <span class="x">[x]</span> Chapter 2 · Water and salt</span>
+- [ ] Chapter 3 · Starters
+<span class="cut">⋯</span>
+- [ ] Chapter 9 · When it goes wrong</pre></div>
+          <div class="file"><div class="path">~/projects/starter-timer/PLAN.md</div>
+<pre><span class="h">## Release</span>
+
+<span class="done">- <span class="x">[x]</span> Notarize the build</span>
+<span class="cut">⋯</span>
+<span class="done">- <span class="x">[x]</span> First-run window</span>
+- [ ] Feeding reminder fires twice after a time-zone change <span class="t">#p0</span>
+- [ ] Write the download page</pre></div>
+        </div>
+        <picture><source data-dark srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
+          alt="All projects: the focus, then five projects, busiest first, each with its plan’s phase or when it was last active, and its activity bars. dotfiles has gone quiet."></picture>
+        <figcaption class="cap"><b>All projects.</b> Each plan’s phase and progress, busiest first, and the quiet ones marked.</figcaption>
+      </figure>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/sourdough-book/PLAN.md</div>
+<pre><span class="h">## Drafting</span>
+
+<span class="done">- <span class="x">[x]</span> Chapter 1 · Flour</span>
+<span class="done">- <span class="x">[x]</span> Chapter 2 · Water and salt</span>
+- [ ] Chapter 3 · Starters
+<span class="done">- <span class="x">[x]</span> Chapter 4 · Mixing and folding</span>
+<span class="done">- <span class="x">[x]</span> Chapter 5 · The first rise</span>
+<span class="done">- <span class="x">[x]</span> Chapter 6 · Shaping</span>
+<span class="done">- <span class="x">[x]</span> Chapter 7 · Proofing in the fridge</span>
+- [ ] Chapter 8 · Baking in a Dutch oven
+- [ ] Chapter 9 · When it goes wrong</pre></div>
+        </div>
+        <picture><source data-dark srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
+          alt="Today, with the sourdough-book project picked: its focus, then Active today with its activity bars, and the next four of its five tasks."></picture>
+        <figcaption class="cap"><b>One project.</b> Pick one, and Today shows only its focus and next tasks.</figcaption>
+      </figure>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/sourdough-book/PLAN.md</div>
 <pre><span class="h"># Plan</span>
 
 <span class="h">## Outline</span>
@@ -239,19 +280,39 @@ footer a:hover { color:var(--text); text-decoration:underline; }
 <span class="done">- <span class="x">[x]</span> Chapter 1 · Flour</span>
 <span class="done">- <span class="x">[x]</span> Chapter 2 · Water and salt</span>
 - [ ] Chapter 3 · Starters
-<span class="done">- <span class="x">[x]</span> Chapter 4 · Mixing and folding</span>
-<span class="done">- <span class="x">[x]</span> Chapter 5 · The first rise</span>
-<span class="done">- <span class="x">[x]</span> Chapter 6 · Shaping</span>
-<span class="done">- <span class="x">[x]</span> Chapter 7 · Proofing in the fridge</span>
+<span class="cut">⋯</span>
 - [ ] Chapter 8 · Baking in a Dutch oven
-- [ ] Chapter 9 · When it goes wrong</pre>
+- [ ] Chapter 9 · When it goes wrong</pre></div>
+        </div>
+        <picture><source data-dark srcset="shots/tasks-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/tasks-light.png" width="380" height="520"
+          alt="Tasks, the sourdough-book project: its focus and progress, then its #p1 task and the plan’s Drafting phase, 6 of 9, with its open chapters."></picture>
+        <figcaption class="cap"><b>Tasks.</b> A project’s plan, phase by phase, with no tags needed.</figcaption>
       </figure>
-      <div>
-        <!-- Mock: a CSS crop of the Tasks shot, showing its Plan card. The build needs its own shot of that card (to route to the coder). -->
-        <div class="crop"><picture><source data-dark srcset="shots/tasks-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/tasks-light.png" width="380" height="520" loading="lazy"
-          alt="The sourdough-book project’s Plan card: 1 phase done, then Drafting, 6 of 9, with Chapters 3, 8 and 9 open."></picture></div>
-        <p class="becomes-cap">No tags, no import. The plan’s headings become its phases, and only the open chapters wait in the panel. Tick one there and it’s ticked here.</p>
-      </div>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/crumb-notes.blog/content/posts/what-a-starter-actually-is.md</div>
+<pre><span class="h">---</span>
+title: "What a starter actually is"
+date: 2026-11-15
+draft: true
+<span class="h">---</span>
+
+Flour, water, and a few billion guests.</pre></div>
+        </div>
+        <picture><source data-dark srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="520"
+          alt="Posts, All posts: crumb-notes.blog with one draft and three published posts, each with its section and date, then kitchen-notes with its README.md under Docs."></picture>
+        <figcaption class="cap"><b>Posts.</b> Drafts and published posts from your Hugo, Jekyll and other blogs.</figcaption>
+      </figure>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">Copied just now</div>
+<pre>Feed the starter 1:1:1 by weight, then
+wait until it doubles, 4 to 8 hours.</pre></div>
+        </div>
+        <picture><source data-dark srcset="shots/clipboard-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/clipboard-light.png" width="380" height="520"
+          alt="Clipboard, All copies: recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Reflow showing it as one paragraph."></picture>
+        <figcaption class="cap"><b>Clipboard.</b> Recent copies, each with what it can fix, such as hard-wrapped text.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -270,7 +331,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
       <div><h3>Nothing to import</h3><p>Space Command has no format of its own. Its index is a cache of your files, rebuilt from them whenever it needs to be.</p></div>
       <div><h3>Any editor still works</h3><p>Your files read the same in VS Code, Obsidian or Vim, and keep working if you stop using the app.</p></div>
       <div><h3>Writes only when you ask</h3><p>Scanning never writes. A tick changes only its line, after checking the file hasn’t changed, and ⌘Z puts it back.</p></div>
-      <div><h3>Stays on your Mac</h3><p>No account, no cloud, no tracking. Update checks send only the version number.</p></div>
+      <div><h3>Stays on your Mac</h3><p>No account, no cloud, no tracking.</p></div>
     </div>
   </section>
 
@@ -283,7 +344,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
           <a class="btn primary big" href="https://space-command.ca/releases/Space-Command-0.172.3.zip"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.75h10.5V11.5"/></svg>Download for Mac</a>
           <p class="meta"><span data-release="version">0.172.3 beta</span><span data-release="size">18 MB</span><span>macOS 26 or later</span></p>
         </div>
-        <p class="trust"><b>Free, with no limits.</b> Notarized by Apple. Once you allow update checks, new builds come through the app.</p>
+        <p class="trust"><b>Free, with no limits.</b> Notarized by Apple. New builds come through the app.</p>
         <!-- Shown only when release.toml has a sha256 (the website dev). -->
         <p class="sum">SHA-256 <code data-release="sha256">stamped at build from release.toml</code></p>
       </div>
@@ -330,7 +391,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
       <p>No. <code>PLAN.md</code>, <code>TODO.md</code>, <code>BUGS.md</code> and <code>IDEAS.md</code> need no tags at all. Tags are for tasks in your other notes.</p>
     </details>
     <details>
-      <summary>Does it work with my Obsidian vault, or folders in iCloud Drive or Dropbox?</summary>
+      <summary>Does it work with my Obsidian vault, or folders in iCloud Drive?</summary>
       <p>Yes. Choose the vault or folder in Settings › Folders, wherever it lives.</p>
     </details>
     <details>
@@ -339,7 +400,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     </details>
     <details>
       <summary>Does anything leave my Mac?</summary>
-      <p>No. Update checks send only the version number. <a href="/privacy.html">Privacy</a></p>
+      <p>No. There’s no account and no cloud, and your files stay in your folders. <a href="/privacy.html">Privacy</a></p>
     </details>
     <details>
       <summary>What happens if I stop using it?</summary>
