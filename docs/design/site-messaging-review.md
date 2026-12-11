@@ -28,6 +28,8 @@ Bruce took the commander's groupings rather than scoring each row. Work stays lo
 
 How it's built: the designer makes all of it as a variant of `mocks/site-v2-readme.html`, `mocks/site-v2-readme-messaging.html`, so the live page and the proposal sit side by side. Once Bruce approves, the variant replaces `site-v2-readme.html` and the web agent syncs it into `site/` with `tools/site-v2-sync.py` and checks it at :1320.
 
+**After the first mock (Bruce, 2026-12-11).** "One file, one panel" was a second picture saying what the hero should, so it merges into the hero: each of the six shots is paired with the few lines of file it comes from (Today with a `TODO.md` holding a focus line, All projects with three folders' `PLAN.md`, the project and Tasks views with sourdough-book's `PLAN.md`, Posts with a draft's front matter, Clipboard with a hard-wrapped paragraph), file left and panel right, fading together with one caption per pair; the file pane hides on a phone, and the hero's picture widens to the download area's 792 px. No new shot is needed; any drawing goes to the designer. Also: "`[x]` and all" stays out (a boxless line gets `#todone`); update checks aren't mentioned on the home page at all, since the privacy page covers them and it reads as bragging (taken out of the live mock too); Dropbox isn't named; "Your files stay yours" keeps its sentence heading.
+
 ## How to score
 
 Each suggestion has my impact and effort estimate and a blank Score column. Fill in Score (1–5, or `cut`), then sort. Mocks come next, for whatever scores 4 or 5.
