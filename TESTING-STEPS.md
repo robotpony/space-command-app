@@ -654,6 +654,16 @@ Since 0.173.7. Run `/reset-tests`, then `/debug`. Uses a scratch `TODO.md` in `~
 5. In Settings › Folders, add an ignore, then press ⌘Z in Settings: the ignore goes.
 6. Press ⌘5 in the panel: nothing happens, and the app keeps running. Press ⌘Z twice quickly after two ticks: both are undone, and it keeps running.
 
+### T287. Squash Phase writes a short form, keeps a nested squash and points to the full text
+
+Since 0.175.1. On this repo's `PLAN.md`, committed and unedited, run `/debug` and pick space-command-app in Tasks.
+
+1. Open Squash on Phase 20 · Before 1.0. Its line starts with one "in full with" that names the two earlier commits and the latest, then lists "Remove the usage log entirely before the 1.0 release, code and stored counts alike", "Performance" and the search-at-scale list from under it. No item ends in a bracketed version or doc link, and no join reads ".;".
+2. The card says "Replaces 4 done lines and 2 nested lines in PLAN.md."
+3. Open Squash on Phase 25 · Small features: "Wrapped lines", "The copy log" and "Snooze dates" are as short as "A snoozed row's moon in the checkbox's place", with no "(0.171.4, T264)" after it.
+4. Edit any line in Phase 25 without committing, then open its Squash again: the note reads "full text not committed yet" instead of naming the latest commit. Undo the edit.
+5. Squash Phase 20, check the file, then press ⌘Z: the file is as it was.
+
 ### T266. Squash Phase keeps an earlier squash's note, and an open item stops it
 
 Since 0.172.6 (BUGS.md › Squash Phase folds an open item). `/debug`, your own folders. Make a scratch project in `~/projects/test`: a folder `squash-check` with `git init`, and a `PLAN.md` holding a `## Phase 1 · Check` heading, then these four lines: `- [x] Done (squashed; 0.1.0; in full with git show abc123:PLAN.md): a; b`, `- [x] Keychain settled: the key pair`, `- [ ] Go live: the release`, `- [x] Fourth`.

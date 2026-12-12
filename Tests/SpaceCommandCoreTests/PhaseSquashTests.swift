@@ -90,7 +90,8 @@ import Testing
         let text = doc("## One", "- [x] Done (squashed; 0.90–0.93; in full with `git show aaa:PLAN.md`): a",
                        "- [x] Done (squashed; 0.94–0.99; in full with `git show bbb:PLAN.md`): b", "- [x] c")
         let preview = try #require(PhaseSquash.preview(text, phase: "One", near: 0))
-        #expect(preview.line == "Done (squashed; 0.90–0.93; in full with `git show aaa:PLAN.md`; 0.94–0.99; in full with `git show bbb:PLAN.md`): a; b; c")
+        // Their remarks each once, and one pointer naming both commits (0.175.1).
+        #expect(preview.line == "Done (squashed; 0.90–0.93; 0.94–0.99; in full with `git show aaa:PLAN.md` and `git show bbb:PLAN.md`): a; b; c")
     }
 
     @Test func aNoteWithBracketsIsKeptWhole() throws {

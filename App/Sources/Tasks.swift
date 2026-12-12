@@ -1227,6 +1227,7 @@ final class TasksController {
         let line: Int
         var text: String
         let replaces: Int
+        var nested = 0
         var refusal: RefusalText?
     }
 
@@ -1240,11 +1241,55 @@ final class TasksController {
     /// Opens the card on a phase, from the file as it stands.
     func openPhaseSquash(_ index: Int, of section: TaskList.Section) {
         guard let phases = section.phases, phases.indices.contains(index), let url = url(of: section.file),
-              let text = try? String(contentsOf: url, encoding: .utf8),
-              let preview = PhaseSquash.preview(text, phase: phases[index].name, near: phases[index].line)
+              let text = try? String(contentsOf: url, encoding: .utf8)
         else { return NSSound.beep() }
-        squashing = PhaseSquashDraft(file: section.file, phase: phases[index].name, line: phases[index].line,
-                                     text: preview.line, replaces: preview.replaces)
+        let (name, line) = (phases[index].name, phases[index].line)
+        let fullText = Self.fullText(of: name, near: line, in: text, at: url)
+        guard let preview = PhaseSquash.preview(text, phase: name, near: line, fullText: fullText) else { return NSSound.beep() }
+        squashing = PhaseSquashDraft(file: section.file, phase: name, line: line,
+                                     text: preview.line, replaces: preview.replaces, nested: preview.nested)
+    }
+
+    /// Whether `git` will run without asking to install anything.
+    static let hasDeveloperTools: Bool = {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/xcode-select")
+        process.arguments = ["-p"]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        do { try process.run() } catch { return false }
+        process.waitUntilExit()
+        return process.terminationStatus == 0
+    }()
+
+    /// Where the phase's full text is once squashed: the file's last
+    /// commit when it holds the done lines as they read now, read with
+    /// `git` (read-only), or not committed yet; nothing outside a repo.
+    static func fullText(of name: String, near line: Int, in text: String, at url: URL) -> PhaseSquash.FullText {
+        let folder = url.deletingLastPathComponent()
+        func git(_ arguments: [String]) -> String? {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+            process.arguments = ["-C", folder.path] + arguments
+            process.environment = ProcessInfo.processInfo.environment.merging(["GIT_OPTIONAL_LOCKS": "0"]) { $1 }
+            let output = Pipe()
+            process.standardOutput = output
+            process.standardError = FileHandle.nullDevice
+            do { try process.run() } catch { return nil }
+            let data = output.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            guard process.terminationStatus == 0 else { return nil }
+            return String(decoding: data, as: UTF8.self)
+        }
+        // /usr/bin/git asks to install the developer tools when they're
+        // missing, a dialog a squash shouldn't raise: check quietly first.
+        guard hasDeveloperTools else { return .none }
+        guard let prefix = git(["rev-parse", "--show-prefix"]) else { return .none }
+        let path = prefix.trimmingCharacters(in: .newlines) + url.lastPathComponent
+        guard let hash = git(["rev-parse", "--short=8", "HEAD"])?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !hash.isEmpty else { return .uncommitted }
+        return PhaseSquash.fullText(of: name, near: line, in: text, commit: hash, path: path,
+                                    committed: git(["show", "HEAD:" + path]))
     }
 
     func editPhaseSquash(_ text: String) {

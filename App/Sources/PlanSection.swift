@@ -318,7 +318,7 @@ struct PhaseSquashCard: View {
     var body: some View {
         let name = (draft.file.path as NSString).lastPathComponent
         EditCard(action: "Squash \(draft.phase) into one line",
-                 note: Text("Replaces \(draft.replaces) done lines in \(name). The heading and its text stay."),
+                 note: Text(Self.note(draft, name: name)),
                  verb: "Squash", canSubmit: !draft.text.trimmingCharacters(in: .whitespaces).isEmpty,
                  refusal: draft.refusal?.message,
                  cancel: { withAnimation(Motion.open) { tasks.cancelPhaseSquash() } },
@@ -327,5 +327,15 @@ struct PhaseSquashCard: View {
                                           placeholder: "Done (squashed): …", label: "The squashed line", mono: true,
                                           onSubmit: { _ in tasks.confirmPhaseSquash() },
                                           onCancel: { withAnimation(Motion.open) { tasks.cancelPhaseSquash() } })))
+    }
+
+    /// What goes, nested lines included, and what stays.
+    static func note(_ draft: TasksController.PhaseSquashDraft, name: String) -> String {
+        let nested = switch draft.nested {
+        case 0: ""
+        case 1: " and 1 nested line"
+        default: " and \(draft.nested) nested lines"
+        }
+        return "Replaces \(draft.replaces) done lines\(nested) in \(name). The heading and its text stay."
     }
 }

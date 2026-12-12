@@ -11,25 +11,98 @@ public enum PhaseSquash {
         public var line: String
         /// How many done lines it replaces, a squashed one among them.
         public var replaces: Int
+        /// Lines nested under them that go with them, beside an earlier
+        /// squash nested there, whose list is kept.
+        public var nested: Int = 0
+    }
+
+    /// Where the phase's full text can be read once it's squashed, for the
+    /// line's note (Bruce, 2026-12-12: the pointer is always written).
+    public enum FullText: Equatable, Sendable {
+        /// Not in git: nothing to point to.
+        case none
+        /// Every done line, as it reads now, is in this commit's copy of the
+        /// file, at `path` from the repo's top.
+        case commit(String, path: String)
+        /// Some of them aren't in any commit yet.
+        case uncommitted
+    }
+
+    /// Whether the phase's done lines, words as they read now, are all in
+    /// `committed` (the file at its repo's last commit, nil when it isn't
+    /// there): a box ticked since doesn't matter, changed words do.
+    public static func fullText(of name: String, near line: Int, in text: String,
+                                commit: String, path: String, committed: String?) -> FullText {
+        guard let committed else { return .uncommitted }
+        let document = MarkdownDocument(text)
+        guard let range = range(of: name, near: line, in: document) else { return .uncommitted }
+        let held = Set(MarkdownDocument(committed).lines.map(ItemText.normalized))
+        let all = doneBlocks(in: range, of: document).flatMap { $0 }.map { document[$0] }
+            .filter { !$0.isBlank }.allSatisfy { held.contains(ItemText.normalized($0)) }
+        return all ? .commit(commit, path: path) : .uncommitted
     }
 
     /// The preview for the phase named `name`, whose heading was at `line`;
     /// nil when it isn't there, has an open box, or has fewer than two done
     /// lines to fold.
-    public static func preview(_ text: String, phase name: String, near line: Int) -> Preview? {
+    public static func preview(_ text: String, phase name: String, near line: Int,
+                               fullText: FullText = .none) -> Preview? {
         let document = MarkdownDocument(text)
         guard let range = range(of: name, near: line, in: document) else { return nil }
         let blocks = doneBlocks(in: range, of: document)
         guard blocks.count > 1, !hasOpenItem(in: range, of: document) else { return nil }
         // A wrapped line's part is all of it.
         let joined = Wrapping.join(document).document
-        let parts = blocks.map { part(joined[$0.lowerBound]) }
+        var parts: [String] = []
         // Every earlier squash's note (its versions, its pointer to the full
         // list in git) carries over, so the line still says where the rest is.
-        let notes = blocks.compactMap { note(of: joined[$0.lowerBound]) }
-        let lead = notes.isEmpty ? prefix : "Done (squashed\(notes.joined())): "
-        return Preview(line: lead + parts.joined(separator: "; "), replaces: blocks.count)
+        var notes: [String] = []
+        var nested = 0
+        for block in blocks {
+            for at in block where !document[at].isBlank && !joined[at].isBlank {
+                let line = joined[at]
+                let isSquash = squashed(in: ItemText.display(line)) != nil
+                guard at == block.lowerBound || isSquash else { nested += 1; continue }
+                parts.append(part(line))
+                if let note = note(of: line) { notes.append(note) }
+            }
+        }
+        let lead = "Done (squashed" + noteText(notes, fullText) + "): "
+        return Preview(line: lead + parts.filter { !$0.isEmpty }.joined(separator: "; "),
+                       replaces: blocks.count, nested: nested)
     }
+
+    /// The notes as one: their other remarks (a range of versions) each
+    /// once, then one "in full with …" naming every commit, the new one
+    /// last, or that the full text isn't committed yet.
+    static func noteText(_ notes: [String], _ fullText: FullText) -> String {
+        var remarks: [String] = []
+        var refs: [String] = []
+        for note in notes {
+            for remark in note.split(separator: ";").map({ $0.trimmingWhitespace() }) where !remark.isEmpty {
+                let found = remark.matches(of: /`git show [^`]+`/).map { String($0.output) }
+                if remark.hasPrefix("in full with"), !found.isEmpty {
+                    refs += found.filter { !refs.contains($0) }
+                } else if remark != uncommitted, !remarks.contains(remark) {
+                    remarks.append(remark)
+                }
+            }
+        }
+        switch fullText {
+        case .none: break
+        case .commit(let hash, let path):
+            let ref = "`git show \(hash):\(path)`"
+            if !refs.contains(ref) { refs.append(ref) }
+        case .uncommitted: remarks.append(uncommitted)
+        }
+        if !refs.isEmpty {
+            let list = refs.count == 1 ? refs[0] : refs.dropLast().joined(separator: ", ") + " and " + refs.last!
+            remarks.append("in full with " + list)
+        }
+        return remarks.map { "; " + $0 }.joined()
+    }
+
+    static let uncommitted = "full text not committed yet"
 
     /// The text with the phase's done lines, and what's nested under them,
     /// replaced by `- [x] <squashed>` at the first one's place, its indent
@@ -64,8 +137,6 @@ public enum PhaseSquash {
         lines.replace(first, with: ["\(marker)[x] \(written)"])
         return .success(lines.text)
     }
-
-    static let prefix = "Done (squashed): "
 
     /// An earlier squash's note, as written after "squashed" inside its
     /// parentheses ("; 0.94.0–0.100.0; in full with `git show …`"), or nil
@@ -106,12 +177,65 @@ public enum PhaseSquash {
             var rest = content[squashed.end...].drop { $0 == " " || $0 == "\t" }
             if rest.first == ":" { rest = rest.dropFirst() }
             let list = String(rest).trimmingWhitespace()
-            return list.isEmpty ? content.trimmingWhitespace() : list
+            return droppingStop(list.isEmpty ? content.trimmingWhitespace() : list)
         }
-        var label = ItemText.label(content)
-        if let colon = label.firstIndex(of: ":") { label = String(label[..<colon]) }
-        if label.hasSuffix(".") { label.removeLast() }
-        return label.trimmingWhitespace()
+        return shortForm(ItemText.label(content))
+    }
+
+    /// One item's short form, the same for every item (Bruce, 2026-12-12):
+    /// up to its first colon or semicolon outside code and brackets, then
+    /// without trailing bracketed remarks ("(0.170.1, T249)", a doc link)
+    /// or a full stop.
+    static func shortForm(_ text: String) -> String {
+        var cut = text.endIndex
+        var depth = 0
+        var inCode = false
+        var at = text.startIndex
+        while at < text.endIndex {
+            let character = text[at]
+            let next = text.index(after: at)
+            if character == "`" { inCode.toggle() }
+            else if !inCode, character == "(" || character == "[" { depth += 1 }
+            else if !inCode, character == ")" || character == "]" { depth = max(0, depth - 1) }
+            else if !inCode, depth == 0, character == ":" || character == ";",
+                    next == text.endIndex || text[next].isWhitespace {
+                cut = at
+                break
+            }
+            at = next
+        }
+        var short = String(text[..<cut]).trimmingWhitespace()
+        while true {
+            short = droppingStop(short)
+            guard short.hasSuffix(")"), let open = openingBracket(of: short), open != short.startIndex else { break }
+            short = String(short[..<open]).trimmingWhitespace()
+        }
+        return short
+    }
+
+    /// Where the `(` that the final `)` closes is, outside code.
+    private static func openingBracket(of text: String) -> String.Index? {
+        var depth = 0
+        var inCode = false
+        var at = text.endIndex
+        while at > text.startIndex {
+            at = text.index(before: at)
+            switch text[at] {
+            case "`": inCode.toggle()
+            case ")" where !inCode: depth += 1
+            case "(" where !inCode:
+                depth -= 1
+                if depth == 0 { return at }
+            default: break
+            }
+        }
+        return nil
+    }
+
+    static func droppingStop(_ text: String) -> String {
+        var text = text.trimmingWhitespace()
+        if text.hasSuffix("."), !text.hasSuffix("..") { text.removeLast() }
+        return text.trimmingWhitespace()
     }
 
     /// The lines under the phase's heading, up to the next heading that

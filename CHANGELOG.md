@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.175.1 — 2026-12-12
+
+### Fixed
+
+- Squash Phase shortens every item the same way: up to its first colon or semicolon, without a trailing version, test number or doc link in brackets, and without its full stop. Items no longer join as ".;".
+- Squash Phase always says where the full text is: "in full with `git show …`" for the last commit that holds the phase, or "full text not committed yet" when it isn't committed. Earlier squashes' pointers are gathered into the same note.
+- An earlier squash nested under an item keeps its list in the squashed line, and the Squash card counts the other nested lines that go with their item.
+
 ## 0.175.0 — 2026-12-12
 
 ### Added
