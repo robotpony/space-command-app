@@ -25,8 +25,10 @@ settings:
     # Kept in step with SpaceCommandCore.version and the top of CHANGELOG.md.
     MARKETING_VERSION: "0.175.1"
     CURRENT_PROJECT_VERSION: "1"
-    # A beta build, and the day it was made (YYYY-MM-DD), stamped into
-    # Info.plist by tools/release.sh: a beta runs 30 days from that day.
+    # Stamped into Info.plist by tools/release.sh. SC_BETA puts the build on
+    # Sparkle's beta channel (Updates.swift); nothing expires. SC_BUILD_DATE
+    # (YYYY-MM-DD) is a label only: the app never reads it, and release.sh
+    # just prints it back after the build.
     SC_BETA: "NO"
     SC_BUILD_DATE: ""
 targetTemplates:
