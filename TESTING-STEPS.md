@@ -271,12 +271,12 @@ Since 0.172.3 (fix in 0.175.3, unproven until this passes). Settings › General
 5. Set Keep panel in front to When docked: docked, the panel stays over the other window; let go, the window covers it.
 6. Set it to Always: the panel stays over the other window, docked or let go.
 7. Back on Never, with four or more desktops: quit Space Command, switch to another desktop, and launch it there. Switch between desktops a few times, hiding and showing the panel with its hotkey on each. On every desktop, clicking an overlapping window covers the panel.
+8. On 0.175.3 or later, after a run of the steps above (with a full-screen app joined and left at least once), run `log show --last 10m --predicate 'subsystem == "ca.space-command.SpaceCommand" AND category == "panel"'` (read-only). Look for the new lines "full screen no longer holds: <app> came forward" and "ordered in again". They show the new cleanup ran; a panel that still stays over a window with neither line points at a different cause.
 
 Seen 2026-12-10: the panel stayed over every window, and clicking an overlapping one didn't cover it, until a hide and show cleared it. Bruce suspects launching on a different desktop, or hides and shows mixed with desktop switches, and keeps 4 to 12 desktops with the panel on the right.
 
 If it sticks on 0.173.49 or later, leave the panel showing and run `log show --last 1h --predicate 'subsystem == "ca.space-command.SpaceCommand" AND category == "panel"'` (read-only). A "join full screen" line with no "leave full screen" after it confirms the suspect, the full-screen check firing on an ordinary desktop.
 
-8. On 0.175.3 or later, after a run of the steps above (with a full-screen app joined and left at least once), run `log show --last 10m --predicate 'subsystem == "ca.space-command.SpaceCommand" AND category == "panel"'` (read-only). Look for the new lines "full screen no longer holds: <app> came forward" and "ordered in again". They show the new cleanup ran; a panel that still stays over a window with neither line points at a different cause.
 
 ### T281. VoiceOver presses the panel's menus and chips
 
