@@ -31,8 +31,8 @@ public struct Plan: Equatable, Sendable {
     public var currentPhase: Phase? { phases.first { !$0.isComplete } }
 }
 
-/// `PLAN.md` files: every checkbox is a task, and its phase is the section
-/// it's in. A `##` always starts a phase. A `###` starts one only when it
+/// `PLAN.md` files: every checkbox is a task, and so is a bullet or line
+/// tagged `#todo` or `#todone`; its phase is the section it's in. A `##` always starts a phase. A `###` starts one only when it
 /// isn't inside a `##`, so a plan written with `###` as its top level still
 /// gets phases, while `### 3.1` steps fold into their `## Phase 3`. Sections
 /// without checkboxes (a narrative intro, notes) aren't phases.
@@ -55,10 +55,8 @@ enum PlanParser {
                 }
                 continue
             }
-            guard let checkbox = line.listItem?.checkbox, ItemText.hasContent(line) else { continue }
-            // A strike-through is done here too, as in every file.
-            let done = checkbox.isDone || line.tags.contains { $0.role == .todone }
-                || ItemText.isStruckThrough(content: line.content)
+            guard isTask(line), ItemText.hasContent(line) else { continue }
+            let done = isDone(line)
             current?.phase.total += 1
             if done { current?.phase.done += 1 }
 
@@ -67,10 +65,29 @@ enum PlanParser {
                 kind: CheckboxListParser.explicitKind(line.tags.map(\.role)) ?? .todo,
                 status: done ? .done : .open,
                 source: .taskFile(.plan), section: current?.phase.name)
-            item.form = .checkbox
+            item.form = TaggedLinesParser.form(of: line)
             items.append(item)
         }
         close()
         return (Plan(phases: phases), items)
+    }
+
+    /// A plan's task: any checkbox line, or a bullet or paragraph line
+    /// tagged as a task (`#todo`, `#todone` or an alias), as in any note.
+    /// A line tagged `#idea` or `#principle` isn't one, since a phase counts
+    /// work to do (docs/design/tasks.md › A strike-through means done
+    /// everywhere, Bruce, 2026-12-12).
+    static func isTask(_ line: MarkdownLine) -> Bool {
+        guard line.isBody, line.heading == nil else { return false }
+        if line.listItem?.checkbox != nil { return true }
+        return TaggedLinesParser.kind(of: line.tags.map(\.role)) == .todo
+    }
+
+    /// A plan's task that's done: a ticked box, `#todone`, or a strike
+    /// across the whole of it, as in every file.
+    static func isDone(_ line: MarkdownLine) -> Bool {
+        guard isTask(line) else { return false }
+        return line.listItem?.checkbox?.isDone == true || line.tags.contains { $0.role == .todone }
+            || ItemText.isStruckThrough(content: line.content)
     }
 }

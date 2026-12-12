@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.175.0 — 2026-12-12
+
+### Added
+
+- In `PLAN.md`, a line without a box that's tagged `#todo` or `#todone` is a task, as in any other note, and counts toward its phase. It's done when tagged `#todone` or struck through end to end. Ideas and principles in a plan still aren't counted.
+- Squash Phase folds in done tagged lines too, and an open one stops it, as an open box does.
+
+### Fixed
+
+- A struck-through task with an empty box no longer stops Squash Phase.
+
 ## 0.174.1 — 2026-12-12
 
 ### Changed

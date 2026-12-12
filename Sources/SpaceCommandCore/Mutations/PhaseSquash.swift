@@ -21,10 +21,12 @@ public enum PhaseSquash {
         guard let range = range(of: name, near: line, in: document) else { return nil }
         let blocks = doneBlocks(in: range, of: document)
         guard blocks.count > 1, !hasOpenItem(in: range, of: document) else { return nil }
-        let parts = blocks.map { part(document[$0.lowerBound]) }
+        // A wrapped line's part is all of it.
+        let joined = Wrapping.join(document).document
+        let parts = blocks.map { part(joined[$0.lowerBound]) }
         // Every earlier squash's note (its versions, its pointer to the full
         // list in git) carries over, so the line still says where the rest is.
-        let notes = blocks.compactMap { note(of: document[$0.lowerBound]) }
+        let notes = blocks.compactMap { note(of: joined[$0.lowerBound]) }
         let lead = notes.isEmpty ? prefix : "Done (squashed\(notes.joined())): "
         return Preview(line: lead + parts.joined(separator: "; "), replaces: blocks.count)
     }
@@ -130,20 +132,23 @@ public enum PhaseSquash {
         return (start.index + 1)..<end
     }
 
-    /// Each done checkbox line not nested under another, with the lines
-    /// nested or continued under it; trailing blank lines stay.
+    /// Each done task line not nested under another (a box, or a line
+    /// tagged as a task, read wrapped as `PlanParser` reads it), with the
+    /// lines nested or continued under it; trailing blank lines stay.
     static func doneBlocks(in range: Range<Int>, of document: MarkdownDocument) -> [Range<Int>] {
+        let joined = Wrapping.join(document).document
         var blocks: [Range<Int>] = []
         var at = range.lowerBound
         while at < range.upperBound {
             let line = document[at]
-            guard line.isBody, let item = line.listItem, isDone(line) else { at += 1; continue }
+            guard line.isBody, PlanParser.isDone(joined[at]) else { at += 1; continue }
+            let headIndent = indent(of: line)
             var end = at + 1
             var last = at
             while end < range.upperBound {
                 let next = document[end]
                 if next.isBlank { end += 1; continue }
-                guard indent(of: next) > item.indent else { break }
+                guard indent(of: next) > headIndent else { break }
                 last = end
                 end += 1
             }
@@ -157,20 +162,20 @@ public enum PhaseSquash {
     /// tagged task, idea, principle, bug, failed test or triage line, or a
     /// TODO line, nested under a done one or not. Squash would delete it.
     static func hasOpenItem(in range: Range<Int>, of document: MarkdownDocument) -> Bool {
-        range.contains { at in
-            let line = document[at]
-            guard line.isBody, !isDone(line), ItemText.hasContent(line) else { return false }
+        // Read wrapped, so a tag on a carrying line counts for its item.
+        let joined = Wrapping.join(document).document
+        return range.contains { at in
+            // A TODO note carried on under a done item is still to do:
+            // Squash would delete it (review 2026-12-08).
+            if joined[at].isBlank, !document[at].isBlank, TodoMarker.isMarked(document[at]) { return true }
+            let line = joined[at]
+            guard line.isBody, !PlanParser.isDone(line), ItemText.hasContent(line) else { return false }
             if line.listItem?.checkbox != nil { return true }
             if ItemText.isStruckThrough(content: line.content) { return false }
             let open: [TagRole] = [.todo, .idea, .principle, .bug, .fail, .triage]
             if line.tags.contains(where: { $0.role == .todone }) { return false }
             return line.tags.contains { open.contains($0.role) } || TodoMarker.isMarked(line)
         }
-    }
-
-    static func isDone(_ line: MarkdownLine) -> Bool {
-        guard let checkbox = line.listItem?.checkbox else { return false }
-        return checkbox.isDone || line.tags.contains { $0.role == .todone }
     }
 
     static func indent(of line: MarkdownLine) -> Int {

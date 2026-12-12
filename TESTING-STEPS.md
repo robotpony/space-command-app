@@ -575,6 +575,16 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T286. Tagged lines count toward a plan's phase, and Squash folds them in
+
+Since 0.175.0. In a test folder that's a project, add a `PLAN.md` with `## Phase 1` over these lines: `- [x] Weigh the flour`, `- Fix the scale` with a task tag, `- ~~Fix the timer~~` with a task tag, `- Clean the bench` with a done tag, and `- Bigger oven someday` with an idea tag. Then run `/debug` and pick the project in Tasks.
+
+1. Phase 1 counts 3 of 4. The idea isn't counted or listed.
+2. Under Phase 1, "Fix the scale" is open, and "Fix the timer" and "Clean the bench" are done (show done items).
+3. No Squash is offered for Phase 1, since "Fix the scale" is open.
+4. Tick "Fix the scale": its tag becomes the done tag in the file, with no box added, and Phase 1 counts 4 of 4.
+5. Squash Phase 1: the preview lists Weigh the flour, Fix the scale, Fix the timer and Clean the bench. Squash it: one ticked line replaces the four, and the idea line stays. Press ⌘Z twice.
+
 ### T285. A struck-through task with an empty box is done in TODO.md and PLAN.md
 
 Since 0.174.1. In a test folder that's a project, add a `TODO.md` holding `- [ ] ~~Fix the oven timer~~` and `- [ ] Fix ~~the oven~~ timer`, and a `PLAN.md` with `## Phase 1` over the same two lines. Then run `/debug` and pick the project in Tasks.

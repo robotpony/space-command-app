@@ -367,6 +367,12 @@ public final class Store: Sendable {
             try db.execute(sql: "UPDATE file SET mtime = 0, hash = NULL")
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v29: tagged lines in plans") { db in
+            // Every file reads again, so a tagged line in PLAN.md counts
+            // toward its phase.
+            try db.execute(sql: "UPDATE file SET mtime = 0, hash = NULL")
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 
