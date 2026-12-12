@@ -97,6 +97,8 @@ Tags inside fenced code blocks or inline backticks are never items, so you can w
 
 The tags look in these pages as they do in the panel.
 
+For the exact rules, with a numbered example for each edge case, see [How Space Command reads Markdown](markdown.md).
+
 A row shows its line as written, with each tag as a chip where you wrote it, `#todo` and `#focus` included. So `Read about the .plan file (#todo link history)` keeps its words and its brackets in order. To write a tag without making one, put it in backticks: `` `#todo` `` shows as code, and the line isn't a task.
 
 | Tag | Meaning | Also read as |
