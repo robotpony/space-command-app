@@ -9,6 +9,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 Grouped by what's next, then in area order within each group.
 
 - **The panel stays in front with Keep panel in front set to Never.** 0.172.3, Bruce, 2026-12-10. T282.
+- **A tagged heading's section shows as two groups of the same name when it holds both checkbox lines and tagged lines.** 0.173.49, the coder, 2026-12-12. T284.
 
 
 ## Fixed

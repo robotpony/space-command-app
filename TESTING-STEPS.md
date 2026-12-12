@@ -575,6 +575,27 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T284. A tagged heading's checkboxes and tagged lines share one group
+
+Since 0.173.49 (open bug, not new in 0.174.0). In a test folder, add a `notes.md` with this, then run `/debug` and pick that folder in Tasks:
+
+```
+# Book notes
+
+### Chapter 3 #todo
+
+- [ ] Rewrite the opening scene
+- [ ] Check the timeline
+
+A loose paragraph about pacing #todo
+
+Another paragraph to tighten #todo
+```
+
+1. Expect one group titled Chapter 3 with all four tasks, in the file's order. Seen on 0.173.49: two groups, both titled Chapter 3, the checkboxes in the first and the two paragraphs in the second.
+2. Tick "A loose paragraph about pacing": it's done in place, and the group stays one. Press ⌘Z.
+3. Add a task with the group's +: it goes under Chapter 3 in the file, and the list still shows one group.
+
 ### T283. A wrapped task is one task, with the tags on any of its lines
 
 Since 0.174.0. Run `/reset-tests`, then `/debug`, and pick `wrapped-lines` in Tasks. Its `notes.md` is the help's example (Markdown for Space Command › Wrapped lines).

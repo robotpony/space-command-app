@@ -58,6 +58,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
+- [ ] T284. A tagged heading's checkboxes and tagged lines share one group
 - [ ] T283. A wrapped task is one task, with the tags on any of its lines
 - [ ] T278. Links in task text open only web and mail addresses
 - [ ] T273. The picked row follows its item, and Settings ⌘Z leaves panel ticks alone
