@@ -18,6 +18,11 @@ body.home footer span:last-child { margin-left:0; }
 body.home .steps { background:none; border:0; border-radius:0; padding:0; }
 body.home ul.rows li + li { margin-top:0; }
 body.home img.mark { background:none; padding:0; border-radius:0; vertical-align:baseline; }
+/* The help's .shot and pre: the hero's leader lines are measured on the mock, so its captions and file panes must lay out
+   exactly as there (a 1 px pre border rewraps a line and moves an arrow's end). */
+body.home .shot img { max-width:none; margin:0; border-radius:0; }
+body.home .shot figcaption { margin:0; max-width:none; text-align:inherit; font-size:inherit; color:inherit; }
+body.home .file pre { border:0; border-radius:0; background:none; overflow-x:visible; }
 body.home { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased; }
 body.home a { color:var(--sage); text-underline-offset:3px; }
 body.home :focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
@@ -44,23 +49,89 @@ body.home .meta { margin:12px 0 0; font-size:13px; color:var(--faint); }
 body.home .meta span { white-space:nowrap; }
 body.home .meta span + span::before { content:"·"; margin:0 7px; }
 body.home .jump { margin:14px 0 0; font-size:15px; font-weight:600; }
-body.home .shot { width:min(100%, 380px); margin:40px auto 0; border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
+/* Hero meta: price and requirements under the link (suggestion 5). */
+body.home #hero .meta { margin:8px 0 0; font-size:13.5px; color:var(--dim); }
+/* The band (Bruce picked c, Deep, 2026-12-11): a deeper tone behind the whole top, headline and picture, flush under the
+   stripe with a hard bottom edge, so the picture is the first stop and the sections after it the next steps. A ::before
+   100vw wide behind #hero (overflow-x clipped on body, so no sideways scroll). Its tone is set on #hero, where the palette's
+   tokens are in scope on the site too. */
+body.home { overflow-x:clip; }
+body.home #hero { position:relative; isolation:isolate; padding-bottom:60px; --band:color-mix(in srgb, var(--page) 84%, var(--dim)); }
+@media (prefers-color-scheme: dark) { html:has(body.home):not([data-theme="light"]) #hero { --band:color-mix(in srgb, var(--page) 62%, #000); } }
+html:has(body.home)[data-theme="dark"] #hero { --band:color-mix(in srgb, var(--page) 62%, #000); }
+body.home #hero::before { content:""; position:absolute; z-index:-1; top:0; bottom:0; left:50%; width:100vw; transform:translateX(-50%); background:var(--band); }
+body.home #hero + #features { margin-top:72px; }
+@media (max-width: 700px) { body.home #hero { padding-bottom:40px; } }
+/* The views: each is a <figure> pairing the lines of file it comes from (.src, left) with its shot (right), and one caption
+   under both (suggestions 2 and 4), so a screen reader gets the file, the alt text and the caption together. The figures are
+   display:contents, so every pair shares row 1 of the grid and every caption row 2; every part fades on one 48 s loop, 8 s a
+   pair. The ::before is the panel's backdrop and shadow, drawn once under the crossfading shots. 792 px wide, like #download,
+   breaking out of the column the same way. Below 700 px the file pane hides and the shot and captions stay.
+   Leader lines (svg.lead, the arrows variant, 2026-12-11): each pair's SVG spans the whole row in a fixed 792 × 520 frame,
+   from a key token in the file to the row it becomes in the shot. The frame is exact only when the hero is 792 px, so the
+   lines show from 832 px of viewport up and hide below. Coordinates are measured: the file side from the mono text with the
+   pane top-aligned (SF Mono, so a non-Mac fallback font can drift), the shot side from the PNGs at 1x. A retake that moves a
+   row means re-measuring that pair. */
+/* Captions (Bruce, 2026-12-11): each sits above its file pane, saying what kind of file it is and what Space Command makes of
+   it. Row 1 is the caption, row 2 the file; the shot spans both. The 1fr row takes the shot's height, so row 1 is only as tall
+   as the tallest caption; from 832 px it's a fixed 72 px (three lines), so the file pane's top, and the arrows, stay put. */
+body.home .shot { display:grid; grid-template-columns:minmax(0, 1fr) 380px; grid-template-rows:auto 1fr; column-gap:48px; margin:48px calc(50% - min(396px, 50vw - 20px)) 0; text-align:left; }
+@media (min-width: 832px) { body.home .shot { grid-template-rows:72px 1fr; } }
+body.home .shot::before { content:""; grid-area:1 / 2 / 3 / 3; align-self:start; aspect-ratio:380 / 520; border-radius:14px; background:var(--surface); box-shadow:var(--shadow); }
+body.home .shot figure { display:contents; }
+body.home .shot picture { grid-area:1 / 2 / 3 / 3; align-self:start; border-radius:14px; overflow:hidden; }
 body.home .shot img { display:block; width:100%; height:auto; }
-body.home .shot { display:grid; background:var(--surface); }
-body.home .shot picture { grid-area:1 / 1; }
-body.home .shot picture + picture { opacity:0; }
-@media (prefers-reduced-motion: no-preference) {
-  body.home .shot picture { opacity:0; animation:fade 24s linear infinite both; }
-  body.home .shot picture:nth-child(1) { animation-delay:-.6s; }
-  body.home .shot picture:nth-child(2) { animation-delay:3.4s; }
-  body.home .shot picture:nth-child(3) { animation-delay:7.4s; }
-  body.home .shot picture:nth-child(4) { animation-delay:11.4s; }
-  body.home .shot picture:nth-child(5) { animation-delay:15.4s; }
-  body.home .shot picture:nth-child(6) { animation-delay:19.4s; }
-  body.home .shot:hover picture { animation-play-state:paused; }
+body.home .shot .src { grid-area:2 / 1; display:flex; flex-direction:column; justify-content:flex-start; gap:12px; }
+body.home .shot figcaption.cap { grid-area:1 / 1; align-self:end; padding-bottom:10px; font-size:14px; line-height:1.4; color:var(--dim); }
+body.home .shot figcaption.cap b { color:var(--text); font-weight:600; }
+body.home .shot figure + figure > * { opacity:0; }
+body.home .shot svg.lead { grid-area:1 / 1 / 3 / 3; align-self:start; width:792px; height:520px; overflow:visible; pointer-events:none; z-index:1; }
+body.home .lead path { fill:none; stroke:var(--sage); stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
+body.home .lead path.head { stroke-width:1.25; }
+body.home .lead circle { fill:var(--sage); }
+body.home .lead path.dim { stroke-dasharray:2 3; opacity:.7; }
+@media (max-width: 831px) { body.home .shot svg.lead { display:none; } }
+@media (max-width: 700px) {
+  body.home .shot { grid-template-columns:minmax(0, 380px); grid-template-rows:auto auto; justify-content:center; margin:32px 0 0; }
+  body.home .shot .src { display:none; }
+  body.home .shot::before, body.home .shot picture { grid-area:2 / 1; }
+  body.home .shot figcaption.cap { grid-area:1 / 1; padding-bottom:12px; text-align:center; }
 }
-/* Each shot: in over .6 s, held, out over .6 s as the next comes in (16.67% = 4 s of 24). */
-@keyframes fade { 0% { opacity:0; } 2.5% { opacity:1; } 16.67% { opacity:1; } 19.17% { opacity:0; } 100% { opacity:0; } }
+@media (prefers-reduced-motion: no-preference) {
+  body.home .shot figure > * { opacity:0; animation:fade 48s linear infinite both; }
+  body.home .lead path.line { stroke-dasharray:1; stroke-dashoffset:1; animation:draw 48s linear infinite both; }
+  body.home .lead path.head, body.home .lead circle.end { opacity:0; animation:head 48s linear infinite both; }
+  body.home .shot figure:nth-child(1) > *, body.home .shot figure:nth-child(1) .lead * { animation-delay:-.6s; }
+  body.home .shot figure:nth-child(2) > *, body.home .shot figure:nth-child(2) .lead * { animation-delay:7.4s; }
+  body.home .shot figure:nth-child(3) > *, body.home .shot figure:nth-child(3) .lead * { animation-delay:15.4s; }
+  body.home .shot figure:nth-child(4) > *, body.home .shot figure:nth-child(4) .lead * { animation-delay:23.4s; }
+  body.home .shot figure:nth-child(5) > *, body.home .shot figure:nth-child(5) .lead * { animation-delay:31.4s; }
+  body.home .shot figure:nth-child(6) > *, body.home .shot figure:nth-child(6) .lead * { animation-delay:39.4s; }
+  body.home .shot:hover figure > *, body.home .shot:hover .lead * { animation-play-state:paused; }
+}
+/* A file, as text: its path, then its lines in mono. A cut is a faint ⋯ line. */
+body.home .file { margin:0; background:var(--surface); border:1px solid var(--rule); border-radius:10px; overflow:hidden; }
+body.home .file .path { padding:8px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:11.5px; color:var(--dim); overflow-wrap:anywhere; }
+body.home .file pre { margin:0; padding:11px 14px 13px; font-family:var(--mono); font-size:12px; line-height:1.65; color:var(--text); white-space:pre-wrap; }
+body.home .file .h { color:var(--dim); }
+body.home .file .x { color:var(--moss); }
+body.home .file .done { color:var(--faint); }
+body.home .file .cut { color:var(--faint); }
+body.home .file .t { color:var(--sage); }
+/* Each pair: in over .6 s, held, out over .6 s as the next comes in (16.67% = 8 s of 48). Its lines draw in from .7 s to
+   1.7 s, then the arrowheads land; the whole figure fades out together. */
+@keyframes fade { 0% { opacity:0; } 1.25% { opacity:1; } 16.67% { opacity:1; } 17.92% { opacity:0; } 100% { opacity:0; } }
+@keyframes draw { 0%, 1.45% { stroke-dashoffset:1; } 3.55%, 100% { stroke-dashoffset:0; } }
+@keyframes head { 0%, 3.4% { opacity:0; } 3.9%, 100% { opacity:1; } }
+
+/* Download for Mac ↓ (scroll option 1, CSS only): the page scrolls smoothly (the sync scopes html to the home page,
+   c0cd5ed6) and the download area settles with a small bounce once it lands, through :target. The delay
+   roughly matches the browser's smooth scroll. Reduce Motion: an instant jump, no bounce. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(body.home) { scroll-behavior:smooth; }
+  body.home #download:target .dl { animation:land .7s cubic-bezier(.3,.7,.4,1) .5s both; }
+}
+@keyframes land { 0% { transform:translateY(0); } 35% { transform:translateY(-10px); } 60% { transform:translateY(4px); } 80% { transform:translateY(-1.5px); } 100% { transform:translateY(0); } }
 
 /* Sections, with README-style headings: a hairline under each. */
 body.home section.part { margin-top:64px; }
@@ -70,9 +141,15 @@ body.home .three { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr))
 body.home h3 { margin:0; font-size:16px; letter-spacing:-.01em; }
 body.home .three p { margin:6px 0 0; font-size:15px; color:var(--dim); }
 
+/* Your files stay yours (suggestion 3): four short points, two by two. */
+body.home .yours { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px 28px; margin-top:20px; }
+@media (max-width: 640px) { body.home .yours { grid-template-columns:1fr; gap:16px; } }
+body.home .yours p { margin:6px 0 0; font-size:15px; color:var(--dim); }
+
 /* Download: no title (the big button says it). The section breaks out of the 760 px column to 1000 px so the card and the
    Plugins panel sit side by side; they stack below 820 px, card first. GitHub runs under both. */
-body.home #download { margin-inline:calc(50% - min(396px, 50vw - 20px)); }
+body.home #download { margin-inline:calc(50% - min(396px, 50vw - 20px)); scroll-margin-top:56px; }
+@media (max-width: 700px) { body.home #download { scroll-margin-top:24px; } }
 body.home .dl { display:grid; grid-template-columns:minmax(0, 1fr) 236px; align-items:stretch; }
 body.home .card { position:relative; z-index:1; display:flex; flex-direction:column; }
 body.home .card .after { flex:1; }

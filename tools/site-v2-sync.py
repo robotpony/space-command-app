@@ -40,6 +40,11 @@ body.home footer span:last-child { margin-left:0; }
 body.home .steps { background:none; border:0; border-radius:0; padding:0; }
 body.home ul.rows li + li { margin-top:0; }
 body.home img.mark { background:none; padding:0; border-radius:0; vertical-align:baseline; }
+/* The help's .shot and pre: the hero's leader lines are measured on the mock, so its captions and file panes must lay out
+   exactly as there (a 1 px pre border rewraps a line and moves an arrow's end). */
+body.home .shot img { max-width:none; margin:0; border-radius:0; }
+body.home .shot figcaption { margin:0; max-width:none; text-align:inherit; font-size:inherit; color:inherit; }
+body.home .file pre { border:0; border-radius:0; background:none; overflow-x:visible; }
 """
 
 BUTTON = re.compile(r'<a class="(btn primary[^"]*)" href="[^"]+">(.*?)</a>', re.S)

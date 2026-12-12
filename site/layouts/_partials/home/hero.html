@@ -1,14 +1,111 @@
   <section id="hero">
     <img class="mark" src="/favicon.svg" alt="␣⌘">
     <h1>Space Command</h1>
-    <p class="one">A Mac sidebar that reads the Markdown you already keep, and shows you the one thing to do next.</p>
+    <p class="one">Your tasks are already written down, in <code>TODO.md</code> files and notes across every project. Space Command gathers them into one Mac sidebar and shows you what to do next.</p>
     <p class="jump"><a href="#download">Download for Mac ↓</a></p>
-    <div class="shot" role="group" aria-label="The Space Command panel, showing its views in turn">
-      {{ partial "shot.html" (dict "name" "today" "alt" "Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas." "eager" true) }}
-      {{ partial "shot.html" (dict "name" "projects" "alt" "All projects: the focus, then five projects, busiest first, each with its plan’s phase or when it was last active, and its activity bars. dotfiles has gone quiet." "eager" false) }}
-      {{ partial "shot.html" (dict "name" "project" "alt" "Today, with the sourdough-book project picked: its focus, then Active today with its activity bars, and the next four of its five tasks." "eager" false) }}
-      {{ partial "shot.html" (dict "name" "tasks" "alt" "Tasks, the sourdough-book project: its focus and progress, then its #p1 task and the plan’s Drafting phase, 6 of 9, with its open chapters." "eager" false) }}
-      {{ partial "shot.html" (dict "name" "posts" "alt" "Posts, All posts: crumb-notes.blog with one draft and three published posts, each with its section and date, then kitchen-notes with its README.md under Docs." "eager" false) }}
-      {{ partial "shot.html" (dict "name" "clipboard" "alt" "Clipboard, All copies: recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Reflow showing it as one paragraph." "eager" false) }}
+    <p class="meta"><span>Free</span><span>No account</span><span>macOS 26 or later</span></p>
+    <div class="shot" role="group" aria-label="Files from the demo world beside the Space Command panel views they become, in turn">
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/sourdough-book/chapters/03-starters.md</div>
+<pre><span class="h">### Chapter 3 · Starters <span class="t">#todo</span></span>
+
+- [ ] Finish the chapter on sourdough starters <span class="k" id="k1a"><span class="t">#focus</span></span>
+- [ ] Retest the rye starter at a cooler 21°C <span class="k" id="k1b"><span class="t">#p1</span></span>
+<span class="done">- <span class="x">[x]</span> Write the "is it dead?" sidebar</span></pre></div>
+        </div>
+        {{ partial "shot.html" (dict "name" "today" "alt" "Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas." "eager" true) }}
+        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="64.4" cy="206.2" r="2"/><path class="line" pathLength="1" d="M64.4,206.2 H392 V93 H430"/><path class="head" d="M424,89.5 L430,93 L424,96.5"/><circle cx="42.7" cy="245.8" r="2"/><path class="line" pathLength="1" d="M42.7,245.8 H384 V375 H430"/><path class="head" d="M424,371.5 L430,375 L424,378.5"/></g></svg>
+        <figcaption class="cap"><b>A chapter note.</b> Its heading’s <code>#todo</code> makes each box a task, and its <code>#focus</code> line leads Today, with <code>#p1</code> first in its project.</figcaption>
+      </figure>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/sourdough-book/PLAN.md</div>
+<pre><span class="h k" id="k2a">## Drafting</span>
+
+<span class="done">- <span class="x">[x]</span> Chapter 1 · Flour</span>
+<span class="done">- <span class="x">[x]</span> Chapter 2 · Water and salt</span>
+- [ ] Chapter 3 · Starters
+<span class="cut">⋯</span>
+- [ ] Chapter 9 · When it goes wrong</pre></div>
+          <div class="file"><div class="path">~/projects/starter-timer/PLAN.md</div>
+<pre><span class="h k" id="k2b">## Release</span>
+
+<span class="done">- <span class="x">[x]</span> Notarize the build</span>
+<span class="cut">⋯</span>
+<span class="done">- <span class="x">[x]</span> First-run window</span>
+- [ ] Feeding reminder fires twice after a time-zone change <span class="t">#p0</span>
+- [ ] Write the download page</pre></div>
+        </div>
+        {{ partial "shot.html" (dict "name" "projects" "alt" "All projects: the focus, then five projects, busiest first, each with its plan’s phase or when it was last active, and its activity bars. dotfiles has gone quiet." "eager" false) }}
+        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="100.5" cy="128.4" r="2"/><path class="line" pathLength="1" d="M100.5,128.4 H392 V160.5 H426"/><path class="head" d="M420,157 L426,160.5 L420,164"/><circle cx="93.3" cy="340.4" r="2"/><path class="line" pathLength="1" d="M93.3,340.4 H384 V254.5 H426"/><path class="head" d="M420,251 L426,254.5 L420,258"/></g></svg>
+        <figcaption class="cap"><b>Each project’s <code>PLAN.md</code>.</b> All projects shows the phase each one is in, and how far along it is.</figcaption>
+      </figure>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/sourdough-book/PLAN.md</div>
+<pre><span class="h">## Drafting</span>
+
+<span class="done">- <span class="x">[x]</span> Chapter 1 · Flour</span>
+<span class="done">- <span class="x">[x]</span> Chapter 2 · Water and salt</span>
+<span class="k" id="k3a">- [ ] Chapter 3 · Starters</span>
+<span class="done">- <span class="x">[x]</span> Chapter 4 · Mixing and folding</span>
+<span class="done">- <span class="x">[x]</span> Chapter 5 · The first rise</span>
+<span class="done">- <span class="x">[x]</span> Chapter 6 · Shaping</span>
+<span class="done">- <span class="x">[x]</span> Chapter 7 · Proofing in the fridge</span>
+<span class="k" id="k3b">- [ ] Chapter 8 · Baking in a Dutch oven</span>
+<span class="k" id="k3c">- [ ] Chapter 9 · When it goes wrong</span></pre></div>
+        </div>
+        {{ partial "shot.html" (dict "name" "project" "alt" "Today, with the sourdough-book project picked: its focus, then Active today with its activity bars, and the next four of its five tasks." "eager" false) }}
+        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="208.8" cy="207.6" r="2"/><path class="line" pathLength="1" d="M208.8,207.6 H400 V248.5 H430"/><path class="head" d="M424,245 L430,248.5 L424,252"/><circle cx="310" cy="306.6" r="2"/><path class="line" pathLength="1" d="M310,306.6 H382 V277 H430"/><path class="head" d="M424,273.5 L430,277 L424,280.5"/><circle cx="281.1" cy="326.4" r="2"/><path class="line" pathLength="1" d="M281.1,326.4 H394 V305.5 H430"/><path class="head" d="M424,302 L430,305.5 L424,309"/></g></svg>
+        <figcaption class="cap"><b>A <code>PLAN.md</code>, with no tags.</b> Pick the project, and its open boxes are next in Today.</figcaption>
+      </figure>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/sourdough-book/PLAN.md</div>
+<pre><span class="h"># Plan</span>
+
+<span class="h k" id="k4a">## Outline</span>
+
+<span class="done">- <span class="x">[x]</span> Pick the nine chapters</span>
+<span class="done">- <span class="x">[x]</span> Agree the voice with the editor</span>
+
+<span class="h k" id="k4b">## Drafting</span>
+
+<span class="done">- <span class="x">[x]</span> Chapter 1 · Flour</span>
+<span class="done">- <span class="x">[x]</span> Chapter 2 · Water and salt</span>
+- [ ] Chapter 3 · Starters
+<span class="cut">⋯</span>
+<span class="k" id="k4c">- [ ] Chapter 8 · Baking in a Dutch oven</span>
+- [ ] Chapter 9 · When it goes wrong</pre></div>
+        </div>
+        {{ partial "shot.html" (dict "name" "tasks" "alt" "Tasks, the sourdough-book project: its focus and progress, then its #p1 task and the plan’s Drafting phase, 6 of 9, with its open chapters." "eager" false) }}
+        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="93.3" cy="168" r="2"/><path class="line" pathLength="1" d="M93.3,168 H400 V358 H428"/><path class="head" d="M422,354.5 L428,358 L422,361.5"/><circle cx="100.5" cy="267" r="2"/><path class="line" pathLength="1" d="M100.5,267 H388 V384 H428"/><path class="head" d="M422,380.5 L428,384 L422,387.5"/><circle cx="310" cy="385.8" r="2"/><path class="line" pathLength="1" d="M310,385.8 H376 V439.5 H430"/><path class="head" d="M424,436 L430,439.5 L424,443"/></g></svg>
+        <figcaption class="cap"><b>The same <code>PLAN.md</code>.</b> Each heading becomes a phase: Outline is done, Drafting is 6 of 9.</figcaption>
+      </figure>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">~/projects/crumb-notes.blog/content/posts/what-a-starter-actually-is.md</div>
+<pre><span class="h">---</span>
+title: "What a starter actually is"
+<span class="k" id="k5a">draft: true</span>
+<span class="h">---</span>
+
+Flour, water, and a few billion guests.</pre></div>
+        </div>
+        {{ partial "shot.html" (dict "name" "posts" "alt" "Posts, All posts: crumb-notes.blog with one draft and three published posts, each with its section and date, then kitchen-notes with its README.md under Docs." "eager" false) }}
+        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="100.5" cy="186.4" r="2"/><path class="line" pathLength="1" d="M100.5,186.4 H392 V193.5 H430"/><path class="head" d="M424,190 L430,193.5 L424,197"/></g></svg>
+        <figcaption class="cap"><b>A post in a Hugo site.</b> <code>draft: true</code> files it under Drafts, ready to publish from the panel.</figcaption>
+      </figure>
+      <figure>
+        <div class="src">
+          <div class="file"><div class="path">Copied just now</div>
+<pre><span class="k" id="k6a">Feed the starter 1:1:1 by weight, then</span>
+<span class="k" id="k6b">wait until it doubles, 4 to 8 hours.</span></pre></div>
+        </div>
+        {{ partial "shot.html" (dict "name" "clipboard" "alt" "Clipboard, All copies: recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Reflow showing it as one paragraph." "eager" false) }}
+        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><path class="line" pathLength="1" d="M294,119 H298 V157.6 H294"/><circle cx="298" cy="138.3" r="2"/><path class="line" pathLength="1" d="M298,138.3 H392 V245 H430"/><path class="head" d="M424,241.5 L430,245 L424,248.5"/></g></svg>
+        <figcaption class="cap"><b>A copy with hard line breaks.</b> The Clipboard tab spots the wrapping and offers Reflow, as one paragraph.</figcaption>
+      </figure>
     </div>
   </section>
