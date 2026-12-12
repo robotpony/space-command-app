@@ -1,82 +1,24 @@
-Space Command Licence
+MIT License
 
-Copyright © 2026 Bruce Alderson. All rights reserved.
+Copyright (c) 2026 Bruce Alderson
 
-This licence covers everything in this repository unless a file or folder says
-otherwise: the Space Command app for macOS, its tools, its documentation and
-help, and the space-command.ca site. Together these are "the Software".
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-The integrations in integrations/ (Space Command for Obsidian, Space Command for
-VS Code, Space Command for Claude Code, and their shared code) are not covered.
-They are free and open source under the MIT licence, in the LICENSE file in each
-one's folder.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-Third-party components keep their own licences. They are listed in the app's
-About › Acknowledgements and in each component's package files, and nothing here
-changes their terms.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
-Space Command is free to use. Its source is public so you can read it and
-report bugs against it, but it is not open source: every right this licence
-doesn't give you is reserved.
-
-1. Using the app
-
-   Anyone may download, install, and use the Space Command app at no cost, for
-   personal use or at work, on any number of Macs. No licence key is needed.
-
-   This licence covers version 1 of the app, its 0.x builds included. A later
-   version 2 may come under different terms, which will be set when it ships;
-   they won't change these terms for version 1 builds you already have.
-
-   Builds numbered 0.x are betas. They are unfinished: they may have bugs,
-   including bugs that change or lose what's in your files, so keep backups.
-
-2. The source
-
-   You may read the source in this repository, and quote or link to it when
-   reporting a bug or discussing the Software. GitHub's Terms of Service also
-   let you view and fork the repository on GitHub itself.
-
-3. What you may not do
-
-   Except where the law, or this licence, allows it, you may not:
-   - copy, change, or adapt the Software, or build work from it;
-   - publish, share, or redistribute the Software, changed or unchanged,
-     including its builds;
-   - sell, rent, sublicense, or rehost the Software or its builds;
-   - remove or change copyright or licence notices.
-
-   You may make a backup copy of what you downloaded, for your own use.
-
-4. Your files and data
-
-   Your files and your data stay yours. The Software reads and writes the
-   folders you choose, on your Mac, as described in its help. The privacy page at
-   https://space-command.ca/privacy.html says what, if anything, leaves your Mac.
-
-5. No warranty
-
-   To the extent the law allows, the Software is provided "as is", without warranty of any kind, express or
-   implied, including merchantability, fitness for a particular purpose, and
-   non-infringement. You use it at your own risk. Keep backups of your files.
-
-6. Limit of liability
-
-   To the extent the law allows, the author is not liable for any indirect,
-   incidental, special, or consequential damages, or for lost data or profits,
-   arising from the Software or its use. The author's total liability is limited
-   to what you paid for the Software, if anything, or CAD $50, whichever is
-   greater.
-
-7. Ending this licence
-
-   This licence ends if you break its terms. When it ends, stop using the
-   Software and delete your copies. Sections 4, 5, 6, and 8 continue after it
-   ends.
-
-8. Law
-
-   This licence is governed by the laws of the Province of British Columbia and
-   the federal laws of Canada that apply there.
-
-Questions: support@space-command.ca
+Third-party components keep their own licences, listed in the app's
+About › Acknowledgements and in each component's package files.

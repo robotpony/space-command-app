@@ -69,7 +69,7 @@ What the 1.0 build needs: fewer settings, no Debug-only scaffolding, and speed a
 
 ## Phase 19 · Beta
 
-**Version 1 is free, with no limits (the user, 2026-12-08; `docs/architecture.md` › Platform).** The first builds are 0.x betas of version 1 on Sparkle's `beta` channel, downloaded from space-command.ca/download/ with no key, signup or expiry. Bugs and ideas go to GitHub Issues and Discussions on the public repo, `robotpony/space-command-app`.
+**Version 1 is free, with no limits (the user, 2026-12-08; `docs/architecture.md` › Platform).** The first builds are 0.x betas of version 1 on Sparkle's `beta` channel, downloaded from space-command.ca/download/ with no key, signup or expiry. Open source under MIT from 2026-12-12 (the user, `docs/architecture.md` › Platform). Bugs and ideas go to GitHub Issues and Discussions on the public repo, `robotpony/space-command-app`.
 
 **Ships once Phase 20 is done (the user, 2026-12-08).** In order:
 
