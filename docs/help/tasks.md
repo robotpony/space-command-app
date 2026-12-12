@@ -56,7 +56,7 @@ That's three tasks. Plain bullets and prose stay as they are, and the title itse
 
 ### Well-known task files
 
-`PLAN.md`, `TODO.md`, `BUGS.md`, `IDEAS.md`, and `TESTING.md` need no tags, nor do their other names: `TODOS.md`, `ISSUES.md`, `TESTS.md`, and `TEST.md`. Space Command reads their checkboxes and reports as they are. With a project picked on Tasks, its `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them. Test files have boxes of their own; see [Test rounds](#test-rounds).
+`PLAN.md`, `TODO.md`, `BUGS.md`, `IDEAS.md`, and `TESTING.md` need no tags, nor do their other names: `TODOS.md`, `ISSUES.md`, `TESTS.md`, and `TEST.md`. Space Command reads their checkboxes and reports as they are. With a project picked on Tasks, its `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them. From 0.175.0, a line in `PLAN.md` tagged `#todo` without a box is a task in its phase too, and ticking it writes `#todone`. Test files have boxes of their own; see [Test rounds](#test-rounds).
 
 To stop reading one of them by name:
 

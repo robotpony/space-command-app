@@ -63,6 +63,7 @@ A tag that doesn't render as a word isn't a tag, so you can write about tags fre
 - **4c** Under a tagged heading, a plain bullet at the list's outer level is a task, **4d** one indented under it is a note on it, and **4e** a checkbox at any depth is a task.
 - **4h** In an ordinary note, a checkbox with no tag and no tagged heading isn't a task, since packing lists and recipes aren't work.
 - **4i** In `TODO.md`, only bullets at the left margin are tasks.
+- **4j** *From 0.175.0.* In `PLAN.md`, a line without a box is a task too when it's tagged `#todo` or `#todone`, and counts toward its phase. A plain bullet with no tag still isn't, and `#idea` and `#principle` lines aren't counted.
 
 ## 5. Line, section, and file {#rule-5}
 
