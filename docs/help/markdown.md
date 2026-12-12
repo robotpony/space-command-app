@@ -177,7 +177,7 @@ In `TODO.md`, a struck-through bullet with no box reads as done. A struck-throug
 
 ## 8. Wrapped lines {#rule-8}
 
-*Coming in the next version.* Until then, Space Command reads each line on its own, so the second line of a wrapped task isn't part of it.
+*From 0.174.0.*
 
 A long task often wraps onto a second line, whether you wrapped it or your editor did. An indented line continues the task above it, and a line at the task's own indent never does.
 
@@ -211,9 +211,11 @@ on dead starters
 | 8f | `Order a new` / `proofing basket` | One task, "Order a new proofing basket", at P1. |
 | 8g | `Email the editor` | Its own task, not joined to 8f: it starts at the same indent as the line above. |
 | 8h | `Fix the oven timer` / `bug` | A done task: the strike covers the whole item, from its first line to its last. |
-| 8i | `Fix the scale` / `readout` | An open task: the strike covers only part of it. |
+| 8i | `Fix the scale` / `readout` | An open task: the strike covers only part of it. Its row shows the `~~` marks as written, "~~Fix the scale~~ readout", as a partly struck single line does. |
 
-A wrapped task ends at a blank line, a new list item, a heading, or a line that isn't indented. A tag on any of its lines belongs to the whole task. When you tick it, focus it, or change its priority, Space Command edits the tag wherever it sits, and a new tag goes on its last line.
+A wrapped task ends at a blank line, a new list item, a heading, a fenced code block, or a line that isn't indented past the task's own start. A tag on any of its lines belongs to the whole task. When you tick it, focus it, or change its priority, Space Command edits the tag wherever it sits, and a new tag goes at the end of the task's last line.
+
+One exception: in test files (`TESTING.md`, `TESTS.md`, and `TEST.md`), an indented `Result:` line under a test stays that test's note, so [New Round](tasks.md#a-new-round) still reads it. It isn't joined to the test's text.
 
 **Why:** editors that wrap a list item for you indent the next line, so real wraps are always caught. A line at the margin is almost always a new thought.
 

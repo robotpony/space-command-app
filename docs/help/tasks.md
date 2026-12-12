@@ -35,6 +35,8 @@ The old bakery had a sign (#todo find link) in the window.
 
 A struck-through line reads as done.
 
+A long line can wrap onto the next one: indent the second line, and it stays part of the item, tags and all (see [wrapped lines](markdown.md#rule-8)).
+
 A tag can start right after `(` or `[`, so a task can sit inside a sentence, as `(#todo find link)` or `[#todo GAP: the bake times]` does. Its row shows the whole line, with the tag as a chip inside the brackets. `(#p1)` sets a priority the same way. A number, such as "(#123)", is never a tag.
 
 ### A whole file
