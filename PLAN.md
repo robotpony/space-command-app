@@ -88,8 +88,8 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 
 - [x] Squash Phase folds an open item into the done line: not a fold, a tick 10 s before; the squash now keeps an earlier note (0.172.6; `BUGS.md` › Fixed, T266)
 - [ ] Snooze dates in Space Command for Obsidian and for VS Code, through the shared tag rules (moved from Phase 25; `docs/design/tasks.md` › Snooze dates in the integrations)
-- [ ] The panel stays in front with Keep panel in front set to Never (`BUGS.md` › Open, T282)
-- [ ] A tagged heading's section shows as two groups of the same name (`BUGS.md` › Open, T284)
+- [ ] The panel stays in front with Keep panel in front set to Never: a reasoned fix in 0.175.3 (a7e3f901), ticked once Bruce's T282 passes (`BUGS.md`, T282)
+- [x] A tagged heading's section shows as two groups of the same name (0.175.3, a7e3f901; `BUGS.md` › Fixed, T284)
 
 ## Phase 21 · Review
 
