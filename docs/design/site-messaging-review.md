@@ -32,6 +32,8 @@ How it's built: the designer makes all of it as a variant of `mocks/site-v2-read
 
 **Arrows (Bruce, 2026-12-11).** The hero's pairs hold 8 s each (a 48 s loop), and option A goes in: blueprint leader lines from each file line to the panel row it becomes, drawn in as the pair arrives, at 832 px and wider only (`mocks/site-v2-readme-arrows.html`; option B's numbered markers, behind `?callouts`, were not chosen). The arrow ends are measured by hand from the shots, so a retake means re-measuring (the designer, about 20 minutes). The commander checked every snippet against `marketing/demo-world/` and the shots: the text matches, except the Posts snippet's written-out date, which the world makes relative.
 
+**Band, captions and scroll (Bruce, 2026-12-11).** Each pair's caption moves above its file pane and speaks to that file (what kind of file it is and what the panel makes of it, naming Hugo for the post); on a phone it sits above the shot. The Today pair shows the chapter note alone (starter-timer's `PLAN.md` and its crossing `#p0` arrow made `#p1` look as if it became the P0 card), captioned "…its `#focus` line leads Today, with `#p1` first in its project." A full-width band, option c (Deep), sits behind the whole top, headline and picture, with a hard bottom edge. "Download for Mac ↓" scrolls smoothly in CSS only (no JavaScript), stops 56 px below the window's top (24 px on a phone), and the download area settles with a small bounce. The arrows variant then became `mocks/site-v2-readme.html`, for the web agent to sync into `site/`; nothing deploys until Bruce says.
+
 ## How to score
 
 Each suggestion has my impact and effort estimate and a blank Score column. Fill in Score (1–5, or `cut`), then sort. Mocks come next, for whatever scores 4 or 5.
