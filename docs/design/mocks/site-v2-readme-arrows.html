@@ -263,16 +263,11 @@ footer a:hover { color:var(--text); text-decoration:underline; }
 - [ ] Finish the chapter on sourdough starters <span class="k" id="k1a"><span class="t">#focus</span></span>
 - [ ] Retest the rye starter at a cooler 21°C <span class="k" id="k1b"><span class="t">#p1</span></span>
 <span class="done">- <span class="x">[x]</span> Write the "is it dead?" sidebar</span></pre></div>
-          <div class="file"><div class="path">~/projects/starter-timer/PLAN.md</div>
-<pre><span class="h">## Release</span>
-<span class="cut">⋯</span>
-- [ ] Feeding reminder fires twice after a time-zone change <span class="k" id="k1c"><span class="t">#p0</span></span>
-- [ ] Write the download page</pre></div>
         </div>
         <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
           alt="Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
-        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="64.4" cy="186.2" r="2"/><path class="line" pathLength="1" d="M64.4,186.2 H402 V93 H430"/><path class="head" d="M424,89.5 L430,93 L424,96.5"/><circle cx="42.7" cy="225.8" r="2"/><path class="line" pathLength="1" d="M42.7,225.8 H378 V375 H387 a3,3 0 0 1 6,0 H430"/><path class="head" d="M424,371.5 L430,375 L424,378.5"/><circle cx="165.5" cy="398.1" r="2"/><path class="line" pathLength="1" d="M165.5,398.1 H390 V209 H430"/><path class="head" d="M424,205.5 L430,209 L424,212.5"/></g><g class="co"><circle cx="74.4" cy="186.2" r="8"/><text x="74.4" y="189.7">1</text><circle cx="420" cy="93" r="8"/><text x="420" y="96.5">1</text><circle cx="52.7" cy="225.8" r="8"/><text x="52.7" y="229.3">2</text><circle cx="420" cy="375" r="8"/><text x="420" y="378.5">2</text><circle cx="175.5" cy="398.1" r="8"/><text x="175.5" y="401.6">3</text><circle cx="420" cy="209" r="8"/><text x="420" y="212.5">3</text></g></svg>
-        <figcaption class="cap"><b>A chapter note.</b> Its heading’s <code>#todo</code> makes each box a task, and the <code>#focus</code> and <code>#p0</code> lines lead Today.</figcaption>
+        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="64.4" cy="186.2" r="2"/><path class="line" pathLength="1" d="M64.4,186.2 H392 V93 H430"/><path class="head" d="M424,89.5 L430,93 L424,96.5"/><circle cx="42.7" cy="225.8" r="2"/><path class="line" pathLength="1" d="M42.7,225.8 H384 V375 H430"/><path class="head" d="M424,371.5 L430,375 L424,378.5"/></g><g class="co"><circle cx="74.4" cy="186.2" r="8"/><text x="74.4" y="189.7">1</text><circle cx="420" cy="93" r="8"/><text x="420" y="96.5">1</text><circle cx="52.7" cy="225.8" r="8"/><text x="52.7" y="229.3">2</text><circle cx="420" cy="375" r="8"/><text x="420" y="378.5">2</text></g></svg>
+        <figcaption class="cap"><b>A chapter note.</b> Its heading’s <code>#todo</code> makes each box a task, and its <code>#focus</code> and <code>#p1</code> lines lead Today.</figcaption>
       </figure>
       <figure>
         <div class="src">
@@ -488,26 +483,6 @@ bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTh
 setTheme(new URLSearchParams(location.search).get('theme') || '');
 if (new URLSearchParams(location.search).has('nosum')) document.documentElement.classList.add('nosum');
 if (new URLSearchParams(location.search).has('callouts')) document.documentElement.classList.add('callouts');
-// Mock-only scroll for Download for Mac ↓: option 1 (CSS smooth scroll plus the :target bounce) by default; ?scroll=js tries
-// option 2, an eased scroll that runs a little past #download and settles back, in about 30 lines of JavaScript.
-if (new URLSearchParams(location.search).get('scroll') === 'js') {
-  document.querySelector('.jump a').addEventListener('click', e => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;  // the plain jump
-    e.preventDefault();
-    const el = document.getElementById('download');
-    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;  // the same gap the CSS jump leaves
-    const start = scrollY, end = Math.min(el.getBoundingClientRect().top + scrollY - margin, document.documentElement.scrollHeight - innerHeight);
-    const d = end - start, over = Math.min(28, Math.abs(d) * .03) * Math.sign(d);
-    const T = Math.max(600, Math.min(1100, 450 + Math.abs(d) * .25)), t0 = performance.now();
-    const inOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out = x => 1 - Math.pow(1 - x, 3);
-    (function step(now) {
-      const t = Math.min(1, (now - t0) / T);
-      scrollTo({ top:start + (t < .8 ? inOut(t / .8) * (d + over) : d + over - over * out((t - .8) / .2)), behavior:'instant' });
-      if (t < 1) requestAnimationFrame(step);
-      else { history.pushState(null, '', '#download'); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll:true }); }
-    })(t0);
-  });
-}
 </script>
 </body>
 </html>
