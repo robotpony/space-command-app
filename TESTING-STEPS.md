@@ -262,7 +262,7 @@ Since 0.69.1. This writes to the file.
 
 ### T282. Keep panel in front's Never lets other windows cover the panel
 
-Since 0.172.3 (open bug). Settings › General › Panel › Keep panel in front set to Never; Show in Dock on (app mode). Try it with Dock to screen edges off, then on.
+Since 0.172.3 (fix in 0.175.3, unproven until this passes). Settings › General › Panel › Keep panel in front set to Never; Show in Dock on (app mode). Try it with Dock to screen edges off, then on.
 
 1. Show the panel, then click another app's window that overlaps it: the window comes up over the panel and stays there.
 2. With the panel covered, close that app's last window, or quit the app: the panel stays where it is in the stack and doesn't come forward on its own.
@@ -275,6 +275,8 @@ Since 0.172.3 (open bug). Settings › General › Panel › Keep panel in front
 Seen 2026-12-10: the panel stayed over every window, and clicking an overlapping one didn't cover it, until a hide and show cleared it. Bruce suspects launching on a different desktop, or hides and shows mixed with desktop switches, and keeps 4 to 12 desktops with the panel on the right.
 
 If it sticks on 0.173.49 or later, leave the panel showing and run `log show --last 1h --predicate 'subsystem == "ca.space-command.SpaceCommand" AND category == "panel"'` (read-only). A "join full screen" line with no "leave full screen" after it confirms the suspect, the full-screen check firing on an ordinary desktop.
+
+8. On 0.175.3 or later, after a run of the steps above (with a full-screen app joined and left at least once), run `log show --last 10m --predicate 'subsystem == "ca.space-command.SpaceCommand" AND category == "panel"'` (read-only). Look for the new lines "full screen no longer holds: <app> came forward" and "ordered in again". They show the new cleanup ran; a panel that still stays over a window with neither line points at a different cause.
 
 ### T281. VoiceOver presses the panel's menus and chips
 
