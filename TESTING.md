@@ -58,10 +58,10 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
-- [ ] T286. Tagged lines count toward a plan's phase, and Squash folds them in
-- [ ] T285. A struck-through task with an empty box is done in TODO.md and PLAN.md
+- [ ] T286. Tagged lines count toward a plan's phase, and Squash folds them in #p0
+- [ ] T285. A struck-through task with an empty box is done in TODO.md and PLAN.md #p0
 - [ ] T284. A tagged heading's checkboxes and tagged lines share one group
-- [ ] T283. A wrapped task is one task, with the tags on any of its lines
+- [ ] T283. A wrapped task is one task, with the tags on any of its lines #p0
 - [ ] T278. Links in task text open only web and mail addresses
 - [ ] T273. The picked row follows its item, and Settings ⌘Z leaves panel ticks alone
 - [x] T255. A testing guide has no tests #p0
