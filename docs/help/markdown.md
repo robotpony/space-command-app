@@ -1,191 +1,99 @@
 # Markdown for Space Command
 
-Space Command reads your Markdown and text files line by line, looking for tags, checkboxes, and headings. This page sets out the rules it follows, each with a small example and what it reads from it. [Tasks and ideas](tasks.md) explains the tags themselves and what you can do with the items; this page is the reference for the edge cases.
-
-Each rule has a number, and each case in its example has a letter, such as 3b. When something reads wrong, name the closest case and say how your file differs.
+A file written the way Space Command reads best, then the edge cases, each with an id (such as 3b) to point at when something reads wrong. [Tasks and ideas](tasks.md) explains the tags themselves.
 
 > **Why Space Command reads Markdown a little differently.** Space Command follows what's in your editor, what you intended. Markdown's rules were written to render prose, but Space Command reads your files for tasks, and a missed task costs more than an unusual reading. So it never merges, hides, or invents a task, and it leaves alone tags you're only writing about, in code, links and the like. Everything else is ordinary Markdown, and each difference is listed below with its reason.
 
-## 1. Where a tag starts {#rule-1}
+## A file, written the preferred way {#ideal}
 
-A tag is a `#` followed by letters, digits, `_`, `-`, or `/`. It counts only where it starts a word: at the start of a line, after a space, or right after `(`, `[`, or `~`.
-
-```
-#todo Buy rye flour
-Call the mill #todo
-The bakery sign (#todo find link) was red.
-[#todo GAP: the bake times]
-~~#todo Fix the oven~~
-See issue (#123) for the crash.
-Email support#todo about the scale.
-Sweep the floor #todo-
-```
-
-| Case | Line | Reads as |
-| --- | --- | --- |
-| 1a | `#todo Buy rye flour` | A task. Not a heading: a heading needs a space after its `#`s. |
-| 1b | `Call the mill #todo` | A task. |
-| 1c | `(#todo find link)` | A task, the whole line. Its row shows the tag inside the brackets. |
-| 1d | `[#todo GAP: …]` | A task. |
-| 1e | `~~#todo Fix the oven~~` | A done task (see [rule 7](#rule-7)). |
-| 1f | `(#123)` | Not a tag. A tag needs at least one letter, so issue numbers stay numbers. |
-| 1g | `support#todo` | Not a tag: the `#` is inside a word. |
-| 1h | `Sweep the floor #todo-` | A task. A trailing `-` or `/` is punctuation, not part of the tag. |
-
-**Why:** tags turn up in prose as well as in lists. "(`#todo` find link)" is how people leave themselves a note mid-sentence, so a bracket counts as the start of a word. A bare number is almost always an issue or a heading number, never a tag.
-
-## 2. Code, images, and links never hold tags {#rule-2}
-
-A tag inside code isn't a tag, so you can write about tags without making tasks. The same goes for an image's alt text and a link's address.
-
-````
-```
-- [ ] #todo inside a fence
-```
-
-Write `#todo` to make a task.
-![A loaf #todo](loaf.jpg)
-[The recipe](rye.md "Bake it #todo")
-[Fix the recipe link #todo](rye.md)
-````
-
-| Case | Line | Reads as |
-| --- | --- | --- |
-| 2a | A line inside a fenced block | Nothing. Fences of three or more backticks or tildes count, at any indent. |
-| 2b | `` `#todo` `` in backticks | Plain text. The line isn't a task. |
-| 2c | `![A loaf #todo](…)` | Nothing. An image's alt text and address hold no tags. |
-| 2d | `[The recipe](rye.md "Bake it #todo")` | Nothing. A link's address and title hold no tags. |
-| 2e | `[Fix the recipe link #todo](rye.md)` | A task. A link's text can hold a tag. |
-
-Front matter (the `---` or `+++` block at the top of a post) is skipped the same way.
-
-**Why:** CommonMark shows all of these as code, an image, or an address, not as words. A tag you can't see on the rendered page shouldn't make a task.
-
-## 3. Wiki links never hold tags {#rule-3}
-
-```
-See [[#Setup]] for the steps.
-See [[Plan| #todo list]] for the rest.
-```
-
-| Case | Line | Reads as |
-| --- | --- | --- |
-| 3a | `[[#Setup]]` | A link to a heading in the same note. Not a tag. |
-| 3b | `[[Plan\| #todo list]]` | A link with its own label. Nothing inside `[[…]]` is a tag, embeds (`![[…]]`) included. |
-
-**Why:** in Obsidian, `[[#Heading]]` is how you link to a heading, so the `#` there belongs to the link.
-
-## 4. Checkbox lines, tagged lines, and task files {#rule-4}
-
-Space Command finds tasks in three ways: a checkbox under a tagged heading, a tagged line anywhere, and every checkbox in a well-known task file such as `PLAN.md`. [Where tasks come from](tasks.md#where-tasks-come-from) covers each one; these cases show where they meet.
-
-```
-### Launch prep #todo
-
-- [ ] Write the release notes
-- Book the venue
-  - ask about parking
-    - [ ] Confirm the date
-
-Notes from the call.
-- [ ] Buy a new kettle
-```
-
-| Case | Line | Reads as |
-| --- | --- | --- |
-| 4a | `### Launch prep #todo` | A label over its tasks. It's done when they all are. |
-| 4b | `- [ ] Write the release notes` | A task, from the heading. |
-| 4c | `- Book the venue` | A task: under a tagged heading, a plain bullet at the list's outer level counts. |
-| 4d | `- ask about parking` | A note on 4c, not a task: a plain bullet indented under another is a note. |
-| 4e | `- [ ] Confirm the date` | A task. A checkbox counts at any depth. |
-| 4f | `Notes from the call.` | Plain text. Prose is never a task. |
-| 4g | `- [ ] Buy a new kettle` | A task: the section runs on to the next heading. |
-
-In an ordinary note, outside a tagged section, `- [ ] Buy a new kettle` is not a task: a checkbox alone isn't enough. `- [ ] Buy a new kettle #todo` is, since its tag makes it one.
-
-In `PLAN.md`, `TODO.md`, and the other [well-known task files](tasks.md#well-known-task-files), every checkbox is a task and no tags are needed. In `TODO.md`, only bullets at the left margin are tasks; one indented under another belongs to it.
-
-**A suggestion:** write tasks as checkbox lines, `- [ ] Buy rye flour #todo` <span class="chip">Preferred</span>, where you can. A box is the clearest done mark, every editor shows it, and it's what Space Command writes when you add a task and ticks when you finish one. Tagged lines and struck-through lines still work just as well; the box is only the plainest.
-
-**Why:** plenty of notes hold checklists that aren't work: packing lists, recipes, meeting notes. A tag, a tagged heading, or a file named for tasks says "track this". The rest stays yours.
-
-## 5. Three levels: line, section, and file {#rule-5}
-
-A tag works on its line, on a heading's section, or on the whole file, and means the same at each level. [Tags on a heading or a whole file](tasks.md#tags-on-a-heading-or-a-whole-file) has the full table.
+Checkbox lines with tags <span class="chip">Preferred</span> read the same in every editor, and they're what Space Command writes when you add a task:
 
 ```
 # Bakery #starter-timer
 
 ## This week #p1
 
-- [ ] Fix the proofing timer #todo
+- [ ] Fix the proofing timer #todo #focus
 - [ ] Order labels #todo #p3
+- [x] Ship the price list #todo
+- [ ] Write the sidebar on
+  dead starters #todo
+
+Call the mill about rye #todo
+~~Email the editor #todo~~
 
 ## Someday #snooze
 
 - [ ] A sourdough class #todo
 ```
 
-| Case | Line | Reads as |
-| --- | --- | --- |
-| 5a | `# Bakery #starter-timer` | Every task in the file belongs to the starter-timer project. |
-| 5b | `Fix the proofing timer` | A task at P1, from its heading. It shows no chip, since the tag isn't on its line. |
-| 5c | `Order labels` | A task at P3: a task's own tag wins over its heading's. |
-| 5d | `A sourdough class` | A snoozed task, from its heading. |
+That's seven tasks, all in the starter-timer project, from the title's tag. Those under "This week" are P1, except "Order labels", whose own `#p3` wins. "Fix the proofing timer" is your focus. "Write the sidebar on dead starters" is one task, carried on by its indented line. "Call the mill about rye" shows a tag makes any line a task, box or not. "Ship the price list" (ticked) and "Email the editor" (struck through) are done. "A sourdough class" is snoozed by its heading.
 
-A `#todo`, `#idea`, or `#principle` on the title, or alone on a line at the left margin, covers only the file's checkbox lines and lines starting "TODO", never plain bullets or prose.
+A heading tagged `#todo` makes every checkbox under it a task with no tag of its own ([A tagged section](tasks.md#a-tagged-section)), and in `PLAN.md`, `TODO.md`, and the other [well-known task files](tasks.md#well-known-task-files) every checkbox is a task.
 
-**Why:** you shouldn't need to tag every line to say something about all of them. And a tag should mean one thing wherever you put it, so there's nothing to remember about which level does what.
+## 1. Where a tag starts {#rule-1}
+
+A tag starts a word: at the start of a line, after a space, or right after `(`, `[`, or `~`.
+
+- **1a** `#todo Buy rye flour` is a task, not a heading: a heading needs a space after its `#`s.
+- **1c** `The sign (#todo find link) was red.` and **1d** `[#todo GAP: the bake times]` are tasks, for notes left mid-sentence.
+- **1e** `~~#todo Fix the oven~~` is a done task.
+- **1f** `(#123)` is not a tag. A tag needs a letter, so issue numbers stay numbers.
+- **1g** `support#todo` is not a tag: the `#` is inside a word.
+- **1h** `Sweep the floor #todo-` is a task. A trailing `-` or `/` isn't part of the tag.
+
+## 2. Code, images, links, and front matter hold no tags {#rule-2}
+
+A tag that doesn't render as a word isn't a tag, so you can write about tags freely.
+
+- **2a** Nothing inside a fenced code block counts, at any indent.
+- **2b** `` `#todo` `` in backticks is plain text.
+- **2c** An image holds no tags: `![A loaf #todo](loaf.jpg)`.
+- **2d** Nor does a link's address or title: `[The recipe](rye.md "Bake it #todo")`.
+- **2e** A link's text can: `[Fix the link #todo](rye.md)` is a task.
+- **2f** Front matter, the `---` or `+++` block at the top of a post, is skipped.
+
+## 3. Wiki links hold no tags {#rule-3}
+
+- **3a** `[[#Setup]]` is Obsidian's link to a heading, not a tag.
+- **3b** Nothing inside `[[…]]` or `![[…]]` is a tag, so `[[Plan| #todo list]]` stays a link.
+
+## 4. When a checkbox is a task {#rule-4}
+
+- **4c** Under a tagged heading, a plain bullet at the list's outer level is a task, **4d** one indented under it is a note on it, and **4e** a checkbox at any depth is a task.
+- **4h** In an ordinary note, a checkbox with no tag and no tagged heading isn't a task, since packing lists and recipes aren't work.
+- **4i** In `TODO.md`, only bullets at the left margin are tasks.
+
+## 5. Line, section, and file {#rule-5}
+
+A tag means the same on a line, a heading, or the whole file ([more](tasks.md#tags-on-a-heading-or-a-whole-file)).
+
+- **5b** A priority from a heading shows no chip on the task, since the tag isn't on its line.
+- **5c** A task's own tag wins over its heading's.
+- **5e** A `#todo`, `#idea`, or `#principle` on the title, or alone on a line at the margin, covers only checkbox lines and lines starting "TODO", never plain bullets or prose.
 
 ## 6. A box and a tag that disagree read as done {#rule-6}
 
-```
-- [x] Ship the update #todo
-- [ ] Renew the domain #todone
-- [-] Rent the booth #todo
-- [/] Draft the menu #todo
-```
+- **6a** `- [x] Ship it #todo` and **6b** `- [ ] Renew it #todone` are done: either mark says you finished.
+- **6c** `[-]` is done: a cancelled box counts as finished.
+- **6d** `[/]`, `[>]`, and any other mark read as open. In test files, `[!]` is a failed test ([Test rounds](tasks.md#test-rounds)).
 
-| Case | Line | Reads as |
-| --- | --- | --- |
-| 6a | `[x]` with `#todo` | Done. |
-| 6b | `[ ]` with `#todone` | Done. |
-| 6c | `[-]` | Done: a cancelled box counts as finished. |
-| 6d | `[/]`, `[>]`, or any other mark | Open. |
+Ticking or unticking in Space Command sets the box and the tag to agree.
 
-Scanning never writes, so a mismatch stays in your file as it is. When you tick or untick the task in Space Command, it sets the box and the tag to agree. In test files, `[!]` reads as a failed test (see [Test rounds](tasks.md#test-rounds)).
+## 7. Struck-through tasks read as done {#rule-7}
 
-**Why:** either mark says you finished it. Reading it as open would put finished work back on your list.
+*From 0.174.1.* A task struck through from start to end is done in every file, with a box or without one.
 
-## 7. Struck-through lines read as done {#rule-7}
+- **7a** `~~Call the printer #todo~~` is done.
+- **7b** `~~Call the bank~~ #todo` is done: tags after the closing `~~` don't count against it.
+- **7c** `- [ ] ~~Fix the oven timer~~` is done, though its box is empty.
+- **7d** `Call ~~the bank~~ the mill #todo` is open: striking a few words is an edit, not the end of the task.
 
-*From 0.174.1.*
-
-A task struck through from start to end reads as done, in every file, `TODO.md` and `PLAN.md` included, with a box or without one.
-
-```
-~~Call the printer #todo~~
-~~Call the bank~~ #todo
-- [ ] ~~Fix the oven timer~~
-Call ~~the bank~~ the mill #todo
-```
-
-| Case | Line | Reads as |
-| --- | --- | --- |
-| 7a | `~~Call the printer #todo~~` | Done. |
-| 7b | `~~Call the bank~~ #todo` | Done. Tags after the closing `~~` don't count against it. |
-| 7c | `- [ ] ~~Fix the oven timer~~` | Done, though its box is empty. |
-| 7d | `Call ~~the bank~~ the mill` | Open. Only part of it is struck. |
-
-Reopening a struck task takes the strike off, and opens its box if it's ticked. Complete on a struck task says "Already done."
-
-**Why:** striking a line through is how many people finish a task by hand, whatever kind of file it's in. Striking a few words is an edit to the task, not the end of it.
+Reopening a struck task takes the strike off. Complete on one says "Already done."
 
 ## 8. Wrapped lines {#rule-8}
 
-*From 0.174.0.*
-
-A long task often wraps onto a second line, whether you wrapped it or your editor did. An indented line continues the task above it, and a line at the task's own indent never does.
+*From 0.174.0.* An indented line continues the task above it. A line at the task's own indent never does.
 
 ```
 ### Chapter 3 #todo
@@ -207,26 +115,19 @@ on dead starters
   readout #todo
 ```
 
-| Case | Lines | Reads as |
-| --- | --- | --- |
-| 8a | `Finish the chapter on` / `sourdough starters` | One task, "Finish the chapter on sourdough starters", with focus. The indented line continues it, tag and all. |
-| 8b | `Retest the rye starter` | A task. |
-| 8c | `Write the sidebar` | A task. |
-| 8d | `on dead starters` | A plain line, not part of 8c: it starts at the margin. |
-| 8e | `Buy rye flour` | A task. |
-| 8f | `Order a new` / `proofing basket` | One task, "Order a new proofing basket", at P1. |
-| 8g | `Email the editor` | Its own task, not joined to 8f: it starts at the same indent as the line above. |
-| 8h | `Fix the oven timer` / `bug` | A done task: the strike covers the whole item, from its first line to its last. |
-| 8i | `Fix the scale` / `readout` | An open task: the strike covers only part of it. Its row shows the `~~` marks as written, "~~Fix the scale~~ readout", as a partly struck single line does. |
+- **8a** "Finish the chapter on sourdough starters" is one task, with focus.
+- **8b**, **8c** "Retest the rye starter" and "Write the sidebar" are tasks.
+- **8d** "on dead starters" starts at the margin, so it's a plain line, not part of 8c.
+- **8e** "Buy rye flour" is a task.
+- **8f** "Order a new proofing basket" is one task, at P1.
+- **8g** "Email the editor" is its own task: it starts at the same indent as the line above.
+- **8h** "Fix the oven timer bug" is done: the strike runs from its first line to its last.
+- **8i** "Fix the scale readout" is open: only part is struck, and its row shows the `~~` marks as written.
 
-A wrapped task ends at a blank line, a new list item, a heading, a fenced code block, or a line that isn't indented past the task's own start. A tag on any of its lines belongs to the whole task. When you tick it, focus it, or change its priority, Space Command edits the tag wherever it sits, and a new tag goes at the end of the task's last line.
+A wrapped task ends at a blank line, a list item, a heading, a fence, or a line not indented past its start. Its tags can sit on any line; a new one goes at the end of the last. In test files, an indented `Result:` line stays the test's note, for [New Round](tasks.md#a-new-round).
 
-One exception: in test files (`TESTING.md`, `TESTS.md`, and `TEST.md`), an indented `Result:` line under a test stays that test's note, so [New Round](tasks.md#a-new-round) still reads it. It isn't joined to the test's text.
-
-**Why:** editors that wrap a list item for you indent the next line, so real wraps are always caught. A line at the margin is almost always a new thought.
-
-**How CommonMark and GitHub differ:** CommonMark has "lazy continuation": a line at the margin right after a list item still joins it, so 8d would become part of 8c. And lines with no blank line between them are one paragraph, so 8e, 8f, and 8g would render as one run of text. Read that way, a `TODO.md` of stacked tagged lines would merge into one task and hide the rest. Obsidian, and comments on GitHub, show each new line as a line break, so people write stacked lines expecting them to stay apart. Space Command reads them the way you see them.
+**How CommonMark differs:** its "lazy continuation" would join 8d to 8c, and lines with no blank line between them form one paragraph, so 8e to 8g, or a whole `TODO.md` of stacked tagged lines, would read as one task. Obsidian and GitHub comments show each new line as a line break, so people write stacked lines expecting them to stay apart. Editors indent the lines they wrap, so real wraps are still caught.
 
 ## Something reads wrong?
 
-Find the closest case above, then note how your file differs: the lines, the file's name, and what Space Command showed. That's usually enough to tell a bug from a rule.
+Name the closest case, and say how your file differs and what Space Command showed.
