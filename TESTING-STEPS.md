@@ -277,7 +277,6 @@ Seen 2026-12-10: the panel stayed over every window, and clicking an overlapping
 
 If it sticks on 0.173.49 or later, leave the panel showing and run `log show --last 1h --predicate 'subsystem == "ca.space-command.SpaceCommand" AND category == "panel"'` (read-only). A "join full screen" line with no "leave full screen" after it confirms the suspect, the full-screen check firing on an ordinary desktop.
 
-
 ### T281. VoiceOver presses the panel's menus and chips
 
 Since 0.173.32. Turn on VoiceOver (⌘F5) with the panel open.
