@@ -34,6 +34,8 @@ How it's built: the designer makes all of it as a variant of `mocks/site-v2-read
 
 **Band, captions and scroll (Bruce, 2026-12-11).** Each pair's caption moves above its file pane and speaks to that file (what kind of file it is and what the panel makes of it, naming Hugo for the post); on a phone it sits above the shot. The Today pair shows the chapter note alone (starter-timer's `PLAN.md` and its crossing `#p0` arrow made `#p1` look as if it became the P0 card), captioned "…its `#focus` line leads Today, with `#p1` first in its project." A full-width band, option c (Deep), sits behind the whole top, headline and picture, with a hard bottom edge. "Download for Mac ↓" scrolls smoothly in CSS only (no JavaScript), stops 56 px below the window's top (24 px on a phone), and the download area settles with a small bounce. The arrows variant then became `mocks/site-v2-readme.html`, for the web agent to sync into `site/`; nothing deploys until Bruce says.
 
+**Phones (Bruce, 2026-12-11).** Below 700 px each pair stacks as caption, file, then shot, with no arrows (11 px mono, long lines wrap), so the captions still have their file. Each pair aligns to the top, so the first caption sits a normal 32 px under the meta line; the shot shifts a little between pairs, which reads as a new view (71847d81, chosen through the web agent).
+
 ## How to score
 
 Each suggestion has my impact and effort estimate and a blank Score column. Fill in Score (1–5, or `cut`), then sort. Mocks come next, for whatever scores 4 or 5.
