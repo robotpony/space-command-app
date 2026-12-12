@@ -71,7 +71,9 @@ body.home #hero + #features { margin-top:72px; }
    from a key token in the file to the row it becomes in the shot. The frame is exact only when the hero is 792 px, so the
    lines show from 832 px of viewport up and hide below. Coordinates are measured: the file side from the mono text with the
    pane top-aligned (SF Mono, so a non-Mac fallback font can drift), the shot side from the PNGs at 1x. A retake that moves a
-   row means re-measuring that pair. */
+   row means re-measuring that pair. Every head stops in the panel's left margin, pointing at its row (Bruce, 2026-12-11):
+   tip at x 421.25, 5.5 px long, about 2 px clear of both the window's edge (x 413) and the cards' edges (x 424), so no barb
+   lies on a border line. */
 /* Captions (Bruce, 2026-12-11): each sits above its file pane, saying what kind of file it is and what Space Command makes of
    it. Row 1 is the caption, row 2 the file; the shot spans both. The 1fr row takes the shot's height, so row 1 is only as tall
    as the tallest caption; from 832 px it's a fixed 72 px (three lines), so the file pane's top, and the arrows, stay put. */
