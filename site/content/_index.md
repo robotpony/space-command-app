@@ -1,4 +1,4 @@
 ---
 title: "Space Command: a Mac sidebar for your Markdown projects and TODOs"
-description: "A macOS sidebar that reads the Markdown and plain-text projects you already keep, and shows you the one thing to do next."
+description: "A Mac panel that gathers the tasks in your TODO.md files and Obsidian notes, across every project, and shows you what to do next."
 ---
