@@ -94,13 +94,16 @@ body.home .lead path.dim { stroke-dasharray:2 3; opacity:.7; }
 @media (max-width: 700px) {
   /* On a phone (Bruce, 2026-12-11): each pair stacks as caption, file, shot, with no arrows. Each figure becomes one column
      in the same grid cell, aligned to the top, so every caption starts a normal margin under the meta line; a shorter file's
-     spare space falls below its shot, into the band's bottom padding, and the shot shifts a little between pairs during the
-     crossfade. The panel's shadow moves onto each picture. */
+     spare space falls below its shot. Every file pane is one height on a phone (Bruce, 2026-12-11), so the pairs match: a
+     short file keeps blank space inside its pane, like an editor window, and a long one fades out at the bottom. The panel's
+     shadow moves onto each picture. */
   body.home .shot { grid-template-columns:min(100%, 380px); grid-template-rows:auto; justify-content:center; margin:32px 0 0; }
   body.home .shot::before { display:none; }
   body.home .shot figure { display:flex; flex-direction:column; grid-area:1 / 1; align-self:start; min-width:0; margin:0; }
   body.home .shot figcaption.cap { order:-1; padding-bottom:10px; }
-  body.home .shot .src { gap:10px; margin-bottom:16px; }
+  body.home .shot .src { gap:10px; margin-bottom:16px; height:240px; }
+  body.home .shot .file { flex:1 1 auto; min-height:0; position:relative; }
+  body.home .shot .file::after { content:""; position:absolute; left:0; right:0; bottom:0; height:28px; background:linear-gradient(to bottom, transparent, var(--surface)); pointer-events:none; }
   body.home .shot picture { box-shadow:var(--shadow); }
   body.home .shot .file .path { padding:7px 12px; font-size:10.5px; }
   body.home .shot .file pre { padding:9px 12px 11px; font-size:11px; line-height:1.55; }
