@@ -17,7 +17,7 @@ import { applyOp, applyToggle, lineContext, targetLines, toggleDone } from "../l
 import { completeAllInBlock, headingProgress, sectionChildren } from "../blockOps";
 import { blockAtHeading } from "../blocks";
 import { fileKind, isFileKindLine } from "../levels";
-import { isFocused, isSnoozed, setPriority, toggleFocus, toggleSnooze } from "../tags";
+import { isFocused, isSnoozedItem, setPriority, toggleFocus, toggleSnooze } from "../tags";
 
 // Space Command 0.140.0: Tag.swift's .triage and .fail, TaggedLinesParser's
 // kind(of:), Clipboard/TriageList.swift's TriageRecord.
@@ -112,7 +112,7 @@ describe("tag writes leave triage lines alone", () => {
     for (const line of [3, 4, 5, 6, 7]) {
       const targets = sel(line);
       expect(toggleDone(NOTE, targets).changes).toEqual([]);
-      expect(applyToggle(NOTE, targets, isSnoozed, toggleSnooze, toggleSnooze).changes).toEqual([]);
+      expect(applyToggle(NOTE, targets, isSnoozedItem, toggleSnooze, toggleSnooze).changes).toEqual([]);
       expect(applyToggle(NOTE, targets, isFocused, toggleFocus, toggleFocus).changes).toEqual([]);
       expect(applyOp(NOTE, targets, (l) => setPriority(l, 1)).changes).toEqual([]);
     }

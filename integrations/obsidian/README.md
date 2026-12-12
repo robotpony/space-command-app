@@ -139,7 +139,8 @@ Right-click in the editor, or use the command palette. Each command works on the
 |---|---|
 | Mark done / reopen | Completes or reopens a task. Strikes an idea or principle through, or un-strikes it. On a tagged heading it refuses; use Complete all under heading |
 | Toggle focus | Adds or removes `#focus`. On a tagged heading it goes on the heading itself, so the whole section is the focus and finished items drop out of it. On the note's `#` title, the whole note is the focus |
-| Toggle snooze | Adds `#snooze`, or removes every snooze tag (`#snooze`, `#snoozed`, `#future`) |
+| Toggle snooze | Snoozes until tomorrow (`#snooze/2026-12-20`, with tomorrow's date), or, while the line is still snoozed, removes every snooze tag (`#snooze`, `#snoozed`, `#future`). Once a dated snooze's day comes the line is awake again, and its tag stays as a record |
+| Snooze until… | Tomorrow, In a Week, In a Month, Pick a Date… or No Date (a plain `#snooze`). Replaces a snooze tag already on the line. Command palette only |
 | Priority › P0–P4 | Replaces the line's priority, or adds one |
 | Remove priority | Removes `#p0`–`#p4` |
 | Make task from idea | `#idea` → `#todo`, `#ideas` → `#todos`, in place |
@@ -193,6 +194,7 @@ Mark yourself with `(me)`; that's who `@me` means. The plugin reads the note on 
 | Mark done / reopen | — |
 | Toggle focus | — |
 | Toggle snooze | — |
+| Snooze until… | — |
 | Set priority: P0 … P4 | — |
 | Remove priority | — |
 | Make task from idea | — |

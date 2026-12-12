@@ -8,6 +8,7 @@ import {
 } from "@codemirror/view";
 import { RangeSetBuilder, Text } from "@codemirror/state";
 import { Editor, editorInfoField, MarkdownFileInfo } from "obsidian";
+import { isDayTurn } from "./SnoozeMarks";
 import { blockAtHeading } from "../../shared/src/blocks";
 import { hasCheckbox, headingProgress, sortableBlockAt, sortBlock, toCharChange } from "../../shared/src/blockOps";
 import { fileKind, sectionKind, TagLevels } from "../../shared/src/levels";
@@ -135,7 +136,7 @@ export function createHeaderSortPlugin() {
       }
 
       update(update: ViewUpdate) {
-        if (update.docChanged || update.viewportChanged) {
+        if (update.docChanged || update.viewportChanged || isDayTurn(update)) {
           this.decorations = this.buildDecorations(update.view);
         }
       }

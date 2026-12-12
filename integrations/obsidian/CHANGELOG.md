@@ -2,6 +2,29 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.5.0] - 2026-12-12
+
+### Added
+
+- Snooze until…, in the command palette: Tomorrow, In a Week, In a Month,
+  Pick a Date… or No Date, as in Space Command's Snooze menu. It writes
+  `#snooze/2026-12-20` (or `#snooze` for No Date), replacing a snooze tag
+  already on the line. The same day again says "Already snoozed until
+  2026-12-20."
+
+### Changed
+
+- Toggle snooze snoozes until tomorrow, writing `#snooze/<tomorrow>`, as
+  Space Command's S does. Turning it off works only while the line is
+  still snoozed: once its day has come, it says "It isn't snoozed." and
+  the dated tag stays as the record.
+- A line under a snoozed heading, or in a snoozed note, says "Its heading
+  is snoozed." when you snooze or unsnooze it; change the heading's tag
+  instead.
+- A dated snooze is drawn as a snooze chip until its day comes, then as an
+  ordinary tag. Heading progress and the chips are drawn again when the
+  day turns.
+
 ## [1.4.5] - 2026-12-10
 
 ### Fixed

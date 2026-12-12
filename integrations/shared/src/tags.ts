@@ -79,6 +79,11 @@ export interface LineContext {
   inTaskFile?: boolean;
   /** The line is inside (or opens or closes) a code fence, where tags are never items. */
   fenced?: boolean;
+  /**
+   * The snooze tag the line takes from its heading or file (levels.ts),
+   * when it has none of its own; whether it holds depends on the day.
+   */
+  inheritedSnooze?: string;
 }
 
 export type WriteResult = { ok: true; line: string } | { ok: false; reason: string };
@@ -552,18 +557,107 @@ export function toggleFocus(line: string): WriteResult {
     : { ok: true, line: appendTag(line, FOCUS_TAG) };
 }
 
+// MARK: - Snooze
+
+/** A calendar day, with no time or zone of its own (Space Command's SnoozeDay). */
+export interface CalendarDay {
+  year: number;
+  month: number;
+  day: number;
+}
+
 /**
- * The day a dated snooze tag (`#snooze/2026-12-20`, or an alias) wakes, or
- * null for a bare snooze or a date that doesn't parse (read as bare), as
- * Space Command's SnoozeDay reads it: four digits, two, two, a real date.
+ * `2026-12-20`, strictly: four digits, two, two, and a real date; else
+ * null (SnoozeDay's init).
  */
-export function snoozeDay(tag: string): { year: number; month: number; day: number } | null {
-  const match = tag.match(/\/(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match || tagRole(tag) !== "snooze") return null;
+export function parseDay(text: string): CalendarDay | null {
+  const match = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   const date = new Date(year, month - 1, day);
   if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
   return { year, month, day };
+}
+
+/** The day `date` falls on, local time. */
+export function dayOf(date: Date): CalendarDay {
+  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
+}
+
+/** Midnight at the start of `day`, local time. */
+export function dayStart(day: CalendarDay): Date {
+  return new Date(day.year, day.month - 1, day.day);
+}
+
+/** `2026-12-20`. */
+export function formatDay(day: CalendarDay): string {
+  const pad = (n: number, w: number) => String(n).padStart(w, "0");
+  return `${pad(day.year, 4)}-${pad(day.month, 2)}-${pad(day.day, 2)}`;
+}
+
+/** The day `days` later (earlier when negative). */
+export function addDays(day: CalendarDay, days: number): CalendarDay {
+  return dayOf(new Date(day.year, day.month - 1, day.day + days));
+}
+
+/** The day `months` later, clamped to the month's end (Jan 31 + 1 is Feb 28), as Calendar does. */
+export function addMonths(day: CalendarDay, months: number): CalendarDay {
+  const first = new Date(day.year, day.month - 1 + months, 1);
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  return { year: first.getFullYear(), month: first.getMonth() + 1, day: Math.min(day.day, last) };
+}
+
+/** Milliseconds from `now` to the start of the next local day: when a dated snooze can wake. */
+export function msUntilNextDay(now: Date = new Date()): number {
+  return dayStart(addDays(dayOf(now), 1)).getTime() - now.getTime();
+}
+
+/** The tag a snooze until `day` writes: `#snooze/2026-12-20`, or `#snooze` with no day. */
+export function snoozeTagFor(day: CalendarDay | null): string {
+  return day ? `${SNOOZE_TAG}/${formatDay(day)}` : SNOOZE_TAG;
+}
+
+/** Snooze Until…'s lengths, as Space Command's Snooze menus list them (Pick a Date… aside). */
+export type SnoozeLength = "tomorrow" | "week" | "month" | "none";
+
+export const SNOOZE_LENGTHS: readonly { length: SnoozeLength; title: string }[] = [
+  { length: "tomorrow", title: "Tomorrow" },
+  { length: "week", title: "In a Week" },
+  { length: "month", title: "In a Month" },
+  { length: "none", title: "No Date" },
+];
+
+/** The day a length wakes, counted from the day `now` falls on; null for No Date. */
+export function snoozeLengthDay(length: SnoozeLength, now: Date = new Date()): CalendarDay | null {
+  const today = dayOf(now);
+  switch (length) {
+    case "tomorrow": return addDays(today, 1);
+    case "week": return addDays(today, 7);
+    case "month": return addMonths(today, 1);
+    case "none": return null;
+  }
+}
+
+/**
+ * Pick a Date…'s typed day: a `2026-12-20` from tomorrow on, as the app's
+ * calendar allows, or why not.
+ */
+export function pickedDay(text: string, now: Date = new Date()): { day: CalendarDay } | { reason: string } {
+  const day = parseDay(text.trim());
+  if (!day) return { reason: "Write the day as 2026-12-20." };
+  if (dayStart(day) <= now) return { reason: "Pick a day after today." };
+  return { day };
+}
+
+/**
+ * The day a dated snooze tag (`#snooze/2026-12-20`, or an alias) wakes, or
+ * null for a bare snooze or a date that doesn't parse (read as bare), as
+ * Space Command's Tag.snoozeDay reads it: everything after the first `/`.
+ */
+export function snoozeDay(tag: string): CalendarDay | null {
+  const slash = tag.indexOf("/");
+  if (slash < 0 || tagRole(tag) !== "snooze") return null;
+  return parseDay(tag.slice(slash + 1));
 }
 
 /**
@@ -576,7 +670,15 @@ export function snoozedByTags(tags: readonly string[], now: Date = new Date()): 
   const tag = tags.find((t) => tagRole(t) === "snooze");
   if (!tag) return false;
   const day = snoozeDay(tag);
-  return day === null || now < new Date(day.year, day.month - 1, day.day);
+  return day === null || now < dayStart(day);
+}
+
+/**
+ * Whether one snooze tag still holds at `now`: a bare one, or a date not
+ * yet come. A spent one is drawn as a record, not as a snooze.
+ */
+export function snoozeTagHolds(tag: string, now: Date = new Date()): boolean {
+  return tagRole(tag) === "snooze" && snoozedByTags([tag], now);
 }
 
 /** Snoozed by the line's own tags at `now`; a spent dated snooze isn't. */
@@ -585,33 +687,62 @@ export function isSnoozed(line: string, now: Date = new Date()): boolean {
 }
 
 /**
- * Snooze writes `#snooze`; never `#future` or `#snoozed`. A spent dated
- * snooze is replaced in place (any others dropped), as Space Command does.
+ * Snoozed as an item at `now`: by its own snooze tag, spent or not, else
+ * by the one it inherits (`ctx.inheritedSnooze`, from lineContext), as
+ * Space Command's Item.isSnoozed reads it.
  */
-export function snoozeLine(line: string, now: Date = new Date()): WriteResult {
-  if (isSnoozed(line, now)) return { ok: false, reason: "Already snoozed." };
+export function isSnoozedItem(line: string, ctx: LineContext = {}, now: Date = new Date()): boolean {
+  const tags = lineTags(line);
+  return snoozedByTags(ctx.inheritedSnooze ? [...tags, ctx.inheritedSnooze] : tags, now);
+}
+
+/**
+ * Snooze until `day` (null: no date, a bare `#snooze`), Space Command's
+ * Mutator.snooze: with no snooze tag of its own the tag goes at the end,
+ * unless its heading or file is snoozed now; otherwise the first snooze
+ * tag is replaced in place and any others dropped, always written as
+ * `#snooze`, never `#future` or `#snoozed`. Refused when nothing would
+ * change: bare for bare, or the same day already written.
+ */
+export function snoozeUntil(line: string, day: CalendarDay | null, ctx: LineContext = {}, now: Date = new Date()): WriteResult {
+  const tag = snoozeTagFor(day);
   const [first, ...others] = tagsWithRole(line, "snooze");
-  if (!first) return { ok: true, line: appendTag(line, SNOOZE_TAG) };
+  if (!first) {
+    if (isSnoozedItem(line, ctx, now)) return { ok: false, reason: "Its heading is snoozed." };
+    return { ok: true, line: appendTag(line, tag) };
+  }
+  if (!day && [first, ...others].every((t) => !t.name.includes("/"))) return { ok: false, reason: "Already snoozed." };
+  if (day && others.length === 0 && first.name === tag) return { ok: false, reason: `Already snoozed until ${formatDay(day)}.` };
   // `first` is leftmost, so removing the others leaves its offsets valid.
-  return { ok: true, line: splice(removeTags(line, others), first.from, first.to, SNOOZE_TAG) };
+  return { ok: true, line: splice(removeTags(line, others), first.from, first.to, tag) };
+}
+
+/**
+ * Toggle snooze's on: snooze until tomorrow, `#snooze/<tomorrow>`, as
+ * Space Command's S does at its default length.
+ */
+export function snoozeLine(line: string, ctx: LineContext = {}, now: Date = new Date()): WriteResult {
+  return snoozeUntil(line, snoozeLengthDay("tomorrow", now), ctx, now);
 }
 
 /**
  * Unsnooze removes every snooze tag on the line, `#future` and `#snoozed`
- * included. It refuses a spent dated snooze: that tag is the record that
- * it was snoozed, and stays (Space Command's rule).
+ * included, only while the item is snoozed now. It refuses a spent dated
+ * snooze: that tag is the record that it was snoozed, and stays; and a
+ * line snoozed only from above, whose heading's tag is the one to take
+ * off (Space Command's Mutator.unsnooze).
  */
 export function unsnoozeLine(line: string, ctx: LineContext = {}, now: Date = new Date()): WriteResult {
   const snoozes = tagsWithRole(line, "snooze");
-  if (snoozes.length === 0) {
-    return { ok: false, reason: ctx.headingKind ? "It isn't snoozed on this line." : "It isn't snoozed." };
-  }
-  if (!isSnoozed(line, now)) return { ok: false, reason: "It isn't snoozed." };
+  const snoozedNow = isSnoozedItem(line, ctx, now);
+  if (snoozes.length === 0) return { ok: false, reason: snoozedNow ? "Its heading is snoozed." : "It isn't snoozed." };
+  if (!snoozedNow) return { ok: false, reason: "It isn't snoozed." };
   return { ok: true, line: removeTags(line, snoozes) };
 }
 
+/** Unsnooze while snoozed now, else snooze until tomorrow. */
 export function toggleSnooze(line: string, ctx: LineContext = {}, now: Date = new Date()): WriteResult {
-  return isSnoozed(line, now) ? unsnoozeLine(line, ctx, now) : snoozeLine(line, now);
+  return isSnoozedItem(line, ctx, now) ? unsnoozeLine(line, ctx, now) : snoozeLine(line, ctx, now);
 }
 
 /**

@@ -54,6 +54,8 @@ The pure modules marked *shared* live in [`integrations/shared/`](../shared/), w
 | [blockOps.ts](../shared/src/blockOps.ts) *shared* | Pure block operations: header sort, and cut/append for Move TODO to another file. |
 | [lineOps.ts](../shared/src/lineOps.ts) *shared* | Pure targeting for tag commands (cursor line, selection, a tagged heading's children) and their per-line edits. |
 | [TagCommands.ts](src/TagCommands.ts) | Tag commands as palette commands and editor-menu items (`ACTIONS`), plus Complete all under heading. Applies `lineOps.ts` edits as one transaction. |
+| [SnoozeUntil.ts](src/SnoozeUntil.ts) | Snooze until…: the choices (Tomorrow, In a Week, In a Month, Pick a Date…, No Date) and the Pick a Date… modal, writing through `snoozeUntil` in `tags.ts`. |
+| [SnoozeMarks.ts](src/SnoozeMarks.ts) | A dated snooze's chip while its day hasn't come (editor and reading view), and the day turn: an effect sent to each editor at local midnight, so header progress and the chips are drawn again. |
 | [CheckboxSyncExtension.ts](src/CheckboxSyncExtension.ts) | CodeMirror transaction filter: a single-line box toggle gets its tag write in the same transaction. |
 | [HeaderSortExtension.ts](src/HeaderSortExtension.ts) | Sort button and `done/total` progress widget on tagged headings; Sort block at cursor. |
 | [HeaderChecklistExtension.ts](src/HeaderChecklistExtension.ts) | Enter at the end of a tagged task or idea heading inserts a `- [ ] ` item. |

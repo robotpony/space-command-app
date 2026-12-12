@@ -4,7 +4,7 @@ import { applyOp, applyToggle, LineOp, OpResult, targetLines, toggleDone } from 
 import {
   convertLineToTask,
   isFocused,
-  isSnoozed,
+  isSnoozedItem,
   makeTaskFromIdea,
   PRIORITY_TAGS,
   setPriority,
@@ -12,6 +12,7 @@ import {
   toggleFocus,
   toggleSnooze,
 } from "../../shared/src/tags";
+import { SnoozeUntilModal } from "./SnoozeUntil";
 import { showNotice } from "./utils";
 
 /**
@@ -21,7 +22,7 @@ import { showNotice } from "./utils";
  * one undo. Also in the editor's right-click menu.
  */
 
-interface TagAction {
+export interface TagAction {
   id: string;
   /** Shown under the right-click menu's Priority submenu. */
   priority?: boolean;
@@ -51,7 +52,7 @@ const ACTIONS: TagAction[] = [
   },
   {
     id: "toggle-snooze", name: "Toggle snooze", icon: "alarm-clock-off",
-    run: (lines, targets, path) => applyToggle(lines, targets, (line) => isSnoozed(line), toggleSnooze, toggleSnooze, path),
+    run: (lines, targets, path) => applyToggle(lines, targets, isSnoozedItem, toggleSnooze, toggleSnooze, path),
   },
   ...PRIORITY_TAGS.map((tag, p): TagAction => ({
     id: `set-priority-${p}`, name: `Set priority: P${p}`, icon: "signal", priority: true,
@@ -67,7 +68,7 @@ function editorLines(editor: Editor): string[] {
   return editor.getValue().split("\n");
 }
 
-function runAction(editor: Editor, action: TagAction, info?: MarkdownFileInfo): void {
+export function runAction(editor: Editor, action: TagAction, info?: MarkdownFileInfo): void {
   const lines = editorLines(editor);
   const path = info?.file?.path;
   const from = editor.getCursor("from");
@@ -116,6 +117,11 @@ export function registerTagCommands(plugin: Plugin): void {
       editorCallback: (editor, info) => runAction(editor, action, info),
     });
   }
+  plugin.addCommand({
+    id: "snooze-until",
+    name: "Snooze until…",
+    editorCallback: (editor, info) => new SnoozeUntilModal(plugin.app, editor, info).open(),
+  });
   plugin.addCommand({
     id: "complete-all-under-heading",
     name: "Complete all under heading",

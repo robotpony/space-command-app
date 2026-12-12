@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { fileKind, isBareTagLine, isFileKindLine, TagLevels } from "../levels";
-import { completeLine, isTodoMarked, reopenLine } from "../tags";
+import { completeLine, isSnoozedItem, isTodoMarked, reopenLine, toggleSnooze } from "../tags";
 import { blockAtHeading } from "../blocks";
 import { cutForMove, headingProgress, isMovableLine, sortableBlockAt, sortBlock } from "../blockOps";
-import { lineContext, targetLines, toggleDone } from "../lineOps";
+import { applyToggle, lineContext, targetLines, toggleDone } from "../lineOps";
 import { taskLineHandles } from "../mentions";
 import { sectionLabels } from "../landing";
 
@@ -127,6 +127,16 @@ describe("TagLevels", () => {
     expect(headingProgress(own, 0)).toEqual({ done: 0, total: 1 });
     const sort = ["### Tasks #todo", "- [ ] later #snooze", "- [ ] woke #snooze/2020-01-01"];
     expect(sortBlock(sort, blockAtHeading(sort, 0)!)!.lines).toEqual(["- [ ] woke #snooze/2020-01-01", "- [ ] later #snooze"]);
+  });
+
+  it("hands a heading's or file's snooze to lines without their own, for the snooze commands", () => {
+    const lines = ["## Someday #snooze/2099-01-01", "### Tasks #todo", "- [ ] a", "- [ ] b #snooze"];
+    expect(lineContext(lines, 2).inheritedSnooze).toBe("#snooze/2099-01-01");
+    expect(lineContext(lines, 3).inheritedSnooze).toBeUndefined();
+    const file = ["#snooze", "- [ ] a #todo"];
+    expect(lineContext(file, 1).inheritedSnooze).toBe("#snooze");
+    const toggle = applyToggle(lines, [2], (l, ctx) => isSnoozedItem(l, ctx), toggleSnooze, toggleSnooze);
+    expect(toggle).toEqual({ changes: [], reason: "Its heading is snoozed." });
   });
 });
 

@@ -120,3 +120,12 @@ A bug goes in `BUGS.md`. A question about Space Command's rules goes to the comm
     6. In a new note, write `#triage` on a line of its own, then `- Export to CSV`. With the cursor on the bullet, run **Set priority: P1**: it refuses with "That line is for sorting in Space Command." Indent a `- a note` under the bullet and run it there: the note gets `#p1`.
     7. In a `PLAN.md`, write `- [ ] Dark icons #triage #todo` and click its box: it becomes `- [x] Dark icons #triage #todone`.
     Result:
+- [ ] W20. Snooze dates (1.5.0).
+    1. On `- [ ] Call the bank #todo`, run **Toggle snooze**: it becomes `- [ ] Call the bank #todo #snooze/<tomorrow>`, drawn as a dashed snooze chip.
+    2. Run **Toggle snooze** again: the tag goes.
+    3. Run **Snooze until…** and pick In a Week: `#snooze/<a week out>` is written. Run it again and pick In a Week: it says "Already snoozed until …". Pick No Date: the tag becomes `#snooze`.
+    4. Run **Snooze until…**, pick Pick a Date…, type yesterday's date: it says "Pick a day after today." Type a day next month and press Enter: that day is written.
+    5. Change the date to yesterday's: the chip draws as an ordinary tag. Run **Toggle snooze**: it becomes `#snooze/<tomorrow>` again. Undo, then run **Snooze until…** › No Date: it becomes `#snooze`.
+    6. Under `### Errands #todo` with `- [ ] a #snooze/<yesterday>` and `- [x] b`: the progress reads 1/2. With `#snooze/<tomorrow>` on `a` it reads 1/1.
+    7. Write `## Someday #snooze`, with `- [ ] c #todo` under it, and run **Toggle snooze** on `c`: it says "Its heading is snoozed."
+    Result:

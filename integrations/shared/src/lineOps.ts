@@ -7,7 +7,7 @@
 
 import { blockAtHeading, fencedLines, findBlock, headingLevel } from "./blocks";
 import { sectionChildren } from "./blockOps";
-import { fileKind, isFileKindLine, sectionKind, titleLine } from "./levels";
+import { fileKind, isFileKindLine, sectionKind, TagLevels, titleLine } from "./levels";
 import { taskFileKind } from "./taskFiles";
 import {
   boxState,
@@ -17,10 +17,12 @@ import {
   isTriageItem,
   KIND_TAGS,
   LineContext,
+  lineTags,
   readsAsDone,
   reopenLine,
   ItemKind,
   taggedHeadingKind,
+  tagRole,
   TRIAGE_REFUSAL,
   WriteResult,
 } from "./tags";
@@ -45,7 +47,16 @@ export interface Selection {
 export function lineContext(lines: string[], line: number, path?: string): LineContext {
   const ctx = readContext(lines, line, path);
   // Fenced code is never an item: say so, for box sync to skip it.
-  return fencedLines(lines)[line] ? { ...ctx, fenced: true } : ctx;
+  if (fencedLines(lines)[line]) return { ...ctx, fenced: true };
+  const inheritedSnooze = inheritedSnoozeTag(lines, line);
+  return inheritedSnooze ? { ...ctx, inheritedSnooze } : ctx;
+}
+
+/** The snooze tag a line without one of its own takes from its heading or file, if any. */
+function inheritedSnoozeTag(lines: string[], line: number): string | undefined {
+  if (lineTags(lines[line]).some((t) => tagRole(t) === "snooze")) return undefined;
+  if (!/#(?:snooze|snoozed|future)\b/i.test(lines.join("\n"))) return undefined;
+  return new TagLevels(lines).inherited(line, lines[line]).find((t) => tagRole(t) === "snooze");
 }
 
 function readContext(lines: string[], line: number, path?: string): LineContext {

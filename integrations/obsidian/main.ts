@@ -22,6 +22,7 @@ import { createHeaderSortPlugin, sortBlockAtCursor } from "./src/HeaderSortExten
 import { createCheckboxSyncExtension } from "./src/CheckboxSyncExtension";
 import { appendMoved, cutForMove, isMovableLine, toCharChange } from "../shared/src/blockOps";
 import { createHeaderChecklistExtension } from "./src/HeaderChecklistExtension";
+import { createSnoozeExtensions, snoozeTagPostProcessor } from "./src/SnoozeMarks";
 import { registerTagCommands } from "./src/TagCommands";
 import { registerTagSuggest } from "./src/TagSuggest";
 import { detectVaultContentPrefix, HugoTitleLinkResolver } from "./src/HugoTitleLinks";
@@ -61,6 +62,10 @@ export default class SpaceCommandPlugin extends Plugin {
 
     // Register editor extension for header sort buttons
     this.registerEditorExtension(createHeaderSortPlugin());
+
+    // Dated snoozes drawn by the day, and the day turn that redraws them and the progress
+    this.registerEditorExtension(createSnoozeExtensions());
+    this.registerMarkdownPostProcessor(snoozeTagPostProcessor);
 
     // Register editor extension for auto-inserting checklists after tagged headers
     this.registerEditorExtension(createHeaderChecklistExtension());

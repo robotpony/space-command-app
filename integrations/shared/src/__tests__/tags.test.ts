@@ -7,6 +7,7 @@ import {
   setPriority,
   toggleFocus,
   snoozeLine,
+  snoozeUntil,
   unsnoozeLine,
   toggleSnooze,
   makeTaskFromIdea,
@@ -19,7 +20,15 @@ import {
   taggedHeadingKind,
   priorityRank,
   isSnoozed,
+  isSnoozedItem,
   snoozeDay,
+  addMonths,
+  addDays,
+  parseDay,
+  pickedDay,
+  snoozeLengthDay,
+  snoozeTagHolds,
+  msUntilNextDay,
   readsAsDone,
   isStruck,
 } from "../tags";
@@ -338,9 +347,9 @@ describe("focus and snooze", () => {
     expect(toggleFocus("- x #focus #todo")).toEqual({ ok: true, line: "- x #todo" });
   });
 
-  it("snooze writes #snooze, never the read aliases", () => {
-    expect(snoozeLine("- x #todo")).toEqual({ ok: true, line: "- x #todo #snooze" });
-    expect(snoozeLine("- x #future").ok).toBe(false);
+  it("snooze with no date writes #snooze, never the read aliases", () => {
+    expect(snoozeUntil("- x #todo", null)).toEqual({ ok: true, line: "- x #todo #snooze" });
+    expect(snoozeUntil("- x #future", null)).toEqual({ ok: false, reason: "Already snoozed." });
   });
 
   it("unsnooze removes every snooze tag, #future and #snoozed included", () => {
@@ -384,15 +393,86 @@ describe("dated snoozes (Space Command 0.171.0)", () => {
     expect(unsnoozeLine("- x #todo #snooze/2027-01-01", {}, now)).toEqual({ ok: true, line: "- x #todo" });
   });
 
-  it("snooze replaces a spent date in place with #snooze; toggle snoozes it again", () => {
-    expect(snoozeLine("- x #snooze/2026-01-01 #todo", now)).toEqual({ ok: true, line: "- x #snooze #todo" });
-    expect(toggleSnooze("- x #todo #future/2026-01-01 #snooze/2026-02-01", {}, now)).toEqual({ ok: true, line: "- x #todo #snooze" });
-    expect(snoozeLine("- x #todo #snooze/2027-01-01", now).ok).toBe(false);
+  it("toggle snoozes until tomorrow, and replaces a spent date in place", () => {
+    expect(toggleSnooze("- x #todo", {}, now)).toEqual({ ok: true, line: "- x #todo #snooze/2026-12-11" });
+    expect(snoozeLine("- x #snooze/2026-01-01 #todo", {}, now)).toEqual({ ok: true, line: "- x #snooze/2026-12-11 #todo" });
+    expect(toggleSnooze("- x #todo #future/2026-01-01 #snooze/2026-02-01", {}, now))
+      .toEqual({ ok: true, line: "- x #todo #snooze/2026-12-11" });
+    // Woken today: awake, so toggle snoozes it again.
+    expect(toggleSnooze("- x #todo #snooze/2026-12-10", {}, now)).toEqual({ ok: true, line: "- x #todo #snooze/2026-12-11" });
+    // Still snoozed: toggle unsnoozes.
+    expect(toggleSnooze("- x #todo #snooze/2027-01-01", {}, now)).toEqual({ ok: true, line: "- x #todo" });
+  });
+
+  it("snooze until a day replaces the first snooze tag, any alias, and drops the others", () => {
+    const week = { year: 2026, month: 12, day: 17 };
+    expect(snoozeUntil("- x #future #todo #snooze", week, {}, now)).toEqual({ ok: true, line: "- x #snooze/2026-12-17 #todo" });
+    expect(snoozeUntil("- x #todo #snooze/2026-12-11", week, {}, now)).toEqual({ ok: true, line: "- x #todo #snooze/2026-12-17" });
+    expect(snoozeUntil("- x #todo #Snooze", week, {}, now)).toEqual({ ok: true, line: "- x #todo #snooze/2026-12-17" });
+    // No date over a dated snooze writes it bare.
+    expect(snoozeUntil("- x #todo #snooze/2027-01-01", null, {}, now)).toEqual({ ok: true, line: "- x #todo #snooze" });
+  });
+
+  it("the same day again refuses", () => {
+    const day = { year: 2026, month: 12, day: 17 };
+    expect(snoozeUntil("- x #todo #snooze/2026-12-17", day, {}, now)).toEqual({ ok: false, reason: "Already snoozed until 2026-12-17." });
+    // Written twice, or as an alias, it's tidied to one.
+    expect(snoozeUntil("- x #snooze/2026-12-17 #snooze #todo", day, {}, now)).toEqual({ ok: true, line: "- x #snooze/2026-12-17 #todo" });
+    expect(snoozeUntil("- x #future/2026-12-17", day, {}, now)).toEqual({ ok: true, line: "- x #snooze/2026-12-17" });
+  });
+
+  it("reads everything after the first slash as the day, as Space Command does", () => {
+    expect(snoozeDay("#snooze/x/2026-12-20")).toBeNull();
+    expect(isSnoozed("- x #snooze/x/2020-01-01", now)).toBe(true);
+  });
+
+  it("a line snoozed from its heading: snooze and unsnooze refuse, toggle reads it as snoozed", () => {
+    const ctx = { headingKind: "task" as const, inheritedSnooze: "#snooze" };
+    expect(isSnoozedItem("- [ ] a", ctx, now)).toBe(true);
+    expect(snoozeLine("- [ ] a", ctx, now)).toEqual({ ok: false, reason: "Its heading is snoozed." });
+    expect(toggleSnooze("- [ ] a", ctx, now)).toEqual({ ok: false, reason: "Its heading is snoozed." });
+    // A heading's spent date doesn't hold, and the line's own tag rules over the heading's.
+    const spent = { inheritedSnooze: "#snooze/2026-01-01" };
+    expect(toggleSnooze("- [ ] a", spent, now)).toEqual({ ok: true, line: "- [ ] a #snooze/2026-12-11" });
+    expect(isSnoozedItem("- [ ] a #snooze/2026-01-01", ctx, now)).toBe(false);
   });
 
   it("a spent date sorts as awake", () => {
     expect(priorityRank("x #snooze/2026-01-01", now)).toBe(priorityRank("x"));
     expect(priorityRank("x #snooze/2027-01-01", now)).toBe(priorityRank("x #snooze"));
+  });
+});
+
+describe("snooze days", () => {
+  const now = new Date(2026, 11, 10, 12);
+
+  it("counts lengths from today, a month clamped to its end", () => {
+    expect(snoozeLengthDay("tomorrow", now)).toEqual({ year: 2026, month: 12, day: 11 });
+    expect(snoozeLengthDay("week", now)).toEqual({ year: 2026, month: 12, day: 17 });
+    expect(snoozeLengthDay("month", now)).toEqual({ year: 2027, month: 1, day: 10 });
+    expect(snoozeLengthDay("none", now)).toBeNull();
+    expect(addMonths({ year: 2027, month: 1, day: 31 }, 1)).toEqual({ year: 2027, month: 2, day: 28 });
+    expect(addDays({ year: 2026, month: 12, day: 31 }, 1)).toEqual({ year: 2027, month: 1, day: 1 });
+  });
+
+  it("parses a day strictly", () => {
+    expect(parseDay("2026-12-20")).toEqual({ year: 2026, month: 12, day: 20 });
+    expect(["2026-2-01", "2026-02-30", " 2026-12-20", "20261220"].map(parseDay)).toEqual([null, null, null, null]);
+  });
+
+  it("takes a picked day from tomorrow on", () => {
+    expect(pickedDay(" 2026-12-11 ", now)).toEqual({ day: { year: 2026, month: 12, day: 11 } });
+    expect(pickedDay("2026-12-10", now)).toEqual({ reason: "Pick a day after today." });
+    expect(pickedDay("next week", now)).toEqual({ reason: "Write the day as 2026-12-20." });
+  });
+
+  it("says whether one snooze tag still holds", () => {
+    expect(["#snooze", "#future", "#snooze/2026-12-11", "#snooze/2026-12-10", "#snooze/someday", "#p1"].map((t) => snoozeTagHolds(t, now)))
+      .toEqual([true, true, true, false, true, false]);
+  });
+
+  it("times the next day's start", () => {
+    expect(msUntilNextDay(new Date(2026, 11, 10, 23, 59, 0))).toBe(60_000);
   });
 });
 

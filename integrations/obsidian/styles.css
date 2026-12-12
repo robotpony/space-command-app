@@ -127,9 +127,12 @@ body.theme-light {
   --sc-tint: color-mix(in srgb, var(--sc-ink) 14%, transparent);
 }
 
-/* Snooze: Dim on a dashed Faint chip, no fill */
+/* Snooze: Dim on a dashed Faint chip, no fill. A dated snooze only until
+   its day comes (SnoozeMarks.ts); after that it's a record, like any tag. */
 .cm-hashtag:is(.cm-tag-snooze, .cm-tag-snoozed, .cm-tag-future),
-.tag:is([href="#snooze"], [href="#snoozed"], [href="#future"]) {
+.sc-snooze-holds .cm-hashtag,
+.tag:is([href="#snooze"], [href="#snoozed"], [href="#future"]),
+.tag.sc-snooze-holds {
   --sc-tint: transparent;
   --tag-border-width: 1px;
   --tag-border-color: var(--sc-faint);
@@ -143,6 +146,11 @@ body.theme-light {
 .task-list-item.is-checked .tag {
   --sc-ink: var(--sc-faint);
   --sc-tint: var(--sc-overlay);
+}
+
+/* Snooze until…: the day under each choice */
+.space-command-snooze-detail {
+  color: var(--text-muted);
 }
 
 /* Heading progress ("3/7"), beside the sort button */

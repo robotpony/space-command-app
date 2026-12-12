@@ -4,7 +4,7 @@ Space Command's tag and block rules in TypeScript, used by the integrations that
 
 | File | What it holds |
 |------|---------------|
-| `src/tags.ts` | The tag vocabulary and line-in/line-out write rules (complete, reopen, priority, focus, snooze, tidy, convert, anchor text) |
+| `src/tags.ts` | The tag vocabulary and line-in/line-out write rules (complete, reopen, priority, focus, snooze and snooze dates, tidy, convert, anchor text) |
 | `src/levels.ts` | Tags at the block and file levels |
 | `src/taskFiles.ts` | The well-known task files (`PLAN.md`, `TODO.md`, …) |
 | `src/blocks.ts` | The block model: a heading and its lines |
