@@ -126,6 +126,14 @@ h1 { margin:18px 0 0; font-size:clamp(30px, 4vw, 40px); }
 @keyframes draw { 0%, 1.45% { stroke-dashoffset:1; } 3.55%, 100% { stroke-dashoffset:0; } }
 @keyframes head { 0%, 3.4% { opacity:0; } 3.9%, 100% { opacity:1; } }
 
+/* Download for Mac ↓ (scroll option 1, CSS only): the page scrolls smoothly (html, below, in the Mock-only part until the
+   sync can scope html) and the download area settles with a small bounce once it lands, through :target. The delay
+   roughly matches the browser's smooth scroll. Reduce Motion: an instant jump, no bounce. */
+@media (prefers-reduced-motion: no-preference) {
+  #download:target .dl { animation:land .7s cubic-bezier(.3,.7,.4,1) .5s both; }
+}
+@keyframes land { 0% { transform:translateY(0); } 35% { transform:translateY(-10px); } 60% { transform:translateY(4px); } 80% { transform:translateY(-1.5px); } 100% { transform:translateY(0); } }
+
 /* Sections, with README-style headings: a hairline under each. */
 section.part { margin-top:64px; }
 h2 { margin:0; padding-bottom:10px; font-size:22px; border-bottom:1px solid var(--rule); }
@@ -202,6 +210,50 @@ footer.col { margin:80px auto 0; padding:24px 0 48px; border-top:1px solid var(-
 footer a { color:var(--dim); text-decoration:none; }
 footer a:hover { color:var(--text); text-decoration:underline; }
 
+/* Mock-only until Bruce picks: the hero band, ?band=a|b|c (or the mock bar). A full-width background behind the hero's
+   picture, arrows and captions, so the picture is the first stop and the sections after it the next steps. Each draws a
+   ::before 100vw wide behind its box (overflow-x clipped on body, so no sideways scroll), and keeps to the palette's tokens.
+   a, Paper: a quiet surface tint, hard edges with hairlines, the headline above it.
+   b, Blueprint: a faint Sage wash with a 24 px grid and a 96 px major grid, soft (masked) edges, more air, the headline above.
+   c, Deep: a deeper tone behind the whole top, headline included, flush under the stripe, a hard bottom edge. */
+:root { --band-paper:color-mix(in srgb, var(--surface) 62%, var(--page)); --band-wash:color-mix(in srgb, var(--sage) 4%, var(--page));
+  --band-grid:color-mix(in srgb, var(--sage) 8%, transparent); --band-major:color-mix(in srgb, var(--sage) 15%, transparent);
+  --band-deep:color-mix(in srgb, var(--page) 84%, var(--dim)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --band-paper:color-mix(in srgb, var(--surface) 45%, var(--page));
+  --band-wash:color-mix(in srgb, var(--sage) 6%, var(--page)); --band-grid:color-mix(in srgb, var(--sage) 11%, transparent);
+  --band-major:color-mix(in srgb, var(--sage) 20%, transparent); --band-deep:color-mix(in srgb, var(--page) 62%, #000); } }
+:root[data-theme="dark"] { --band-paper:color-mix(in srgb, var(--surface) 45%, var(--page));
+  --band-wash:color-mix(in srgb, var(--sage) 6%, var(--page)); --band-grid:color-mix(in srgb, var(--sage) 11%, transparent);
+  --band-major:color-mix(in srgb, var(--sage) 20%, transparent); --band-deep:color-mix(in srgb, var(--page) 62%, #000); }
+.band-a body, .band-b body, .band-c body { overflow-x:clip; }
+.band-a .band, .band-b .band, .band-c #hero { position:relative; isolation:isolate; }
+.band-a .band::before, .band-b .band::before, .band-c #hero::before { content:""; position:absolute; z-index:-1; top:0; bottom:0; left:50%; width:100vw; transform:translateX(-50%); }
+.band-a .band .shot, .band-b .band .shot { margin-top:0; }
+.band-a .band { margin-top:44px; padding:52px 0 48px; }
+.band-a .band::before { background:var(--band-paper); border-block:1px solid var(--rule); }
+.band-b .band { margin-top:36px; padding:76px 0 72px; }
+.band-b .band::before { background-color:var(--band-wash);
+  background-image:linear-gradient(var(--band-major) 1px, transparent 1px), linear-gradient(90deg, var(--band-major) 1px, transparent 1px),
+    linear-gradient(var(--band-grid) 1px, transparent 1px), linear-gradient(90deg, var(--band-grid) 1px, transparent 1px);
+  background-size:96px 96px, 96px 96px, 24px 24px, 24px 24px; background-position:center top;
+  -webkit-mask-image:linear-gradient(transparent, #000 64px, #000 calc(100% - 64px), transparent); mask-image:linear-gradient(transparent, #000 64px, #000 calc(100% - 64px), transparent); }
+.band-c #hero { padding-bottom:60px; }
+.band-c #hero::before { background:var(--band-deep); }
+.band-c .band .shot { margin-top:48px; }
+.band-c #features { margin-top:72px; }
+@media (max-width: 700px) {
+  .band-a .band { margin-top:32px; padding:32px 0 28px; }
+  .band-b .band { margin-top:24px; padding:44px 0 40px; }
+  .band-c #hero { padding-bottom:40px; }
+  .band-c .band .shot { margin-top:32px; }
+}
+.mockbar .sep { padding:4px 2px 4px 8px; }
+
+/* Mock-only: smooth scrolling for Download for Mac ↓ (scroll option 1). The sync scopes every selector under body.home,
+   which would turn html into a dead rule, so this needs the sync to pass html through before it can ship. ?scroll=js drops it
+   for option 2's eased scroll. */
+@media (prefers-reduced-motion: no-preference) { html.scroll-css { scroll-behavior:smooth; } }
+
 /* Mock-only: ?callouts shows option B, numbered markers on the file and the shot, in place of the leader lines. */
 .callouts .lead .ld { display:none; }
 .callouts .lead .co { display:inline; }
@@ -226,7 +278,10 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     <p class="one">Your tasks are already written down, in <code>TODO.md</code> files and notes across every project. Space Command gathers them into one Mac sidebar and shows you what to do next.</p>
     <p class="jump"><a href="#download">Download for Mac ↓</a></p>
     <p class="meta"><span>Free</span><span>No account</span><span>macOS 26 or later</span></p>
-    <!-- Six views in one grid, crossfading in CSS only: 4 s each, a 24 s loop; paused on hover. Each view is a <figure>: the
+    <!-- The band (2026-12-11): a full-width background behind the picture; options a and b style this wrapper, c styles
+         #hero itself (?band=a|b|c, mock-only until Bruce picks one). -->
+    <div class="band">
+    <!-- Six views in one grid, crossfading in CSS only: 8 s each, a 48 s loop; paused on hover. Each view is a <figure>: the
          demo world's lines it comes from, its shot, and one caption, all fading together. With Reduce Motion only the first
          (Today) shows. On a phone the file pane hides. The first shot loads eagerly, the rest lazily (the website dev). -->
     <div class="shot" role="group" aria-label="Files from the demo world beside the Space Command panel views they become, in turn">
@@ -344,6 +399,7 @@ Flour, water, and a few billion guests.</pre></div>
         <figcaption class="cap"><b>Clipboard.</b> Recent copies, each with what it can fix, such as hard-wrapped text.</figcaption>
       </figure>
     </div>
+    </div>
   </section>
 
   <section class="part" id="features" aria-labelledby="f-h">
@@ -450,19 +506,44 @@ Flour, water, and a few billion guests.</pre></div>
   <span>© 2026 Bruce Alderson</span><span>Built in Canada 🇨🇦</span><a href="/help/">Help</a><a href="/changelog/">Changelog</a><a href="/privacy.html">Privacy</a><a href="https://github.com/robotpony/space-command-app">GitHub</a><span>No cookies, no tracking.</span>
 </footer>
 
-<div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+<div class="mockbar" role="group" aria-label="Mock theme"><span>Mock</span><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button><span class="sep">Band</span><button data-b="">None</button><button data-b="a">A</button><button data-b="b">B</button><button data-b="c">C</button></div>
 <script>
 // Mock-only theme switch: sets data-theme and points each <picture>'s dark source at the forced theme.
 const bar = document.querySelector('.mockbar');
 function setTheme(t) {
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   document.querySelectorAll('source[data-dark]').forEach(s => s.media = t === 'dark' ? 'all' : t === 'light' ? 'not all' : '(prefers-color-scheme: dark)');
-  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t || ''))));
+  bar.querySelectorAll('button[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t || ''))));
 }
-bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
+bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); if (e.target.dataset.b !== undefined) setBand(e.target.dataset.b); });
+// Mock-only band switch: ?band=a|b|c, or the bar's Band buttons.
+function setBand(b) {
+  const r = document.documentElement; ['a', 'b', 'c'].forEach(x => r.classList.toggle('band-' + x, x === b));
+  bar.querySelectorAll('button[data-b]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.b === b)));
+}
+setBand(new URLSearchParams(location.search).get('band') || '');
 setTheme(new URLSearchParams(location.search).get('theme') || '');
 if (new URLSearchParams(location.search).has('nosum')) document.documentElement.classList.add('nosum');
 if (new URLSearchParams(location.search).has('callouts')) document.documentElement.classList.add('callouts');
+// Mock-only scroll for Download for Mac ↓: option 1 (CSS smooth scroll plus the :target bounce) by default; ?scroll=js tries
+// option 2, an eased scroll that runs a little past #download and settles back, in about 30 lines of JavaScript.
+if (new URLSearchParams(location.search).get('scroll') === 'js') {
+  document.querySelector('.jump a').addEventListener('click', e => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;  // the plain jump
+    e.preventDefault();
+    const el = document.getElementById('download');
+    const start = scrollY, end = Math.min(el.getBoundingClientRect().top + scrollY, document.documentElement.scrollHeight - innerHeight);
+    const d = end - start, over = Math.min(28, Math.abs(d) * .03) * Math.sign(d);
+    const T = Math.max(600, Math.min(1100, 450 + Math.abs(d) * .25)), t0 = performance.now();
+    const inOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out = x => 1 - Math.pow(1 - x, 3);
+    (function step(now) {
+      const t = Math.min(1, (now - t0) / T);
+      scrollTo(0, start + (t < .8 ? inOut(t / .8) * (d + over) : d + over - over * out((t - .8) / .2)));
+      if (t < 1) requestAnimationFrame(step);
+      else { history.pushState(null, '', '#download'); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll:true }); }
+    })(t0);
+  });
+} else document.documentElement.classList.add('scroll-css');
 </script>
 </body>
 </html>
