@@ -2,7 +2,7 @@
   "name": "space-command",
   "displayName": "␣⌘ Space Command",
   "description": "Write Space Command's #todo, #idea and #principle lines in VS Code, and switch to and from Space Command at a line",
-  "version": "0.11.2",
+  "version": "0.12.0",
   "publisher": "space-command",
   "author": "Bruce Alderson",
   "license": "MIT",
@@ -38,6 +38,11 @@
       {
         "command": "spaceCommand.toggleSnooze",
         "title": "Toggle Snooze",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.snoozeUntil",
+        "title": "Snooze Until…",
         "category": "Space Command"
       },
       {
@@ -227,6 +232,10 @@
         },
         {
           "command": "spaceCommand.toggleSnooze",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.snoozeUntil",
           "when": "editorLangId == markdown"
         },
         {

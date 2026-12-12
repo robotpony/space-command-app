@@ -8,6 +8,12 @@ describe("looks", () => {
     expect(chips[1]).toMatchObject({ line: 0, from: 27, to: 30 });
   });
 
+  it("draws a dated snooze as a snooze until its day comes, then plain, as a record", () => {
+    const now = new Date(2026, 11, 10, 12);
+    const { chips } = lineLooks(["- [ ] a #todo #snooze/2026-12-11", "- [ ] b #todo #snooze/2026-12-10", "- [ ] c #todo #future/someday"], undefined, now);
+    expect(chips.map((c) => c.look)).toEqual(["plain", "snooze", "plain", "plain", "plain", "snooze"]);
+  });
+
   it("dims and strikes a done task's text, its tags all done", () => {
     const looks = lineLooks(["- [x] pack the cheese #todone #p0"]);
     expect(looks.done).toEqual([{ line: 0, from: 6, to: 33 }]);

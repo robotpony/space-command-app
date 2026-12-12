@@ -1,13 +1,15 @@
 import { completeAllInBlock, LineEdit, taggedBlockAt } from "../../shared/src/blockOps";
-import { applyOp, applyToggle, LineChange, LineOp, OpResult, Selection, targetLines, toggleDone } from "../../shared/src/lineOps";
+import { applyOp, applyToggle, LineChange, lineContext, LineOp, OpResult, Selection, targetLines, toggleDone } from "../../shared/src/lineOps";
 import {
+  CalendarDay,
   convertLineToTask,
   isFocused,
-  isSnoozed,
+  isSnoozedItem,
   makeTaskFromIdea,
   PRIORITY_TAGS,
   readsAsDone,
   setPriority,
+  snoozeUntil,
   tidyTags,
   toggleFocus,
   toggleSnooze,
@@ -48,7 +50,7 @@ export const ACTIONS: TagAction[] = [
   },
   {
     id: "toggleSnooze", title: "Toggle Snooze",
-    run: (lines, targets, path) => applyToggle(lines, targets, (line) => isSnoozed(line), toggleSnooze, toggleSnooze, path),
+    run: (lines, targets, path) => applyToggle(lines, targets, isSnoozedItem, toggleSnooze, toggleSnooze, path),
   },
   ...PRIORITY_TAGS.map((_tag, p): TagAction => ({
     id: `setPriority${p}`, title: `Set Priority P${p}`, run: op((line) => setPriority(line, p)),
@@ -58,6 +60,15 @@ export const ACTIONS: TagAction[] = [
   { id: "makeTaskFromIdea", title: "Make Task from Idea", run: op(makeTaskFromIdea) },
   { id: "tidyTags", title: "Tidy Tags", run: op((line) => tidyTags(line)) },
 ];
+
+/**
+ * Snooze Until…'s write for the day chosen (null: No Date, a bare
+ * `#snooze`), over the same lines as Toggle Snooze. Not in ACTIONS: the
+ * command asks for the day first (SnoozeUntil.ts).
+ */
+export function snoozeUntilAction(day: CalendarDay | null): TagAction {
+  return { id: "snoozeUntil", title: "Snooze Until…", run: op((line, ctx) => snoozeUntil(line, day, ctx)) };
+}
 
 export type ActionResult = { changes: LineChange[] } | { message: string };
 
@@ -90,7 +101,10 @@ export interface QuickAction {
 const QUICK: { id: string; title: (lines: string[], targets: number[]) => string }[] = [
   { id: "toggleDone", title: (lines, t) => (t.every((i) => readsAsDone(lines[i])) ? "Reopen" : "Mark Done") },
   { id: "toggleFocus", title: (lines, t) => (t.every((i) => isFocused(lines[i])) ? "Remove Focus" : "Focus") },
-  { id: "toggleSnooze", title: (lines, t) => (t.every((i) => isSnoozed(lines[i])) ? "Remove Snooze" : "Snooze") },
+  {
+    id: "toggleSnooze",
+    title: (lines, t) => (t.every((i) => isSnoozedItem(lines[i], lineContext(lines, i))) ? "Remove Snooze" : "Snooze"),
+  },
   ...PRIORITY_TAGS.map((_tag, p) => ({ id: `setPriority${p}`, title: () => `Priority P${p}` })),
   { id: "removePriority", title: () => "Remove Priority" },
   { id: "makeTaskFromIdea", title: () => "Make Task from Idea" },

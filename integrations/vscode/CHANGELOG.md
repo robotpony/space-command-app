@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.0 (2026-12-12)
+
+### Added
+
+- Snooze Until…, in the command palette and the ⌘. quick actions: Tomorrow, In a Week, In a Month, Pick a Date… or No Date, as in Space Command's Snooze menu. It writes `#snooze/2026-12-20` (or `#snooze` for No Date), replacing a snooze tag already on the line. The same day again says "Already snoozed until 2026-12-20."
+
+### Changed
+
+- Toggle Snooze snoozes until tomorrow, writing `#snooze/<tomorrow>`, as Space Command's S does. Turning it off works only while the line is still snoozed: once its day has come, it says "It isn't snoozed." and the dated tag stays as the record.
+- A line under a snoozed heading, or in a snoozed file, says "Its heading is snoozed." when you snooze or unsnooze it; change the heading's tag instead.
+- A dated snooze is drawn as a dashed snooze chip until its day comes, then as an ordinary tag. The chips and heading progress are drawn again when the day turns.
+
 ## 0.11.2 (2026-12-10)
 
 ### Fixed

@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { completeAllAt } from "./actions";
+import { onDayTurn } from "./DayTurn";
 import { rangeEdit } from "./edits";
 import { documentLines, filePath, isMarkdown, notify } from "./editor";
 import { headingInfo, progressLabel, sortAt } from "./headings";
@@ -30,6 +31,14 @@ function editorFor(uri?: vscode.Uri): vscode.TextEditor | undefined {
 }
 
 class HeadingLensProvider implements vscode.CodeLensProvider {
+  private changed = new vscode.EventEmitter<void>();
+  readonly onDidChangeCodeLenses = this.changed.event;
+
+  /** Asks VS Code for the lenses again: at the day turn, a woken item counts in progress. */
+  refresh(): void {
+    this.changed.fire();
+  }
+
   provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
     const lenses: vscode.CodeLens[] = [];
     for (const { line, progress, sortable, open } of headingInfo(documentLines(document), filePath(document))) {
@@ -53,8 +62,10 @@ export function registerHeadingLens(context: vscode.ExtensionContext): void {
     if (!editor || !isMarkdown(editor.document)) return;
     apply(editor, line ?? editor.selection.active.line, run);
   };
+  const provider = new HeadingLensProvider();
+  onDayTurn(context, () => provider.refresh());
   context.subscriptions.push(
-    vscode.languages.registerCodeLensProvider({ language: "markdown" }, new HeadingLensProvider()),
+    vscode.languages.registerCodeLensProvider({ language: "markdown" }, provider),
     vscode.commands.registerCommand("spaceCommand.sortAt", at(sortAt)),
     vscode.commands.registerCommand("spaceCommand.completeAllAt", at((lines, line) => completeAllAt(lines, line))),
     vscode.commands.registerTextEditorCommand("spaceCommand.sortBlockAtCursor", (editor) => {

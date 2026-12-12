@@ -7,6 +7,7 @@ import { registerMoveCommands } from "./MoveCommands";
 import { registerLooks } from "./Decorations";
 import { extendMarkdownIt, registerPreviewTicks } from "./PreviewTicks";
 import { registerQuickActions } from "./QuickActions";
+import { registerSnoozeUntil } from "./SnoozeUntil";
 import { registerSuggestions } from "./Suggestions";
 import { registerTypedBoxes } from "./TypedBoxes";
 import { registerTagCommands } from "./TagCommands";
@@ -21,6 +22,7 @@ import { VERSION } from "./version";
  */
 export function activate(context: vscode.ExtensionContext): { extendMarkdownIt: typeof extendMarkdownIt } {
   registerTagCommands(context);
+  registerSnoozeUntil(context);
   registerAppSwitch(context);
   registerQuickActions(context);
   registerHeadingLens(context);

@@ -1,6 +1,7 @@
 import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
-import { ACTIONS, ActionResult, completeAllAt, quickActions, runAction, TagAction } from "../actions";
+import { ACTIONS, ActionResult, completeAllAt, quickActions, runAction, snoozeUntilAction, TagAction } from "../actions";
+import { dayOf, formatDay, snoozeLengthDay } from "../../../shared/src/tags";
 import { rangeEdit } from "../edits";
 
 const action = (id: string): TagAction => ACTIONS.find((a) => a.id === id)!;
@@ -31,6 +32,29 @@ describe("tag commands", () => {
     const doc = ["- a #todo", "- b #todo", "plain prose"];
     const result = runAction(doc, { fromLine: 0, toLine: 2, toCh: 5 }, action("setPriority1"));
     expect(apply(doc, result)).toEqual(["- a #todo #p1", "- b #todo #p1", "plain prose"]);
+  });
+
+  it("Toggle Snooze snoozes until tomorrow, and Snooze Until writes the day chosen", () => {
+    const tomorrow = formatDay(snoozeLengthDay("tomorrow")!);
+    const doc = ["- [ ] call the bank #todo"];
+    expect(apply(doc, runAction(doc, at(0), action("toggleSnooze")))).toEqual([`- [ ] call the bank #todo #snooze/${tomorrow}`]);
+    const day = { year: 2099, month: 1, day: 7 };
+    const snoozed = ["- [ ] call the bank #todo #snooze"];
+    expect(apply(snoozed, runAction(snoozed, at(0), snoozeUntilAction(day)))).toEqual(["- [ ] call the bank #todo #snooze/2099-01-07"]);
+    const same = ["- [ ] call the bank #todo #snooze/2099-01-07"];
+    expect(apply(same, runAction(same, at(0), snoozeUntilAction(day)))).toBe("Already snoozed until 2099-01-07.");
+    expect(apply(same, runAction(same, at(0), snoozeUntilAction(null)))).toEqual(["- [ ] call the bank #todo #snooze"]);
+  });
+
+  it("refuses to unsnooze a spent date, and a line snoozed from its heading", () => {
+    const spent = ["- [ ] a #todo #snooze/2020-01-01"];
+    expect(quickActions(spent, at(0)).map((q) => q.title)).toContain("Snooze");
+    const yesterday = formatDay(dayOf(new Date(Date.now() - 86_400_000)));
+    const woke = [`- [ ] a #todo #snooze/${yesterday}`];
+    expect(apply(woke, runAction(woke, at(0), snoozeUntilAction(null)))).toEqual(["- [ ] a #todo #snooze"]);
+    const heading = ["## Someday #snooze", "### Errands #todo", "- [ ] milk"];
+    expect(apply(heading, runAction(heading, at(2), action("toggleSnooze")))).toBe("Its heading is snoozed.");
+    expect(quickActions(heading, at(2)).map((q) => q.title)).not.toContain("Snooze");
   });
 
   it("says why when nothing changes", () => {

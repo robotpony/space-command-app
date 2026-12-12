@@ -1,7 +1,7 @@
 import { headingLevel } from "../../shared/src/blocks";
 import { nonBodyLines } from "../../shared/src/landing";
 import { lineContext } from "../../shared/src/lineOps";
-import { findTags, isFocused, isTriageItem, readsAsDone, tagRole, triageRecord } from "../../shared/src/tags";
+import { findTags, isFocused, isTriageItem, readsAsDone, snoozeTagHolds, tagRole, triageRecord } from "../../shared/src/tags";
 
 /**
  * How Space Command's items look in the editor, pure: each tag as a chip
@@ -28,14 +28,17 @@ export interface Looks {
 
 const LIST_START = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[.\]\s+)?/;
 
-/** A tag's chip look by its role. */
-export function chipLook(name: string): ChipLook {
+/**
+ * A tag's chip look by its role. A dated snooze whose day has come (at
+ * `now`) is a record, drawn plain, not as a snooze.
+ */
+export function chipLook(name: string, now: Date = new Date()): ChipLook {
   switch (tagRole(name)) {
     case "priority": return name.slice(1) as ChipLook;
     case "idea": return "idea";
     case "triage": return "triage";
     case "fail": return "fail";
-    case "snooze": return "snooze";
+    case "snooze": return snoozeTagHolds(name, now) ? "snooze" : "plain";
     default: return "plain";
   }
 }
@@ -51,7 +54,7 @@ export function readsAsDoneIn(lines: string[], line: number, path?: string): boo
   return triageRecord(text) !== null && isTriageItem(text, lineContext(lines, line, path));
 }
 
-export function lineLooks(lines: string[], path?: string): Looks {
+export function lineLooks(lines: string[], path?: string, now: Date = new Date()): Looks {
   const skip = nonBodyLines(lines);
   const looks: Looks = { chips: [], done: [], gutter: [] };
   for (let line = 0; line < lines.length; line++) {
@@ -60,7 +63,7 @@ export function lineLooks(lines: string[], path?: string): Looks {
     const tags = findTags(text);
     const listStart = text.match(LIST_START);
     const done = !headingLevel(text) && (listStart !== null || tags.length > 0) && readsAsDoneIn(lines, line, path);
-    for (const { name, from, to } of tags) looks.chips.push({ line, from, to, look: done ? "done" : chipLook(name) });
+    for (const { name, from, to } of tags) looks.chips.push({ line, from, to, look: done ? "done" : chipLook(name, now) });
     if (done) {
       const from = listStart ? listStart[0].length : text.length - text.trimStart().length;
       if (from < text.length) looks.done.push({ line, from, to: text.length });

@@ -13,7 +13,7 @@ Or, in Terminal: code --install-extension space-command-{{VERSION}}.vsix
 (cursor or codium in place of code, for those.)
 
 To try it, open a Markdown file and right-click a task line, or search "Space Command" in the command palette (⇧⌘P):
-- Mark Done or Reopen, Toggle Focus, Toggle Snooze, Priority (P0–P4)
+- Mark Done or Reopen, Toggle Focus, Toggle Snooze, Snooze Until…, Priority (P0–P4)
 - Convert to Tasks, Make Task from Idea, Tidy Tags
 - Complete All Under Heading
 - Open in Space Command

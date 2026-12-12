@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { onDayTurn } from "./DayTurn";
 import { documentLines, filePath, isMarkdown } from "./editor";
 import { ChipLook, lineLooks } from "./itemLooks";
 import { PALETTE, tint, Tone } from "./palette";
@@ -87,4 +88,6 @@ export function registerLooks(context: vscode.ExtensionContext): void {
     }),
   );
   vscode.window.visibleTextEditors.forEach(decorate);
+  // A dated snooze wakes at the start of its day: its chip turns plain.
+  onDayTurn(context, () => vscode.window.visibleTextEditors.forEach(decorate));
 }

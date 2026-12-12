@@ -86,3 +86,11 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 
 - [x] V48. Under `## Beta requests #triage`, `- Settings search → Beta requests` is dimmed and struck; `- Settings search → beta requests` isn't. #p0
 - [x] V49. In a note starting with a bare `#triage` line, a bullet nested under another is plain text: ⌘↩ ticks nothing there and Mark Done doesn't say it's for sorting. A nested `- [ ]` box is still a line to sort. #p0
+
+## 0.12.0
+
+- [ ] V50. On `- [ ] call the bank #todo`, run Toggle Snooze: `#snooze/<tomorrow>` is added, as a dashed chip. Run it again: the tag goes.
+- [ ] V51. Run Snooze Until… and pick In a Week: `#snooze/<a week out>` is written. Pick In a Week again: it says "Already snoozed until …". Pick No Date: the tag becomes `#snooze`.
+- [ ] V52. Snooze Until… › Pick a Date…: yesterday's date is refused ("Pick a day after today."), and so is `next week`; a day next month is written.
+- [ ] V53. Change a snooze's date to yesterday: its chip turns plain, Toggle Snooze writes `#snooze/<tomorrow>` over it, and under `### Errands #todo` the woken line counts in the progress lens.
+- [ ] V54. Press ⌘. on a task: Snooze Until… sits after Snooze. Under `## Someday #snooze`, Toggle Snooze on a task says "Its heading is snoozed."
