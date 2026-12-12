@@ -58,18 +58,18 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
-- [ ] T286. Tagged lines count toward a plan's phase, and Squash folds them in #p0
-- [ ] T285. A struck-through task with an empty box is done in TODO.md and PLAN.md #p0
-- [ ] T284. A tagged heading's checkboxes and tagged lines share one group
-- [ ] T283. A wrapped task is one task, with the tags on any of its lines #p0
-- [ ] T278. Links in task text open only web and mail addresses
-- [ ] T273. The picked row follows its item, and Settings ⌘Z leaves panel ticks alone
+- [x] T286. Tagged lines count toward a plan's phase, and Squash folds them in
+- [x] T285. A struck-through task with an empty box is done in TODO.md and PLAN.md
+- [x] T284. A tagged heading's checkboxes and tagged lines share one group
+- [x] T283. A wrapped task is one task, with the tags on any of its lines
+- [x] T278. Links in task text open only web and mail addresses
+- [x] T273. The picked row follows its item, and Settings ⌘Z leaves panel ticks alone
 - [x] T255. A testing guide has no tests #p0
 - [x] T254. Tasks with a project picked counts as its page does #p0
 - [x] T253. A project's name opens its page on Today #p0
 - [x] T264. A snoozed row's moon sits in the box's place
 - [x] T265. Every filter bar in one order, Snoozed last
-- [ ] T266. Squash Phase keeps an earlier squash's note, and an open item stops it
+- [x] T266. Squash Phase keeps an earlier squash's note, and an open item stops it
 - [x] T262. Unsnoozed today leads New
 - [x] T261. Today › Snoozed samples the week, and Stale no longer lists snoozes
 - [x] T260. Tasks › Snoozed lists Waking and No date, and its moon unsnoozes
