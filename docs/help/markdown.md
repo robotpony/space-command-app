@@ -161,9 +161,14 @@ Scanning never writes, so a mismatch stays in your file as it is. When you tick 
 
 ## 7. Struck-through lines read as done {#rule-7}
 
+*From 0.174.1.*
+
+A task struck through from start to end reads as done, in every file, `TODO.md` and `PLAN.md` included, with a box or without one.
+
 ```
 ~~Call the printer #todo~~
 ~~Call the bank~~ #todo
+- [ ] ~~Fix the oven timer~~
 Call ~~the bank~~ the mill #todo
 ```
 
@@ -171,11 +176,12 @@ Call ~~the bank~~ the mill #todo
 | --- | --- | --- |
 | 7a | `~~Call the printer #todo~~` | Done. |
 | 7b | `~~Call the bank~~ #todo` | Done. Tags after the closing `~~` don't count against it. |
-| 7c | `Call ~~the bank~~ the mill` | Open. Only part of it is struck. |
+| 7c | `- [ ] ~~Fix the oven timer~~` | Done, though its box is empty. |
+| 7d | `Call ~~the bank~~ the mill` | Open. Only part of it is struck. |
 
-In `TODO.md`, a struck-through bullet with no box reads as done. A struck-through line with a box goes by its box, in `TODO.md` and `PLAN.md` alike.
+Reopening a struck task takes the strike off, and opens its box if it's ticked. Complete on a struck task says "Already done."
 
-**Why:** striking a line through is how many people finish a task by hand. Striking a few words is an edit to the task, not the end of it.
+**Why:** striking a line through is how many people finish a task by hand, whatever kind of file it's in. Striking a few words is an edit to the task, not the end of it.
 
 ## 8. Wrapped lines {#rule-8}
 
