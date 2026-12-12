@@ -6,7 +6,7 @@ Each rule has a number, and each case in its example has a letter, such as 3b. W
 
 > **Why Space Command reads Markdown a little differently.** Markdown's rules were written to render prose for reading. Space Command reads your files as lists of things to do. Where the two disagree, it follows what you see in your editor, line by line, as Obsidian and VS Code show it. It never merges, hides, or invents a task, since a missed task costs more than an unusual reading.
 >
-> So the differences all go one way: they keep tasks apart, and they leave alone tags you're only writing about, in code, links, and the like. Everything else is ordinary Markdown, and each difference is listed below with its reason.
+> So the differences all go one way: they keep tasks apart, and they leave alone tags you're only writing about, in code, links, and the like. Everything else is ordinary Markdown, and each difference is listed below with its reason. If you're choosing a style, a checkbox line (`- [ ]`) is the one that reads the same everywhere (see [rule 4](#rule-4)).
 
 ## 1. Where a tag starts {#rule-1}
 
@@ -106,6 +106,8 @@ Notes from the call.
 In an ordinary note, outside a tagged section, `- [ ] Buy a new kettle` is not a task: a checkbox alone isn't enough. `- [ ] Buy a new kettle #todo` is, since its tag makes it one.
 
 In `PLAN.md`, `TODO.md`, and the other [well-known task files](tasks.md#well-known-task-files), every checkbox is a task and no tags are needed. In `TODO.md`, only bullets at the left margin are tasks; one indented under another belongs to it.
+
+**A suggestion:** write tasks as checkbox lines, `- [ ] Buy rye flour #todo`, where you can. A box is the clearest done mark, every editor shows it, and it's what Space Command writes when you add a task and ticks when you finish one. Tagged lines and struck-through lines still work just as well; the box is only the plainest.
 
 **Why:** plenty of notes hold checklists that aren't work: packing lists, recipes, meeting notes. A tag, a tagged heading, or a file named for tasks says "track this". The rest stays yours.
 
