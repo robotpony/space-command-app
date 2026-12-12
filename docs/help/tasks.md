@@ -468,12 +468,12 @@ To squash a finished phase:
 
 1. Pick the project on the Tasks tab.
 2. Click the phase's count, which reads **Squash…** once the phase is all done. For a phase already folded into "✓ N phases done", right-click it and choose **Squash Phase…**.
-3. A card opens under the phase with the line it will write, such as `Done (squashed): Sign-up form; Welcome email; Password reset`. Each task is cut at its first colon. Edit the line if you like.
+3. A card opens under the phase with the line it will write, such as `Done (squashed): Sign-up form; Welcome email; Password reset`. Each task is shortened to its first colon or semicolon, without a trailing bracketed remark (a version, test number, or doc link) or its full stop. In a Git repo, the line's note says where the full text is, such as ``Done (squashed; in full with `git show a1b2c3d:PLAN.md`): …``. Edit the line if you like.
 4. Click **Squash**, or press <kbd>Return</kbd>.
 
 ![sourdough-book's plan on Tasks, its Outline phase at 2 / 2 with the card open under it: "Squash Outline into one line", the field reading "Done (squashed): Pick the nine chapters; Agree the voice with the editor", then "Replaces 2 done lines in PLAN.md. The heading and its text stay." and Cancel beside Squash.](shot:squash-phase "Squash Phase's card, before it writes.")
 
-The note on the card says how many lines it replaces. The phase's heading and its text stay, and an earlier squashed line in the phase is folded into the new one. Press <kbd>Esc</kbd> or **Cancel** to leave the plan as it is. **Squash Phase…** is offered while the phase has more than one done line.
+The note on the card says how many lines it replaces, and counts other lines nested under them, which go with their task, such as "Replaces 4 done lines and 2 nested lines in PLAN.md." The phase's heading and its text stay. An earlier squashed line in the phase is folded into the new one, and its pointers to the full text are gathered into the new line's note. An earlier squash nested under a task keeps its list. When the phase isn't committed yet, the note reads "full text not committed yet" in place of the `git show` pointer. Outside a Git repo, there's no note. Press <kbd>Esc</kbd> or **Cancel** to leave the plan as it is. **Squash Phase…** is offered while the phase has more than one done line.
 
 Once it's written, a notice above the list says so, with **Undo**. Press it, or <kbd>⌘Z</kbd>, to put the lines back.
 

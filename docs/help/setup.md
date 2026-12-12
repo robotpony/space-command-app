@@ -2,7 +2,7 @@
 
 Space Command lives in the menu bar, the Dock, and a panel at the edge of your screen. It reads the folders you choose and finds the projects, tasks, ideas, and posts in them. This guide takes you from opening the app to a panel full of your own work.
 
-You need macOS 26 or later.
+You need macOS 26 or later. Download Space Command from [space-command.ca/download](https://space-command.ca/download/).
 
 ## 1. Open the app
 
@@ -462,7 +462,7 @@ Each row shows a dot and a word: **On**, **Update available**, or **Not installe
 
 ## Updates
 
-Space Command is free, with no limits: every project, every feature, no key. Builds are numbered 0.x while it's in beta.
+Space Command is free and open source (MIT): every project and every feature, with no key and no expiry. The source is on [GitHub](https://github.com/robotpony/space-command-app). Builds are numbered 0.x while it's in beta.
 
 On its second launch, Space Command asks whether to check for updates on its own. Say yes, and it offers each new build as it comes out. Nothing is checked until you answer. To change your answer, open **Settings › General › Updates** and turn **Check for updates automatically** on or off. **Check Now** looks straight away, and the version you have is beside it.
 
