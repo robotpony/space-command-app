@@ -170,6 +170,7 @@ The small, decided items from Phase 24, built beside the local testing (the user
 - [x] Copies squash after 5 minutes by default; question copies tied to a project, and image or file copies filed under one, stay (`docs/design/clipboard.md` › Copies squash sooner) (0.171.1, T263)
 - [x] Wrapped lines: a line indented under a task carries it on, its tags included, as Markdown reads it (`docs/design/tasks.md` › Wrapped lines)
 - [x] A strike-through means done in every file, `TODO.md` and `PLAN.md` included (`docs/design/tasks.md` › A strike-through means done everywhere)
+- [x] Task-tagged lines count in `PLAN.md`: a boxless `#todo` or `#todone` bullet is a task in its phase (`docs/design/tasks.md` › A strike-through means done everywhere) (0.175.0, T286)
 
 ## Future
 
