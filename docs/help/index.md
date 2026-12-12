@@ -14,7 +14,7 @@ Space Command is a macOS menu bar app and sidebar for people who work in Markdow
 - [Posts](posts.md): drafts and posts on Hugo, Jekyll, Hexo, Eleventy, and Astro sites and Markdown blogs, new posts, publishing, and preview.
 - [Clipboard](clipboard.md): cleaning up copies, Markdown styles, links, images and Save to Post, tasks, saved references, answering questions, agent maps, and squashing.
 - [Triage lists](triage.md): sorting a list into your plan, from a copy or a file, with Plan, Later, and Drop.
-- [How Space Command reads Markdown](markdown.md): the rules for tags, checkboxes, headings, struck-through and wrapped lines, each with numbered examples.
+- [Markdown for Space Command](markdown.md): the rules for tags, checkboxes, headings, struck-through and wrapped lines, each with numbered examples.
 
 ## Integrations
 

@@ -1,10 +1,12 @@
-# How Space Command reads Markdown
+# Markdown for Space Command
 
 Space Command reads your Markdown and text files line by line, looking for tags, checkboxes, and headings. This page sets out the rules it follows, each with a small example and what it reads from it. [Tasks and ideas](tasks.md) explains the tags themselves and what you can do with the items; this page is the reference for the edge cases.
 
 Each rule has a number, and each case in its example has a letter, such as 3b. When something reads wrong, name the closest case and say how your file differs.
 
-Most of the time Space Command reads a file as GitHub or Obsidian shows it. Where it doesn't, the rule says why. The short version: a task list is a list of separate things, and Space Command would rather show you one task too many than hide one inside another.
+> **Why Space Command reads Markdown a little differently.** Markdown's rules were written to render prose for reading. Space Command reads your files as lists of things to do. Where the two disagree, it follows what you see in your editor, line by line, as Obsidian and VS Code show it. It never merges, hides, or invents a task, since a missed task costs more than an unusual reading.
+>
+> So the differences all go one way: they keep tasks apart, and they leave alone tags you're only writing about, in code, links, and the like. Everything else is ordinary Markdown, and each difference is listed below with its reason.
 
 ## 1. Where a tag starts {#rule-1}
 
