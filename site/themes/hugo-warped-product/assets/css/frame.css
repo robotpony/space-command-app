@@ -104,7 +104,7 @@ pre code { font-size:var(--type-small); overflow-wrap:normal; }
 /* Short inline code, marked by the site's transform: kept whole on one line. */
 code.nb { white-space:nowrap; overflow-wrap:normal; }
 /* Inline code off the home page (Bruce, 2026-12-12): the surface's lighter tint with a hairline edge, so examples stand out from
-   prose; a tag is the darker overlay with no edge, a chip a sage pill. Wrapped code keeps its box on each line. Code in a link
+   prose; a tag is the darker overlay with no edge. Wrapped code keeps its box on each line. Code in a link
    takes the link's colour. The home page styles its own code in home.css. */
 body:not(.home) :not(pre) > code { padding:.05em .3em; background:var(--surface); border:var(--rule-width) solid var(--edge); border-radius:4px;
   -webkit-box-decoration-break:clone; box-decoration-break:clone; }
@@ -115,11 +115,6 @@ body:not(.home) blockquote { margin:16px 0 0; padding:12px 16px 14px; background
   border-left:3px solid var(--sage); border-radius:var(--radius-box); }
 body:not(.home) blockquote > :first-child { margin-top:0; }
 body:not(.home) blockquote + * { margin-top:16px; }
-/* A label beside an example, such as Preferred (Bruce, 2026-12-12): <span class="chip">. A pill in a quiet sage tint, so it
-   reads as a note about the example, not as a Space Command tag (.tag's square corners). */
-.chip { display:inline-block; padding:0 .6em; font-family:var(--ui); font-size:.78em; font-weight:600; line-height:1.6;
-  letter-spacing:.01em; white-space:nowrap; vertical-align:.08em; color:var(--sage); background:color-mix(in srgb, var(--sage) 13%, transparent);
-  border-radius:999px; }
 /* Fixed columns, so every table's first column is the same width and the columns line up down the page. */
 table { margin:14px 0 0; border-collapse:collapse; width:100%; font-size:var(--type-table); table-layout:fixed; }
 th:first-child { width:40%; }
@@ -129,6 +124,20 @@ th, td { text-align:left; vertical-align:top; padding:7px 12px 7px 0; border-bot
 th { font-size:var(--type-caption); font-weight:600; color:var(--faint); }
 td { color:var(--dim); }
 td:first-child { color:var(--text); }
+/* A case id as its own link, <a class="case" id="1c" href="#1c">1c</a> in a table row's first cell (Bruce, 2026-12-12): quiet
+   until pointed at, then sage, with a # hung in the margin to its left as GitHub's heading links show one (hung, so nothing in
+   the row moves). The row a shared link lands on gets a faint sage wash; the extra scroll margin clears the page title that
+   sticks under the header. */
+a.case { position:relative; font-size:var(--type-caption); font-weight:600; font-variant-numeric:tabular-nums; color:var(--faint);
+  text-decoration:none; scroll-margin-top:64px; }
+a.case::before { content:"#"; position:absolute; right:100%; padding-right:.3em; opacity:0; }
+a.case:hover, a.case:focus-visible { color:var(--sage); }
+tr:hover a.case::before { opacity:.5; }
+a.case:hover::before, a.case:focus-visible::before { opacity:1; }
+a.case + a.case::before { content:none; }
+tr:has(a.case:target) > td { background:color-mix(in srgb, var(--sage) 10%, transparent); }
+/* Opening a #1c link focuses that case, so the wash marks it in place of the focus ring. */
+a.case:target:focus-visible { outline:none; }
 @media (max-width: 520px) { table { font-size:var(--type-compact); } }
 h2[id], h3[id] { scroll-margin-top:16px; }
 /* Screenshots of the panel, 2x PNGs at the panel's 380 pt, each in the page's light or dark. */
