@@ -14,7 +14,7 @@
    on a deep band. The record of how it got here: site-v2-readme-messaging.html, then site-v2-readme-arrows.html.
    One centred column, like a good project README. The whole one-page site, top to bottom:
    #hero · #features · #yours · #download · #agents · #faq · #maker · footer.
-   Mock-only: ?quote=a|c shows the maker's note's other treatments (b, the default, is the design); ?theme=light|dark.
+   Mock-only: ?qbg=card|panel shows the maker's note's other backgrounds (band, the default, is the design); ?theme=light|dark.
    Footer: the theme's (© and Built in Canada first, then the site's links). Header: the theme's header block, holding only the stripe on home.
    Build: each <section> is one partial of site/layouts/home.html, with one id each; the deploy check looks for id="download".
    Values marked data-release="…" come from site/data/release.toml. Headings in the current site's sans (700, -.02em) at a
@@ -183,10 +183,16 @@ h3 { margin:0; font-size:16px; letter-spacing:-.01em; }
 .more a:hover { text-decoration:underline; }
 
 /* A note from the maker (Bruce, 2026-12-12), after the questions: a proper blockquote, in his voice rather than a customer's.
-   Option b, the letter (?quote=a and ?quote=c, mock-only below, are the others): the column's left, the Mac's own serif
-   italic (ui-serif is New York; Georgia elsewhere; no web font), a large sage opening mark hanging in the margin, and his
-   name under a short rule. Below 700 px the mark sits above the text, since the gutter is too narrow to hang it. */
-#maker { margin-top:72px; }
+   The letter (Bruce picked b, 2026-12-12): the column's left, the Mac's own serif italic (ui-serif is New York; Georgia
+   elsewhere; no web font), a large opening mark in the palette's Sage (the teal of the ␣ in the mark, #0d7895 light and
+   #1398b9 dark) hanging in the margin, and his name under a short rule, linked to his blog. Below 700 px the mark sits
+   above the text, since the gutter is too narrow to hang it.
+   Its ground (2026-12-12; ?qbg=card|panel, mock-only below, are the others): the hero's deep band again, full width, so the
+   page opens and closes on the same tone and the note reads as a sign-off rather than one more section. */
+#maker { position:relative; isolation:isolate; margin-top:72px; padding:52px 0 56px; --band:color-mix(in srgb, var(--page) 84%, var(--dim)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #maker { --band:color-mix(in srgb, var(--page) 62%, #000); } }
+:root[data-theme="dark"] #maker { --band:color-mix(in srgb, var(--page) 62%, #000); }
+#maker::before { content:""; position:absolute; z-index:-1; top:0; bottom:0; left:50%; width:100vw; transform:translateX(-50%); background:var(--band); }
 .maker { position:relative; max-width:620px; margin:0; }
 .maker blockquote { margin:0; }
 .maker blockquote p { margin:0; font-family:ui-serif, "New York", Georgia, serif; font-style:italic; font-size:22px; line-height:1.5;
@@ -195,6 +201,8 @@ h3 { margin:0; font-size:16px; letter-spacing:-.01em; }
   font-size:72px; line-height:1; color:var(--sage); }
 .maker figcaption { display:flex; align-items:center; gap:10px; margin-top:16px; font-size:14px; color:var(--dim); }
 .maker figcaption::before { content:""; width:24px; border-top:1px solid var(--faint); }
+.maker figcaption a { color:inherit; text-decoration-color:var(--faint); }
+.maker figcaption a:hover { color:var(--text); text-decoration-color:currentColor; }
 @media (max-width: 700px) {
   .maker blockquote::before { position:static; display:block; height:.5em; margin-bottom:4px; font-size:52px; }
   .maker blockquote p { font-size:19px; }
@@ -264,26 +272,19 @@ footer.col { margin:80px auto 0; padding:24px 0 48px; border-top:1px solid var(-
 footer a { color:var(--dim); text-decoration:none; }
 footer a:hover { color:var(--text); text-decoration:underline; }
 
-/* Mock-only: ?quote=a|c, the maker's note's other treatments (b is the design above). Not synced.
-   a, the statement: centred, a large system-font display size with the quotation marks in the text, his name small with an
-   em-dash; the way NotePlan, OmniFocus and Tot set their one big quote. */
-[data-quote="a"] .maker { max-width:640px; margin-inline:auto; text-align:center; }
-[data-quote="a"] .maker blockquote::before { content:none; }
-[data-quote="a"] .maker blockquote p { font-family:var(--ui); font-style:normal; font-size:26px; font-weight:500; line-height:1.35; letter-spacing:-.015em; }
-[data-quote="a"] .maker blockquote p::before { content:"\201C"; }
-[data-quote="a"] .maker blockquote p::after { content:"\201D"; }
-[data-quote="a"] .maker figcaption { justify-content:center; margin-top:18px; color:var(--faint); }
-[data-quote="a"] .maker figcaption::before { content:"\2014"; width:auto; border:0; }
-@media (max-width: 700px) { [data-quote="a"] .maker blockquote p { font-size:21px; } }
-/* c, the hanging marks: the column's left in the system font at a reading size, both marks oversized, the opening one hung
-   in the margin and the closing one after the last word (serif marks: the system sans's are wedges), his name small with an
-   em-dash. */
-[data-quote="c"] .maker blockquote p { font-family:var(--ui); font-style:normal; font-size:21px; line-height:1.5; letter-spacing:-.01em; }
-[data-quote="c"] .maker blockquote::before { font-size:96px; top:-.2em; left:-.5em; color:var(--faint); }
-[data-quote="c"] .maker blockquote p::after { content:"\201D"; font-family:ui-serif, "New York", Georgia, serif; font-size:2.2em; line-height:0; vertical-align:-.36em; margin-left:.08em; color:var(--faint); }
-[data-quote="c"] .maker figcaption { color:var(--faint); }
-[data-quote="c"] .maker figcaption::before { content:"\2014"; width:auto; border:0; }
-@media (max-width: 700px) { [data-quote="c"] .maker blockquote::before { font-size:64px; height:.45em; } [data-quote="c"] .maker blockquote p { font-size:18px; } }
+/* Mock-only: ?qbg=card|panel, the maker's note's other grounds (the band is the design above). Not synced.
+   card, a contained card in the surface tint, like the download card; panel, a soft Sage tint with a Sage rule on the left. */
+[data-qbg] #maker { padding:0; }
+[data-qbg] #maker::before { content:none; }
+[data-qbg="card"] .maker { max-width:none; padding:36px 40px 32px 72px; background:var(--surface); border:1px solid var(--rule); border-radius:12px; }
+[data-qbg="card"] .maker blockquote::before { left:22px; top:22px; }
+[data-qbg="panel"] .maker { max-width:none; padding:32px 36px 30px 64px; background:color-mix(in srgb, var(--sage) 7%, var(--page));
+  border-left:3px solid color-mix(in srgb, var(--sage) 70%, transparent); border-radius:0 10px 10px 0; }
+[data-qbg="panel"] .maker blockquote::before { left:16px; top:20px; }
+@media (max-width: 700px) {
+  [data-qbg="card"] .maker { padding:22px 22px 22px; }
+  [data-qbg="panel"] .maker { padding:20px 20px 20px 22px; }
+}
 
 /* Mock-only: ?nosum hides the SHA-256 line, as the live page does until release.sh writes one. */
 .nosum .sum { display:none; }
@@ -534,7 +535,7 @@ Flour, water, and a few billion guests.</pre></div>
   <section class="part" id="maker" aria-label="A note from the maker">
     <figure class="maker">
       <blockquote><p>Space Command started as an Obsidian plugin I wrote to pull the tasks out of my own notes. Later I wanted the TODOs from my app projects beside them, so it grew into a Mac app that watches every project folder, notes and code together. I use it every day.</p></blockquote>
-      <figcaption>Bruce Alderson</figcaption>
+      <figcaption><a href="https://warpedvisions.org">Bruce Alderson</a></figcaption>
     </figure>
   </section>
 </main>
@@ -553,8 +554,8 @@ function setTheme(t) {
 }
 bar.addEventListener('click', e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); });
 setTheme(new URLSearchParams(location.search).get('theme') || '');
-const quote = new URLSearchParams(location.search).get('quote');
-if (quote === 'a' || quote === 'c') document.documentElement.dataset.quote = quote;
+const qbg = new URLSearchParams(location.search).get('qbg');
+if (qbg === 'card' || qbg === 'panel') document.documentElement.dataset.qbg = qbg;
 if (new URLSearchParams(location.search).has('nosum')) document.documentElement.classList.add('nosum');
 </script>
 </body>
