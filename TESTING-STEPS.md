@@ -575,6 +575,20 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T283. A wrapped task is one task, with the tags on any of its lines
+
+Since 0.174.0. Run `/reset-tests`, then `/debug`, and pick `wrapped-lines` in Tasks. Its `notes.md` is the help's example (Markdown for Space Command › Wrapped lines).
+
+1. Under Chapter 3, expect three tasks: "Finish the chapter on sourdough starters" as one row with its focus chip, then "Retest the rye starter" and "Write the sidebar". "on dead starters" isn't a row.
+2. Expect "Finish the chapter on sourdough starters" on the Focus card too.
+3. Expect "Buy rye flour", "Order a new proofing basket" with a P1 chip, and "Email the editor" as three separate tasks.
+4. Expect "Fix the oven timer bug" done (show done items to see it), and "~~Fix the scale~~ readout" open, its marks shown as written.
+5. Set "Order a new proofing basket" to P0: in the file, the P1 tag on its second line becomes P0. Press ⌘Z.
+6. Unfocus "Finish the chapter on sourdough starters": the focus tag comes off its second line, and the second line stays. Press ⌘Z.
+7. Focus "Order a new proofing basket": the focus tag goes at the end of its second line. Press ⌘Z.
+8. Tick "Finish the chapter on sourdough starters": its first line's box gets the x, and its second line is left as it was. Press ⌘Z.
+9. Tick "Order a new proofing basket": the task tag on its first line becomes done. Press ⌘Z, then run `git diff --no-index` against a fresh copy, or eyeball the file: nothing else changed.
+
 ### T278. Links in task text open only web and mail addresses
 
 Since 0.173.14. In a test folder's `TODO.md`, add these tasks, then run `/debug`:

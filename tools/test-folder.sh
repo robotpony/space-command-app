@@ -24,6 +24,30 @@ if [[ -e "$T" ]]; then
 fi
 mkdir -p "$T"
 
+# wrapped-lines (0.174.0): an indented line carries a task on, its tags included; a flush one never does.
+mkdir -p "$T/wrapped-lines"
+cat > "$T/wrapped-lines/notes.md" <<'EOF'
+# Wrapped lines
+
+### Chapter 3 #todo
+
+- [ ] Finish the chapter on
+  sourdough starters #focus
+- [ ] Retest the rye starter
+- [ ] Write the sidebar
+on dead starters
+
+#todo Buy rye flour
+#todo Order a new
+  proofing basket #p1
+#todo Email the editor
+
+- ~~Fix the oven timer
+  bug~~ #todo
+- ~~Fix the scale~~
+  readout #todo
+EOF
+
 # links-and-images: tags in alt text and link targets aren't items; a link's text is.
 mkdir -p "$T/links-and-images"
 cat > "$T/links-and-images/notes.md" <<'EOF'
@@ -1597,6 +1621,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Reduce Motion (0.69.0, the app's own switch gone in 0.155.0): System Settings › Accessibility › Display › Reduce motion, on. Hide and show the panel: it fades in place instead of sliding. The year row's jumps on Posts don't scroll smoothly. Turn it off afterwards.
 - A Claude Code copy (0.70.1): in a terminal, select one of Claude Code's replies that has a bold phrase and a numbered list wrapped across lines, and copy it. On the Clipboard tab, expect "Hard-wrapped rich text", with Reflow, Unindent ↳ and Markdown already on. Open it: each item is one line, still numbered, with no two-space indent, and a bold phrase reads **like this**, not **like** **this**.
 - Obsidian links (0.72.0): in Terminal, run \`open "spacecommand://reveal?path=$HOME/projects/test/obsidian-links/notes.md&line=1&text=Feed%20the%20starter"\`. Expect the panel on obsidian-links' scope with "Feed the starter" selected (its Sage ring), though the link said line 1. Then \`…&line=10&text=Water%20the%20starter&heading=Kitchen\`: line 10 matches, and the given line wins over the heading, so expect Garden's "Water the starter". Then \`…&line=8&text=Water%20the%20starter&heading=Garden\`: lines 6 and 10 are equally near, so the heading picks Garden's; with \`heading=Kitchen\`, Kitchen's. Open a row from obsidian-links: with Settings › Open In › "Vault Markdown opens in Obsidian" on, Obsidian opens the note (no plugin here). If you have the plugin, copy its folder to \`obsidian-links/.obsidian/plugins/warped-todo/\`, put \`["warped-todo"]\` in \`community-plugins.json\`, and open the row again: Obsidian lands on its line and flashes it.
+- Wrapped lines (0.174.0): follow T283 on \`wrapped-lines/notes.md\`, the help's example (Markdown for Space Command › Wrapped lines).
 - Links and images (0.75.0): in Tasks › All tasks, \`links-and-images/notes.md\` gives one task, "Read the \`#todo\` guide", not the image's alt text or the link's title.
 - Any phase opens in place (0.74.0): in \`repo-with-plan/\`'s scope, hover the Ship phase's line: expect it brighter, with no +. Click it: Ship's tasks list under it, and hovering the line shows a + at its end. Click the +: Add Task opens reading "to PLAN.md › Phase 3: Ship". Press Esc. Click the Build phase's line: its tasks fold, and its + is gone. Switch to Today and back: Build still folded, Ship still open (kept per project). Click both again to put them back.
 - Triage lists (0.140.0): in Tasks, \`triage\`'s scope lists "Requests from the beta" with an Oak \`#triage\` chip, and each line has Plan · Later · Drop under it, no box. Pick Plan on "Settings search finds a pane's notes": PLAN.md gains "## Phase 2 · Requests from the beta" after Phase 1, with \`- [ ] Settings search finds a pane's notes\`, and IDEAS.md's line ends "→ Phase 2"; the row folds to a Faint line ending "Phase 2". ⌘Z takes back both files. Plan it again, then Plan "Drag a task between projects": it joins Phase 2. Click its folded line and pick Later: it moves under Future, its record reads "→ Future", and Phase 2 keeps only the first. Drop "Colour themes…": the line is struck through, PLAN.md untouched. Then open \`triage/copy.txt\`, select all and copy: on Clipboard, a tile titled "Beta requests" reading "Triage · from commander · 3 to sort", with the dot. Open it: "3 to sort" with a bar, each item with its reason, Plan outlined in Sage on item 1 but not picked. Plan item 1: PLAN.md gains "## Phase 3 · Beta requests". Later item 2 and Drop item 3: "All sorted", and the foot reads "2 written to PLAN.md". Copy Summary copies "1. Plan", "2. Later" and "3. Drop". \`git -C ~/projects/test/triage checkout .\` to start over.

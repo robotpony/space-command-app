@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.174.0 — 2026-12-12
+
+### Added
+
+- A task that wraps onto an indented second line is one task, as Markdown shows it, with the tags on any of its lines. Ticking it, or setting its priority, focus or snooze, changes the tag wherever it sits, and a new tag goes at the end of its last line. A line at the task's own indent is never part of it, so tasks written on lines one after another stay separate. Struck through, a wrapped task is done only when the whole of it is.
+
 ## 0.173.32 — 2026-12-10
 
 ### Fixed

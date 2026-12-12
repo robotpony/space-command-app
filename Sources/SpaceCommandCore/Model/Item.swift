@@ -84,12 +84,16 @@ public struct Item: Sendable, Equatable {
     public var anchor: Anchor
     /// For a pattern item, what its `text` group captured.
     public var patternText: String? = nil
+    /// The lines after `line` that carry a wrapped item on, when it wraps
+    /// (`Wrapping`). `text` and `tags` are then its lines joined with a
+    /// space, as Markdown renders them.
+    public var continuation: Range<Int>? = nil
 
     /// Public so the index can store items and read them back.
     public init(path: String, line: Int, text: String, kind: ItemKind, status: ItemStatus,
                 source: ItemSource, form: ItemForm, tags: [Tag], inheritedTags: [Tag],
                 section: String?, childLines: [Int], block: Range<Int>?, anchor: Anchor,
-                patternText: String? = nil) {
+                patternText: String? = nil, continuation: Range<Int>? = nil) {
         self.path = path
         self.line = line
         self.text = text
@@ -104,7 +108,11 @@ public struct Item: Sendable, Equatable {
         self.block = block
         self.anchor = anchor
         self.patternText = patternText
+        self.continuation = continuation
     }
+
+    /// Every line the item is written on: its first, then any that carry it on.
+    public var lines: Range<Int> { line..<(continuation?.upperBound ?? line + 1) }
 
     /// One-based, for display.
     public var lineNumber: Int { line + 1 }

@@ -168,7 +168,7 @@ The small, decided items from Phase 24, built beside the local testing (the user
 - [x] A snoozed row's moon in the checkbox's place (`docs/design/tasks.md` › The moon takes the box's place) (0.171.4, T264)
 - [x] One order for every filter bar, Snoozed last (`docs/design/panel.md` › One order for every filter bar) (0.172.5)
 - [x] Copies squash after 5 minutes by default; question copies tied to a project, and image or file copies filed under one, stay (`docs/design/clipboard.md` › Copies squash sooner) (0.171.1, T263)
-- [ ] Wrapped lines: a line indented under a task carries it on, its tags included, as Markdown reads it (`docs/design/tasks.md` › Wrapped lines)
+- [x] Wrapped lines: a line indented under a task carries it on, its tags included, as Markdown reads it (`docs/design/tasks.md` › Wrapped lines)
 
 ## Future
 

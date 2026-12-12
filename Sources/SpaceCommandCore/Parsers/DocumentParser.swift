@@ -27,9 +27,18 @@ public enum DocumentParser {
     }
 
     public static func parse(_ document: MarkdownDocument, path: String, format: TaskFormat) -> ParsedDocument {
-        var parsed = read(document, path: path, format: format)
+        // Items read from wrapped lines joined, so a wrapped item is one item
+        // with its tags; a custom pattern matches lines as written.
+        let joined: (document: MarkdownDocument, continuations: [Int: Range<Int>])
+        if case .pattern = format.reader { joined = (document, [:]) } else { joined = Wrapping.join(document, resultNotes: WellKnownFile.tests.matches(path)) }
+        var parsed = read(joined.document, path: path, format: format)
+        if !joined.continuations.isEmpty {
+            for index in parsed.items.indices {
+                parsed.items[index].continuation = joined.continuations[parsed.items[index].line]
+            }
+        }
         // A file's and a heading's tags reach the items under them.
-        let levels = TagLevels(document)
+        let levels = TagLevels(joined.document)
         parsed.items = levels.apply(to: parsed.items)
         parsed.note = NoteFacts(document, frontMatter: parsed.frontMatter, fileTags: levels.file)
         parsed.focusLine = FileFocus.line(in: document)

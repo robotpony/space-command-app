@@ -354,6 +354,12 @@ public final class Store: Sendable {
             // Undo of a removal brings back the file's mode, dates and tags (CR-13).
             try db.alter(table: "journal") { t in t.add(column: "originalAttributes", .blob) }
         }
+        migrator.registerMigration("v27: wrapped lines") { db in
+            // Every file reads again, so a wrapped item becomes one item
+            // with its tags (docs/design/tasks.md › Wrapped lines).
+            try db.execute(sql: "UPDATE file SET mtime = 0, hash = NULL")
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

@@ -287,6 +287,8 @@ struct StoredItem: Codable, Equatable {
     var block: [Int]?
     var anchor: Anchor
     var patternText: String?
+    /// A wrapped item's other lines, `[lower, upper]`.
+    var continuation: [Int]?
 
     init(_ item: Item) {
         line = item.line
@@ -307,6 +309,7 @@ struct StoredItem: Codable, Equatable {
         block = item.block.map { [$0.lowerBound, $0.upperBound] }
         anchor = item.anchor
         patternText = item.patternText
+        continuation = item.continuation.map { [$0.lowerBound, $0.upperBound] }
     }
 
     func item(path: String) -> Item? {
@@ -327,6 +330,7 @@ struct StoredItem: Codable, Equatable {
                     source: itemSource, form: form, tags: tags.map(tag), inheritedTags: inheritedTags.map(tag),
                     section: section, childLines: childLines,
                     block: block.flatMap { $0.count == 2 ? $0[0]..<$0[1] : nil },
-                    anchor: anchor, patternText: patternText)
+                    anchor: anchor, patternText: patternText,
+                    continuation: continuation.flatMap { $0.count == 2 ? $0[0]..<$0[1] : nil })
     }
 }

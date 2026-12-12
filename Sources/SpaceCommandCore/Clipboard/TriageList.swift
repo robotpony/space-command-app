@@ -195,6 +195,28 @@ public enum TriageRecord: Equatable, Sendable {
         case .later: return LineEdit.appending(text, text: "→ Future")
         }
     }
+
+    /// The record written on a wrapped item's lines: taken off its last
+    /// line, a strike-through across all of them (`ItemLines`).
+    static func writing(_ record: TriageRecord?, on written: ItemLines) -> ItemLines {
+        var new = written
+        guard written.lines.count > 1 else {
+            new.set(0, writing(record, on: written.head.text))
+            return new
+        }
+        let last = new.lines.count - 1
+        var text = new.lines[last].text
+        if let match = text.firstMatch(of: pattern) { text.removeSubrange(match.range) }
+        new.set(last, text)
+        if let unstruck = new.unstruck() { new = unstruck }
+        switch record {
+        case nil: break
+        case .dropped: return new.struckThrough()
+        case .planned(let phase): new.appending(text: "→ " + phase)
+        case .later: new.appending(text: "→ Future")
+        }
+        return new
+    }
 }
 
 /// A triage item written into a project's PLAN.md: Plan into the list's

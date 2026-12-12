@@ -50,6 +50,12 @@ public struct MarkdownDocument: Sendable {
         self.lines = lines
     }
 
+    /// Lines already classified, as `Wrapping` rebuilds them.
+    init(lines: [MarkdownLine], frontMatterRange: Range<Int>?) {
+        self.lines = lines
+        self.frontMatterRange = frontMatterRange
+    }
+
     public var count: Int { lines.count }
 
     /// The file's title: its first heading, when that's a `#` one. A later
