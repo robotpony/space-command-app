@@ -85,7 +85,11 @@ body { overflow-x:clip; }
    Leader lines (svg.lead, the arrows variant, 2026-12-11): each pair's SVG spans the whole row in a fixed 792 × 520 frame,
    from a key token in the file to the row it becomes in the shot. The frame is exact only when the hero is 792 px, so the
    lines show from 832 px of viewport up and hide below. Coordinates are measured: the file side from the mono text with the
-   pane top-aligned (SF Mono, so a non-Mac fallback font can drift), the shot side from the PNGs at 1x. A retake that moves a
+   pane top-aligned, the shot side from the PNGs at 1x. So that every token sits in one known place (Bruce, 2026-12-12): from
+   832 px the panes never soft-wrap (white-space:pre) and set in Menlo, which every Mac has, rather than the mono stack,
+   since Safari's ui-monospace is SF Mono, 3% wider than the Menlo Chrome picks, and that moved the wraps. Every line fits the
+   336 px measure (46 characters of 12 px Menlo; a path, 48 of 11.5 px), worded to fit rather than broken, since Space
+   Command reads a task one line at a time; a longer path is cut with an ellipsis. A non-Mac font can still drift. A retake that moves a
    row means re-measuring that pair. Every head stops in the panel's left margin, pointing at its row (Bruce, 2026-12-11):
    tip at x 421.25, 5.5 px long, about 2 px clear of both the window's edge (x 413) and the cards' edges (x 424), so no barb
    lies on a border line. */
@@ -108,6 +112,10 @@ body { overflow-x:clip; }
 .lead circle { fill:var(--sage); }
 .lead path.dim { stroke-dasharray:2 3; opacity:.7; }
 @media (max-width: 831px) { .shot svg.lead { display:none; } }
+@media (min-width: 832px) {
+  .shot .file .path, .shot .file pre { font-family:Menlo, var(--mono); white-space:pre; }
+  .shot .file .path { overflow:hidden; text-overflow:ellipsis; }
+}
 @media (max-width: 700px) {
   /* On a phone (Bruce, 2026-12-11): each pair stacks as caption, file, shot, with no arrows. Each figure becomes one column
      in the same grid cell, aligned to the top, so every caption starts a normal margin under the meta line; a shorter file's
@@ -298,21 +306,21 @@ footer a:hover { color:var(--text); text-decoration:underline; }
     <div class="shot" role="group" aria-label="Files from the demo world beside the Space Command panel views they become, in turn">
       <figure>
         <div class="src">
-          <div class="file"><div class="path">~/projects/sourdough-book/chapters/03-starters.md</div>
+          <div class="file"><div class="path">sourdough-book/chapters/03-starters.md</div>
 <pre><span class="h">### Chapter 3 · Starters <span class="t">#todo</span></span>
 
-- [ ] Finish the chapter on sourdough starters <span class="k" id="k1a"><span class="t">#focus</span></span>
-- [ ] Retest the rye starter at a cooler 21°C <span class="k" id="k1b"><span class="t">#p1</span></span>
+- [ ] Finish the chapter on starters <span class="k" id="k1a"><span class="t">#focus</span></span>
+- [ ] Retest the rye starter at 21°C <span class="k" id="k1b"><span class="t">#p1</span></span>
 <span class="done">- <span class="x">[x]</span> Write the "is it dead?" sidebar</span></pre></div>
         </div>
         <picture><source data-dark srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
           alt="Today: the focus first, then a #p0 bug, then sourdough-book’s next tasks and ideas."></picture>
-        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="64.4" cy="206.2" r="2"/><path class="line" pathLength="1" d="M64.4,206.2 H392 V93 H421.25"/><path class="head" d="M415.75,89.5 L421.25,93 L415.75,96.5"/><circle cx="42.7" cy="245.8" r="2"/><path class="line" pathLength="1" d="M42.7,245.8 H384 V375 H421.25"/><path class="head" d="M415.75,371.5 L421.25,375 L415.75,378.5"/></g></svg>
+        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="331.7" cy="168" r="2"/><path class="line" pathLength="1" d="M331.7,168 H392 V93 H421.25"/><path class="head" d="M415.75,89.5 L421.25,93 L415.75,96.5"/><circle cx="310" cy="187.8" r="2"/><path class="line" pathLength="1" d="M310,187.8 H384 V375 H421.25"/><path class="head" d="M415.75,371.5 L421.25,375 L415.75,378.5"/></g></svg>
         <figcaption class="cap"><b>A chapter note.</b> Its heading’s <code>#todo</code> makes each box a task, and its <code>#focus</code> line leads Today, with <code>#p1</code> first in its project.</figcaption>
       </figure>
       <figure>
         <div class="src">
-          <div class="file"><div class="path">~/projects/sourdough-book/PLAN.md</div>
+          <div class="file"><div class="path">sourdough-book/PLAN.md</div>
 <pre><span class="h k" id="k2a">## Drafting</span>
 
 <span class="done">- <span class="x">[x]</span> Chapter 1 · Flour</span>
@@ -320,13 +328,13 @@ footer a:hover { color:var(--text); text-decoration:underline; }
 - [ ] Chapter 3 · Starters
 <span class="cut">⋯</span>
 - [ ] Chapter 9 · When it goes wrong</pre></div>
-          <div class="file"><div class="path">~/projects/starter-timer/PLAN.md</div>
+          <div class="file"><div class="path">starter-timer/PLAN.md</div>
 <pre><span class="h k" id="k2b">## Release</span>
 
 <span class="done">- <span class="x">[x]</span> Notarize the build</span>
 <span class="cut">⋯</span>
 <span class="done">- <span class="x">[x]</span> First-run window</span>
-- [ ] Feeding reminder fires twice after a time-zone change <span class="t">#p0</span>
+- [ ] Feeding reminder fires twice <span class="t">#p0</span>
 - [ ] Write the download page</pre></div>
         </div>
         <picture><source data-dark srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
@@ -336,7 +344,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
       </figure>
       <figure>
         <div class="src">
-          <div class="file"><div class="path">~/projects/sourdough-book/PLAN.md</div>
+          <div class="file"><div class="path">sourdough-book/PLAN.md</div>
 <pre><span class="h">## Drafting</span>
 
 <span class="done">- <span class="x">[x]</span> Chapter 1 · Flour</span>
@@ -356,7 +364,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
       </figure>
       <figure>
         <div class="src">
-          <div class="file"><div class="path">~/projects/sourdough-book/PLAN.md</div>
+          <div class="file"><div class="path">sourdough-book/PLAN.md</div>
 <pre><span class="h"># Plan</span>
 
 <span class="h k" id="k4a">## Outline</span>
@@ -380,7 +388,7 @@ footer a:hover { color:var(--text); text-decoration:underline; }
       </figure>
       <figure>
         <div class="src">
-          <div class="file"><div class="path">~/projects/crumb-notes.blog/content/posts/what-a-starter-actually-is.md</div>
+          <div class="file"><div class="path">crumb-notes.blog/…/what-a-starter-actually-is.md</div>
 <pre><span class="h">---</span>
 title: "What a starter actually is"
 <span class="k" id="k5a">draft: true</span>
@@ -390,7 +398,7 @@ Flour, water, and a few billion guests.</pre></div>
         </div>
         <picture><source data-dark srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="520"
           alt="Posts, All posts: crumb-notes.blog with one draft and three published posts, each with its section and date, then kitchen-notes with its README.md under Docs."></picture>
-        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="100.5" cy="186.4" r="2"/><path class="line" pathLength="1" d="M100.5,186.4 H392 V193.5 H421.25"/><path class="head" d="M415.75,190 L421.25,193.5 L415.75,197"/></g></svg>
+        <svg class="lead" viewBox="0 0 792 520" aria-hidden="true"><g class="ld"><circle cx="100.5" cy="168" r="2"/><path class="line" pathLength="1" d="M100.5,168 H392 V193.5 H421.25"/><path class="head" d="M415.75,190 L421.25,193.5 L415.75,197"/></g></svg>
         <figcaption class="cap"><b>A post in a Hugo site.</b> <code>draft: true</code> files it under Drafts, ready to publish from the panel.</figcaption>
       </figure>
       <figure>
