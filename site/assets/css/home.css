@@ -159,6 +159,40 @@ body.home .yours { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr))
 @media (max-width: 640px) { body.home .yours { grid-template-columns:1fr; gap:16px; } }
 body.home .yours p { margin:6px 0 0; font-size:15px; color:var(--dim); }
 
+/* Plans your agents can read (Bruce, 2026-12-12): a lead-in, the plugin's three points in the features' grid, then a link
+   to its help page. Styled like Your files stay yours. */
+body.home .lede { margin:16px 0 0; font-size:16px; color:var(--dim); }
+body.home #agents .three { margin-top:18px; }
+body.home .more { margin:20px 0 0; font-size:15px; }
+body.home .more a { text-decoration:none; }
+body.home .more a:hover { text-decoration:underline; }
+
+/* A note from the maker (Bruce, 2026-12-12), after the questions: a proper blockquote, in his voice rather than a customer's.
+   The letter (Bruce picked b, 2026-12-12): the column's left, the Mac's own serif italic (ui-serif is New York; Georgia
+   elsewhere; no web font), a large opening mark in the palette's Sage (the teal of the ␣ in the mark, #0d7895 light and
+   #1398b9 dark) hanging in the margin, and his name under a short rule, linked to his blog. Below 700 px the mark sits
+   above the text, since the gutter is too narrow to hang it.
+   Its ground (Bruce picked the band over a card and a tinted panel, 2026-12-12): the hero's deep band again, full width, so the
+   page opens and closes on the same tone and the note reads as a sign-off rather than one more section. */
+body.home #maker { position:relative; isolation:isolate; margin-top:72px; padding:52px 0 56px; --band:color-mix(in srgb, var(--page) 84%, var(--dim)); }
+@media (prefers-color-scheme: dark) { html:has(body.home):not([data-theme="light"]) #maker { --band:color-mix(in srgb, var(--page) 62%, #000); } }
+html:has(body.home)[data-theme="dark"] #maker { --band:color-mix(in srgb, var(--page) 62%, #000); }
+body.home #maker::before { content:""; position:absolute; z-index:-1; top:0; bottom:0; left:50%; width:100vw; transform:translateX(-50%); background:var(--band); }
+body.home .maker { position:relative; max-width:620px; margin:0; }
+body.home .maker blockquote { margin:0; }
+body.home .maker blockquote p { margin:0; font-family:ui-serif, "New York", Georgia, serif; font-style:italic; font-size:22px; line-height:1.5;
+  letter-spacing:-.005em; color:var(--text); }
+body.home .maker blockquote::before { content:"\201C"; position:absolute; left:-.62em; top:-.18em; font-family:ui-serif, "New York", Georgia, serif;
+  font-size:72px; line-height:1; color:var(--sage); }
+body.home .maker figcaption { display:flex; align-items:center; gap:10px; margin-top:16px; font-size:14px; color:var(--dim); }
+body.home .maker figcaption::before { content:""; width:24px; border-top:1px solid var(--faint); }
+body.home .maker figcaption a { color:inherit; text-decoration-color:var(--faint); }
+body.home .maker figcaption a:hover { color:var(--text); text-decoration-color:currentColor; }
+@media (max-width: 700px) {
+  body.home .maker blockquote::before { position:static; display:block; height:.5em; margin-bottom:4px; font-size:52px; }
+  body.home .maker blockquote p { font-size:19px; }
+}
+
 /* Download: no title (the big button says it). The section breaks out of the 760 px column to 1000 px so the card and the
    Plugins panel sit side by side; they stack below 820 px, card first. GitHub runs under both. */
 body.home #download { margin-inline:calc(50% - min(396px, 50vw - 20px)); scroll-margin-top:56px; }
