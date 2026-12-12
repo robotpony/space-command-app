@@ -81,6 +81,17 @@ def partial(html: str, sid: str) -> str:
     return html.strip("\n") + "\n"
 
 
+def scope_one(s: str) -> str:
+    """One selector, scoped to the home page: body becomes body.home, and html or :root
+    (such as html { scroll-behavior:smooth }) becomes html:has(body.home)."""
+    if s == "body":
+        return "body.home"
+    m = re.match(r"(html|:root)(?![\w-])(.*)", s, re.S)
+    if m:
+        return "html:has(body.home)" + m.group(2)
+    return "body.home " + s.replace("footer.col", "footer")
+
+
 def scope(text: str) -> str:
     rule = re.compile(r"(@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\})|([^{}@][^{}]*?)\{([^{}]*)\}|(@media[^{]*)\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}", re.S)
     out, pos = "", 0
@@ -94,7 +105,7 @@ def scope(text: str) -> str:
             lead = re.match(r"\s*((?:/\*.*?\*/\s*)*)", m.group(2), re.S).group(0)
             sel = m.group(2)[len(lead):]
             parts = [s.strip() for s in sel.split(",")]
-            sel = ", ".join("body.home" if s == "body" else "body.home " + s.replace("footer.col", "footer") for s in parts)
+            sel = ", ".join(scope_one(s) for s in parts)
             out += lead + sel + " {" + m.group(3) + "}"
         pos = m.end()
     return out + text[pos:]
