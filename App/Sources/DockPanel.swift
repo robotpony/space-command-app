@@ -554,6 +554,17 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// hiding the panel puts it back on your desktops alone.
     private var overFullScreen = false
     private var leavingFullScreen: NSObjectProtocol?
+    private var checkingFullScreen: NSObjectProtocol?
+
+    /// What a panel that's still showing does as it leaves full screen.
+    private enum Reorder {
+        /// Hidden, or about to be shown again: nothing.
+        case stay
+        /// A Space change: ordered in again, in front, where it already is.
+        case front
+        /// Another app came forward: ordered in again under its front window.
+        case below(pid_t)
+    }
 
     private func joinFullScreen() {
         Self.log.notice("join full screen (was \(self.overFullScreen), on active Space \(self.panel.isOnActiveSpace))")
@@ -561,20 +572,72 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.styleMask.insert(.nonactivatingPanel)
         panel.collectionBehavior = Self.everyDesktop.union(.fullScreenAuxiliary)
         guard leavingFullScreen == nil else { return }
-        leavingFullScreen = NSWorkspace.shared.notificationCenter.addObserver(
+        let center = NSWorkspace.shared.notificationCenter
+        leavingFullScreen = center.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.leaveFullScreen() }
+            MainActor.assumeIsolated { self?.leaveFullScreen(reorder: .front) }
+        }
+        // Another app coming forward re-reads the check, so a join that no
+        // longer holds (or never did: the check read mid-switch, say) ends
+        // there, and the window you clicked covers the panel (T282).
+        checkingFullScreen = center.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            guard let app, app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
+            let pid = app.processIdentifier, name = app.localizedName ?? "?"
+            MainActor.assumeIsolated {
+                guard let self, self.overFullScreen,
+                      !Self.fullScreenAppInFront(on: self.panel.screen ?? Self.screenUnderPointer) else { return }
+                Self.log.notice("full screen no longer holds: \(name, privacy: .public) came forward")
+                self.leaveFullScreen(reorder: .below(pid))
+            }
         }
     }
 
-    private func leaveFullScreen() {
-        if let leavingFullScreen { NSWorkspace.shared.notificationCenter.removeObserver(leavingFullScreen) }
+    /// Back on your desktops alone. A panel still showing is ordered out
+    /// and in again: the window server seems to keep a showing window's
+    /// non-activating, full-screen state until it's next ordered in, since
+    /// with Keep panel in front set to Never the panel stayed over every
+    /// window until a hide and show (T282).
+    private func leaveFullScreen(reorder: Reorder = .stay) {
+        let center = NSWorkspace.shared.notificationCenter
+        if let leavingFullScreen { center.removeObserver(leavingFullScreen) }
+        if let checkingFullScreen { center.removeObserver(checkingFullScreen) }
         leavingFullScreen = nil
+        checkingFullScreen = nil
         guard overFullScreen else { return }
         Self.log.notice("leave full screen")
         overFullScreen = false
         panel.collectionBehavior = Self.everyDesktop
         panel.styleMask.remove(.nonactivatingPanel)
+        guard panel.isVisible else { return }
+        let below: Int
+        switch reorder {
+        case .stay: return
+        case .front: below = 0
+        case .below(let pid): below = Self.frontWindow(of: pid) ?? 0
+        }
+        let wasKey = panel.isKeyWindow
+        let behavior = panel.animationBehavior
+        panel.animationBehavior = .none
+        panel.orderOut(nil)
+        if below != 0 {
+            panel.order(.below, relativeTo: below)
+        } else {
+            panel.orderFrontRegardless()
+            if wasKey { panel.makeKey() }
+        }
+        panel.animationBehavior = behavior
+        Self.log.notice("ordered in again \(below != 0 ? "under the app's front window" : "in front", privacy: .public)")
+    }
+
+    /// The front ordinary window of the app with `pid`, by window number.
+    private static func frontWindow(of pid: pid_t) -> Int? {
+        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+                as? [[String: Any]] else { return nil }
+        return list.first {
+            $0[kCGWindowLayer as String] as? Int == 0 && $0[kCGWindowOwnerPID as String] as? Int == Int(pid)
+        }?[kCGWindowNumber as String] as? Int
     }
 
     /// A full-screen app's Space is showing on `screen`: Finder's desktop

@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.175.3 — 2026-12-12
+
+### Fixed
+
+- A tagged heading's section is one group in Tasks when it holds both checkbox lines and lines tagged on their own, in the file's order. It showed as two groups with the same name.
+- With Keep panel in front set to Never, the panel no longer stays over every window after it's been shown over a full-screen app. Switching desktops, or clicking another app's window, lets that window cover it again.
+
 ## 0.175.2 — 2026-12-12
 
 ### Fixed

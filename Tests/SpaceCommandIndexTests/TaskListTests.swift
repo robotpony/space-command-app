@@ -561,6 +561,29 @@ import SpaceCommandCore
         #expect(!section.isDone)
     }
 
+    /// A tagged heading's checkboxes and its own tagged lines are one
+    /// group, in the file's order (T284).
+    @Test func aTaggedSectionHoldsItsTaggedLinesToo() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/notes.md": "# Book notes\n\n### Chapter 3 #todo\n\n- [ ] Rewrite the opening scene\n- [ ] Check the timeline\n\n"
+                + "A loose paragraph about pacing #todo\n\nAnother paragraph to tighten #todo\n\n## Later\n\nA line under another heading #todo\n",
+            "app/first.md": "### Draft #todo\n\nA tagged line first #todo\n\n- [ ] Then a box\n",
+        ])
+        let sections = try #require(TaskList.build(snapshot, scope: .all).groups.first?.sections)
+        let chapter = sections.filter { $0.title.hasPrefix("Chapter 3") }
+        #expect(chapter.count == 1)
+        #expect(chapter.first?.heading != nil)
+        #expect(chapter.first?.rows.map(\.item.displayText) == [
+            "Rewrite the opening scene", "Check the timeline",
+            "A loose paragraph about pacing #todo", "Another paragraph to tighten #todo",
+        ])
+        #expect(sections.contains { $0.title == "Later" && $0.rows.count == 1 })
+        let draft = sections.filter { $0.title.hasPrefix("Draft") }
+        #expect(draft.count == 1)
+        #expect(draft.first?.heading != nil)
+        #expect(draft.first?.rows.map(\.item.displayText) == ["A tagged line first #todo", "Then a box"])
+    }
+
     @Test func todayHoldsFocusTopPrioritiesAndRecentLines() async throws {
         let tree = try TempTree()
         try tree.gitRepo("app", committed: Date())

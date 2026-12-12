@@ -1329,7 +1329,7 @@ public struct TaskList: Equatable, Sendable {
                 sections.append(Section(title: "Tagged #\(tag)", file: indexed.file, source: "", rows: [indexed],
                                         showsSources: true))
             } else {
-                let heading = heading(of: indexed, among: headings)
+                let heading = heading(of: indexed, among: headings, layout: layout)
                 var title = sectionTitle(indexed, heading: heading)
                 if let home = layout.claimed[Key(indexed)] { title += " · " + home }
                 var section = Section(title: title, file: indexed.file, source: source(indexed.file, project: project),
@@ -1371,10 +1371,24 @@ public struct TaskList: Equatable, Sendable {
         return found.flatMap { $0.level >= 2 ? $0 : nil }
     }
 
-    /// A section child's tagged `###` heading.
-    private static func heading(of indexed: IndexedItem, among headings: [IndexedItem]) -> IndexedItem? {
-        guard indexed.item.source == .sectionChild else { return nil }
-        return headings.first { $0.file == indexed.file && $0.item.childLines.contains(indexed.item.line) }
+    /// The tagged heading an item sits under: a section child's own, or,
+    /// for a line tagged itself, the tagged heading it's written under, so
+    /// a heading's checkboxes and its tagged lines are one section (T284).
+    /// The heading must be the nearest above the line: its section name
+    /// says so, and the file's headings, when known, confirm no other
+    /// heading of the same name comes between.
+    private static func heading(of indexed: IndexedItem, among headings: [IndexedItem], layout: Layout) -> IndexedItem? {
+        if indexed.item.source == .sectionChild {
+            return headings.first { $0.file == indexed.file && $0.item.childLines.contains(indexed.item.line) }
+        }
+        guard indexed.item.source == .taggedLine, let section = indexed.item.section,
+              let heading = headings.filter({ $0.file == indexed.file && $0.item.line < indexed.item.line }).max(by: { $0.item.line < $1.item.line }),
+              heading.item.section == section else { return nil }
+        if let all = layout.headings[indexed.file],
+           let nearest = all.last(where: { $0.line < indexed.item.line }), nearest.line != heading.item.line {
+            return nil
+        }
+        return heading
     }
 
     /// A section's name: its heading's, else the item's section, else the
@@ -1393,7 +1407,7 @@ public struct TaskList: Equatable, Sendable {
     private static func sectionID(_ indexed: IndexedItem, headings: [IndexedItem], layout: Layout = Layout()) -> String {
         if layout.phase(of: indexed) != nil, let file = layout.planFile { return "plan#\(file.root)/\(file.path)" }
         if let tag = layout.tagged[Key(indexed)] { return "tagged#Tagged #\(tag)" }
-        let heading = heading(of: indexed, among: headings)
+        let heading = heading(of: indexed, among: headings, layout: layout)
         var title = sectionTitle(indexed, heading: heading)
         if let home = layout.claimed[Key(indexed)] { title += " · " + home }
         return "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)"
