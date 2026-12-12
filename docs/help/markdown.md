@@ -105,7 +105,7 @@ In an ordinary note, outside a tagged section, `- [ ] Buy a new kettle` is not a
 
 In `PLAN.md`, `TODO.md`, and the other [well-known task files](tasks.md#well-known-task-files), every checkbox is a task and no tags are needed. In `TODO.md`, only bullets at the left margin are tasks; one indented under another belongs to it.
 
-**A suggestion:** write tasks as checkbox lines, `- [ ] Buy rye flour #todo`, where you can. A box is the clearest done mark, every editor shows it, and it's what Space Command writes when you add a task and ticks when you finish one. Tagged lines and struck-through lines still work just as well; the box is only the plainest.
+**A suggestion:** write tasks as checkbox lines, `- [ ] Buy rye flour #todo` <span class="chip">Preferred</span>, where you can. A box is the clearest done mark, every editor shows it, and it's what Space Command writes when you add a task and ticks when you finish one. Tagged lines and struck-through lines still work just as well; the box is only the plainest.
 
 **Why:** plenty of notes hold checklists that aren't work: packing lists, recipes, meeting notes. A tag, a tagged heading, or a file named for tasks says "track this". The rest stays yours.
 
