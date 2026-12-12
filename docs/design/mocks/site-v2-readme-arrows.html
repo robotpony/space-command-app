@@ -126,10 +126,11 @@ h1 { margin:18px 0 0; font-size:clamp(30px, 4vw, 40px); }
 @keyframes draw { 0%, 1.45% { stroke-dashoffset:1; } 3.55%, 100% { stroke-dashoffset:0; } }
 @keyframes head { 0%, 3.4% { opacity:0; } 3.9%, 100% { opacity:1; } }
 
-/* Download for Mac ↓ (scroll option 1, CSS only): the page scrolls smoothly (html, below, in the Mock-only part until the
-   sync can scope html) and the download area settles with a small bounce once it lands, through :target. The delay
+/* Download for Mac ↓ (scroll option 1, CSS only): the page scrolls smoothly (the sync scopes html to the home page,
+   c0cd5ed6) and the download area settles with a small bounce once it lands, through :target. The delay
    roughly matches the browser's smooth scroll. Reduce Motion: an instant jump, no bounce. */
 @media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior:smooth; }
   #download:target .dl { animation:land .7s cubic-bezier(.3,.7,.4,1) .5s both; }
 }
 @keyframes land { 0% { transform:translateY(0); } 35% { transform:translateY(-10px); } 60% { transform:translateY(4px); } 80% { transform:translateY(-1.5px); } 100% { transform:translateY(0); } }
@@ -248,11 +249,6 @@ footer a:hover { color:var(--text); text-decoration:underline; }
   .band-c .band .shot { margin-top:32px; }
 }
 .mockbar .sep { padding:4px 2px 4px 8px; }
-
-/* Mock-only: smooth scrolling for Download for Mac ↓ (scroll option 1). The sync scopes every selector under body.home,
-   which would turn html into a dead rule, so this needs the sync to pass html through before it can ship. ?scroll=js drops it
-   for option 2's eased scroll. */
-@media (prefers-reduced-motion: no-preference) { html.scroll-css { scroll-behavior:smooth; } }
 
 /* Mock-only: ?callouts shows option B, numbered markers on the file and the shot, in place of the leader lines. */
 .callouts .lead .ld { display:none; }
@@ -538,12 +534,12 @@ if (new URLSearchParams(location.search).get('scroll') === 'js') {
     const inOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out = x => 1 - Math.pow(1 - x, 3);
     (function step(now) {
       const t = Math.min(1, (now - t0) / T);
-      scrollTo(0, start + (t < .8 ? inOut(t / .8) * (d + over) : d + over - over * out((t - .8) / .2)));
+      scrollTo({ top:start + (t < .8 ? inOut(t / .8) * (d + over) : d + over - over * out((t - .8) / .2)), behavior:'instant' });
       if (t < 1) requestAnimationFrame(step);
       else { history.pushState(null, '', '#download'); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll:true }); }
     })(t0);
   });
-} else document.documentElement.classList.add('scroll-css');
+}
 </script>
 </body>
 </html>
