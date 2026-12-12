@@ -1,8 +1,8 @@
 # The latest release, for the home page's download button, meta line and checksum.
 # Written by tools/release.sh at each release.
-version = "0.173.49"
+version = "0.175.1"
 channel = "beta"
-url = "https://github.com/robotpony/space-command-app/releases/download/beta-0.173.49/Space-Command-0.173.49.zip"
-size = 18208161   # bytes
-sha256 = "7514b4e26681f4a2c78d905a2c1aa27846846b8663e4dde2521188cb529ee51e"
-date = 2026-12-11
+url = "https://github.com/robotpony/space-command-app/releases/download/beta-0.175.1/Space-Command-0.175.1.zip"
+size = 18257346   # bytes
+sha256 = "6b6384c4fb0fb601dd8368fad1a683dbe00a75572d243acee5362d649612312c"
+date = 2026-12-12
