@@ -108,7 +108,6 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 - [ ] hugo-warped-product: its own repo once a second brochure site would share it, not before (the user, 2026-11-18; `docs/design/site.md` › Hugo conversion) #snooze
 - [x] The download link in the setup help (`docs/help/setup.md`, question 29; 8aba9c6b, 2026-12-12)
 - [x] The series on warpedvisions.org, live at /projects/space-command/ with its feed, where the teaser's Follow along and feed links point (c8e5b2d6, checked 2026-11-09)
-- [ ] More teaser-line variants for the palette image (2026-10-17, content session)
 - [x] README rewritten for users, as a short public summary with links (9a5a7cfa, f9c5fbc7, 2026-12-08) (`CHANGELOG.md` is kept current with every build since 2026-10-24)
 
 
@@ -118,14 +117,14 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 - [ ] At launch, `/changelog/` lists releases rather than builds (`docs/changelog-style.md`)
 - [x] Google Search Console: domain verified by DNS TXT and the sitemap submitted (the user, 2026-11-18). Bing Webmaster Tools skipped as unimportant (the user, 2026-11-18); if wanted later, import the site from Search Console.
 - [x] Lighter screenshots: WebP at 1x and 2x, lazy below the fold, a year's cache for fingerprinted files and 30 days for the rest (`site/layouts/_partials/shot.html`, `site/static/.htaccess`; checked 2026-12-12)
-- [ ] Links in: the README links the site (0dbb5201); the warpedvisions.org series page doesn't yet (checked 2026-12-12); at launch, AlternativeTo and MacUpdate listings
+- [ ] Links in: the README links the site (0dbb5201); at launch, AlternativeTo and MacUpdate listings
 
 ## Phase 27 · Downloads on GitHub Releases
 
 The app's zips move to GitHub Releases; the update feed stays on space-command.ca (the user, 2026-12-09; before the MCP). Spec in `docs/design/releases.md`.
 
-- [ ] Check first: `gh` signed in with release rights (passes), and Sparkle following GitHub's download redirect (`spikes/sparkle/run.sh --redirect`, for the user to run; `docs/design/releases.md` › Open)
-- [ ] `release.sh` uploads the zip and `.sha256` to a pre-release on the `beta-<version>` tag, with the CHANGELOG notes, and points the feed's new items and `release.toml` at it (`docs/design/releases.md` › 1–4)
+- [x] Check first: `gh` signed in with release rights, and Sparkle following GitHub's download redirect (`spikes/sparkle/run.sh --redirect` passed, run by Bruce 2026-12-12; `docs/design/releases.md` › Open)
+- [x] `release.sh` uploads the zip and `.sha256` to a pre-release on the `beta-<version>` tag, with the CHANGELOG notes, and points the feed's new items and `release.toml` at it (`docs/design/releases.md` › 1–4)
 - [x] Old `/releases/*.zip` links keep working: `deploy.sh`'s `--delete` leaves `releases/` and `appcast.xml` on the host (checked by the website dev at 14cdef47, 2026-12-09; `docs/design/releases.md` › 5)
 - [x] The privacy page names GitHub for downloads and updates (14cdef47; `docs/design/releases.md` › 6)
 
@@ -178,6 +177,8 @@ The small, decided items from Phase 24, built beside the local testing (the user
 
 Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up.
 
+- [ ] The warpedvisions.org series page links space-command.ca: a post started, stalled (Bruce, 2026-12-12; moved from Phase 23)
+- [ ] More teaser-line variants for the palette image (`marketing/palette-social.html`; moved from Phase 23, Bruce, 2026-12-12)
 - [ ] Porting study: Linux first as a headless engine (service, MCP, config tool), Windows later; requirements then design, on the `porting` branch (`docs/design/porting/` there; `docs/architecture.md` › Platform)
 
 
