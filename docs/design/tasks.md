@@ -55,6 +55,22 @@ The Tasks tab: Today, groups, rows, item actions, roll-off and snooze. Part of t
 - **The moon takes the box's place (the user, 2026-12-07, from testing 0.171.2).** On a snoozed row, wherever it shows (the Snoozed lists, search), the pressed `moon.zzz` sits where the checkbox would be, not after the day or age: a snoozed row can't be ticked from its box, the box's place already shows a row's state (Posts' rings), and it's where the eye and pointer go. Pressing it unsnoozes; the moon lifts and the box fades in where it was, then the row leaves the Snoozed list with Undo, as before. A snoozed item is still completed with Space or the right-click menu's Complete. The trailing column keeps only the day or age.
 - **Snooze dates in the integrations (the user, 2026-12-08).** Space Command for Obsidian and for VS Code follow the app's rules, through the shared tag rules (`integrations/shared/src/tags.ts`) so both read and write alike. Reading: a dated snooze whose day has come (today or earlier, by the local day) is awake, as in the app; a bare `#snooze`, `#snoozed`, `#future` or a date that doesn't parse stays snoozed. So the snooze test takes today's date, a woken line counts again in heading progress and reads as open in Toggle, and its tag is drawn as a record, not with the snooze chip's colour. Decorations are drawn again when the day turns. Writing: Toggle Snooze on a line that isn't snoozed (or has woken) writes tomorrow's date, `#snooze/<tomorrow>`, as the app's S does at its default; there's no length setting in the integrations. A new Snooze Until… command offers Tomorrow, In a Week, In a Month, Pick a Date… and No Date (bare `#snooze`), in Obsidian's command palette and in VS Code's command palette and ⌘. quick actions. Snoozing a line that already has a snooze tag replaces the first in place and drops any others, written as `#snooze` whatever alias was there; the same day again refuses with "Already snoozed until <date>.". Unsnooze removes the tags only while the line is snoozed now; on a spent date it refuses with "It isn't snoozed.", leaving the date as the record that it was snoozed. Not in scope: lists of snoozed or woken items (the integrations have no Today or Tasks), and typing suggestions for `#snooze/` (the user chose the command alone). Order: the shared rules and their tests first, then each integration; a minor version for each.
 
+## Wrapped lines (decided 2026-12-12, not built)
+
+Bruce, 2026-12-12: Space Command reads real Markdown cases like wrapped lines. In CommonMark, GitHub and Obsidian, a line indented under a list item continues it. A hard-wrapped item like this is one task, with focus:
+
+```
+- [ ] Finish the chapter on
+  sourdough starters #focus
+```
+
+Today the scanner reads tasks one line at a time. The task above loses its `#focus`, and the second line reads as a stray tagged line. Only the Clipboard's question and triage lists join wrapped lines. Found when the home page's demo lines wrapped under its leader lines (`site.md` › Second pass).
+
+- **What joins:** a line indented under a list item (a checkbox line, or a tagged bullet) carries that item on, until a blank line, a new list item, a heading or a line at a shallower indent. Tags on any of its lines belong to the item, at line level. Code-block safety holds as everywhere.
+- **Showing it:** the item's text is its lines joined with a space, as Markdown renders it.
+- **Writing it:** completing, priority, focus and snooze edit the item wherever its tag sits. A new tag goes on the item's last line. A mismatch between box and tag still reads as done.
+- **To settle in the build:** lazy continuation (an unindented line straight after an item, which CommonMark also joins); striking a multi-line item through with `~~`; how `#todo` lines outside lists (plain paragraphs) wrap. The coder brings these to the commander with a recommendation, and Bruce decides.
+
 ## Test rounds (decided 2026-10-20, plan approved 2026-10-21)
 
 Mocked in `mocks/test-rounds.html` (questions 37–41, 45). Built in two releases: three-state boxes (0.89.0), then New Round (0.90.0).
