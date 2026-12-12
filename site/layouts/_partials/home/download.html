@@ -6,7 +6,7 @@
           {{ partial "download-button.html" (dict "class" "btn primary big" "label" "Download for Mac") }}
           <p class="meta"><span>{{ partial "release.html" (dict "part" "version") }}</span><span>{{ partial "release.html" (dict "part" "size") }}</span><span>macOS 26 or later</span></p>
         </div>
-        <p class="trust"><b>Free, with no limits.</b> Notarized by Apple. New builds come through the app.</p>
+        <p class="trust"><b>Free and open source (MIT).</b> Notarized by Apple. New builds come through the app.</p>
         {{- with site.Data.release.sha256 }}
         <p class="sum">SHA-256 <code>{{ . }}</code></p>
         {{- end }}
@@ -32,7 +32,7 @@
     <ul class="rows">
       <li><a href="/help/obsidian/"><b>Obsidian</b><span>Tags as you type</span></a></li>
       <li><a href="/help/vscode/"><b>VS Code <small class="beta">beta</small></b><span>Tasks from your editor</span><span class="also">VS Code · Cursor · VSCodium</span></a></li>
-      <li><a href="/help/claude-code/"><b>Claude Code</b><span>Tells sessions what you ticked</span></a></li>
+      <li><a href="/help/claude-code/"><b>Claude Code <small class="beta">beta</small></b><span>Tells sessions what you ticked</span></a></li>
     </ul>
     <p class="note">Plugins are optional.</p>
     </div>
