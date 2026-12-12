@@ -65,8 +65,8 @@ enum SectionStatus {
 }
 
 /// `TODO.md`-style files: each top-level bullet is an item. Done is a
-/// checked box, a leading `✓`, a strike-through, or a closed section
-/// (`## Done`) for bullets without a box. Indented bullets belong to the
+/// checked box, a strike-through (with a box or without), a leading `✓`,
+/// or a closed section (`## Done`) for bullets without a box. Indented bullets belong to the
 /// item above.
 enum CheckboxListParser {
     public static func parse(_ document: MarkdownDocument, path: String, kind defaultKind: ItemKind) -> [Item] {
@@ -88,7 +88,9 @@ enum CheckboxListParser {
 
             let done: Bool
             if let checkbox = listItem.checkbox {
-                done = checkbox.isDone
+                // A strike-through is done in every file, an empty box or not
+                // (docs/design/tasks.md › A strike-through means done everywhere).
+                done = checkbox.isDone || ItemText.isStruckThrough(content: line.content)
             } else if line.content.hasPrefix("✓") || ItemText.isStruckThrough(content: line.content) {
                 done = true
             } else {

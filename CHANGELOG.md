@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.174.1 — 2026-12-12
+
+### Changed
+
+- A struck-through task is done in every file. In `TODO.md` and `PLAN.md`, `- [ ] ~~Fix the oven timer~~` now reads done, as it already did in other notes, and counts toward its phase in a plan. A task struck through only in part stays open. Reopening it takes the strike-through off.
+
 ## 0.174.0 — 2026-12-12
 
 ### Added

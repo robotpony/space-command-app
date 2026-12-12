@@ -360,6 +360,13 @@ public final class Store: Sendable {
             try db.execute(sql: "UPDATE file SET mtime = 0, hash = NULL")
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v28: strike-through done everywhere") { db in
+            // Every file reads again, so a struck task with an empty box in
+            // TODO.md or PLAN.md reads done (docs/design/tasks.md › A
+            // strike-through means done everywhere).
+            try db.execute(sql: "UPDATE file SET mtime = 0, hash = NULL")
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

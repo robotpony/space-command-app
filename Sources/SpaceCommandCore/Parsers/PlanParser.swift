@@ -56,7 +56,9 @@ enum PlanParser {
                 continue
             }
             guard let checkbox = line.listItem?.checkbox, ItemText.hasContent(line) else { continue }
+            // A strike-through is done here too, as in every file.
             let done = checkbox.isDone || line.tags.contains { $0.role == .todone }
+                || ItemText.isStruckThrough(content: line.content)
             current?.phase.total += 1
             if done { current?.phase.done += 1 }
 

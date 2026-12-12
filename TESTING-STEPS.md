@@ -575,6 +575,15 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T285. A struck-through task with an empty box is done in TODO.md and PLAN.md
+
+Since 0.174.1. In a test folder that's a project, add a `TODO.md` holding `- [ ] ~~Fix the oven timer~~` and `- [ ] Fix ~~the oven~~ timer`, and a `PLAN.md` with `## Phase 1` over the same two lines. Then run `/debug` and pick the project in Tasks.
+
+1. In each file, "Fix the oven timer" reads done (show done items to see it), and "Fix ~~the oven~~ timer" is open.
+2. The Plan section's Phase 1 counts 1 of 2.
+3. Reopen "Fix the oven timer" from TODO.md: the line becomes `- [ ] Fix the oven timer`, and the row is open. Press ⌘Z.
+4. Do the same in PLAN.md: Phase 1 counts 0 of 2 until ⌘Z.
+
 ### T284. A tagged heading's checkboxes and tagged lines share one group
 
 Since 0.173.49 (open bug, not new in 0.174.0). In a test folder, add a `notes.md` with this, then run `/debug` and pick that folder in Tasks:
