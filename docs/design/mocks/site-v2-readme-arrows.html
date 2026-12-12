@@ -80,7 +80,7 @@ body { overflow-x:clip; }
    under both (suggestions 2 and 4), so a screen reader gets the file, the alt text and the caption together. The figures are
    display:contents, so every pair shares row 1 of the grid and every caption row 2; every part fades on one 48 s loop, 8 s a
    pair. The ::before is the panel's backdrop and shadow, drawn once under the crossfading shots. 792 px wide, like #download,
-   breaking out of the column the same way. Below 700 px the file pane hides and the shot and captions stay.
+   breaking out of the column the same way. Below 700 px each pair stacks: caption, file, shot.
    Leader lines (svg.lead, the arrows variant, 2026-12-11): each pair's SVG spans the whole row in a fixed 792 × 520 frame,
    from a key token in the file to the row it becomes in the shot. The frame is exact only when the hero is 792 px, so the
    lines show from 832 px of viewport up and hide below. Coordinates are measured: the file side from the mono text with the
@@ -109,10 +109,17 @@ body { overflow-x:clip; }
 .lead .co text { font:600 10px var(--ui); fill:#fff; text-anchor:middle; }
 @media (max-width: 831px) { .shot svg.lead { display:none; } }
 @media (max-width: 700px) {
-  .shot { grid-template-columns:minmax(0, 380px); grid-template-rows:auto auto; justify-content:center; margin:32px 0 0; }
-  .shot .src { display:none; }
-  .shot::before, .shot picture { grid-area:2 / 1; }
-  .shot figcaption.cap { grid-area:1 / 1; padding-bottom:12px; text-align:center; }
+  /* On a phone (Bruce, 2026-12-11): each pair stacks as caption, file, shot, with no arrows. Each figure becomes one column
+     in the same grid cell, aligned to the foot, so the shot stays in one place as the pairs fade and a shorter file leaves
+     its space above the caption. The panel's shadow moves onto each picture. */
+  .shot { grid-template-columns:min(100%, 380px); grid-template-rows:auto; justify-content:center; margin:32px 0 0; }
+  .shot::before { display:none; }
+  .shot figure { display:flex; flex-direction:column; grid-area:1 / 1; align-self:end; min-width:0; margin:0; }
+  .shot figcaption.cap { order:-1; padding-bottom:10px; }
+  .shot .src { gap:10px; margin-bottom:16px; }
+  .shot picture { box-shadow:var(--shadow); }
+  .shot .file .path { padding:7px 12px; font-size:10.5px; }
+  .shot .file pre { padding:9px 12px 11px; font-size:11px; line-height:1.55; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .shot figure > * { opacity:0; animation:fade 48s linear infinite both; }
