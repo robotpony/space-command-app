@@ -21,6 +21,18 @@ import Testing
         #expect(PhaseSquash.shortForm("(T70)") == "(T70)")
     }
 
+    @Test func aTrailingLinkIsNotARemark() {
+        // A Markdown link stays whole, as one earlier in the line does.
+        #expect(PhaseSquash.shortForm("See the [design](docs/x.md)") == "See the [design](docs/x.md)")
+        #expect(PhaseSquash.shortForm("See the [design](docs/x.md).") == "See the [design](docs/x.md)")
+        #expect(PhaseSquash.shortForm("[Spec](https://example.com/a_(b))") == "[Spec](https://example.com/a_(b))")
+        // A remark after a link still goes, and the link stays.
+        #expect(PhaseSquash.shortForm("The [spec](x.md) (0.170.1)") == "The [spec](x.md)")
+        #expect(PhaseSquash.shortForm("The [spec](x.md) (0.170.1) (T249).") == "The [spec](x.md)")
+        // A remark holding a link is still a remark.
+        #expect(PhaseSquash.shortForm("Ship it (see [notes](n.md))") == "Ship it")
+    }
+
     private let phase = doc(
         "## Phase 20",
         "",

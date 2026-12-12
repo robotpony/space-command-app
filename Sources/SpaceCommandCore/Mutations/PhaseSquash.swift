@@ -185,7 +185,9 @@ public enum PhaseSquash {
     /// One item's short form, the same for every item (Bruce, 2026-12-12):
     /// up to its first colon or semicolon outside code and brackets, then
     /// without trailing bracketed remarks ("(0.170.1, T249)", a doc link)
-    /// or a full stop.
+    /// or a full stop. A trailing Markdown link, `[text](url)`, isn't a
+    /// remark: it stays whole, as a link earlier in the line does, and the
+    /// row shows its text.
     static func shortForm(_ text: String) -> String {
         var cut = text.endIndex
         var depth = 0
@@ -207,7 +209,8 @@ public enum PhaseSquash {
         var short = String(text[..<cut]).trimmingWhitespace()
         while true {
             short = droppingStop(short)
-            guard short.hasSuffix(")"), let open = openingBracket(of: short), open != short.startIndex else { break }
+            guard short.hasSuffix(")"), let open = openingBracket(of: short), open != short.startIndex,
+                  short[short.index(before: open)] != "]" else { break }
             short = String(short[..<open]).trimmingWhitespace()
         }
         return short

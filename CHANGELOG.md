@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.175.2 — 2026-12-12
+
+### Fixed
+
+- Squash Phase keeps a link at the end of an item. "See the [design](docs/x.md)" stays a link instead of losing where it points; a version or test number in brackets after it still goes.
+
 ## 0.175.1 — 2026-12-12
 
 ### Fixed
