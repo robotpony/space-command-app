@@ -35,4 +35,14 @@
   {{- $html = replaceRE `(?s)<ol>.*?</ol>` `<div class="steps">$0</div>` $html -}}
   {{- $html = replace $html "<ol data-boxed>" "<ol>" -}}
 {{- end -}}
-{{- return $html -}}
+{{- /* Short inline code in prose (28 characters or fewer, such as `- [ ] Buy rye flour #todo`) stays on one line, so a phone never
+       breaks it inside `- [ ]`; longer code still wraps anywhere, and so does code in a table's narrow cells. Last, since
+       the passes above match a bare <code>. A fence's text ends in a newline, so it never matches. The text is untouched,
+       so a copy has plain spaces. */ -}}
+{{- $tables := findRE `(?s)<table.*?</table>` $html -}}
+{{- $out = "" -}}
+{{- range $i, $text := split (replaceRE `(?s)<table.*?</table>` "\x00" $html) "\x00" -}}
+  {{- $out = print $out (replaceRE `<code>([^<\n]{1,28})</code>` `<code class="nb">$1</code>` $text) -}}
+  {{- if lt $i (len $tables) }}{{ $out = print $out (index $tables $i) }}{{ end -}}
+{{- end -}}
+{{- return $out -}}
