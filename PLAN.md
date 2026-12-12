@@ -102,11 +102,11 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 
 ## Phase 23 · Launch site
 
-- [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
-- [ ] Teaser for four tabs, once the layout settles in testing: redraw its shots, then its tab hit areas, `projects` and `project` alt text, and script's Projects views (0.150.0; `docs/design/panel.md` › Projects is a filter)
+- [x] Grow the teaser into the full site: the one-page home (features, shots, download, FAQ), help, changelog, and the privacy and 404 pages on the theme (checked by the commander, 2026-12-12)
+- [x] ~~Teaser for four tabs~~: dropped, the teaser was replaced by the one-page home, whose shots come from `tools/screenshots.sh` (the commander, 2026-12-12)
 - [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (5d09b46f), and space-command.ca built with Hugo (ba6939e7), first deployed as deploy-2026-11-05 (`docs/design/site.md` › Hugo conversion). The teaser, privacy, 404 and download pages are still whole HTML files (pricing and find-my-key came down 2026-12-08), not on the theme.
 - [ ] hugo-warped-product: its own repo once a second brochure site would share it, not before (the user, 2026-11-18; `docs/design/site.md` › Hugo conversion) #snooze
-- [ ] Add the download link to the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29); the site's is live (deploy-2026-12-08-3, checked by the website dev 2026-12-08). The appcast's move is Phase 19's, for the beta.
+- [x] The download link in the setup help (`docs/help/setup.md`, question 29; 8aba9c6b, 2026-12-12)
 - [x] The series on warpedvisions.org, live at /projects/space-command/ with its feed, where the teaser's Follow along and feed links point (c8e5b2d6, checked 2026-11-09)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
 - [x] README rewritten for users, as a short public summary with links (9a5a7cfa, f9c5fbc7, 2026-12-08) (`CHANGELOG.md` is kept current with every build since 2026-10-24)
@@ -117,8 +117,8 @@ Bugs and minor features found during the beta, built before 1.0 (the user, 2026-
 - [x] Done (squashed; 3264d7e, deploy-2026-10-21-3): the www redirect, canonical links, `robots.txt` and `sitemap.xml`, page titles and descriptions, Open Graph and Twitter tags, `WebSite` JSON-LD (`SoftwareApplication` waits for launch), a 404 page, and help descriptions per doc.
 - [ ] At launch, `/changelog/` lists releases rather than builds (`docs/changelog-style.md`)
 - [x] Google Search Console: domain verified by DNS TXT and the sitemap submitted (the user, 2026-11-18). Bing Webmaster Tools skipped as unimportant (the user, 2026-11-18); if wanted later, import the site from Search Console.
-- [ ] Lighter screenshots: WebP in the existing `<picture>`, `loading="lazy"` below the fold, and a long cache for `shots/` and the icons (now `max-age=600`)
-- [ ] Links in: the warpedvisions.org series and the repo's README link the site; at launch, AlternativeTo and MacUpdate listings
+- [x] Lighter screenshots: WebP at 1x and 2x, lazy below the fold, a year's cache for fingerprinted files and 30 days for the rest (`site/layouts/_partials/shot.html`, `site/static/.htaccess`; checked 2026-12-12)
+- [ ] Links in: the README links the site (0dbb5201); the warpedvisions.org series page doesn't yet (checked 2026-12-12); at launch, AlternativeTo and MacUpdate listings
 
 ## Phase 27 · Downloads on GitHub Releases
 
