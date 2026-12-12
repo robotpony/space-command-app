@@ -4,9 +4,7 @@ Space Command reads your Markdown and text files line by line, looking for tags,
 
 Each rule has a number, and each case in its example has a letter, such as 3b. When something reads wrong, name the closest case and say how your file differs.
 
-> **Why Space Command reads Markdown a little differently.** Markdown's rules were written to render prose for reading. Space Command reads your files as lists of things to do. Where the two disagree, it follows what you see in your editor, line by line, as Obsidian and VS Code show it. It never merges, hides, or invents a task, since a missed task costs more than an unusual reading.
->
-> So the differences all go one way: they keep tasks apart, and they leave alone tags you're only writing about, in code, links, and the like. Everything else is ordinary Markdown, and each difference is listed below with its reason. If you're choosing a style, a checkbox line (`- [ ]`) is the one that reads the same everywhere (see [rule 4](#rule-4)).
+> **Why Space Command reads Markdown a little differently.** Space Command follows what's in your editor, what you intended. Markdown's rules were written to render prose, but Space Command reads your files for tasks, and a missed task costs more than an unusual reading. So it never merges, hides, or invents a task, and it leaves alone tags you're only writing about, in code, links and the like. Everything else is ordinary Markdown, and each difference is listed below with its reason.
 
 ## 1. Where a tag starts {#rule-1}
 
