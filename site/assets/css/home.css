@@ -93,11 +93,12 @@ body.home .lead path.dim { stroke-dasharray:2 3; opacity:.7; }
 @media (max-width: 831px) { body.home .shot svg.lead { display:none; } }
 @media (max-width: 700px) {
   /* On a phone (Bruce, 2026-12-11): each pair stacks as caption, file, shot, with no arrows. Each figure becomes one column
-     in the same grid cell, aligned to the foot, so the shot stays in one place as the pairs fade and a shorter file leaves
-     its space above the caption. The panel's shadow moves onto each picture. */
+     in the same grid cell, aligned to the top, so every caption starts a normal margin under the meta line; a shorter file's
+     spare space falls below its shot, into the band's bottom padding, and the shot shifts a little between pairs during the
+     crossfade. The panel's shadow moves onto each picture. */
   body.home .shot { grid-template-columns:min(100%, 380px); grid-template-rows:auto; justify-content:center; margin:32px 0 0; }
   body.home .shot::before { display:none; }
-  body.home .shot figure { display:flex; flex-direction:column; grid-area:1 / 1; align-self:end; min-width:0; margin:0; }
+  body.home .shot figure { display:flex; flex-direction:column; grid-area:1 / 1; align-self:start; min-width:0; margin:0; }
   body.home .shot figcaption.cap { order:-1; padding-bottom:10px; }
   body.home .shot .src { gap:10px; margin-bottom:16px; }
   body.home .shot picture { box-shadow:var(--shadow); }
