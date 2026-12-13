@@ -10,11 +10,8 @@ Decided (the user, 2026-12-07; use case 13):
 - The list offers only sessions running now: the task's own project first, other projects under a More item.
 - While the agent has it, the task shows "with <agent>", kept by the app and never written to the file.
 - When the agent reports it done, the task is ticked and listed as completed by that agent.
-
-Open:
-
-- Whether "completed by <agent>" is only a label, or a list to review, where the user accepts each one or reopens it.
-- A task stuck "with <agent>": if the agent's session ends, or its tick is refused, the task needs a way back, a timeout, a Take Back action, or both.
+- "Completed by <agent>" is a label, shown in recap too, with no step to accept or reopen it in version 2 (the user, 2026-12-12, question 224).
+- A task stuck "with <agent>" comes back through a Take Back action. Once the engine can tell a session has ended, the task is released on its own (question 225).
 
 ## Questions and review requests
 
@@ -24,13 +21,9 @@ Decided (the user, 2026-12-07; use cases 1 and 14):
 - A review request's file or link opens only when the user clicks it.
 - The user answers in place and sends the answers back, as Send to Session does.
 - A request stays until it's marked complete, by the agent or by the user's tick. Its written form is in [`brief.md`](brief.md) › Review requests: the written form.
-
-Open:
-
-- Where a session's questions show: the Answer recipe ([`server.md`](server.md) › Recipes) puts them in the Clipboard tab, while the decision above groups them under their project and at the top of Today. One place, or both.
-- `@agent` in a request's line: session names have spaces ("space-command commander"), so it needs another form, and its place in the tag rules.
-- What happens in a project with no `TODO.md`.
-- How the agent gets the answers written under its request: reading the file again, or an answer drop.
+- A connected session's questions show only under their project and at the top of Today. The Clipboard tab keeps the questions the Stop hook copies from sessions that aren't connected (the user, 2026-12-12, question 220).
+- The agent is named in a request's line as a hyphenated slug of its session name (`@space-command-commander`), a mention, never a tag. A project with no `TODO.md` gets one, with `## Review`, on its first request (questions 221–222).
+- The answers to a review request reach the agent as an answer drop on its next prompt, as other answers do; the answers written under the request in the file are the lasting record (question 223).
 
 ## Settings
 

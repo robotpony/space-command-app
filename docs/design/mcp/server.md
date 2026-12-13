@@ -4,7 +4,71 @@ What the server says to a session (its instructions, tool descriptions and promp
 
 ## The tool set
 
-Not drafted yet; the last step before the build (`architecture.md` › Build plan, phase 1). It's drafted from [`use-cases.md`](use-cases.md) and [`requirements.md`](requirements.md), not guessed, since every tool's schema costs context in every session. Few broad tools or many narrow ones is still open.
+Draft, 2026-12-12, by the commander, from the decisions in round 8 (`../claude.md`, questions 209–229). Nothing is built until the user approves it (`brief.md` › What the MCP session delivers). Tool names are placeholders; Claude Code shows them as `mcp__space-command__status` and so on.
+
+### What a session acts on
+
+Three things, each with a handle:
+
+- **Items**: tasks, ideas, principles, bugs, `` `#triage` `` items and hand tests. A bug is an item of kind bug; a hand test is an item with a test state (not run, pass, fail). They're filters, not tools of their own.
+- **Sections**: a heading and what's under it. A plan's phases are sections.
+- **Files**: named by path, for carrying items into a new file, and as a filter.
+
+A handle is an opaque string the server returns (an item's or heading's Core `Anchor`, with its line as a hint; `architecture.md`). A session passes it back unchanged. A write whose handle no longer finds exactly one line is refused with the reason, and the session reads again.
+
+"Here" is the session's own project, the git folder it runs in. Every tool takes `project`: omitted, it's here; `all` is every granted folder, here first; a name or path is that project.
+
+### The tools
+
+Seven, four reading and three writing. With writes off in Settings, the three write tools aren't registered (requirement W3, proposed), and `status` says writes are off.
+
+| Tool | Takes | Returns | Use cases |
+|---|---|---|---|
+| `status` | `project` | The current phase (the focused phase, else the first with open items, and which rule chose it) with its open items; open bugs; untested and failed hand tests; the focus; edits made from the panel lately; anything waiting on this session: tasks sent to it and answers to its questions | 2, 13 |
+| `find` | `text`; filters `project`, `kind`, `file`, `section`, `status` (open, done), `priority`, `snoozed`, `test` (not run, pass, fail); `sections` (return matching sections instead of items); `limit` | Items, or sections, each with its handle, text, kind, status, priority, project, file, line and section | 3, 8 |
+| `read` | `handle` | An item: its lines as written, file, section, the lines around it, and the links and paths it points to (its spec). A section: its heading, its items with handles, and counts open and done | 7, 8 |
+| `ask` | `questions` (each: number, text, and an answer shape: yes or no, a choice with its options, or free text); `about` (a handle, optional) | That they're posted. Answers arrive on the session's next prompt (`sc answers`), by number | 1 |
+| `update` | `changes`: a list, each a `handle` and one of complete, reopen, priority (`#p0`–`#p4` or none), snooze (until a date, or none), unsnooze, focus, unfocus, pass, fail, untested; pass and fail take a `note` | A result per change: the new handle, or refused with why (missing, ambiguous, doesn't apply, writes off) | 4, 7, 9 |
+| `add` | `kind` (task, idea, bug, test); `text`; `project`, `file`, `section` and `priority`, all optional; `confirm` | The new item's handle and where it went. If a near match exists and `confirm` isn't set, nothing is written and the matches come back, so the session asks the user | 6, 7 |
+| `reorganize` | `action`: squash (a section or file's done items), move (an item or section, before or after a handle, or into a file), or carry (a file or section's open items into another file); the handles and target | The handles changed, as one logged write per file | 5 |
+
+Each maps to code Core has: `update` to `Mutation` (complete, reopen, setPriority, snooze, focus, setTest), `add` to `NewTask`, `reorganize` to `PhaseSquash` and `BlockMover`, `find` and `status` to the index's queries.
+
+Later phases add `review` (a file or link, a title and its questions, written as a `` `#review` `` task; phase 5) and `recap` (a period and project, read from the completions log; phase 6). A task sent from the panel needs no tool of its own: it shows in `status`, and the agent ticks it with `update`.
+
+### Where `add` puts things
+
+Version 2 follows the generic file shapes only (question 213). Proposed:
+
+| Kind | Goes to | With no such file |
+|---|---|---|
+| bug | `BUGS.md` (or `ISSUES.md`), in its first section of open items | Asks to create `BUGS.md` |
+| task | `TODO.md`, or the current phase in `PLAN.md` when the session names a phase | Asks to create `TODO.md` |
+| idea | `IDEAS.md`, else `TODO.md` tagged `` `#idea` `` | Goes to `TODO.md` |
+| test | `TESTING.md`, under the section named | Asks to create `TESTING.md` |
+
+`file` and `section` override it. A project's own rules (a test's steps in `TESTING-STEPS.md`, a fixed bug moved to › Fixed with its version) aren't the server's: the agent makes those edits itself, following the project's `CLAUDE.md`.
+
+### Instructions and prompts
+
+The instructions stay short, since they load into every session (question 217):
+
+1. What Space Command is, and that "here" is the session's git folder.
+2. Call `status` when starting work or asked what's next.
+3. Use `find` instead of `grep` on task files: it applies the tag rules (code blocks, aliases, line, section and file levels).
+4. Change task state (tick, priority, focus, a test's result, a new item) only through the tools; write prose (specs, rewording) as file edits; never both for one change (question 212).
+5. Tick an item once its work is done or its test has passed, without being asked.
+6. Ask the user questions through `ask`, following the Q&A rules, and carry on.
+7. The conventions list (below).
+8. Read the `formats` prompt before writing a new task file or a project's first plan.
+
+Prompts: `formats` (Space Command's file formats and tag rules in full, read on demand), and one per recipe below.
+
+### Open
+
+- **`add`'s placement**: the table above is proposed.
+- **Paging**: whether `find` pages past `limit`, or only says how many more there are.
+- **`status` across projects**: whether `status` with `all` gives one summary per project, or only the ones with something waiting.
 
 ## Conventions the instructions teach
 
@@ -38,7 +102,7 @@ Four recipes that show the server is connected, on the demo world or your own pr
 work through phase 8. ask questions before each draft.
 ```
 
-`/space-command:ask`. Reads: your answers, once you've answered in the panel. Changes: nothing in your files; the questions appear in Space Command's Clipboard tab to answer.
+`/space-command:ask`. Reads: your answers, once you've answered in the panel. Changes: nothing in your files; the questions appear under the project and at the top of Today, to answer in place.
 
 ### Know what's next
 
