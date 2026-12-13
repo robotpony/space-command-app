@@ -33,7 +33,7 @@ How the MCP server is built: the engine process it talks to, how items are named
 
 From a review of the spec (the user, 2026-12-07). Phases 2 and 3 land on main, the process behind a launch switch (Decided › Built on main).
 
-1. **Finish the spec** (MCP session, then the commander). The tool set, the open items that block a build, and the engine's shape.
+1. **Finish the spec** (MCP session, then the commander). The tool set, the open items that block a build, and the engine's shape. Done 2026-12-12: the tool set approved, the engine's shape decided; what's still Open above can be settled during phases 2 and 3.
 2. **Split out the engine** (coder, nothing a user would notice). A new `SpaceCommandEngine` package target, running in the app's process. Into it go what the engine needs that lives in the app today: writes, squash and the write log (`App/Sources/Library.swift`, `WriteLog.swift`), app-kept focus and prompts (`UserDefaults` in `Tasks.swift`), settings (`Preferences.swift`, and `UserDefaults` across the app), the question log, answer drops and focus file (`QuestionLog.swift`, `AnswerDrops.swift`, `FocusFileWriter.swift`), and Posts' squashed drafts. Plus the read queries "what's next" and "find" need, and the completions log. One API that the app and the relay both call, tested with `swift test`, then a full hand-test pass.
 3. **The engine process, reads and questions.** The app becomes a client behind the switch. The relay serves the instructions, the prompts, the read tools and posting questions.
 4. **File writes.** Tick and reopen, add an item, squash and move, pass or fail a test, priority and focus. The writes setting, and each write logged with the session that made it.

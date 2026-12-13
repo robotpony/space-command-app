@@ -4,7 +4,7 @@ What the server says to a session (its instructions, tool descriptions and promp
 
 ## The tool set
 
-Draft, 2026-12-12, by the commander, from the decisions in round 8 (`../claude.md`, questions 209–229). Nothing is built until the user approves it (`brief.md` › What the MCP session delivers). Tool names are placeholders; Claude Code shows them as `mcp__space-command__status` and so on.
+Drafted 2026-12-12 by the commander, from the decisions in round 8 (`../claude.md`, questions 209–229). Approved by the user the same day, with the three points below settled (round 9, questions 230–232). Tool names are placeholders; Claude Code shows them as `mcp__space-command__status` and so on.
 
 ### What a session acts on
 
@@ -38,7 +38,7 @@ Later phases add `review` (a file or link, a title and its questions, written as
 
 ### Where `add` puts things
 
-Version 2 follows the generic file shapes only (question 213). Proposed:
+Version 2 follows the generic file shapes only (question 213). Decided (the user, 2026-12-12, question 230):
 
 | Kind | Goes to | With no such file |
 |---|---|---|
@@ -64,11 +64,10 @@ The instructions stay short, since they load into every session (question 217):
 
 Prompts: `formats` (Space Command's file formats and tag rules in full, read on demand), and one per recipe below.
 
-### Open
+### Results past a limit, and every project
 
-- **`add`'s placement**: the table above is proposed.
-- **Paging**: whether `find` pages past `limit`, or only says how many more there are.
-- **`status` across projects**: whether `status` with `all` gives one summary per project, or only the ones with something waiting.
+- **`find` doesn't page (the user, 2026-12-12, question 231).** Past `limit`, it says how many more matched, and the session narrows the search.
+- **`status` across projects (question 232).** With `all`, it summarizes only the projects with something waiting (open items in a current phase, failed tests, sent tasks, answers), here first.
 
 ## Conventions the instructions teach
 

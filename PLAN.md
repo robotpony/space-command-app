@@ -143,7 +143,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
 - [ ] Claude knows the user's own edits made in Space Command (`docs/design/claude.md` › The user's edits): built in 0.146.0, waiting on T175
-- [ ] An MCP server for Claude Code, in the plugin, in six phases: finish the spec, split out the engine, the engine process with reads and questions, file writes, the agent loop, then recap and presentation (`docs/design/mcp/architecture.md` › Build plan); spec in the MCP session
+- [ ] An MCP server for Claude Code, in the plugin, in six phases: finish the spec, split out the engine, the engine process with reads and questions, file writes, the agent loop, then recap and presentation (`docs/design/mcp/architecture.md` › Build plan); spec done and tool set approved 2026-12-12 (`docs/design/mcp/server.md` › The tool set), next the engine split
 - [ ] Space Command for Claude Code logs every `sc writes` and `sc answers` run, empty ones included (`docs/design/mcp/research.md` › Gaps the transcripts can't answer)
 - [ ] The app counts how each ␣⌘ Questions copy is answered: Copy Answers, Send to Session, or not at all (`docs/design/mcp/research.md` › Gaps the transcripts can't answer)
 

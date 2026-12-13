@@ -44,4 +44,4 @@ The other open questions sit with their area: [`architecture.md`](architecture.m
 3. A proposed tool set, the server's instructions, and the prompts, drafted from those use cases ([`server.md`](server.md)). The prompts start from its Recipes.
 4. Answers proposed for the open questions, as numbered questions for the user, one question per number.
 
-Nothing is built until the user approves the tool set. The build goes to the coder (Space Command agent), and the engine split is architecture, recorded in `docs/architecture.md` by the commander.
+The user approved the tool set on 2026-12-12 ([`server.md`](server.md) › The tool set; `../claude.md` › round 9). The build goes to the coder (Space Command agent), and the engine split is architecture, recorded in `docs/architecture.md` by the commander.
