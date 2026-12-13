@@ -1,18 +1,20 @@
 #!/bin/sh
 # PreToolUse hook (Bash): refuses a `git commit` whose message credits
 # Claude, a "Co-Authored-By: Claude ..." trailer, an @anthropic.com
-# co-author, or a "Generated with Claude Code" line. CLAUDE.md (Working
-# with Claude Code) says not to add Claude as a co-author, but the harness's
-# attribution reminder asks for the trailer. Copied from warped-command,
-# not-a-chef and Fugu, which have the same hook, so the rule holds whatever the
-# reminder says.
+# co-author, or a "Generated with Claude Code" line. The project's CLAUDE.md,
+# or ~/.claude/CLAUDE.md › Commits, says not to add Claude as a co-author,
+# but the harness's attribution reminder asks for the trailer, so this hook
+# holds the rule whatever the reminder says.
+#
+# Source of truth: ~/.claude/skills/commander/hooks/check-commit-message.sh,
+# installed into a project's .claude/hooks/ by /commander. Fix it there, then
+# copy it out to the projects that use it.
 #
 # Blocks rather than warns: the commit is refused with a reason, so Claude
 # rewrites the message and commits again. Checks the command text (-m, a
 # heredoc) and any file the message is read from (-F/--file, $(cat f)).
 #
 # Reads the PreToolUse hook JSON on stdin: { tool_input: { command }, ... }
-
 INPUT=$(cat)
 CMD=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty')
 
@@ -61,6 +63,6 @@ jq -n '{
     hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: "Commit refused: the message credits Claude (a Co-Authored-By: Claude / @anthropic.com trailer, or \"Generated with Claude Code\"). This repo does not add Claude as a co-author (CLAUDE.md, Working with Claude Code), whatever the attribution reminder says. Remove those lines and commit again."
+        permissionDecisionReason: "Commit refused: the message credits Claude (a Co-Authored-By: Claude / @anthropic.com trailer, or \"Generated with Claude Code\"). This repo does not add Claude as a co-author (the project CLAUDE.md, or ~/.claude/CLAUDE.md › Commits), whatever the attribution reminder says. Remove those lines and commit again."
     }
 }'
