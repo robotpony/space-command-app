@@ -64,4 +64,4 @@ With no `PROJECT.md`, nothing changes; the app could offer a starter built from 
 
 ## Mocks
 
-- `mocks/project-plan.html` (round 1, in progress): the full view and the sidebar view, drawn from a sample `PROJECT.md` shown beside them.
+- `mocks/project-plan.html` (round 1, 2026-12-14, 2d982cad): a sample `PROJECT.md` for this repo beside the sidebar (a plan card on the project page: the current milestone, then a row per lane), the full view (a window, lanes as rows, cut by milestone or by Now · Next · Later, epics as cards), and the no-`PROJECT.md` case (lanes by file, a starter offered); 13 open questions for this round, waiting on Bruce. `?theme=dark|light`, `?file=none`, `?cut=nnl` open it in a state.
