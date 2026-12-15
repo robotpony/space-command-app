@@ -126,7 +126,6 @@ The first free build, downloadable with no key, signup or expiry.
 - Reached: 2026-12-08
 - Needs: Phase 17, Phase 20, Phase 19
 
-- [x] Phase 20 done
 - [x] A notarized build shipped by tools/release.sh
 - [x] The download page live
 
@@ -173,6 +172,16 @@ The MCP server, so Claude Code sessions read and write the plan through Space Co
 ```
 
 How it reads: a milestone's plain bullets are its fields (never tasks, having no box); its boxes are its exit list, counted in its progress; Mark Reached adds `- Reached: <date>`. A lane's heading carries its source in backticks and its owner as a mention; its boxes are its own tasks beside the source's.
+
+## Answers after the commander's review (Bruce, 2026-12-14)
+
+Numbered as asked in the session; 1-7 and 13 are still open.
+
+- **`CLAUDE.md` › Sessions stays the source for agents' lanes**; the starter fills in lane owners from it (8).
+- **`PROJECT.md` holds the milestones where it exists**, and `PLAN.md`'s path section becomes a one-line pointer (9).
+- **A lane's own tasks are ones with no other home, or simply more tasks** beside its source's (10). Nothing is written twice.
+- **Exit boxes are outcomes only**, with the work left to Needs; this may change (11).
+- **Owner is still to be decided, ideally a person, a lane or an agent** (12). Bruce's test for it: if agents pull and update their own work, how is that managed?
 
 ## Open
 
