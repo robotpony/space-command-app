@@ -84,6 +84,15 @@ A one-line bullet per milestone is too thin. Likely a heading per milestone, wit
 
 Round 2 drafts three forms (`mocks/project-plan-r2.html`): a `###` per milestone with a goal paragraph and optional Target, Reached, Needs and Done when, written as **A** a metadata line, **B** a short field list (recommended; plain bullets, so nothing reads as a task), or **C** exit boxes. Boxes under an untagged heading aren't tasks today, since `PROJECT.md` isn't a known task file; they would be if it became one (round 2, question 4).
 
+## Round 2's answers on milestones (Bruce, 2026-12-14)
+
+- **A milestone is a `###` under `## Milestones` with a goal paragraph** (question 1).
+- **Its fields are Target, Reached, Needs, Done when, and an owner**, all optional (question 2: as drafted, plus Owner).
+- **Form C: done-when as exit boxes** (question 3), not the recommended field list. The boxes are the milestone's own work, ticked like any task.
+- **`PROJECT.md` is a known task file**, so its boxes need no `` `#todo` `` (question 4). C's exit boxes count as tasks.
+- **Reached is a date the app offers to write (Mark Reached), never written unasked** (question 5).
+- **TOML, as Hugo uses it, if more metadata is needed** (Bruce, 2026-12-14). Where it goes is open: one front matter block at the file's top with a table per milestone, or a small fenced `toml` block under each milestone's heading.
+
 ## Open
 
 From round 1's questions (`mocks/project-plan.html`, numbered for that round), each with the mock's recommendation:
@@ -96,3 +105,5 @@ From round 1's questions (`mocks/project-plan.html`, numbered for that round), e
 - **Ticking a milestone (9):** the user ticks it; the app offers once everything it names is done, and never ticks it itself. Recommended: yes.
 - **Parking lots (12):** `PLAN.md` › Future and › 2.0 candidates are parking lots, not epics. Recommended: yes.
 - **The starter (13):** offered once per project with two or more task files; Not Now holds it back until another task file appears. Recommended: yes.
+- **Where TOML goes (round 2):** front matter for the whole file (`+++` … `+++`, a `[milestones."1.0"]` table each, as Hugo reads it), or a fenced `toml` block under each heading, kept beside its milestone. Code-block safety means tags inside either are never items.
+- **Owner:** a name, an agent (`@space-command-app`, as round 8 of the MCP writes agents), or both? Does a lane get an owner too?
