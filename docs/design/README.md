@@ -72,6 +72,9 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/rename-project.html`: Rename a project on the panel's edit card, earlier names in Project info, and icons in Settings' project rows; decided, built in 0.153.0 (2026-11-04).
 - `mocks/today-filters.html`: Today's filter bar: All, Top, Drafts, New and Stale, with counts; round 3, decided (2026-10-28).
 
+- `mocks/questions-panel.js`: the questions panel any mock can use (2026-12-14, 8dc7e1fa): a round's questions float on the right while the page is reviewed, fold to a "Questions 3/10" tab, link to their part of the page, keep answers in localStorage, and copy them with Copy Answers. A mock calls `QuestionsPanel.mount({ key, title, note, questions: [{ q, options, rec, target }] })` and carries no questions section of its own. Every new mock with questions uses it (Bruce, 2026-12-14).
+- `mocks/project-plan.html`, `project-plan-r2.html`: the project plan's rounds 1 and 2 (2026-12-14; `project-plan/views.md`).
+
 ## Areas
 
 One file per area, so each stays short enough to read whole:
