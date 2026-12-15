@@ -87,6 +87,7 @@ One file per area, so each stays short enough to read whole:
 - [`playtest.md`](playtest.md): decisions to try in the running app
 - [`releases.md`](releases.md): how builds reach people: downloads on GitHub Releases, the update feed on the site (Phase 27)
 - [`review.md`](review.md): the code and security review before release (Phase 21), its steps, surfaces and severities
+- [`project-plan.md`](project-plan.md): a project's plan across its files: `PROJECT.md`, swimlanes, milestones and epics (exploring since 2026-12-14)
 - [`claude.md`](claude.md): working beside Claude Code sessions (the user's edits and the write log, Space Command for Claude Code, channels)
 - [`mcp/`](mcp/README.md): the MCP server for Claude Code, a folder since 2026-12-07: brief and decisions, use cases, research, requirements, architecture and build plan, the server's conventions and recipes, and its UI
 - [`obsidian-command.md`](obsidian-command.md): the optional Obsidian helper, cut down from warped-command
