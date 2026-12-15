@@ -1,0 +1,246 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Plan, Milestones</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Milestones on their own (2026-12-15), a small round after round 3 (project-plan-r3.html stays as its record). Bruce's
+  calls: Track keeps equal columns, with no true date scale; Lanes may carry the true scale; the panel shows only the
+  now parts, with enough context to place them in the plan. A milestone is a point (a flag), the work is the stretch
+  before it (its column), and Today is a position. Sample: this repo on 2026-12-15, cut down; 1.0's target is invented.
+  ?theme=dark|light and ?state=on|late|none open it in a state.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style>
+.wrap { max-width:1240px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:flex; gap:8px; align-items:center; }
+.pseg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; }
+.pseg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.pseg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.capt { font-size:12.5px; color:var(--ink-dim); margin:0 0 12px; max-width:80ch; }
+.capt b { display:block; color:var(--ink); font-size:15px; font-weight:650; }
+.panels { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+.panels figure { margin:0; } .panels figcaption { font-size:12px; color:var(--ink-dim); margin-top:8px; }
+.num { font-variant-numeric:tabular-nums; }
+.mention { font:500 10.5px/16px var(--mono); padding:0 5px; border-radius:5px; color:var(--dim); background:var(--overlay); white-space:nowrap; }
+.late-t { color:var(--terracotta); font-weight:600; }
+
+/* A milestone's flag: the pole stands on its date, the pennant flies back over the work that led to it. */
+.flag { position:absolute; bottom:0; width:0; height:34px; border-left:2px solid var(--fc); z-index:2; transform:translateX(-2px); --fc:var(--faint); }
+.flag > b { position:absolute; right:0; top:0; height:20px; line-height:20px; padding:0 9px 0 14px; font-size:12px; font-weight:650; white-space:nowrap;
+  color:var(--fi); background:var(--fb); clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%); }
+.flag.r { --fc:var(--moss); --fb:color-mix(in srgb, var(--moss) 24%, var(--base)); --fi:var(--text); }
+.flag.cur { --fc:var(--text); --fb:var(--text); --fi:var(--base); height:42px; }
+.flag.cur > b { height:24px; line-height:24px; font-size:13.5px; padding:0 11px 0 17px; }
+.flag.later { --fb:var(--overlay); --fi:var(--dim); }
+.flag.nodate { border-left-style:dashed; }
+.flag.mini { height:18px; } .flag.mini > b { width:13px; height:10px; padding:0; clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, 4px 50%); }
+.flag.mini.r { --fb:var(--moss); } .flag.mini.later { --fb:var(--faint); }
+
+/* Today flies forward, in Sage, and its line crosses the rail. Nothing else is Sage here. */
+.tod { position:absolute; width:2px; background:var(--sage); z-index:3; transform:translateX(-1px); }
+.tod > b { position:absolute; left:0; top:0; height:20px; line-height:20px; padding:0 8px; border-radius:0 6px 6px 0; background:var(--sage); color:var(--base); font-size:11.5px; font-weight:650; white-space:nowrap; }
+
+/* The rail is time only, so it's never Moss: solid behind us, pale ahead, dashed where there's no date. */
+.rl { position:absolute; height:3px; background:var(--faint); }
+.rl.ahead { background:color-mix(in srgb, var(--faint) 38%, var(--base)); }
+.rl.open { background:repeating-linear-gradient(90deg, color-mix(in srgb, var(--faint) 60%, var(--base)) 0 5px, transparent 5px 10px); }
+.rl.late { background:var(--terracotta); height:5px; margin-top:-1px; }
+.rl.from { background:linear-gradient(90deg, transparent, var(--faint)); }
+
+/* ===== The panel ===== */
+.side { width:380px; max-width:100%; box-sizing:border-box; }
+.hl1 { display:flex; align-items:center; gap:8px; padding:9px 12px; font-size:12px; color:var(--dim); } .hl1 b { color:var(--text); }
+.now { padding:10px 12px 11px; cursor:pointer; border-radius:12px 12px 0 0; }
+.now:hover { background:color-mix(in srgb, var(--text) 3%, transparent); }
+.now .r1 { display:flex; align-items:baseline; gap:7px; font-size:11.5px; color:var(--dim); }
+.now .r1 b { font-size:16px; font-weight:700; color:var(--text); } .now .r1 .own { margin-left:auto; }
+.exp { width:22px; height:22px; display:grid; place-items:center; align-self:center; color:var(--dim); border-radius:6px; } .exp:hover { background:var(--overlay); }
+.exp svg { width:13px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.strip { position:relative; height:62px; margin-top:4px; }
+.strip .rl { top:59px; } .strip .flag { bottom:0; }
+.strip .tod { top:0; height:62px; }
+.labs { position:relative; height:30px; font-size:11px; line-height:14px; color:var(--dim); margin-top:3px; }
+.labs span { position:absolute; white-space:nowrap; } .labs b { font-weight:600; color:var(--text); display:block; }
+.labs .e { text-align:right; }
+.wk { display:flex; align-items:center; gap:9px; margin-top:8px; font-size:11.5px; color:var(--dim); white-space:nowrap; } .wk .bar { height:5px; border-radius:3px; }
+.wk b { color:var(--text); }
+.all { border-top:1px solid var(--edge); padding:8px 12px 10px; }
+.vrow { display:grid; grid-template-columns:18px 1fr auto; gap:8px; align-items:baseline; padding:4px 0; font-size:12.5px; position:relative; }
+.vrow .vf { position:relative; align-self:stretch; }
+.vrow .vf::before { content:""; position:absolute; left:5px; top:-4px; bottom:-4px; width:2px; background:color-mix(in srgb, var(--faint) 45%, var(--surface)); }
+.vrow:first-child .vf::before { top:8px; } .vrow:last-child .vf::before { bottom:calc(100% - 8px); }
+.vrow .vf i { position:absolute; left:5px; top:2px; width:12px; height:11px; background:var(--vc); clip-path:polygon(0 0, 100% 0, 8px 50%, 100% 100%, 0 100%); z-index:1; }
+.vrow.r { --vc:var(--moss); color:var(--dim); } .vrow.c { --vc:var(--text); } .vrow.l { --vc:var(--faint); color:var(--dim); }
+.vrow .vd { font-size:11px; color:var(--dim); } .vrow.c > b { font-weight:700; }
+.vrow.t { color:var(--sage); font-weight:650; font-size:11.5px; } .vrow.t .vf i { clip-path:none; width:10px; height:10px; border-radius:50%; left:1px; background:var(--sage); } .vrow.t .vd { color:var(--sage); font-weight:500; }
+.vdet { grid-column:2 / -1; font-size:12px; color:var(--dim); line-height:1.45; }
+.vdet .item { padding:3px 0; font-size:12px; color:var(--text); }
+.lane { padding:7px 12px; border-top:1px solid var(--edge); display:grid; gap:2px; font-size:12px; color:var(--dim); }
+.lane > div { display:flex; gap:8px; align-items:baseline; } .lane b { color:var(--text); font-size:13px; font-weight:600; } .lane .n { margin-left:auto; font-size:11px; }
+.lane p { margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rest { padding:7px 12px 9px; border-top:1px solid var(--edge); font-size:11px; color:var(--dim); }
+
+/* ===== The window ===== */
+.win { background:var(--base); color:var(--text); border:1px solid var(--edge); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; font-size:13px; }
+.wtb { display:flex; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid var(--edge); }
+.wtb > i { width:12px; height:12px; border-radius:50%; background:#ec6a5e; margin-right:-5px; } .wtb > i:nth-child(2) { background:#f4bf4f; } .wtb > i:nth-child(3) { background:#61c554; margin-right:0; }
+.wtb .sw { margin-left:auto; display:flex; background:var(--overlay); border-radius:7px; padding:2px; } .wtb .sw span { padding:2px 11px; border-radius:5px; color:var(--dim); } .wtb .sw .on { background:var(--surface); color:var(--text); font-weight:600; }
+.scroll { overflow-x:auto; }
+.tr { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); min-width:900px; }
+.hd { position:relative; height:84px; padding-top:0; }
+.hd .rl { top:81px; } .hd .tod { top:8px; height:88px; }
+.hf { padding:9px 10px 11px; display:grid; gap:5px; align-content:start; border-right:1px solid var(--edge); border-bottom:1px solid var(--edge); font-size:11.5px; color:var(--dim); }
+.hf .d { display:flex; justify-content:space-between; gap:6px; align-items:baseline; } .hf .d b { color:var(--text); font-weight:600; font-size:12.5px; }
+.hf .bar { flex:none; height:4px; }
+.st { padding:10px 8px 14px; display:grid; gap:6px; align-content:start; border-right:1px solid var(--edge); min-height:150px; }
+.hf.c, .st.c { background:color-mix(in srgb, var(--raised) 65%, transparent); }
+.hf:nth-child(5n), .st:nth-child(5n) { border-right:0; }
+.tc { background:var(--surface); border:1px solid var(--edge); border-radius:10px; padding:7px 9px; display:grid; gap:4px; font-size:12.5px; }
+.tc small { font-size:11px; color:var(--dim); } .tc > div:not(.item):not(.bar) { display:flex; justify-content:space-between; gap:8px; align-items:baseline; } .tc .bar { height:3px; flex:none; }
+.tc .item { padding:2px 0; grid-template-columns:16px 1fr; gap:6px; }
+.dn { font-size:11.5px; color:var(--dim); padding:1px 4px; } .dn::before { content:"✓ "; color:var(--moss); font-weight:700; }
+
+/* Lanes, to scale */
+.tl { display:grid; grid-template-columns:138px minmax(0, 1fr) 132px; min-width:900px; position:relative; }
+.tl > div { border-bottom:1px solid var(--edge); position:relative; min-width:0; }
+.tl .lh { padding:10px 12px; border-right:1px solid var(--edge); } .tl .lh b { display:block; font-weight:650; } .tl .lh small { color:var(--dim); font-size:11px; }
+.tl .lat { border-left:2px dashed color-mix(in srgb, var(--faint) 60%, transparent); padding:9px 8px; display:flex; flex-direction:column; gap:5px; align-items:flex-start; }
+.axis { height:104px; } .axis .mo { position:absolute; top:7px; font-size:11.5px; font-weight:650; color:var(--dim); padding-left:6px; }
+.axis .wkt { position:absolute; bottom:5px; font-size:10.5px; color:var(--dim); transform:translateX(-50%); }
+.axis .flag { bottom:24px; } .axis .flag.hi { height:58px; }
+.axis .rl { bottom:22px; }
+.lane2 { min-height:62px; }
+.grid1 { position:absolute; top:0; bottom:0; width:1px; background:var(--edge); }
+.pole { position:absolute; top:0; bottom:0; width:2px; transform:translateX(-2px); background:color-mix(in srgb, var(--pc) 45%, transparent); }
+.tl .lane2 .tod { top:0; bottom:0; }
+.latez { position:absolute; top:0; bottom:0; background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--terracotta) 20%, transparent) 0 4px, transparent 4px 9px); }
+.dd { position:absolute; bottom:0; width:9px; height:calc(var(--c) * 9px + 4px); border-radius:3px 3px 0 0; transform:translateX(-50%); background:var(--moss); z-index:1; }
+.chips { position:absolute; top:0; bottom:0; display:flex; flex-wrap:wrap; gap:5px; align-content:center; padding:0 10px; box-sizing:border-box; z-index:1; }
+.chp { font-size:11.5px; background:var(--surface); border:1px solid var(--edge); border-radius:7px; padding:3px 8px; white-space:nowrap; } .chp small { color:var(--dim); font-size:11px; margin-left:4px; }
+.keyl { padding:9px 14px; font-size:11.5px; color:var(--dim); display:flex; gap:18px; flex-wrap:wrap; align-items:center; } .keyl .dd { position:static; display:inline-block; transform:none; margin-right:6px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Project plan: milestones</h1>
+    <p class="lede">A milestone is a flag, planted on the day it’s reached or aimed for. The work is the stretch before it. Today is where you are on that stretch. The line shows time; only the bars show work.</p>
+  </header>
+  <div class="bar-top">
+    <label>Look <span class="pseg" id="look"><button data-v="light">Light</button><button data-v="dark">Dark</button></span></label>
+    <label>1.0 is <span class="pseg" id="state"><button data-v="on">Ahead of its target</button><button data-v="late">Past its target</button><button data-v="none">Without a target</button></span></label>
+  </div>
+  <section id="panel"><p class="capt"><b>The panel: now, and where that is</b>The stretch Today is in, from the last flag to the next. Small flags at each end stand for the rest of the plan. A click opens every milestone. Below, only lanes with work in this milestone; the rest is one line.</p><div class="panels" id="P"></div></section>
+  <section id="track"><p class="capt"><b>Track: equal columns</b>Each flag stands at the end of its column, so a column holds the work that leads to its flag, and Today always falls in the column you’re working in. Columns aren’t to scale, so the dates and days are written under each flag.</p><div id="T"></div></section>
+  <section id="lanes"><p class="capt"><b>Lanes: to scale</b>Real dates along the top, with flags and Today running down through every lane. Done work is a bar on its day. Open work has no dates, so it waits between Today and its flag, in no order. Milestones without a target sit under Later.</p><div id="L"></div></section>
+</div>
+
+<script src="questions-panel.js"></script>
+<script>
+const $ = s => document.querySelector(s), QP = new URLSearchParams(location.search);
+let look = QP.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), state = QP.get('state') || 'on', open = false;
+const D = s => new Date(s + 'T12:00'), days = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+const M3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt = s => { const d = D(s).getDate(); return `${M3[D(s).getMonth()]} ${d}${d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th'}`; };
+const n = (c, w) => `${c} ${w}${c === 1 ? '' : 's'}`;
+const START = '2026-12-12', TARGET = '2027-01-15';
+const today = () => state === 'late' ? '2027-01-20' : '2026-12-15';
+const tgt = () => state === 'none' ? null : TARGET;
+const lateBy = () => tgt() ? Math.max(0, days(TARGET, today())) : 0;
+// Where Today and the flag stand on the current stretch, 0 to 1. Past the target the stretch grows to reach Today.
+const spot = () => lateBy() ? { f: days(START, TARGET) / days(START, today()), t: 1 } : tgt() ? { f: 1, t: days(START, today()) / days(START, TARGET) } : { f: 1, t: null };
+const when = () => lateBy() ? `<span class="late-t">${n(lateBy(), 'day')} late</span>` : tgt() ? `${n(days(today(), TARGET), 'day')} left` : 'no target';
+const EXIT = ['BUGS.md › Open is empty', 'Every hand test passed on one build', 'Accessibility and the whole-app review done', 'The launch site live, with /changelog/ by release'];
+const bar = p => `<div class="bar"><i style="width:${p}%"></i></div>`;
+const box = t => `<div class="item"><span class="box"></span><span>${t}</span></div>`;
+const tod = (left, label = `Today · ${fmt(today())}`) => `<div class="tod" style="left:${left}">${label ? `<b>${label}</b>` : ''}</div>`;
+
+function panel(isOpen) {
+  const A = 52, B = 260, W = B - A, s = spot(), f = A + W * s.f, t = s.t === null ? A + 34 : A + W * s.t;
+  const strip = `<div class="strip">
+    <div class="rl from" style="left:0;width:${A}px"></div>
+    <div class="rl" style="left:${A}px;width:${Math.min(t, f) - A}px"></div>
+    ${lateBy() ? `<div class="rl late" style="left:${f}px;width:${t - f}px"></div>` : `<div class="rl ${tgt() ? 'ahead' : 'open'}" style="left:${t}px;width:${f - t}px"></div>`}
+    <div class="rl open" style="left:${Math.max(t, f)}px;right:0"></div>
+    <div class="flag mini r" style="left:20px"><b></b></div><div class="flag mini r" style="left:${A}px"><b></b></div>
+    <div class="flag cur ${tgt() ? '' : 'nodate'}" style="left:${f}px"><b>1.0</b></div>
+    <div class="flag mini later nodate" style="left:326px"><b></b></div>${tod(t + 'px', lateBy() ? 'Today' : undefined)}</div>
+  <div class="labs num"><span style="left:40px"><b>Downloads on GitHub</b>${fmt(START)}</span><span class="e" style="right:${328 - f}px"><b>1.0</b>${tgt() ? fmt(TARGET) : 'no target'}</span><span class="e" style="right:2px"><b>2.0</b>no date</span></div>`;
+  const row = (c, name, d, det = '') => `<div class="vrow ${c}"><span class="vf"><i></i></span><b style="${c === 'c' || c === 't' ? '' : 'font-weight:500'}">${name}</b><span class="vd num">${d}</span>${det ? `<div class="vdet">${det}</div>` : ''}</div>`;
+  const cur = row('c', '1.0', `${tgt() ? fmt(TARGET) + ' · ' : ''}${when()}`, `The first release that isn’t a beta.${EXIT.map(box).join('')}`);
+  const td = row('t', 'Today', fmt(today()));
+  const all = `<div class="all">${row('r', 'Beta', 'reached Dec 8th')}${row('r', 'Downloads on GitHub', 'reached Dec 12th')}${lateBy() ? cur + td : td + cur}${row('l', '2.0', 'no date · 9 open')}</div>`;
+  const lane = (a, c, x) => `<div class="lane"><div><b>${a}</b><span class="n num">${c}</span></div><p>${x}</p></div>`;
+  return `<div class="sc side" data-look="${look}"><div class="dt-top"><button class="back">‹</button><span class="title">space-command</span></div>
+    <div class="card lead"><div class="hl1"><span class="health" style="background:var(--moss)"></span><b>Healthy</b> · active today · 0.175.3</div></div>
+    <div class="card"><div class="now" data-open><div class="r1"><b>1.0</b><span>milestone 3 of 4</span><span class="own">Bruce</span><span class="exp" title="Open the full plan"><svg viewBox="0 0 14 14"><path d="M8.5 1.5h4v4M12.5 1.5 8 6M5.5 12.5h-4v-4M1.5 12.5 6 8"/></svg></span></div>
+    ${strip}<div class="wk num"><b>49%</b>${bar(49)}<span>19 open · ${when()}</span></div></div>${isOpen ? all : ''}
+    ${lane('Epics', '5 open', 'Phase 26 · The panel stays in front with Keep panel in front')}${lane('Site and help', '2 open', 'Phase 23 · At launch, /changelog/ lists releases')}${lane('Bugs', '2 open', 'A test box’s click never gets back to not run')}${lane('Tests', '6 areas to finish', 'T288. Clicking a failed test box goes on to not run')}
+    <div class="rest num">Not in 1.0: 2.0 · 9, Inbound · 3, TODO.md · 3</div></div></div>`;
+}
+const chrome = on => `<div class="wtb"><i></i><i></i><i></i><b>Space Command</b><span class="sw">${['Track', 'Lanes'].map(x => `<span class="${x === on ? 'on' : ''}">${x}</span>`).join('')}</span></div>`;
+
+function trackView() {
+  const s = spot(), T = s.t === null ? 16 : s.t * 100, F = s.f * 100;
+  const hd = (rails, flag, extra = '') => `<div class="hd">${rails}${flag}${extra}</div>`;
+  const rl = (c, a, b) => `<div class="rl ${c}" style="left:${a}%;width:${b - a}%"></div>`;
+  const fl = (c, name, at = 100) => `<div class="flag ${c}" style="left:${at}%"><b>${name}</b></div>`;
+  const cur = lateBy() ? rl('', 0, F) + rl('late', F, 100) : rl('', 0, T) + rl(tgt() ? 'ahead' : 'open', T, 100);
+  const hf = (c, d, o, p, w) => `<div class="hf ${c} num"><div class="d"><b>${d}</b><span>${o}</span></div>${p === null ? '' : bar(p)}<span>${w}</span></div>`;
+  const ag = '<span class="mention">@space-command-app</span>';
+  const ep = (a, d, m, x) => `<div class="tc"><div><b>${a}</b><small class="num">${d} of ${m}</small></div>${bar(d / m * 100)}<small>${x}</small></div>`;
+  return `<div class="win" data-look="${look}">${chrome('Track')}<div class="scroll"><div class="tr">
+    ${hd(rl('from', 0, 100), fl('r', '✓ Beta'))}${hd(rl('', 0, 100), fl('r', '✓ Downloads on GitHub'))}
+    ${hd(cur, fl('cur' + (tgt() ? '' : ' nodate'), '1.0', F), tod(T + '%'))}${hd(rl('open', 0, 100), fl('later nodate', '2.0'))}<div class="hd"></div>
+    ${hf('', 'Dec 8th', 'Bruce', 100, 'Reached on target')}${hf('', 'Dec 12th', ag, 100, 'Reached, 4 days after Beta')}
+    ${hf('c', tgt() ? fmt(TARGET) : 'No target', 'Bruce', 49, `49% · 19 open · ${when()}`)}${hf('', 'No target', ag, 10, '10% · 9 open')}${hf('', 'Unscheduled', '', null, 'Not in a milestone')}
+    <div class="st"><span class="dn">Phase 19 · Beta</span><span class="dn">Phase 20 · Before 1.0</span><span class="dn">Phase 17 · Wrap-up</span></div>
+    <div class="st"><span class="dn">Phase 27 · Downloads on GitHub</span></div>
+    <div class="st c"><div class="tc"><div><b>Done when</b><small class="num">0 of 4</small></div>${EXIT.map(box).join('')}</div>${ep('Phase 26 · Beta fixes', 3, 4, 'The panel stays in front')}${ep('Phase 21 · Review', 2, 6, 'Accessibility')}</div>
+    <div class="st"><div class="tc"><div><b>Done when</b><small class="num">0 of 2</small></div></div>${ep('Phase 24 · Next features', 1, 8, 'An MCP server for Claude Code')}</div>
+    <div class="st"><div class="tc"><div><b>Inbound</b><small>3 open</small></div></div><div class="tc"><div><b>Future</b><small>4 open</small></div></div><div class="tc"><div><b>TODO.md</b><small>3 open</small></div></div></div>
+  </div></div></div>`;
+}
+
+function lanesView() {
+  const A = '2026-12-01', Z = lateBy() ? '2027-02-28' : '2027-01-31', span = days(A, Z) + 1;
+  const x = s => days(A, s) / span * 100, t = x(today()), g = tgt() ? x(TARGET) : null;
+  const end = lateBy() || !tgt() ? 100 : g;
+  const months = ['2026-12-01', '2027-01-01', '2027-02-01'].filter(m => m <= Z);
+  let wk = ''; for (let i = 6; i < span - 1; i += lateBy() ? 14 : 7) { const d = D(A); d.setDate(d.getDate() + i); wk += `<span class="wkt num" style="left:${i / span * 100}%">${d.getDate()}</span>`; }
+  const under = `${months.slice(1).map(m => `<i class="grid1" style="left:${x(m)}%"></i>`).join('')}${lateBy() ? `<i class="latez" style="left:${g}%;width:${t - g}%"></i>` : ''}<i class="pole" style="left:${x('2026-12-08')}%;--pc:var(--moss)"></i><i class="pole" style="left:${x('2026-12-12')}%;--pc:var(--moss)"></i>${g ? `<i class="pole" style="left:${g}%;--pc:var(--text)"></i>` : ''}`;
+  const axis = `<div class="axis">${under}${months.map(m => `<span class="mo" style="left:${x(m)}%">${M3[D(m).getMonth()]}</span>`).join('')}${wk}
+    <div class="rl" style="left:0;width:${t}%"></div><div class="rl ahead" style="left:${t}%;right:0"></div>${lateBy() ? `<div class="rl late" style="left:${g}%;width:${t - g}%"></div>` : ''}
+    <div class="flag r" style="left:${x('2026-12-08')}%"><b>✓ Beta</b></div><div class="flag r hi" style="left:${x('2026-12-12')}%"><b>✓ GitHub</b></div>${g ? `<div class="flag cur" style="left:${g}%"><b>1.0</b></div>` : ''}
+    <div class="tod" style="left:${t}%;top:${lateBy() ? 22 : 26}px;bottom:0"><b>Today · ${fmt(today())}${lateBy() ? ` · ${n(lateBy(), 'day')} late` : ''}</b></div></div>`;
+  const chp = ([a, b]) => `<span class="chp">${a}<small class="num">${b}</small></span>`;
+  const row = (name, src, done, work, later = []) => `<div class="lh"><b>${name}</b><small>${src}</small></div><div class="lane2">${under}${done.map(([d, c]) => `<span class="dd" style="left:${x(d)}%;--c:${c}" title="${c} done on ${fmt(d)}"></span>`).join('')}${tod(t + '%', '')}<div class="chips" style="left:${t}%;width:${end - t}%">${work.map(chp).join('')}</div></div><div class="lat">${later.map(chp).join('')}</div>`;
+  return `<div class="win" data-look="${look}">${chrome('Lanes')}<div class="scroll"><div class="tl">
+    <div class="lh"></div>${axis}<div class="lat"><b style="font-size:11.5px;color:var(--dim)">Later</b>${tgt() ? '' : '<span class="chp"><b>1.0</b><small>no target</small></span>'}<span class="chp"><b>2.0</b><small>no target</small></span></div>
+    ${row('Done when', 'PROJECT.md', [], [['1.0', '4 to meet']], [['2.0', '2 to meet']])}
+    ${row('Epics', 'PLAN.md', [['2026-12-08', 2], ['2026-12-09', 3], ['2026-12-12', 2]], [['Phase 26', '1 left'], ['Phase 21', '4 left']], [['Phase 24', '7 left']])}
+    ${row('Site and help', 'PLAN.md › Phase 23', [['2026-12-12', 3]], [['Phase 23', '2 left']])}
+    ${row('Bugs', 'BUGS.md', [], [['Open bugs', '2 left']])}
+    ${row('Tests', 'TESTING.md', [], [['Test areas', '6 left']])}
+  </div></div><div class="keyl"><span><span class="dd" style="--c:1"></span>Done that day; taller is more</span><span>Open work is placed by milestone, not by day.</span></div></div>`;
+}
+function paint() {
+  document.documentElement.dataset.theme = look;
+  [['#look', look], ['#state', state]].forEach(([s, v]) => document.querySelectorAll(s + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)));
+  $('#P').innerHTML = `<figure>${panel(open)}<figcaption>As it opens. Click the milestone to open it.</figcaption></figure><figure>${panel(true)}<figcaption>Opened: every milestone, with Today between them.</figcaption></figure>`;
+  $('#T').innerHTML = trackView(); $('#L').innerHTML = lanesView();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pseg button'); if (b) { if (b.parentNode.id === 'look') look = b.dataset.v; else state = b.dataset.v; paint(); }
+  else if (e.target.closest('#P figure:first-child [data-open]')) { open = !open; paint(); }
+});
+QuestionsPanel.mount({ key: 'project-plan-milestones', title: 'Questions, milestones', questions: [
+  { q: 'Is the panel’s context enough to place 1.0 in the plan: the last flag, the next one, and “milestone 3 of 4”?', options: ['Enough', 'Too much', 'Needs more'], rec: 0, target: '#panel' },
+  { q: 'The panel lists only lanes with work in the current milestone, and the rest in one line?', options: ['Yes', 'Show every lane'], rec: 0, target: '#panel' },
+  { q: 'In Track, flags stand at the end of their column, so Today falls inside the current one?', options: ['Yes', 'Centre them again'], rec: 0, target: '#track' },
+  { q: 'Lanes becomes the dated view, replacing round 3’s milestone columns there?', options: ['Yes', 'Keep the columns', 'Offer both'], rec: 0, target: '#lanes' },
+  { q: 'Which other dated points get a marker in Lanes?', options: ['None yet', 'Releases', 'Releases and snooze dates'], rec: 1, target: '#lanes' },
+] });
+paint();
+</script>

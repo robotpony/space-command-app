@@ -53,6 +53,18 @@ As drawn (467f4fd1, round 3 updated in place): a share button in the window's to
 - **A later milestone's exit boxes fold to a count on its station** (question 11).
 - **Three filters are enough**: whole plan or one milestone, a lane, and a period of done work (question 12).
 
+## Milestones on their own (2026-12-15, `mocks/project-plan-milestones.html`)
+
+A small round on one piece, at Bruce's request: what a milestone and Today are, and how both read in the panel and the full view.
+
+Bruce's calls (2026-12-15):
+
+- **Track keeps equal columns, with no true date scale**, since equal columns are what make them usable.
+- **Lanes may suit a true date scale better** (to try, not settled).
+- **The panel shows only the now parts**, since it's small, with enough context to place them in the rest of the plan.
+
+As drawn, waiting on Bruce: a milestone is a point, so it's a flag; the work is the stretch before it; Today is a position, a Sage flag facing forward. The line shows time and is never Moss; only bars show work. In Track a flag stands at the end of its column, so Today falls inside the current one. In Lanes, flags and Today run down through every lane, done work is a bar on its day, and open work waits between Today and its flag, undated. The panel shows the current stretch, small flags for the rest, and only the lanes with work in this milestone; a click lists every milestone. Past its target, the stretch from the flag to Today is Terracotta, with the days late. With no target the line is dashed and Today isn't to scale. 5 questions in the floating panel. `?state=on|late|none` and `?theme=dark|light` open it in a state. The Lanes sample leaves out Inbound and `TODO.md`.
+
 ## Open
 
 From round 1's questions, each with the mock's recommendation:
