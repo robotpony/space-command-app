@@ -7,11 +7,12 @@
   Round 3 (2026-12-14), the design lane for the commander. Brief: docs/design/project-plan/ (format.md › Round 2's
   answers, › TOML for milestone fields; views.md › Three shapes, built). Decided by Bruce: a milestone is a ### with a
   goal, Target, Reached, Owner and Needs, and exit boxes (form C); PROJECT.md is a known task file; Reached is offered
-  (Mark Reached), never written unasked; the window switches C (first) and A; D is a command, Share Progress. TOML is
+  (Mark Reached), never written unasked; the window switches C (first) and A; D is Share, the system share menu. TOML is
   explored, not decided: per heading, as front matter, or none. Rounds 1 and 2 stay as records. The sample is this repo
-  on 2026-12-14, cut down; 1.0's target date and the last share date are invented. Everything is HTML, so Space
+  on 2026-12-14, cut down; 1.0's target date is invented. Everything is HTML, so Space
   Command's scanner reads none of it as tasks. ?theme=dark|light, ?file=none, ?shape=C|A, ?toml=heading|front|none
-  and ?share=1 open the page in that state. Styles from sketch.css; questions from questions-panel.js.
+  and ?share=1|mail|save open the page in that state (the share menu, Mail's draft, the save panel). Updated
+  2026-12-14: Share simplified to the system share menu, with no options; the view's filters decide what it sends. Styles from sketch.css; questions from questions-panel.js.
 -->
 <link rel="stylesheet" href="sketch.css">
 <style id="local">
@@ -250,21 +251,45 @@ table.cmp .g { color:#3d7a3f; } table.cmp .b { color:#b04e2b; }
 .lh.dwrow:hover { background:none; }
 .grid .tc .item { padding:2px 0; }
 .win { position:relative; }
-.win .wtb .tbb { font-size:12px; color:var(--text); padding:3px 10px; border-radius:6px; background:var(--overlay); }
-.win .wtb .tbb:hover { box-shadow:inset 0 0 0 1px var(--sage); }
 .scrim { position:absolute; inset:0; background:rgba(0,0,0,.18); z-index:5; }
-.sheet { position:absolute; z-index:6; top:46px; left:50%; transform:translateX(-50%); width:min(700px, 94%); max-height:calc(100% - 70px); overflow:auto; box-sizing:border-box;
-  background:var(--surface); color:var(--text); border:1px solid var(--edge); border-radius:0 0 12px 12px; box-shadow:var(--shadow); padding:14px 16px 12px; display:grid; gap:10px; font-family:var(--app); font-size:13px; }
-.sheet.alone { position:static; transform:none; border-radius:12px; max-height:none; margin-top:14px; width:min(720px, 100%); }
-.sheet h4 { margin:0; font-size:14px; font-weight:650; }
-.sheet button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; }
-.sheet .opts { display:grid; gap:6px; }
-.sheet .opts label { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--dim); }
-.sheet .opts label > :first-child { min-width:0; }
-.sheet .seg button { padding:2px 10px; white-space:nowrap; }
-.sheet .prev { background:var(--base); border:1px solid var(--edge); border-radius:8px; max-height:330px; overflow:auto; }
-.sheet .prev pre { margin:0; padding:10px 12px; font:11.5px/1.55 var(--mono); color:var(--text); white-space:pre-wrap; }
-.sheet .hp { padding:12px 16px; font-size:12.5px; }
+.shw { position:relative; display:inline-flex; }
+.win .wtb .shb { width:28px; height:24px; display:grid; place-items:center; border-radius:6px; color:var(--text); }
+.win .wtb .shb:hover, .win .wtb .shb[aria-expanded="true"] { background:var(--overlay); }
+.shb svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.smenu2 { position:absolute; z-index:7; top:30px; right:0; min-width:190px; display:grid; padding:5px; border-radius:9px; background:var(--surface); border:1px solid var(--edge); box-shadow:var(--shadow); font-family:var(--app); font-size:13px; }
+.smenu2.alone { position:static; }
+.win .smenu2 button, .smenu2 button { display:flex; align-items:center; gap:9px; padding:4px 8px; border-radius:5px; text-align:left; color:var(--text); background:none; border:0; font:inherit; cursor:pointer; }
+.win .smenu2 button:hover, .smenu2 button:hover { background:var(--sage); color:var(--base); }
+.smenu2 hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; width:auto; }
+.smenu2 .faint { padding:3px 8px; color:var(--faint); }
+.sic { width:20px; height:20px; border-radius:5px; display:grid; place-items:center; font-size:11px; color:#fff; flex:none; }
+.sic-mail { background:#2f86e8; } .sic-messages { background:#34c759; } .sic-notes { background:#e8b923; } .sic-airdrop { background:#1a9be0; } .sic-save { background:var(--overlay); color:var(--text); }
+.mail, .savep { background:var(--surface); color:var(--text); border:1px solid var(--edge); border-radius:12px; box-shadow:var(--shadow); font-family:var(--app); font-size:13px; overflow:hidden; box-sizing:border-box; width:min(640px, 100%); }
+.mail.inwin, .savep.inwin { position:absolute; z-index:6; top:46px; left:50%; transform:translateX(-50%); width:min(640px, 94%); max-height:calc(100% - 70px); overflow:auto; }
+.savep.inwin { border-radius:0 0 12px 12px; }
+.mhead { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--edge); background:color-mix(in srgb, var(--base) 70%, var(--surface)); }
+.mhead b { font-size:12.5px; font-weight:600; flex:1; text-align:center; }
+.win .mhead button { color:var(--dim); padding:0 4px; }
+.mrow { display:flex; gap:8px; padding:5px 14px; border-bottom:1px solid var(--edge); font-size:12.5px; }
+.mrow > span:first-child { color:var(--dim); min-width:56px; text-align:right; }
+.mail .hp { padding:12px 18px 16px; font-size:12.5px; }
+.savep { padding:14px 16px 12px; display:grid; gap:8px; }
+.srow { display:flex; align-items:center; gap:10px; font-size:12.5px; }
+.srow > span:first-child { color:var(--dim); min-width:60px; text-align:right; }
+.srow .fld { flex:1; padding:3px 8px; border:1px solid var(--edge); border-radius:6px; background:var(--base); font-family:var(--mono); font-size:12px; }
+.srow .fld.pop { flex:none; font-family:var(--app); }
+.savep pre { margin:2px 0 0; max-height:250px; overflow:auto; padding:10px 12px; font:11.5px/1.55 var(--mono); white-space:pre-wrap; background:var(--base); border:1px solid var(--edge); border-radius:8px; }
+.savep .do { justify-content:flex-end; gap:6px; margin:0; }
+.win .savep .do button, .savep .do button { font-size:12px; padding:3px 14px; border-radius:6px; background:var(--overlay); color:var(--text); border:0; font-family:inherit; }
+.win .savep .do button:last-child, .savep .do button:last-child { background:var(--sage); color:var(--base); }
+.fbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 14px; border-bottom:1px solid var(--edge); font-size:12px; color:var(--dim); }
+.fbar select { font:inherit; font-size:12px; color:var(--text); background:var(--overlay); border:0; border-radius:6px; padding:2px 6px; }
+.dstrip { margin:0 16px 10px; padding:8px 10px; border:1px solid var(--edge); border-radius:8px; background:color-mix(in srgb, var(--moss) 6%, var(--surface)); }
+.dstrip > div { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:4px; font-size:12px; }
+.dsi b { color:var(--moss); }
+.qp li.qp-settled .qp-q { color:var(--ink-dim); text-decoration:line-through; text-decoration-color:color-mix(in srgb, var(--ink-dim) 50%, transparent); }
+.qp li.qp-settled .qp-sn { font-size:11.5px; color:var(--ink-dim); margin-top:4px; font-style:italic; }
+.updated { border-left:3px solid var(--sage, #0d7895); padding:6px 10px; margin:10px 0 0; font-size:13px; max-width:84ch; background:color-mix(in srgb, #0d7895 7%, transparent); }
 .hp h3 { margin:0; font-size:17px; } .hp .sub { margin:2px 0 8px; color:var(--dim); font-size:12px; }
 .hp h5 { margin:12px 0 4px; font-size:12.5px; }
 .hp ul { margin:0; padding-left:18px; display:grid; gap:3px; }
@@ -272,11 +297,7 @@ table.cmp .g { color:#3d7a3f; } table.cmp .b { color:#b04e2b; }
 .hp .er { display:grid; grid-template-columns:minmax(0, 1fr) 100px 40px; gap:10px; align-items:center; padding:3px 0; }
 .hp .er .n { font-size:11px; color:var(--dim); text-align:right; }
 .hp .bar { height:4px; }
-.sheet-do { align-items:center; margin:0; gap:4px 16px; }
-.sheet-do .st { margin-right:auto; font-size:11.5px; color:var(--dim); }
-.sheet-do button { font-size:12px !important; }
-.sheet-do button:last-child { background:var(--sage); color:var(--base) !important; padding:4px 14px !important; border-radius:6px; }
-.menus { display:flex; flex-wrap:wrap; gap:24px; margin-top:4px; }
+.menus { display:flex; flex-wrap:wrap; gap:24px; margin-top:4px; align-items:flex-start; }
 .menus figure { margin:0; display:grid; gap:6px; font-family:var(--app); }
 .menus figcaption { font-family:var(--ui); font-size:12px; color:var(--ink-dim); }
 .menus .menu span.hl { font-weight:600; }
@@ -285,7 +306,8 @@ table.cmp .g { color:#3d7a3f; } table.cmp .b { color:#b04e2b; }
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Project plan, round 3</h1>
-    <p class="lede">Bruce's answers to <a href="project-plan-r2.html">round 2</a> are built in here. Each milestone is a heading with a goal, an owner, and exit boxes that count as tasks. The window switches between the track (C, first) and lanes as rows (A). The report is now a command, Share Progress. TOML for a milestone's few fixed fields is an idea to explore, not a decision, so the sample can be written three ways: a <code>toml</code> block under each milestone, one front matter block for the file, or no TOML.</p>
+    <p class="lede">Bruce's answers to <a href="project-plan-r2.html">round 2</a> are built in here. Each milestone is a heading with a goal, an owner, and exit boxes that count as tasks. The window switches between the track (C, first) and lanes as rows (A). The report is now Share. TOML for a milestone's few fixed fields is an idea to explore, not a decision, so the sample can be written three ways: a <code>toml</code> block under each milestone, one front matter block for the file, or no TOML.</p>
+    <p class="updated"><b>Updated 2026-12-14:</b> Share was simplified on Bruce's call. It's the system share menu, with no options of its own: the window's filters (milestone or whole plan, lane, period of done work) decide what it sends. Mail gets the report as HTML; Save As… writes it as Markdown. Questions 7 and 8 are settled.</p>
   </header>
 
   <div class="bar-top">
@@ -325,15 +347,14 @@ table.cmp .g { color:#3d7a3f; } table.cmp .b { color:#b04e2b; }
   </section>
 
   <section id="window">
-    <div class="capt" style="max-width:none"><b>The full view</b>The window switches between C, the track (first), and A, lanes as rows. Share Progress… in the toolbar opens the report as a sheet.</div>
+    <div class="capt" style="max-width:none"><b>The full view</b>The window switches between C, the track (first), and A, lanes as rows. The row under the toolbar shows what's in view, and those filters are real: change them and the window, and what Share sends, follow. The share button opens the system share menu; try Mail and Save As….</div>
     <div id="full"></div>
   </section>
 
   <section class="notes" id="share" style="max-width:none">
-    <h2>Share Progress</h2>
-    <p style="max-width:84ch; font-size:13px">The report (round 2's D) becomes a command, not a view. It writes a snapshot for someone else: what's done in the period, where the milestone stands, and what's next. It's in three places: <b>Share Progress…</b> in the window's toolbar, the panel's ⋮ menu, and the plan card's right-click menu, each opening the same sheet. It shares its idea with the MCP's planned recap (<code>docs/design/mcp/use-cases.md</code> › use case 12, recap of finished work over a period). Both would read the engine's completions log, so "since the last share" and "done this week" come from the same record.</p>
+    <h2>Share…</h2>
+    <p style="max-width:84ch; font-size:13px">The report (round 2's D) is the system share menu (<code>NSSharingServicePicker</code> on macOS, the share sheet on iOS), with no options: what the window shows is what gets shared, so the filters above the plan are the only settings. Mail, Messages and Notes get the report as HTML; Save As… (and AirDrop) writes it as Markdown, <code>Space Command progress 2026-12-14.md</code>. It's in three places, all plain <b>Share…</b>: the window's share button, the panel's ⋮ menu and the plan card's right-click menu. From the panel, it shares the window's last view. The drawings below follow the window's filters live. Its done list could still share the engine's completions log with the MCP's planned recap (<code>docs/design/mcp/use-cases.md</code> › use case 12).</p>
     <div class="menus" id="menus"></div>
-    <div id="sheetdemo"></div>
   </section>
 
   <section class="notes" id="rules">
@@ -343,8 +364,8 @@ table.cmp .g { color:#3d7a3f; } table.cmp .b { color:#b04e2b; }
       <li><b>Owner</b> is either a person's name (Bruce) or an agent's mention (<code>@space-command-app</code>, a hyphenated slug as the MCP's round 8 writes agents). An agent is shown as a mention chip, never as a tag. The sample owns Beta and 1.0 by Bruce, and Downloads on GitHub and 2.0 by the app agent.</li>
       <li><b>C, the track</b>, now shows each station's owner. The current station's column opens with its Done when card: the exit boxes, which you can tick, and Mark Reached, offered once the milestone's needs and boxes are all done. A later station shows its boxes too, folded to a count.</li>
       <li><b>A, lanes as rows</b>, gets a first row, Done when, holding each milestone's exit boxes above the lanes. Each column header names its owner.</li>
-      <li><b>Share Progress</b> opens a sheet. Pick the scope (this milestone or the whole plan), the period (since the last share, 7 days, or 30) and the format (Markdown to paste, or an HTML page). The preview updates as you choose, and Copy is the default action. The sample's "since" date, Dec 7th, is invented.</li>
-      <li><b>What each shape is for</b> (the commander's reading): C navigates, A coordinates, and Share Progress communicates.</li>
+      <li><b>Share</b> is the system share menu, from the share button in the window's toolbar. It has no options: the filters under the toolbar (Whole plan or 1.0 only, a lane, done work in the last 7 or 30 days or none) narrow the window, and the report is whatever the window shows. Mail gets it as HTML; Save As… writes Markdown.</li>
+      <li><b>What each shape is for</b> (the commander's reading): C navigates, A coordinates, and Share communicates.</li>
       <li><b>The sample's 1.0 target date (2027-01-15) is still invented</b>, and marked so in the file.</li>
     </ol>
   </section>
@@ -466,10 +487,10 @@ const STARTER = [
 ];
 
 // ---------- State ----------
-let look, hasFile = true, cut, shape, form = 'C', toml = 'heading', share, ticked, openEpics, openLanes, msOpen, selLane, sug, starter, changed, wrote;
+let look, hasFile = true, cut, shape, form = 'C', toml = 'heading', share, filters, ticked, openEpics, openLanes, msOpen, selLane, sug, starter, changed, wrote;
 function startOver() {
   look = document.documentElement.dataset.theme || 'light';
-  cut = 'ms'; shape = 'C'; toml = 'heading'; share = { open: false, scope: 'ms', since: 'last', fmt: 'md' }; ticked = new Set(); openEpics = new Set(); openLanes = new Set([hasFile ? 'epics' : 'plan']); msOpen = false; selLane = null;
+  cut = 'ms'; shape = 'C'; toml = 'heading'; share = { menu: false, view: null }; filters = { scope: 'all', lane: 'all', period: '7' }; ticked = new Set(); openEpics = new Set(); openLanes = new Set([hasFile ? 'epics' : 'plan']); msOpen = false; selLane = null;
   sug = false; starter = 'none'; changed = new Set(); wrote = '';
 }
 
@@ -669,9 +690,12 @@ function doneCard(m, label = true) {
   return `<div class="tc dwc">${label ? `<span class="lnl">Done when</span>` : ''}${m.exit.map(i => itemRow(i)).join('')}${mr}${m !== curMs() ? `<button class="morel" data-more="${k}">Fold</button>` : ''}</div>`;
 }
 
+// The view's filters narrow what the window shows (and so what Share sends).
+const viewLanes = () => { const Ls = lanes(); return filters.lane === 'all' || !Ls.some(L => L.id === filters.lane) ? Ls : Ls.filter(L => L.id === filters.lane); };
+const viewCols = () => { const cs = columns(), c = curMs(); return filters.scope === 'ms' && c && cs.some(x => x.m === c) ? cs.filter(x => x.m === c) : cs; };
 // A: lanes as rows, with a Done when row above them.
 function shapeRows() {
-  const cols = columns(), Ls = lanes();
+  const cols = viewCols(), Ls = viewLanes();
   const tmpl = `190px ${cols.map(c => c.narrow ? '170px' : 'minmax(0, 1fr)').join(' ')}`;
   let g = `<div class="corner">Lanes</div>` + cols.map(c => colHead(c, Ls)).join('');
   if (cols.some(c => c.m)) {
@@ -683,7 +707,7 @@ function shapeRows() {
 }
 // C: the track is the axis; each station stacks its work, labelled by lane, its Done when card first.
 function shapeTrack() {
-  const cols = columns(), Ls = lanes(), N = cols.length;
+  const cols = viewCols(), Ls = viewLanes(), N = cols.length;
   const head = withMs() ? track(cols, false) : `<div class="trk" style="grid-template-columns:repeat(${N}, minmax(0, 1fr))">${cols.map(c => `<div class="stn"><span class="sn">${c.name}</span><span class="sd">${colStats(c, Ls).open} open</span></div>`).join('')}</div>`;
   const stacks = cols.map(c => {
     const parts = [];
@@ -708,9 +732,8 @@ function shapeTrack() {
   return `<div class="tgrid" style="grid-template-columns:repeat(${N}, minmax(0, 1fr))">${head}${stacks}</div>${early ? `<div class="early">Done, and in no milestone: ${early}.</div>` : ''}`;
 }
 
-// ---------- Share Progress ----------
-// What finished when, as the engine's completions log would have it (from PLAN.md; the last share date is invented).
-const LAST_SHARE = '2026-12-10';
+// ---------- Share (the system share menu; the view's filters decide what's in it) ----------
+// What finished when, as the engine's completions log would have it (from PLAN.md).
 const DONE_LOG = [
   ['2026-12-12', 'p26', 'A tagged heading’s section is one group again (0.175.3)'],
   ['2026-12-12', 'p23', 'The download link in the setup help'],
@@ -725,62 +748,86 @@ const DONE_LOG = [
   ['2026-11-25', 'p25', 'A project’s focus is its project page (0.170.3)'],
   ['2026-11-19', 'p20', 'The usage log removed (0.169.2)'],
 ];
-const sinceOf = s => s === 'last' ? LAST_SHARE : s === '7' ? '2026-12-07' : '2026-11-14';
-function shareData() {
-  const c = curMs(), from = sinceOf(share.since);
-  const inScope = k => share.scope === 'all' || (c && c.needs.includes(k));
-  const done = DONE_LOG.filter(([d, k]) => d > from && inScope(k)).map(([d, k, t]) => ({ d, e: EPICS[k], t }));
-  ticked.forEach(id => { const it = allItems().find(i => i.id === id); if (it && isDone(it)) done.unshift({ d: '2026-12-14', e: null, t: it.t }); });
-  const reached = MILESTONES.filter(m => m.reached && m.reached > from && share.scope === 'all');
-  const msList = share.scope === 'all' ? MILESTONES.filter(m => !m.isReached) : c ? [c] : [];
-  const next = [];
-  if (c) c.needs.filter(k => EPICS[k]).map(k => EPICS[k]).filter(e => !alldone(e)).forEach(e => { const i = e.items.find(x => !isDone(x) && !x.snooze); if (i) next.push({ e, t: i.t }); });
-  return { from, done, reached, msList, next };
-}
 const short = iso => { const t = dOf(iso); return `${M3[t.getMonth()]} ${nth(t.getDate())}`; };
+const sinceOf = p => p === '7' ? '2026-12-07' : p === '30' ? '2026-11-14' : null;
+const laneOfEpic = k => (lanes().find(L => (L.epics || []).includes(k)) || {}).id;
+// What's in view: the milestone (or whole plan), the lane, and the period of done work.
+function inView() {
+  const c = curMs(), from = sinceOf(filters.period);
+  const msList = !withMs() ? [] : filters.scope === 'ms' && c ? [c] : MILESTONES.filter(m => !m.isReached);
+  const epicOk = k => (effLane() === 'all' || laneOfEpic(k) === effLane()) && (filters.scope === 'all' || !c || c.needs.includes(k));
+  const done = from ? DONE_LOG.filter(([d, k]) => d > from && epicOk(k)).map(([d, k, t]) => ({ d, e: EPICS[k], t })) : [];
+  if (from) ticked.forEach(id => { const it = allItems().find(i => i.id === id); if (it && isDone(it)) done.unshift({ d: '2026-12-14', e: null, t: it.t }); });
+  const reached = from && filters.scope === 'all' ? MILESTONES.filter(m => m.reached && m.reached > from) : [];
+  const next = [];
+  msList.forEach(m => m.needs.filter(k => EPICS[k] && epicOk(k)).map(k => EPICS[k]).filter(e => !alldone(e)).forEach(e => { const i = e.items.find(x => !isDone(x) && !x.snooze); if (i) next.push({ e, t: i.t }); }));
+  const L = lanes().find(x => x.id === effLane());
+  if (L) [...(L.items || []), ...(L.own || [])].filter(i => !isDone(i) && !i.snooze).slice(0, 3).forEach(i => next.push({ e: { short: L.name }, t: i.t }));
+  return { from, msList, done, reached, next };
+}
+const PROJ = () => hasFile ? 'Space Command' : 'space-command';
+const effLane = () => lanes().some(L => L.id === filters.lane) ? filters.lane : 'all';
+const laneName = () => { const L = lanes().find(L => L.id === effLane()); return L ? ` · ${L.name}` : ''; };
 function shareMarkdown() {
-  const D = shareData(), L = [];
-  L.push(`# Space Command: progress, ${short(D.from)} to ${short('2026-12-14')}`, '');
+  const D = inView(), L = [];
+  L.push(`# ${PROJ()} progress, ${short('2026-12-14')}${laneName()}`, '');
   D.msList.forEach(m => { const p = msProg(m); L.push(`**${m.name}** · ${pct(p.d, p.n)}% · ${p.open} open · ${m.target ? `target ${m.target}` : 'no date'}${m.owner ? ` · owner ${m.owner}` : ''}`); });
   L.push('');
   if (D.reached.length) { L.push('## Reached', ''); D.reached.forEach(m => L.push(`- ${m.name}, ${short(m.reached)}`)); L.push(''); }
-  L.push(`## Done (${D.done.length})`, '');
-  D.done.forEach(x => L.push(`- ${x.e ? `${x.e.short}: ` : ''}${x.t} (${short(x.d)})`));
-  if (!D.done.length) L.push('- Nothing finished in this period.');
-  L.push('');
+  if (D.from) { L.push(`## Done since ${short(D.from)} (${D.done.length})`, ''); D.done.forEach(x => L.push(`- ${x.e ? `${x.e.short}: ` : ''}${x.t} (${short(x.d)})`)); if (!D.done.length) L.push('- Nothing finished in this period.'); L.push(''); }
   if (D.next.length) { L.push('## Next', ''); D.next.forEach(x => L.push(`- ${x.e.short}: ${x.t}`)); L.push(''); }
   D.msList.forEach(m => { L.push(`## ${m.name}: done when`, ''); m.exit.forEach(i => L.push(`- [${isDone(i) ? 'x' : ' '}] ${i.t}`)); L.push(''); });
   return L.join('\n').trim();
 }
 function shareHTML() {
-  const D = shareData();
-  let h = `<h3>Space Command</h3><p class="sub">Progress, ${short(D.from)} to ${short('2026-12-14')}</p>`;
+  const D = inView();
+  let h = `<h3>${PROJ()} progress</h3><p class="sub">${short('2026-12-14')}${laneName()}</p>`;
   D.msList.forEach(m => { const p = msProg(m); h += `<div class="er"><span><b>${m.name}</b> <span class="cm">${m.target ? `target ${fmt(m.target)}` : 'no date'}${m.owner ? ` · ${ownerHTML(m.owner)}` : ''}</span></span>${bar(p.d, p.n)}<span class="n">${pct(p.d, p.n)}%</span></div>`; });
   if (D.reached.length) h += `<h5>Reached</h5><ul>${D.reached.map(m => `<li><b style="color:var(--moss)">✓</b> ${m.name}, ${short(m.reached)}</li>`).join('')}</ul>`;
-  h += `<h5>Done <span class="cm">${D.done.length}</span></h5><ul>${D.done.map(x => `<li>${x.e ? `<span class="cm">${x.e.short}</span> ` : ''}${esc(x.t)} <span class="cm">${short(x.d)}</span></li>`).join('') || '<li>Nothing finished in this period.</li>'}</ul>`;
+  if (D.from) h += `<h5>Done since ${short(D.from)} <span class="cm">${D.done.length}</span></h5><ul>${D.done.map(x => `<li>${x.e ? `<span class="cm">${x.e.short}</span> ` : ''}${esc(x.t)} <span class="cm">${short(x.d)}</span></li>`).join('') || '<li>Nothing finished in this period.</li>'}</ul>`;
   if (D.next.length) h += `<h5>Next</h5><ul>${D.next.map(x => `<li><span class="cm">${x.e.short}</span> ${esc(x.t)}</li>`).join('')}</ul>`;
   D.msList.forEach(m => { h += `<h5>${m.name}: done when</h5><ul class="xb">${m.exit.map(i => `<li class="${isDone(i) ? 'dn' : ''}">${esc(i.t)}</li>`).join('')}</ul>`; });
   return h;
 }
-function sheet(standalone) {
-  if (!withMs()) return `<div class="sheet ${standalone ? 'alone' : ''}" data-look="${look}"><h4>Share Progress</h4><p class="cm">With no PROJECT.md, the report covers the task files by Now, Next and Later; drawn here only with the sample.</p></div>`;
-  const sg = (k, opts) => `<span class="seg">${opts.map(([v, l]) => `<button data-share="${k}:${v}" aria-pressed="${share[k] === v}">${l}</button>`).join('')}</span>`;
-  const c = curMs();
-  return `<div class="sheet ${standalone ? 'alone' : ''}" data-look="${look}">
-    <h4>Share Progress</h4>
-    <div class="opts">
-      <label>Scope ${sg('scope', [['ms', c ? c.name : 'Milestone'], ['all', 'Whole plan']])}</label>
-      <label>Since ${sg('since', [['last', `Last share · ${short(LAST_SHARE)}`], ['7', '7 days'], ['30', '30 days']])}</label>
-      <label>As ${sg('fmt', [['md', 'Markdown'], ['html', 'HTML page']])}</label>
-    </div>
-    <div class="prev ${share.fmt}">${share.fmt === 'md' ? `<pre>${esc(shareMarkdown())}</pre>` : `<div class="hp">${shareHTML()}</div>`}</div>
-    <div class="do sheet-do"><span class="st" id="${standalone ? 'shst2' : 'shst'}"></span>${standalone ? '' : '<button data-a="sclose">Cancel</button>'}<button data-a="ssave">Save…</button><button data-a="scopy">Copy</button></div>
-  </div>`;
+const SHARE_SVG = '<svg viewBox="0 0 16 16"><path d="M8 10V1.8M5 4.6 8 1.6l3 3"/><path d="M5.5 6.5H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1.5"/></svg>';
+// The system share menu, as NSSharingServicePicker draws it.
+function shareMenu() {
+  const it = (k, icon, label) => `<button data-sv="${k}"><span class="sic sic-${k}">${icon}</span>${label}</button>`;
+  return `<div class="smenu2" role="menu">${it('mail', '✉', 'Mail')}${it('messages', '💬', 'Messages')}${it('notes', '✎', 'Notes')}${it('airdrop', '◎', 'AirDrop')}<hr>${it('save', '↓', 'Save As…')}<hr><span class="faint">Edit Extensions…</span></div>`;
+}
+function mailDraw(inWin) {
+  return `<div class="mail ${inWin ? 'inwin' : ''}" data-look="${look}"><div class="mhead"><span class="lights"><i></i><i></i><i></i></span><b>${PROJ()} progress, ${short('2026-12-14')}</b>${inWin ? '<button data-a="sclose" title="Close">✕</button>' : ''}</div>
+    <div class="mrow"><span>To:</span><span class="ph">&nbsp;</span></div><div class="mrow"><span>Subject:</span><span>${PROJ()} progress, ${short('2026-12-14')}${laneName()}</span></div>
+    <div class="hp">${shareHTML()}</div></div>`;
+}
+function saveDraw(inWin) {
+  return `<div class="savep ${inWin ? 'inwin' : ''}" data-look="${look}">
+    <div class="srow"><span>Save As:</span><span class="fld">${PROJ()} progress 2026-12-14.md</span></div>
+    <div class="srow"><span>Where:</span><span class="fld pop">space-command-app ▾</span></div>
+    <pre>${esc(shareMarkdown())}</pre>
+    <div class="do"><button ${inWin ? 'data-a="sclose"' : ''}>Cancel</button><button ${inWin ? 'data-a="ssaved"' : ''}>Save</button></div></div>`;
 }
 function menus() {
-  const m1 = `<div class="menu"><span>Open Plan <small>⌘⇧P</small></span><span class="hl">Share Progress…</span><hr><span>Quiet</span><hr><span>Settings… <small>⌘,</small></span><span>Help</span><hr><span>Quit <small>⌘Q</small></span></div>`;
-  const m2 = `<div class="menu"><span>Open Plan <small>⌘⇧P</small></span><span class="hl">Share Progress…</span><hr><span>Open PROJECT.md</span><span>Show in Finder</span><hr><span>Copy</span></div>`;
-  return `<figure data-look="${look}"><figcaption>The panel's ⋮ menu</figcaption>${m1}</figure><figure data-look="${look}"><figcaption>The plan card's right-click menu</figcaption>${m2}</figure>`;
+  const m1 = `<div class="menu"><span>Open Plan <small>⌘⇧P</small></span><span class="hl">Share…</span><hr><span>Quiet</span><hr><span>Settings… <small>⌘,</small></span><span>Help</span><hr><span>Quit <small>⌘Q</small></span></div>`;
+  const m2 = `<div class="menu"><span>Open Plan <small>⌘⇧P</small></span><span class="hl">Share…</span><hr><span>Open PROJECT.md</span><span>Show in Finder</span><hr><span>Copy</span></div>`;
+  return `<figure data-look="${look}"><figcaption>The panel's ⋮ menu</figcaption>${m1}</figure><figure data-look="${look}"><figcaption>The plan card's right-click menu</figcaption>${m2}</figure>
+    <figure data-look="${look}"><figcaption>The share button's menu (the system's)</figcaption>${shareMenu().replace('smenu2', 'smenu2 alone')}</figure>
+    <figure><figcaption>Mail: the report as HTML, as the view shows it now</figcaption>${mailDraw(false)}</figure>
+    <figure><figcaption>Save As…: the report as Markdown</figcaption>${saveDraw(false)}</figure>`;
+}
+// The view's filters, in the window's second toolbar row: what you see is what gets shared.
+function filterBar() {
+  const c = curMs();
+  const sel = (k, opts) => `<select data-filter="${k}">${opts.map(([v, l]) => `<option value="${v}" ${filters[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  return `<div class="fbar"><span class="fl">Showing</span>
+    ${withMs() ? sel('scope', [['all', 'Whole plan'], ['ms', c ? `${c.name} only` : 'Current milestone']]) : ''}
+    ${sel('lane', [['all', 'All lanes'], ...lanes().filter(L => !L.unlaned).map(L => [L.id, L.name])])}
+    ${sel('period', [['none', 'No done work'], ['7', 'Done in 7 days'], ['30', 'Done in 30 days']])}</div>`;
+}
+function doneStrip() {
+  const D = inView();
+  if (!D.from) return '';
+  return `<div class="dstrip"><span class="lnl">Done since ${short(D.from)} · ${D.done.length}</span><div>${D.done.map(x => `<span class="dsi"><b>✓</b> ${x.e ? `<span class="cm">${x.e.short}</span> ` : ''}${esc(x.t)}</span>`).join('') || '<span class="cm">Nothing finished in this period.</span>'}</div></div>`;
 }
 
 function suggestion(wide) {
@@ -794,20 +841,21 @@ function suggestion(wide) {
 
 function full() {
   const showSug = !hasFile && starter !== 'written';
-  const title = hasFile ? 'Space Command' : 'space-command';
-  const trk = withMs() && shape === 'A' ? track(MILESTONES.map(m => ({ k: m.id, name: m.name, m })), false) : '';
+  const title = PROJ();
+  const trk = withMs() && shape === 'A' ? track(columns().filter(c => c.m).length ? (filters.scope === 'ms' && curMs() ? [curMs()] : MILESTONES).map(m => ({ k: m.id, name: m.name, m })) : [], false) : '';
   const head = `<div class="whead"><h3>${title}</h3>${hasFile ? `<p>${esc(STORY)}</p>` : ''}${trk}</div>`;
   const body = shape === 'C' ? shapeTrack() : shapeRows();
   const sh = (v, label) => `<button data-shape="${v}" aria-pressed="${shape === v}">${label}</button>`;
   const cb = (v, label) => `<button data-cut="${v}" aria-pressed="${(withMs() ? cut : 'nnl') === v}" ${v === 'ms' && !withMs() ? 'disabled title="Milestones come from a PROJECT.md"' : ''}>${label}</button>`;
+  const overlay = share.view === 'mail' ? `<div class="scrim" data-a="sclose"></div>${mailDraw(true)}` : share.view === 'save' ? `<div class="scrim" data-a="sclose"></div>${saveDraw(true)}` : '';
   return `<div class="win" data-look="${look}">
     <div class="wtb"><span class="lights"><i></i><i></i><i></i></span><span class="wt">${title}<small>Plan</small></span>
       <span class="seg first" title="Shape">${sh('C', 'Track')}${sh('A', 'Lanes')}</span>
       ${shape === 'A' ? `<span class="seg" title="Cut">${cb('ms', 'Milestones')}${cb('nnl', 'Now · Next · Later')}</span>` : ''}
-      <button class="tbb" data-a="sopen" title="Share Progress: a report of what's done and what's next">Share Progress…</button>
+      <span class="shw"><button class="shb" data-a="smenu" title="Share" aria-label="Share" aria-expanded="${share.menu}">${SHARE_SVG}</button>${share.menu ? shareMenu() : ''}</span>
       <button class="ob" ${hasFile || starter === 'written' ? 'title="Open PROJECT.md"' : 'disabled style="opacity:.45" title="No PROJECT.md yet"'}>PROJECT.md →</button></div>
-    ${head}${showSug ? `<div class="wsug">${suggestion(true)}</div>` : ''}${body}
-    ${share.open ? `<div class="scrim" data-a="sclose"></div>${sheet(false)}` : ''}
+    ${filterBar()}
+    ${head}${showSug ? `<div class="wsug">${suggestion(true)}</div>` : ''}${doneStrip()}${body}${overlay}
   </div>`;
 }
 
@@ -927,7 +975,6 @@ function paint() {
   document.getElementById('side').innerHTML = side();
   document.getElementById('full').innerHTML = full();
   document.getElementById('menus').innerHTML = menus();
-  document.getElementById('sheetdemo').innerHTML = sheet(true);
   fileView();
   document.getElementById('wrote').textContent = wrote;
   document.querySelectorAll('#toml button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === toml));
@@ -955,18 +1002,19 @@ async function onClick(e) {
   }
   const sh = t.closest('[data-shape]'); if (sh) { shape = sh.dataset.shape; return paint(); }
   const cb = t.closest('[data-cut]'); if (cb && !cb.disabled) { cut = cb.dataset.cut; return paint(); }
-  const so = t.closest('[data-share]'); if (so) { const [k, v] = so.dataset.share.split(':'); share[k] = v; return paint(); }
   const more = t.closest('[data-more]'); if (more) { const k = more.dataset.more; openEpics.has(k) ? openEpics.delete(k) : openEpics.add(k); return paint(); }
   const a = t.closest('[data-a]')?.dataset.a;
   if (a === 'full') { document.getElementById('full').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (a === 'sopen') { share.open = true; return paint(); }
-  if (a === 'sclose') { share.open = false; return paint(); }
-  if (a === 'scopy' || a === 'ssave') {
-    const st = t.closest('.sheet').querySelector('.st');
-    if (a === 'ssave') { st.textContent = `Save… would ask where, as progress-2026-12-14.${share.fmt === 'md' ? 'md' : 'html'}`; return; }
-    try { await navigator.clipboard.writeText(share.fmt === 'md' ? shareMarkdown() : t.closest('.sheet').querySelector('.hp').innerHTML); st.textContent = 'Copied'; } catch { st.textContent = 'Copy needs clipboard access'; }
-    return;
+  const sv = t.closest('[data-sv]');
+  if (sv) {
+    const k = sv.dataset.sv; share.menu = false;
+    if (k === 'mail' || k === 'save') share.view = k;
+    else wrote = { messages: 'Messages gets the report as text, as it appears in Mail.', notes: 'Notes gets the report as a new note, formatted as in Mail.', airdrop: 'AirDrop sends the Markdown file, as Save As would write it.' }[k];
+    return paint();
   }
+  if (a === 'smenu') { share.menu = !share.menu; return paint(); }
+  if (a === 'sclose') { share.view = null; return paint(); }
+  if (a === 'ssaved') { share.view = null; wrote = `Saved \u201c${PROJ()} progress 2026-12-14.md\u201d in the project folder.`; return paint(); }
   if (a === 'notnow') { sug = false; starter = 'none'; wrote = 'Not Now: the card goes until the project gains another task file.'; return paint(); }
   if (a === 'show') { starter = starter === 'shown' ? 'none' : 'shown'; return paint(); }
   if (a === 'create') { starter = 'written'; sug = false; wrote = 'Created PROJECT.md in the project’s root. ⌘Z takes it back.'; return paint(); }
@@ -978,8 +1026,9 @@ async function onClick(e) {
   const lh = t.closest('[data-lane]');
   if (lh) { selLane = selLane === lh.dataset.lane ? null : lh.dataset.lane; paint(); document.querySelector('#file .sel')?.scrollIntoView({ block: 'nearest' }); }
 }
-['side', 'full', 'sheetdemo'].forEach(id => document.getElementById(id).addEventListener('click', onClick));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && share.open) { share.open = false; paint(); } });
+['side', 'full'].forEach(id => document.getElementById(id).addEventListener('click', onClick));
+document.getElementById('full').addEventListener('change', e => { const f = e.target.closest('[data-filter]'); if (f) { filters[f.dataset.filter] = f.value; paint(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (share.menu || share.view)) { share.menu = false; share.view = null; paint(); } });
 
 function pseg(id, set) {
   document.getElementById(id).addEventListener('click', e => {
@@ -1000,17 +1049,32 @@ const Q = [
   ['Owner is a person’s name or an agent’s mention (<code>@space-command-app</code>), either one?', ['Either', 'People only', 'Agents only'], 0, '#sample'],
   ['Do lanes get an owner too, as a mention on the lane’s heading (<code>### Bugs `BUGS.md` @space-command-qa</code>), matching the commander’s lanes?', ['Yes', 'Not yet'], 0, '#sample'],
   ['With <code>PROJECT.md</code> a known task file, drop <code>#todo</code> from the lane headings in the sample and the starter?', ['Drop it', 'Keep as a hint'], 0, '#sample'],
-  ['Share Progress lives in the window’s toolbar, the panel’s ⋮ menu and the plan card’s right-click menu?', ['All three', 'Toolbar and ⋮', 'Toolbar only'], 0, '#share'],
-  ['Its options: scope (this milestone or the whole plan), period (since the last share, 7 or 30 days), format (Markdown or an HTML page), opening on this milestone, since the last share, as Markdown?', ['Yes', 'Whole plan first', 'Add custom dates'], 0, '#share'],
-  ['Share Progress and the MCP’s recap (use case 12) read the same completions log, and the engine remembers when you last shared?', ['Yes', 'Keep them separate'], 0, '#share'],
+  ['Where does Share live: the window’s share button, the panel’s ⋮ menu and the plan card’s right-click menu?', ['All three', 'Toolbar and ⋮', 'Toolbar only'], 0, '#share'],
+  ['Its options: scope (this milestone or the whole plan), period (since the last share, 7 or 30 days), format (Markdown or an HTML page), opening on this milestone, since the last share, as Markdown?', ['Yes', 'Whole plan first', 'Add custom dates'], 0, '#share', true],
+  ['Share Progress and the MCP’s recap (use case 12) read the same completions log, and the engine remembers when you last shared?', ['Yes', 'Keep them separate'], 0, '#share', true],
   ['Mark Reached sits on the current station’s Done when card and in the sidebar’s milestone detail, offered once its needs and exit boxes are all done?', ['Yes', 'Also in Tasks'], 0, '#window'],
   ['Lanes (A) gets a Done when row, each milestone’s exit boxes above the lanes?', ['Keep it', 'Only on the track'], 0, '#window'],
   ['A later milestone’s exit boxes fold to a count on its station, and open in place?', ['Yes', 'Always open'], 0, '#window'],
+  ['The view’s filters, which are also what Share sends: milestone or whole plan, lane, and the period of done work (none, 7 or 30 days). Enough, or does it need owner too?', ['Those three', 'Add owner', 'Fewer'], 0, '#window'],
 ];
+// 7 and 8 were settled by Bruce (2026-12-14): Share has no options, the view decides. Kept in place so the numbers,
+// and the answers saved by number, don't shift.
+const SETTLED = 'Settled (Bruce): no options; the view decides';
+try {
+  const st = JSON.parse(localStorage.getItem('qp:project-plan-r3') || '{}'); st.answers = st.answers || {};
+  Q.forEach((x, i) => { if (x[4]) st.answers[i + 1] = SETTLED; });
+  localStorage.setItem('qp:project-plan-r3', JSON.stringify(st));
+} catch {}
 QuestionsPanel.mount({
   key: 'project-plan-r3', title: 'Questions, round 3',
   note: 'Numbered for this round. Earlier open questions are kept in <code>docs/design/project-plan/</code>.',
-  questions: Q.map(([q, options, rec, target]) => ({ q, options, rec, target })),
+  questions: Q.map(([q, options, rec, target, settled]) => settled ? { q, options: [SETTLED], rec: 0, target } : { q, options, rec, target }),
+});
+Q.forEach((x, i) => {
+  if (!x[4]) return;
+  const li = document.querySelector(`.qp li[data-i="${i}"]`); if (!li) return;
+  li.classList.add('qp-settled');
+  li.querySelector('.qp-rec').remove(); li.querySelector('.qp-ch').outerHTML = `<div class="qp-sn">${SETTLED}.</div>`;
 });
 
 // ---------- Start ----------
@@ -1022,7 +1086,7 @@ if (QP.get('file') === 'none') { hasFile = false; document.querySelectorAll('#ha
 startOver();
 if (/^[AC]$/.test(QP.get('shape') || '')) shape = QP.get('shape');
 if (/^(heading|front|none)$/.test(QP.get('toml') || '')) toml = QP.get('toml');
-if (QP.get('share')) share.open = true;
+if (QP.get('share')) { const v = QP.get('share'); if (v === 'mail' || v === 'save') share.view = v; else share.menu = true; }
 if (QP.get('cut') === 'nnl') cut = 'nnl';
 paint();
 </script>
