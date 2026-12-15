@@ -36,3 +36,17 @@ Not decided (Bruce, 2026-12-14): there's potential, and it will take a few sessi
 
 - Does it fit in Space Command (above)? Decided last, once the format and views have had a few rounds.
 - The commander's lanes: could `CLAUDE.md` › Sessions point to `PROJECT.md`'s swimlanes, so agents and the app read the same list? (Round 1, question 6; recommended: yes, later.) This repo would be the first real test.
+
+## From the warped-claude commander (2026-12-14, recommendations, not decided)
+
+Asked at Bruce's request who offers a starter `PROJECT.md`, after reading `format.md` › The format so far (f97faecc):
+
+- **The starter:** Space Command for Claude Code holds the one template and the skill that writes it, since the format moves with the app's parser. `/commander:install` offers it when that plugin is enabled. Nothing is added there until the format settles.
+- **Lanes:** `CLAUDE.md` › Sessions stays the source for agents' lanes (which agent owns which files, loaded into every session). Swimlanes group work by source, and only some match a lane. The starter reads Sessions to fill in owners. This runs against the direction in › Open above.
+- **Clashes to settle in the format:**
+  - Milestones repeat `PLAN.md` › Path in the commander's template: where `PROJECT.md` exists it holds them, and Path becomes a pointer.
+  - A lane's own tasks can repeat another file's: a task lives in one file, and a lane holds only tasks with no other home.
+  - Exit boxes can repeat phases: keep them to outcomes and leave the work to Needs.
+  - An owner like `@space-command-qa` reads as a session, but lanes are background agents: let an owner be a lane's name, with the commander as the address.
+  - Match a phase on "Phase 1" alone, so a renamed phase doesn't break Needs or a source.
+  - A goal paragraph may end with a decision stamp, "(who, YYYY-MM-DD)".
