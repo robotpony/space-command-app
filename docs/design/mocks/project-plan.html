@@ -165,15 +165,6 @@ code { font-family:var(--mono); font-size:.92em; }
 .notes { display:grid; gap:10px; max-width:84ch; font-size:13.5px; }
 .notes h2 { margin:0; }
 .notes ol, .notes ul { margin:0; padding-left:22px; display:grid; gap:7px; }
-.qs li { line-height:1.5; }
-.qs .rec-t { color:var(--ink-dim); }
-.qs .pseg { margin-top:6px; display:flex; width:max-content; max-width:100%; flex-wrap:wrap; }
-.qs .pseg button.rec { box-shadow:inset 0 0 0 1.5px #0d7895; border-radius:7px; }
-:root[data-theme="dark"] .qs .pseg button.rec { box-shadow:inset 0 0 0 1.5px #1398b9; }
-.answers { position:sticky; bottom:0; display:flex; gap:12px; align-items:center; justify-content:flex-end; padding:12px 0; background:linear-gradient(transparent, var(--page) 30%); max-width:84ch; }
-.answers .left { margin-right:auto; font-size:12px; color:var(--ink-dim); }
-.answers button { font:inherit; font-size:13px; border-radius:8px; padding:6px 14px; border:0; background:#0d7895; color:#fff; cursor:pointer; }
-.answers button[disabled] { opacity:.45; cursor:default; }
 </style>
 
 <div class="wrap">
@@ -221,13 +212,9 @@ code { font-family:var(--mono); font-size:.92em; }
     </ol>
   </section>
 
-  <section class="notes qs">
-    <h2>Open questions</h2>
-    <ol id="qs"></ol>
-    <div class="answers"><span class="left" id="count">No answers picked yet</span><button id="copy" disabled>Copy Answers</button></div>
-  </section>
 </div>
 
+<script src="questions-panel.js"></script>
 <script>
 // ---------- Data: this repo on 2026-12-14, cut down ----------
 let uid = 0;
@@ -682,24 +669,12 @@ const Q = [
   ['<code>PLAN.md</code>’s Future and 2.0 candidates show as parking lots (plain lists in Unscheduled or Later), not as epics with bars?', ['Yes', 'As epics'], 0],
   ['With no <code>PROJECT.md</code>, the starter is offered once, as a dashed card on the project page and in the full view, when a project keeps two or more task files; Not Now hides it until another task file appears?', ['Yes', 'Never offer it', 'Only in the full view'], 0],
 ];
-const ans = {};
-document.getElementById('qs').innerHTML = Q.map(([q, opts, rec], n) => `<li>${q} <span class="rec-t">(recommended: ${opts[rec].toLowerCase()})</span><br><span class="pseg" data-q="${n + 1}">${opts.map((o, i) => `<button aria-pressed="false" class="${i === rec ? 'rec' : ''}" data-a="${o}">${o}</button>`).join('')}</span></li>`).join('');
-document.getElementById('qs').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const seg = b.parentElement;
-  seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  ans[seg.dataset.q] = b.dataset.a;
-  const n = Object.keys(ans).length;
-  document.getElementById('count').textContent = `${n} of ${Q.length} answered`;
-  document.getElementById('copy').disabled = !n;
-});
-document.getElementById('copy').addEventListener('click', async () => {
-  const lines = Object.keys(ans).sort((a, b) => a - b).map(q => `${q}. ${ans[q].toLowerCase()}`);
-  try { await navigator.clipboard.writeText(lines.join('\n')); document.getElementById('count').textContent = 'Copied: ' + lines.join(' · '); }
-  catch { document.getElementById('count').textContent = lines.join(' · '); }
+const TARGETS = ['#file', '#file', '#full', '#file', '#full', '#file', '#full', '#full', '#file', '#full', '#side', '#full', '#side'];
+QuestionsPanel.mount({
+  key: 'project-plan-r1', title: 'Questions, round 1',
+  questions: Q.map(([q, options, rec], i) => ({ q, options, rec, target: TARGETS[i] })),
 });
 
-// Follow the viewer's theme at first.
 // ?theme=dark|light, ?file=none and ?cut=nnl open the page in that state.
 const QP = new URLSearchParams(location.search);
 const th = QP.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');

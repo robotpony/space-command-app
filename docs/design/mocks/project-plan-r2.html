@@ -252,15 +252,6 @@ table.cmp .g { color:#3d7a3f; } table.cmp .b { color:#b04e2b; }
 .forms .file.on { outline:2px solid #0d7895; outline-offset:2px; }
 .forms h3 { margin:0 0 6px; font-size:13px; }
 .forms p { margin:6px 0 0; font-size:12px; color:var(--ink-dim); }
-.qs li { line-height:1.5; }
-.qs .rec-t { color:var(--ink-dim); }
-.qs .pseg { margin-top:6px; display:flex; width:max-content; max-width:100%; flex-wrap:wrap; }
-.qs .pseg button.rec { box-shadow:inset 0 0 0 1.5px #0d7895; border-radius:7px; }
-:root[data-theme="dark"] .qs .pseg button.rec { box-shadow:inset 0 0 0 1.5px #1398b9; }
-.answers { position:sticky; bottom:0; display:flex; gap:12px; align-items:center; justify-content:flex-end; padding:12px 0; background:linear-gradient(transparent, var(--page) 30%); max-width:84ch; }
-.answers .left { margin-right:auto; font-size:12px; color:var(--ink-dim); }
-.answers button { font:inherit; font-size:13px; border-radius:8px; padding:6px 14px; border:0; background:#0d7895; color:#fff; cursor:pointer; }
-.answers button[disabled] { opacity:.45; cursor:default; }
 </style>
 
 <div class="wrap">
@@ -314,7 +305,7 @@ table.cmp .g { color:#3d7a3f; } table.cmp .b { color:#b04e2b; }
     </table>
   </section>
 
-  <section class="notes">
+  <section class="notes" id="rules">
     <h2>What this round shows</h2>
     <ol>
       <li><b>The milestone form.</b> A puts the fields on one line under the heading, B in a short <code>Key: value</code> list, C on the heading itself, with done-when as boxes. The views show the same data whichever is picked. Only C adds its exit boxes to the milestone's progress.</li>
@@ -326,14 +317,9 @@ table.cmp .g { color:#3d7a3f; } table.cmp .b { color:#b04e2b; }
     </ol>
   </section>
 
-  <section class="notes qs">
-    <h2>Questions, round 2</h2>
-    <p style="color:var(--ink-dim); font-size:13px">Numbered for this round. Round 1's unanswered questions are kept in <code>docs/design/project-plan/</code>, not repeated here.</p>
-    <ol id="qs"></ol>
-    <div class="answers"><span class="left" id="count">No answers picked yet</span><button id="copy" disabled>Copy Answers</button></div>
-  </section>
 </div>
 
+<script src="questions-panel.js"></script>
 <script>
 // ---------- Data: this repo on 2026-12-14, cut down ----------
 let uid = 0;
@@ -917,27 +903,17 @@ const Q = [
   ['Which form: A (one metadata line), B (a short <code>Key: value</code> list) or C (the date on the heading, done-when as boxes)?', ['A', 'B', 'C', 'B, with C’s boxes'], 1],
   ['<code>PROJECT.md</code> becomes a known task file, as <code>PLAN.md</code> is, so its boxes are tasks without <code>#todo</code> (a lane’s own items and C’s exit boxes)?', ['Yes', 'No, keep the tags'], 0],
   ['Reached is a date the app offers to write (Mark Reached, once everything the milestone needs is done), never written unasked?', ['Yes', 'I write it by hand'], 0],
-  ['Which shapes to keep for the full view? (Recommended: A for comparing lanes, C as the overview, D as the report; drop B and E.)', ['A, C, D', 'A and C', 'All five', 'C only'], 0],
+  ['Which shapes to keep for the full view: A for comparing lanes, C as the overview, D as the report?', ['A, C, D', 'A and C', 'All five', 'C only'], 0],
   ['The full view opens on which shape?', ['A · Rows', 'C · Track', 'D · Report'], 1],
   ['The track: stations evenly spaced, not to scale; Today placed by date only between two dated stations, else just after the last one reached?', ['Yes', 'To scale where dated'], 0],
   ['The sidebar’s plan card opens with the compact track, and a click shows the current milestone’s goal and done-when?', ['Yes', 'Just the milestone line'], 0],
   ['A milestone’s progress counts everything it needs: its epics’ items, its lanes’ items, and tests by area rather than by test?', ['Yes', 'Tests by test', 'Epics only'], 0],
 ];
-const ans = {};
-document.getElementById('qs').innerHTML = Q.map(([q, opts, rec], n) => `<li>${q} <span class="rec-t">(recommended: ${opts[rec]})</span><br><span class="pseg" data-q="${n + 1}">${opts.map((o, i) => `<button aria-pressed="false" class="${i === rec ? 'rec' : ''}" data-a="${o}">${o}</button>`).join('')}</span></li>`).join('');
-document.getElementById('qs').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const seg = b.parentElement;
-  seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  ans[seg.dataset.q] = b.dataset.a;
-  const n = Object.keys(ans).length;
-  document.getElementById('count').textContent = `${n} of ${Q.length} answered`;
-  document.getElementById('copy').disabled = !n;
-});
-document.getElementById('copy').addEventListener('click', async () => {
-  const lines = Object.keys(ans).sort((a, b) => a - b).map(q => `${q}. ${ans[q]}`);
-  try { await navigator.clipboard.writeText(lines.join('\n')); document.getElementById('count').textContent = 'Copied: ' + lines.join(' · '); }
-  catch { document.getElementById('count').textContent = lines.join(' · '); }
+const TARGETS = ['#forms', '#forms', '#forms', '#rules', '#rules', '#cmp', '#full', '#full', '#side', '#rules'];
+QuestionsPanel.mount({
+  key: 'project-plan-r2', title: 'Questions, round 2',
+  note: 'Numbered for this round. Round 1\u2019s open questions are kept in <code>docs/design/project-plan/</code>.',
+  questions: Q.map(([q, options, rec], i) => ({ q, options, rec, target: TARGETS[i] })),
 });
 
 // ---------- Start ----------
