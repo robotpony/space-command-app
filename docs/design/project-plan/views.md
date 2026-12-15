@@ -12,6 +12,12 @@ The sample `PROJECT.md` ([`format.md`](format.md) › The sample) beside both vi
 - **No `PROJECT.md`:** lanes fall back to the task files, named by file; the Milestones cut is off; a dashed Sage card offers a starter (Not Now, Show Starter, Create `PROJECT.md` with ⌘Z).
 - **Live:** ticking a box says which file it writes; clicking a lane in the full view finds its heading in the file.
 
+## Feedback on round 1 (Bruce, 2026-12-14)
+
+- The mock looks good.
+- The page should show the milestones visually, left to right, with progress.
+- The shape: why lanes as rows with time left to right, is that a standard chart, and try alternatives to it. Round 2 tries them.
+
 ## Open
 
 From round 1's questions, each with the mock's recommendation:

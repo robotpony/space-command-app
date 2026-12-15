@@ -12,3 +12,4 @@ Each file keeps its own decisions and its own Open list. Samples of `PROJECT.md`
 ## Rounds
 
 - **Round 1 (2026-12-14):** Bruce's answers on `PROJECT.md` (sits on top, holds its own tasks by lane, outlines milestones; phases are epics) and his swimlane sketch; the first mock (2d982cad), with 13 questions waiting.
+- **Round 1 feedback (2026-12-14):** the mock looks good; milestones need a richer definition (a heading each, with a paragraph and data) and a visual track left to right with progress; try alternatives to lanes as rows. Round 2 in progress.

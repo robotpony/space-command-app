@@ -78,6 +78,10 @@ Plus all of:
 
 Choices the sample makes, all open below: relative paths; a lane can take one heading of a file (`PLAN.md › Phase 23`); a milestone names a phase by the words before its "·".
 
+## Milestones need more (Bruce, 2026-12-14, on round 1)
+
+A one-line bullet per milestone is too thin. Likely a heading per milestone, with a paragraph and other data, the fields to be worked out (a target or reached date, what it needs, what done means). Round 2 drafts the form.
+
 ## Open
 
 From round 1's questions (`mocks/project-plan.html`, numbered for that round), each with the mock's recommendation:
