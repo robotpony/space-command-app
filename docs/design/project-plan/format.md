@@ -97,6 +97,8 @@ Round 2 drafts three forms (`mocks/project-plan-r2.html`): a `###` per milestone
 
 A suggestion, not a decision: a milestone may have a few very specific fields that aren't plain content, and TOML reads well and is easy to edit. Bruce leans to a small block at the heading level, beside its milestone, but a block for the whole file is valid too; round 3 shows both. It may not be the right way; it's worth exploring.
 
+Round 3 compares them (`mocks/project-plan-r3.html`): both TOML versions hold `owner`, `target`, `reached` and `needs`, with the goal and exit boxes kept as Markdown. Per heading keeps fields beside their prose, Mark Reached writes one line inside its own milestone, edits merge best, and a bad line breaks one milestone only; the cost is a few small code blocks. Front matter puts fields far from their headings, writes at the top, conflicts more, and one bad line stops the whole block; `+++` TOML shows as plain text in GitHub and Obsidian. No TOML reads easiest but gives the app no dates or lists it can trust.
+
 ## Open
 
 From round 1's questions (`mocks/project-plan.html`, numbered for that round), each with the mock's recommendation:

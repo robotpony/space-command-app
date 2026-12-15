@@ -35,6 +35,10 @@ Round 1 stays as the record. A milestone track across the top of every shape (st
 
 Assume all three get built; they feel valuable, and any can be cut later. **C (the track) and A (lanes as rows)** are a switch in the window, C first. **D (the report) is a command**, Share Progress, that makes the report on demand. Round 3 draws this.
 
+## Round 3 (2026-12-14, `mocks/project-plan-r3.html`, 13579712)
+
+The window with a Track | Lanes switch (Track first), Share Progress… and PROJECT.md →. Track: each station shows its owner (an agent as a mention chip, never a tag) and opens with its Done when card; the current milestone's stays open, with Mark Reached offered once its exit boxes are done; later ones fold to a count. Lanes: a Done when row above the lanes, owners on the column headers. Share Progress: a sheet with Scope (this milestone or the whole plan), Since (last share, 7 or 30 days) and As (Markdown or an HTML page), a live preview, and Cancel, Save… and Copy; drawn in the toolbar, the ⋮ menu and the plan card's right-click; it reads the same completions log as the MCP's recap. The sidebar's plan card names the milestone's owner and opens to its goal, exit boxes and Mark Reached. 11 questions in the floating panel, waiting on Bruce. `?shape=C|A`, `?toml=heading|front|none`, `?share=1` open it in a state; the last share date and 1.0's target are invented.
+
 ## Open
 
 From round 1's questions, each with the mock's recommendation:
