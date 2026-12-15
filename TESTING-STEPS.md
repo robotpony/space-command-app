@@ -17,6 +17,16 @@ Some older steps have drifted since they were written (a setting moved, a row no
 
 ## Reading and writing files
 
+### T288. Clicking a failed test box goes on to not run
+
+Since 0.175.3 (fails before the fix). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/test-rounds/` (its `TESTING.md` has T2 and T3 already failed, T4 not run).
+
+1. In test-rounds' scope, pick Show › Tests. Click T4's box: passed, `[x]`. Click again: failed, `[ ] … #fail`.
+2. Click it once more. It should go back to not run, `[ ]` with no `#fail`, and the tally follows. Today it goes to passed, so only a hand edit or ⌥-click clears it.
+3. Keep clicking: not run, passed, failed, not run, going round with no way to get stuck.
+4. Click T3's box (`[!]`): it goes to not run too, and the file's `[!]` becomes `[ ]`.
+5. ⌘Z after each click puts the line back, and ⌥-click still fails a test in one go, or clears a fail.
+
 ### T274. Callout tasks, numbered boxes, and a folder renamed while closed
 
 Since 0.173.8. Run `/reset-tests`, then `/debug`. Uses a scratch note and `TODO.md` in `~/projects/test`.

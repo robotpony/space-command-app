@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **A test box's click never gets back to not run: it cycles not run, pass, fail, then pass again, so a fail can't be undone by clicking on, only by a hand edit or ⌥-click** (0.175.3, Bruce, 2026-12-14, in frugal-bot's `TESTING.md`). T288.
 
 
 ## Fixed

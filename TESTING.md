@@ -4,6 +4,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Reading and writing files
 
+- [ ] T288. Clicking a failed test box goes on to not run
 - [ ] T274. Callout tasks, numbered boxes, and a folder renamed while closed
 - [ ] T271. A watched folder that can't be read keeps its tasks
 - [ ] T270. Squash waits for an open item nested under a done one
