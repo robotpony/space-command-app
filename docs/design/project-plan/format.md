@@ -175,13 +175,15 @@ How it reads: a milestone's plain bullets are its fields (never tasks, having no
 
 ## Answers after the commander's review (Bruce, 2026-12-14)
 
-Numbered as asked in the session; 1-7 and 13 are still open.
+Numbered as asked in the session; 1-7 are still open.
 
 - **`CLAUDE.md` › Sessions stays the source for agents' lanes**; the starter fills in lane owners from it (8).
 - **`PROJECT.md` holds the milestones where it exists**, and `PLAN.md`'s path section becomes a one-line pointer (9).
 - **A lane's own tasks are ones with no other home, or simply more tasks** beside its source's (10). Nothing is written twice.
 - **Exit boxes are outcomes only**, with the work left to Needs; this may change (11).
+- **Needs and lane sources match a phase on its number alone** ("Phase 23"), so a rename doesn't break them; yes, for now (13).
 - **Owner is still to be decided, ideally a person, a lane or an agent** (12). Bruce's test for it: if agents pull and update their own work, how is that managed?
+  - *The commander's proposal, not decided:* the file keeps the lasting owner, always written `@name`, where the name is a person (`@bruce`), a lane (`@qa`) or a lasting session (`@space-command-commander`). Who has a task right now is a claim, kept by the engine as the MCP already plans ("with <agent>", Take Back), never written to the file. An agent is briefed with its lane's name, asks for that lane's next open item, claims it, and ticks it. The MCP's `find` would need a lane or owner filter, and a claim would need to carry the lane's name, since background agents may share their commander's connection (to check).
 
 ## Open
 
