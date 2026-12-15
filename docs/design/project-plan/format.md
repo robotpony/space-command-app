@@ -99,6 +99,81 @@ A suggestion, not a decision: a milestone may have a few very specific fields th
 
 Round 3 compares them (`mocks/project-plan-r3.html`): both TOML versions hold `owner`, `target`, `reached` and `needs`, with the goal and exit boxes kept as Markdown. Per heading keeps fields beside their prose, Mark Reached writes one line inside its own milestone, edits merge best, and a bad line breaks one milestone only; the cost is a few small code blocks. Front matter puts fields far from their headings, writes at the top, conflicts more, and one bad line stops the whole block; `+++` TOML shows as plain text in GitHub and Obsidian. No TOML reads easiest but gives the app no dates or lists it can trust.
 
+## Round 3's answers (Bruce, 2026-12-14)
+
+- **No TOML** (question 1). A milestone's fields are a plain `- Key: value` list under its heading, against the mock's recommendation of a block per heading. TOML stays a thought for later, if fields outgrow the list.
+- **All four fields** (question 2): Owner, Target, Reached and Needs, as that list. Dates are written ISO (`2026-12-14`) so the app can read them; a value it can't read is shown as written, never guessed.
+- **An owner is a person or an agent mention** (question 3), and **lanes get an owner too**, as a mention on the lane's heading (question 4), matching the commander's lanes.
+- **Lane headings drop `` `#todo` ``** (question 5), since `PROJECT.md` is a known task file.
+
+## The format so far (after round 3)
+
+What's decided, in one sample. Owners are illustrative; 1.0's target is invented.
+
+```markdown
+# Space Command
+
+A native macOS sidebar that reads the plain Markdown a project already keeps. Version 1 is free, and in beta since 2026-12-08. Aiming now for 1.0.
+
+## Milestones
+
+### Beta
+
+The first free build, downloadable with no key, signup or expiry.
+
+- Owner: Bruce
+- Target: 2026-12-08
+- Reached: 2026-12-08
+- Needs: Phase 17, Phase 20, Phase 19
+
+- [x] Phase 20 done
+- [x] A notarized build shipped by tools/release.sh
+- [x] The download page live
+
+### 1.0
+
+The first release that isn't a beta: the beta's fixes, the hand tests run, accessibility and the whole-app review, then the launch site.
+
+- Owner: Bruce
+- Target: 2027-01-15
+- Needs: Phase 26, Phase 18, Phase 21, Phase 23, Bugs, Tests
+
+- [ ] BUGS.md › Open is empty
+- [ ] Every hand test passed on one build
+- [ ] Accessibility and the whole-app review done
+- [ ] The launch site live, with /changelog/ by release
+
+### 2.0
+
+The MCP server, so Claude Code sessions read and write the plan through Space Command.
+
+- Owner: @space-command-app
+- Needs: Phase 24
+
+- [ ] The MCP server ships in the plugin
+- [ ] Recap and Send to Agent work on the demo world
+
+## Swimlanes
+
+### Inbound @space-command-commander
+
+- [ ] Redraw the agent map once the lanes settle
+
+### Epics `PLAN.md`
+
+### Site and help `PLAN.md › Phase 23` @space-command-web
+
+- [ ] Retake the help shots for 0.175
+
+### Bugs `BUGS.md` @space-command-qa
+
+- [ ] A bug report form for GitHub Issues
+
+### Tests `TESTING.md`
+```
+
+How it reads: a milestone's plain bullets are its fields (never tasks, having no box); its boxes are its exit list, counted in its progress; Mark Reached adds `- Reached: <date>`. A lane's heading carries its source in backticks and its owner as a mention; its boxes are its own tasks beside the source's.
+
 ## Open
 
 From round 1's questions (`mocks/project-plan.html`, numbered for that round), each with the mock's recommendation:
@@ -111,5 +186,5 @@ From round 1's questions (`mocks/project-plan.html`, numbered for that round), e
 - **Ticking a milestone (9):** the user ticks it; the app offers once everything it names is done, and never ticks it itself. Recommended: yes.
 - **Parking lots (12):** `PLAN.md` › Future and › 2.0 candidates are parking lots, not epics. Recommended: yes.
 - **The starter (13):** offered once per project with two or more task files; Not Now holds it back until another task file appears. Recommended: yes.
-- **Where TOML goes (round 2):** front matter for the whole file (`+++` … `+++`, a `[milestones."1.0"]` table each, as Hugo reads it), or a fenced `toml` block under each heading, kept beside its milestone. Code-block safety means tags inside either are never items.
+- **Where TOML goes (round 2; set aside by round 3's No TOML):** front matter for the whole file (`+++` … `+++`, a `[milestones."1.0"]` table each, as Hugo reads it), or a fenced `toml` block under each heading, kept beside its milestone. Code-block safety means tags inside either are never items.
 - **Owner:** a name, an agent (`@space-command-app`, as round 8 of the MCP writes agents), or both? Does a lane get an owner too?

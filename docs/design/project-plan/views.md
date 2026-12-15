@@ -45,6 +45,14 @@ Keep it simple. Share is the system's share (the macOS and iOS share menu): shar
 
 As drawn (467f4fd1, round 3 updated in place): a share button in the window's toolbar opens the system share menu; Mail gets the report as HTML in its body, Save As… a Markdown file (`<project> progress <date>.md`). A Showing row under the toolbar holds the view's filters (whole plan or one milestone, a lane, done work in the last 7 or 30 days or none), and the report follows them. The ⋮ menu and the plan card's right-click read Share…. The designer's assumptions, not yet Bruce's: the panel's Share… shares the window's last view; Messages and Notes get HTML, AirDrop Markdown.
 
+## Round 3's answers on views (Bruce, 2026-12-14)
+
+- **Share lives in all three places**: the window's share button, the panel's ⋮ menu and the plan card's right-click (question 6). Questions 7 and 8 were settled by the simpler Share: no options, the view decides.
+- **Mark Reached on the current station's Done when card and in the sidebar's milestone detail** (question 9).
+- **Lanes keeps its Done when row** (question 10).
+- **A later milestone's exit boxes fold to a count on its station** (question 11).
+- **Three filters are enough**: whole plan or one milestone, a lane, and a period of done work (question 12).
+
 ## Open
 
 From round 1's questions, each with the mock's recommendation:
