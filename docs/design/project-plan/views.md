@@ -31,6 +31,10 @@ Round 1 stays as the record. A milestone track across the top of every shape (st
 - **Progress counts epics' items, lanes' items, and tests by area** (question 10).
 - **The report has value as a special view, or a command, for communicating progress. A is a strong contender too, since it communicates differently.** Bruce is still thinking about how the shapes relate: what each one means and is for (Bruce, 2026-12-14).
 
+## Three shapes, built (Bruce, 2026-12-14)
+
+Assume all three get built; they feel valuable, and any can be cut later. **C (the track) and A (lanes as rows)** are a switch in the window, C first. **D (the report) is a command**, Share Progress, that makes the report on demand. Round 3 draws this.
+
 ## Open
 
 From round 1's questions, each with the mock's recommendation:
@@ -39,4 +43,4 @@ From round 1's questions, each with the mock's recommendation:
 - **The default cut (8):** Milestones, with Now · Next · Later beside it. Recommended: yes.
 - **Files no lane names (10):** a "Not in a lane" row. Recommended: yes.
 - **The lane strip (11):** under the health card, several lanes open at once. Recommended: yes.
-- **What each shape is for (round 2):** the commander's reading, for Bruce to weigh: C navigates (where the project is on its road, and what's next to reach the next milestone; for the owner, daily), A coordinates (how the work spreads across lanes, which lane is thin or holding a milestone up; for running lanes and agents), D communicates (a snapshot told to someone else, in prose; a command, Share Progress, rather than a switch). If so, the window offers C and A as a switch, and D is made on demand.
+- **What each shape is for (round 2):** the commander's reading, for Bruce to weigh: C navigates (where the project is on its road, and what's next to reach the next milestone; for the owner, daily), A coordinates (how the work spreads across lanes, which lane is thin or holding a milestone up; for running lanes and agents), D communicates (a snapshot told to someone else, in prose; a command, Share Progress, rather than a switch). Settled as above (Bruce, 2026-12-14).

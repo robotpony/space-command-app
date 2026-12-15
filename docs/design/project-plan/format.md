@@ -93,6 +93,10 @@ Round 2 drafts three forms (`mocks/project-plan-r2.html`): a `###` per milestone
 - **Reached is a date the app offers to write (Mark Reached), never written unasked** (question 5).
 - **TOML, as Hugo uses it, if more metadata is needed** (Bruce, 2026-12-14). Where it goes is open: one front matter block at the file's top with a table per milestone, or a small fenced `toml` block under each milestone's heading.
 
+## TOML for milestone fields, to explore (Bruce, 2026-12-14)
+
+A suggestion, not a decision: a milestone may have a few very specific fields that aren't plain content, and TOML reads well and is easy to edit. Bruce leans to a small block at the heading level, beside its milestone, but a block for the whole file is valid too; round 3 shows both. It may not be the right way; it's worth exploring.
+
 ## Open
 
 From round 1's questions (`mocks/project-plan.html`, numbered for that round), each with the mock's recommendation:
