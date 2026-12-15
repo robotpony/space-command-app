@@ -43,6 +43,8 @@ The window with a Track | Lanes switch (Track first), Share Progress… and PROJ
 
 Keep it simple. Share is the system's share (the macOS and iOS share menu): sharing by email sends the report as HTML, and Save As writes it as Markdown. There's no options sheet: what's shared is what the view shows, so the view's own filters (milestone, lanes, period) decide the report's contents. Replaces round 3's sheet with its Scope, Since and As options.
 
+As drawn (467f4fd1, round 3 updated in place): a share button in the window's toolbar opens the system share menu; Mail gets the report as HTML in its body, Save As… a Markdown file (`<project> progress <date>.md`). A Showing row under the toolbar holds the view's filters (whole plan or one milestone, a lane, done work in the last 7 or 30 days or none), and the report follows them. The ⋮ menu and the plan card's right-click read Share…. The designer's assumptions, not yet Bruce's: the panel's Share… shares the window's last view; Messages and Notes get HTML, AirDrop Markdown.
+
 ## Open
 
 From round 1's questions, each with the mock's recommendation:
