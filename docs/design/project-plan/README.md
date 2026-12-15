@@ -1,0 +1,14 @@
+# Project plan
+
+A plan for a project's work across the files it already keeps: a `PROJECT.md` naming swimlanes and milestones on top of `PLAN.md`, `BUGS.md` and the rest, with a full view and a brief one. Part of the [design log](../README.md). Exploring since 2026-12-14; whether it belongs in Space Command at all is still open, and the format will take a few sessions to iron out (Bruce, 2026-12-14). Tracked in `PLAN.md` › Future.
+
+- [`brief.md`](brief.md): what it is, why, does it fit in Space Command, and what's decided. Start here.
+- [`format.md`](format.md): the `PROJECT.md` format: sections, swimlanes and their sources, milestones, and the sample.
+- [`views.md`](views.md): the full view and the sidebar view, round by round.
+- [`../mocks/project-plan.html`](../mocks/project-plan.html): the mock, with each round's open questions and Copy Answers.
+
+Each file keeps its own decisions and its own Open list. Samples of `PROJECT.md` live in fenced blocks, not as files, so Space Command doesn't read their tags as this repo's tasks.
+
+## Rounds
+
+- **Round 1 (2026-12-14):** Bruce's answers on `PROJECT.md` (sits on top, holds its own tasks by lane, outlines milestones; phases are epics) and his swimlane sketch; the first mock (2d982cad), with 13 questions waiting.

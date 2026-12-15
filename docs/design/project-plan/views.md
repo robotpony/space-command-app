@@ -1,0 +1,22 @@
+# Project plan: the views
+
+How the plan is shown: a full view, wide, and a brief one in the panel. Part of [`project-plan/`](README.md).
+
+## Round 1 (2026-12-14, `mocks/project-plan.html`, 2d982cad)
+
+The sample `PROJECT.md` ([`format.md`](format.md) › The sample) beside both views. `?theme=dark|light`, `?file=none` and `?cut=nnl` open it in a state.
+
+- **The sidebar (about 380 pt):** a plan card on the project page, under the health card. Its first line is the current milestone ("1.0 · 27 open", with a bar; a click shows the milestone list; ⤢ opens the full view). Then a row per lane: name, source in mono, open count, a thin bar, and its next item (the first open item of the current milestone's first started epic). Rows open in place, several at once.
+- **The full view, a window:** a header with the title, the story and a milestone track (ordered dots, Moss for reached, not a Gantt chart). Lanes are rows, each headed by its name, source, open count and bar. Two cuts: **Milestones** (Done, 1.0, 2.0, Unscheduled; the default) and **Now · Next · Later** (worked out, never written: Now is what's started, an epic part done or an item with `` `#focus` ``, `` `#p0` `` or `` `#p1` ``; Next the rest of the current milestone; Later the rest). The current column gets the raised background. Each phase is an epic card with "n of m", a bar and its first open items; finished epics in a reached milestone fold to one line; test areas are tallies; parking lots are plain lists.
+- **Not in a lane:** open items in a file no lane names (`TODO.md` here) get a faint row with a dashed Sage Add Lane… offer.
+- **No `PROJECT.md`:** lanes fall back to the task files, named by file; the Milestones cut is off; a dashed Sage card offers a starter (Not Now, Show Starter, Create `PROJECT.md` with ⌘Z).
+- **Live:** ticking a box says which file it writes; clicking a lane in the full view finds its heading in the file.
+
+## Open
+
+From round 1's questions, each with the mock's recommendation:
+
+- **The full view's home (7):** an app window, or a report page (Preview could serve it). Recommended: a window.
+- **The default cut (8):** Milestones, with Now · Next · Later beside it. Recommended: yes.
+- **Files no lane names (10):** a "Not in a lane" row. Recommended: yes.
+- **The lane strip (11):** under the health card, several lanes open at once. Recommended: yes.

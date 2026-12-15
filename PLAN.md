@@ -179,7 +179,7 @@ Ideas not yet in a phase. New ones land here, and move into a phase once the use
 
 - [ ] The warpedvisions.org series page links space-command.ca: a post started, stalled (Bruce, 2026-12-12; moved from Phase 23)
 - [ ] More teaser-line variants for the palette image (`marketing/palette-social.html`; moved from Phase 23, Bruce, 2026-12-12)
-- [ ] Project plan: `PROJECT.md` with swimlanes and milestones over the existing files, a full view and a sidebar view; exploring, mocks first (Bruce, 2026-12-14; `docs/design/project-plan.md`)
+- [ ] Project plan: `PROJECT.md` with swimlanes and milestones over the existing files, a full view and a sidebar view; exploring, mocks first (Bruce, 2026-12-14; `docs/design/project-plan/`)
 - [ ] Porting study: Linux first as a headless engine (service, MCP, config tool), Windows later; requirements then design, on the `porting` branch (`docs/design/porting/` there; `docs/architecture.md` › Platform)
 
 

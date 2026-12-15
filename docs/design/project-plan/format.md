@@ -1,0 +1,92 @@
+# Project plan: the PROJECT.md format
+
+The file's shape: its sections, how a swimlane names its sources, and how milestones tie to the work. A draft, to be ironed out over a few sessions. Part of [`project-plan/`](README.md).
+
+## The draft
+
+Four parts, in order:
+
+1. **The title and a paragraph:** what the project is and what it's aiming for now (the story `PLAN.md`'s preamble tells today).
+2. **`## Milestones`:** one checkbox line each, with a date if it has one, and the epics or lanes it needs. Ticked when it's reached.
+3. **`## Swimlanes`:** one `###` per lane, with its sources and its own tasks.
+4. Probably no `## Epics`: `PLAN.md`'s phases already are the epics.
+
+## A swimlane, as Bruce sketched it (2026-12-14)
+
+```markdown
+## Swimlanes
+
+### Inbound  #todo
+
+- [ ] First inbound task
+
+### Bugs `~/bugs.md` #todo
+
+Plus all of:
+
+- [ ] Another bug
+
+### Next swimlane `~/somefile.md`
+```
+
+How this reads under the tag rules already in place:
+
+- A `###` under `## Swimlanes` is a lane. Its heading's `` `#todo` `` covers the checkbox lines under it, as any tagged section does today.
+- A file in backticks on the heading is a source: the lane holds that file's items, plus any written under the heading ("Plus all of:").
+- A lane with no file holds only its own items (Inbound). A lane with a file and nothing under it holds only the file's items.
+
+## The sample (round 1)
+
+This repo's plan as of 2026-12-14, cut down, as `mocks/project-plan.html` shows it. It's kept in a fenced block, not as a file of its own, so Space Command doesn't read its tags as this repo's tasks.
+
+```markdown
+# Space Command
+
+A native macOS sidebar that reads the plain Markdown a project already keeps. Version 1 is free, and in beta since 2026-12-08. Aiming now for 1.0: the beta’s fixes, the hand tests run, accessibility and the whole-app review, then the launch site.
+
+## Milestones
+
+- [x] Beta · 2026-12-08 · Phase 17, Phase 20, Phase 19
+- [x] Downloads on GitHub · 2026-12-12 · Phase 27
+- [ ] 1.0 · Phase 26, Phase 18, Phase 21, Phase 23, Bugs, Tests
+- [ ] 2.0 · Phase 24
+
+## Swimlanes
+
+### Inbound #todo
+
+- [ ] Redraw the agent map once the lanes settle
+- [ ] Point CLAUDE.md › Sessions at these swimlanes #p2
+- [ ] Try a PROJECT.md on w42
+
+### Epics `PLAN.md`
+
+### Site and help `PLAN.md › Phase 23` #todo
+
+Plus all of:
+
+- [ ] Retake the help shots for 0.175
+
+### Bugs `BUGS.md` #todo
+
+Plus all of:
+
+- [ ] A bug report form for GitHub Issues
+
+### Tests `TESTING.md`
+```
+
+Choices the sample makes, all open below: relative paths; a lane can take one heading of a file (`PLAN.md › Phase 23`); a milestone names a phase by the words before its "·".
+
+## Open
+
+From round 1's questions (`mocks/project-plan.html`, numbered for that round), each with the mock's recommendation:
+
+- **Paths (1):** a plain relative path is the project's (`BUGS.md`); `~/` means home, as everywhere else. Bruce's sketch used `~/bugs.md`, probably meaning the project's root. Recommended: relative for the project.
+- **Sources (2):** whole files and a single heading now; folders (`docs/help/`) and tags later. Recommended: yes.
+- **One item in two lanes (3):** the narrower source wins (a lane on `PLAN.md › Phase 23` takes it from a lane on `PLAN.md`), and a tag never moves a line. Recommended: yes.
+- **Milestones and the work (4):** A, a milestone lists its epics and lanes; B, items carry a tag like `` `#milestone/1.0` `` (after `` `#snooze/<date>` ``). Recommended: A.
+- **Epics across lanes (5):** an epic sits whole in one lane. Recommended: one lane.
+- **Ticking a milestone (9):** the user ticks it; the app offers once everything it names is done, and never ticks it itself. Recommended: yes.
+- **Parking lots (12):** `PLAN.md` › Future and › 2.0 candidates are parking lots, not epics. Recommended: yes.
+- **The starter (13):** offered once per project with two or more task files; Not Now holds it back until another task file appears. Recommended: yes.
