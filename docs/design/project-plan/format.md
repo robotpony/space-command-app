@@ -82,6 +82,8 @@ Choices the sample makes, all open below: relative paths; a lane can take one he
 
 A one-line bullet per milestone is too thin. Likely a heading per milestone, with a paragraph and other data, the fields to be worked out (a target or reached date, what it needs, what done means). Round 2 drafts the form.
 
+Round 2 drafts three forms (`mocks/project-plan-r2.html`): a `###` per milestone with a goal paragraph and optional Target, Reached, Needs and Done when, written as **A** a metadata line, **B** a short field list (recommended; plain bullets, so nothing reads as a task), or **C** exit boxes. Boxes under an untagged heading aren't tasks today, since `PROJECT.md` isn't a known task file; they would be if it became one (round 2, question 4).
+
 ## Open
 
 From round 1's questions (`mocks/project-plan.html`, numbered for that round), each with the mock's recommendation:

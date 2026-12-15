@@ -5,11 +5,12 @@ A plan for a project's work across the files it already keeps: a `PROJECT.md` na
 - [`brief.md`](brief.md): what it is, why, does it fit in Space Command, and what's decided. Start here.
 - [`format.md`](format.md): the `PROJECT.md` format: sections, swimlanes and their sources, milestones, and the sample.
 - [`views.md`](views.md): the full view and the sidebar view, round by round.
-- [`../mocks/project-plan.html`](../mocks/project-plan.html): the mock, with each round's open questions and Copy Answers.
+- [`../mocks/project-plan.html`](../mocks/project-plan.html) (round 1) and [`../mocks/project-plan-r2.html`](../mocks/project-plan-r2.html) (round 2): the mocks, each with its round's questions and Copy Answers.
 
 Each file keeps its own decisions and its own Open list. Samples of `PROJECT.md` live in fenced blocks, not as files, so Space Command doesn't read their tags as this repo's tasks.
 
 ## Rounds
 
 - **Round 1 (2026-12-14):** Bruce's answers on `PROJECT.md` (sits on top, holds its own tasks by lane, outlines milestones; phases are epics) and his swimlane sketch; the first mock (2d982cad), with 13 questions waiting.
-- **Round 1 feedback (2026-12-14):** the mock looks good; milestones need a richer definition (a heading each, with a paragraph and data) and a visual track left to right with progress; try alternatives to lanes as rows. Round 2 in progress.
+- **Round 1 feedback (2026-12-14):** the mock looks good; milestones need a richer definition (a heading each, with a paragraph and data) and a visual track left to right with progress; try alternatives to lanes as rows.
+- **Round 2 (2026-12-14):** milestone forms and a track, and five shapes for the full view (`mocks/project-plan-r2.html`, bc223db2), with 10 questions waiting.

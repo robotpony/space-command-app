@@ -18,6 +18,10 @@ The sample `PROJECT.md` ([`format.md`](format.md) › The sample) beside both vi
 - The page should show the milestones visually, left to right, with progress.
 - The shape: why lanes as rows with time left to right, is that a standard chart, and try alternatives to it. Round 2 tries them.
 
+## Round 2 (2026-12-14, `mocks/project-plan-r2.html`, bc223db2)
+
+Round 1 stays as the record. A milestone track across the top of every shape (stations evenly spaced, reached ones ticked in Moss, the current one a filling ring, Today placed by date only between two dated stations), and a compact track on the sidebar's plan card. Five shapes on the same sample, switched in the window's toolbar: **A** lanes as rows (round 1), **B** lanes as columns with milestones as bands, **C** the track as the axis with epics stacked under each station, **D** a report in one column, **E** a board for the current milestone (weak: Markdown has no "in progress"). A note on where lanes as rows come from (cross-functional swimlane flowcharts, roadmaps, Jira's swimlanes) and a table of each shape's strengths. 10 questions for this round, waiting on Bruce. `?shape=A`–`E`, `?form=A`–`C` open it in a state; 1.0's target date in the sample is invented.
+
 ## Open
 
 From round 1's questions, each with the mock's recommendation:
