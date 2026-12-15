@@ -39,6 +39,10 @@ Assume all three get built; they feel valuable, and any can be cut later. **C (t
 
 The window with a Track | Lanes switch (Track first), Share Progress… and PROJECT.md →. Track: each station shows its owner (an agent as a mention chip, never a tag) and opens with its Done when card; the current milestone's stays open, with Mark Reached offered once its exit boxes are done; later ones fold to a count. Lanes: a Done when row above the lanes, owners on the column headers. Share Progress: a sheet with Scope (this milestone or the whole plan), Since (last share, 7 or 30 days) and As (Markdown or an HTML page), a live preview, and Cancel, Save… and Copy; drawn in the toolbar, the ⋮ menu and the plan card's right-click; it reads the same completions log as the MCP's recap. The sidebar's plan card names the milestone's owner and opens to its goal, exit boxes and Mark Reached. 11 questions in the floating panel, waiting on Bruce. `?shape=C|A`, `?toml=heading|front|none`, `?share=1` open it in a state; the last share date and 1.0's target are invented.
 
+## Sharing, rethought (Bruce, 2026-12-14, on round 3)
+
+Keep it simple. Share is the system's share (the macOS and iOS share menu): sharing by email sends the report as HTML, and Save As writes it as Markdown. There's no options sheet: what's shared is what the view shows, so the view's own filters (milestone, lanes, period) decide the report's contents. Replaces round 3's sheet with its Scope, Since and As options.
+
 ## Open
 
 From round 1's questions, each with the mock's recommendation:
