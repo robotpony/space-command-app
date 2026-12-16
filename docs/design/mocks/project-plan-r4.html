@@ -1,0 +1,1145 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Plan, Round 4</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 4 (2026-12-15), replacing round 3 (project-plan-r3.html) and the milestones page (project-plan-milestones.html),
+  both kept as records. Decisions: docs/design/project-plan/. PROJECT.md follows format.md › The format so far: no TOML,
+  fields as a list, owners on milestones and lanes, no tag on lane headings, exit boxes as outcomes. A milestone is a
+  flag, the work is the stretch before it, Today is a position. Track keeps equal columns (Bruce); Lanes tries a true
+  date scale; the panel shows now, with context. The sample is this repo on 2026-12-15, cut down; 1.0's target is
+  invented. ?theme=dark|light, ?state=on|late|none, ?file=none, ?shape=C|A and ?share=1|mail|save open it in a state.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1280px; }
+[hidden] { display:none !important; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:flex; gap:8px; align-items:center; }
+.pseg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.pseg button, .pact { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.pseg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.pact { border:1px solid var(--rule); border-radius:8px; }
+.pact:hover { color:var(--ink); }
+code { font-family:var(--mono); font-size:.92em; }
+a { color:inherit; }
+
+.cols { display:grid; grid-template-columns:380px minmax(0, 1fr); gap:28px; align-items:start; }
+@media (max-width:900px) { .cols { grid-template-columns:minmax(0, 1fr); } }
+.capt { display:block; margin-top:0; font-size:12.5px; color:var(--ink-dim); margin-bottom:10px; max-width:76ch; }
+.capt b { color:var(--ink); font-size:15px; font-weight:650; display:block; }
+
+/* ===== The file ===== */
+.file { font:12px/1.6 var(--mono); background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 0; color:var(--ink); overflow-x:auto; max-height:880px; overflow-y:auto; }
+.file div { padding:0 14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.file .h { font-weight:700; }
+.file .dim { color:var(--ink-dim); }
+.file .ms-part { background:color-mix(in srgb, #f5ae2e 7%, transparent); }
+.file .sel { background:color-mix(in srgb, #0d7895 14%, transparent); }
+.file .chg { animation:flash 1.6s ease-out; }
+.file.none { border-style:dashed; color:var(--ink-dim); font-family:var(--ui); font-size:12.5px; padding:14px 16px; }
+.file.starter { border:1.5px dashed color-mix(in srgb, #0d7895 55%, transparent); }
+@keyframes flash { from { background:color-mix(in srgb, #f5ae2e 35%, transparent); } to { background:transparent; } }
+@media (prefers-reduced-motion: reduce) { .file .chg { animation:none; background:color-mix(in srgb, #f5ae2e 18%, transparent); } }
+.wrote { font-size:11.5px; color:var(--ink-dim); margin-top:8px; min-height:16px; }
+
+/* ===== Flags, Today and the line ===== */
+.late-t { color:var(--terracotta); font-weight:600; }
+/* A milestone's flag: the pole stands on its date, the pennant flies back over the work that led to it. */
+.flag { position:absolute; bottom:0; width:0; height:34px; border-left:2px solid var(--fc); z-index:2; transform:translateX(-2px); --fc:var(--faint); }
+.flag > b { position:absolute; right:0; top:0; height:20px; line-height:20px; padding:0 9px 0 14px; font-size:12px; font-weight:650; white-space:nowrap;
+  color:var(--fi); background:var(--fb); clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%); }
+.flag.r { --fc:var(--moss); --fb:color-mix(in srgb, var(--moss) 24%, var(--base)); --fi:var(--text); }
+.flag.cur { --fc:var(--text); --fb:var(--text); --fi:var(--base); height:42px; }
+.flag.cur > b { height:24px; line-height:24px; font-size:13.5px; padding:0 11px 0 17px; }
+.flag.later { --fb:var(--overlay); --fi:var(--dim); }
+.flag.nodate { border-left-style:dashed; }
+.flag.mini { height:18px; } .flag.mini > b { width:13px; height:10px; padding:0; clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, 4px 50%); }
+.flag.mini.r { --fb:var(--moss); } .flag.mini.later { --fb:var(--faint); }
+
+/* Today flies forward, in Sage, and its line crosses the rail. Nothing else is Sage here. */
+.tod { position:absolute; width:2px; background:var(--sage); z-index:3; transform:translateX(-1px); }
+.tod > b { position:absolute; left:0; top:0; height:20px; line-height:20px; padding:0 8px; border-radius:0 6px 6px 0; background:var(--sage); color:var(--base); font-size:11.5px; font-weight:650; white-space:nowrap; }
+
+/* The rail is time only, so it's never Moss: solid behind us, pale ahead, dashed where there's no date. */
+.rl { position:absolute; height:3px; background:var(--faint); }
+.rl.ahead { background:color-mix(in srgb, var(--faint) 38%, var(--base)); }
+.rl.open { background:repeating-linear-gradient(90deg, color-mix(in srgb, var(--faint) 60%, var(--base)) 0 5px, transparent 5px 10px); }
+.rl.late { background:var(--terracotta); height:5px; margin-top:-1px; }
+.rl.from { background:linear-gradient(90deg, transparent, var(--faint)); }
+
+
+.strip { position:relative; height:62px; margin-top:4px; }
+.strip .rl { top:59px; } .strip .tod { top:0; height:62px; }
+.labs { position:relative; height:30px; font-size:11px; line-height:14px; color:var(--dim); margin-top:3px; font-variant-numeric:tabular-nums; }
+.labs span { position:absolute; white-space:nowrap; max-width:150px; overflow:hidden; text-overflow:ellipsis; } .labs b { font-weight:600; color:var(--text); } .labs .e { text-align:right; }
+.mnow { padding:10px 12px 11px; cursor:pointer; border-radius:12px 12px 0 0; } .mnow:hover { background:color-mix(in srgb, var(--text) 3%, transparent); }
+.mnow .r1 { display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--dim); } .mnow .r1 b { font-size:16px; font-weight:700; color:var(--text); } .mnow .own { margin-left:auto; }
+.mwk { display:flex; align-items:center; gap:9px; margin-top:8px; font-size:11.5px; color:var(--dim); white-space:nowrap; font-variant-numeric:tabular-nums; } .mwk .bar { height:5px; border-radius:3px; } .mwk b { color:var(--text); }
+.mall { border-top:1px solid var(--edge); padding:8px 12px 10px; }
+.vrow { display:grid; grid-template-columns:18px 1fr auto; gap:8px; align-items:baseline; padding:4px 0; font-size:12.5px; position:relative; }
+.vrow .vf { position:relative; align-self:stretch; }
+.vrow .vf::before { content:""; position:absolute; left:5px; top:-4px; bottom:-4px; width:2px; background:color-mix(in srgb, var(--faint) 45%, var(--surface)); }
+.vrow:first-child .vf::before { top:8px; } .vrow:last-child .vf::before { bottom:calc(100% - 8px); }
+.vrow .vf i { position:absolute; left:5px; top:2px; width:12px; height:11px; background:var(--vc); clip-path:polygon(0 0, 100% 0, 8px 50%, 100% 100%, 0 100%); z-index:1; }
+.vrow.r { --vc:var(--moss); color:var(--dim); } .vrow.c { --vc:var(--text); } .vrow.l { --vc:var(--faint); color:var(--dim); }
+.vrow .vd { font-size:11px; color:var(--dim); } .vrow.c > b { font-weight:700; }
+.vrow.t { color:var(--sage); font-weight:650; font-size:11.5px; } .vrow.t .vf i { clip-path:none; width:10px; height:10px; border-radius:50%; left:1px; background:var(--sage); } .vrow.t .vd { color:var(--sage); font-weight:500; }
+.vdet { grid-column:2 / -1; font-size:12px; color:var(--dim); line-height:1.45; }
+.vdet .item { padding:3px 0; font-size:12px; color:var(--text); }
+.mrest { padding:7px 12px 9px; border-top:1px solid var(--edge); font-size:11px; color:var(--dim); }
+/* The track's head: a flag at the end of each column */
+.mhd { position:relative; height:84px; } .mhd .rl { top:81px; } .mhd .tod { top:8px; height:88px; }
+.mhf { padding:9px 10px 11px; display:grid; gap:5px; align-content:start; border-right:1px solid var(--edge); border-bottom:1px solid var(--edge); font-size:11.5px; color:var(--dim); font-variant-numeric:tabular-nums; min-width:0; }
+.mhf .d { display:flex; justify-content:space-between; gap:6px; align-items:baseline; } .mhf .d b { color:var(--text); font-weight:600; font-size:12.5px; white-space:nowrap; } .mhf .d .mention { overflow:hidden; text-overflow:ellipsis; min-width:0; } .mhf .bar { flex:none; height:4px; }
+.mhf.cur { background:color-mix(in srgb, var(--raised) 60%, transparent); } .mhf.last { border-right:0; }
+/* Lanes, to scale */
+.mscroll { overflow-x:auto; border-top:1px solid var(--edge); margin-top:6px; } .mscroll > div { min-width:900px; }
+.dtl { display:grid; } .dtl > div { border-bottom:1px solid var(--edge); position:relative; min-width:0; }
+.dtl .lh { padding:10px 12px; border-right:1px solid var(--edge); display:grid; align-content:start; } .dtl .lh .mention { justify-self:start; overflow:hidden; text-overflow:ellipsis; max-width:100%; box-sizing:border-box; }
+.dtl .lat { border-left:2px dashed color-mix(in srgb, var(--faint) 60%, transparent); padding:9px 8px; display:flex; flex-direction:column; gap:5px; align-items:flex-start; }
+.dtl .lat .chp { max-width:100%; box-sizing:border-box; overflow:hidden; text-overflow:ellipsis; } .dtl .chp.un { background:none; border-style:dashed; color:var(--dim); }
+.lane2 { min-height:62px; } .lane2 .tod { top:0; bottom:0; }
+.axis { height:104px; } .axis .mo { position:absolute; top:7px; font-size:11.5px; font-weight:650; color:var(--dim); padding-left:6px; }
+.axis .wkt { position:absolute; bottom:5px; font-size:10.5px; color:var(--dim); transform:translateX(-50%); }
+.axis .flag { bottom:24px; } .axis .flag.hi { height:58px; }
+.axis .rl { bottom:22px; }
+.grid1 { position:absolute; top:0; bottom:0; width:1px; background:var(--edge); }
+.pole { position:absolute; top:0; bottom:0; width:2px; transform:translateX(-2px); background:color-mix(in srgb, var(--pc) 45%, transparent); }
+.latez { position:absolute; top:0; bottom:0; background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--terracotta) 20%, transparent) 0 4px, transparent 4px 9px); }
+.dd { position:absolute; bottom:0; width:9px; height:calc(var(--c) * 9px + 4px); border-radius:3px 3px 0 0; transform:translateX(-50%); background:var(--moss); z-index:1; }
+.chips { position:relative; z-index:2; display:flex; flex-wrap:wrap; gap:6px; align-items:flex-start; align-content:center; min-height:62px; min-width:260px; padding:9px 10px; box-sizing:border-box; }
+.chips .ep { flex:1 1 220px; min-width:0; } .chips .tc { flex:1 1 220px; min-width:0; }
+.chp { font-size:11.5px; background:var(--surface); border:1px solid var(--edge); border-radius:7px; padding:3px 8px; white-space:nowrap; } .chp small { color:var(--dim); font-size:11px; margin-left:4px; } .chp[data-more] { cursor:pointer; } .chp[data-more]:hover { border-color:var(--faint); }
+.keyl { padding:9px 14px; font-size:11.5px; color:var(--dim); display:flex; gap:18px; flex-wrap:wrap; align-items:center; } .keyl .dd { position:static; display:inline-block; transform:none; margin-right:6px; }
+.dstrip { margin-top:12px !important; }
+
+/* ===== View B: the sidebar ===== */
+.sc.side { width:380px; max-width:100%; box-sizing:border-box; }
+.hl1 { display:flex; align-items:center; gap:8px; padding:9px 12px; font-size:12px; color:var(--dim); }
+.hl1 b { color:var(--text); font-weight:600; }
+.plan { padding:4px 0 6px; }
+.mshead { position:relative; padding:2px 8px 0; cursor:pointer; border-radius:10px 10px 0 0; }
+.mshead:hover { background:color-mix(in srgb, var(--text) 4%, transparent); }
+.mshead .full { position:absolute; right:6px; top:6px; z-index:3; }
+.full { width:24px; height:24px; display:grid; place-items:center; border-radius:6px; color:var(--dim); }
+.full:hover { background:var(--overlay); color:var(--text); }
+.full svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.msline { display:flex; gap:6px; align-items:baseline; padding:4px 12px 8px; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; cursor:pointer; }
+.msline b { color:var(--text); font-size:13px; font-weight:650; }
+.msdet { padding:0 12px 8px; display:grid; gap:4px; }
+.msdet p { margin:0; font-size:12px; color:var(--dim); line-height:1.45; }
+.msdet .k { font-size:11px; color:var(--faint); margin-top:2px; }
+.msdet ul { margin:0; padding-left:16px; font-size:12px; color:var(--dim); display:grid; gap:2px; }
+.lane { padding:6px 12px 6px; border-top:1px solid var(--edge); cursor:pointer; display:grid; gap:3px; }
+.lane:hover { background:color-mix(in srgb, var(--text) 4%, transparent); }
+.lane .lr { display:flex; align-items:baseline; gap:8px; }
+.lane .ln { font-weight:600; font-size:13px; }
+.lane .ls { font-family:var(--mono); font-size:11px; color:var(--faint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.lane .lc { margin-left:auto; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; flex:none; }
+.lane .bar { height:3px; }
+.lane .nx { font-size:12px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lane .nx .ctx2 { color:var(--faint); }
+.lane.open { cursor:default; }
+.lane.open .lr { cursor:pointer; }
+.lbody { display:grid; gap:1px; margin:4px -4px 2px; }
+.lbody .phase { cursor:pointer; border-radius:6px; }
+.lbody .phase:hover { background:var(--overlay); }
+.lbody .fold { font-size:11px; color:var(--faint); padding:3px 4px; }
+.lbody .item { padding:4px 4px; }
+.lbody .sub { padding-left:12px; }
+.lane.fallback .ln { font-family:var(--mono); font-size:12px; }
+.stub { opacity:.55; -webkit-mask:linear-gradient(#000 30%, transparent); mask:linear-gradient(#000 30%, transparent); max-height:120px; overflow:hidden; }
+.suggest.x .more { font-size:11.5px; }
+.suggest b { color:var(--text); }
+
+/* ===== View A: the window ===== */
+.win { background:var(--base); color:var(--text); border-radius:12px; border:1px solid var(--edge); box-shadow:var(--shadow); overflow:hidden; font-size:13px; }
+.win button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; }
+.wtb { display:flex; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid var(--edge); background:color-mix(in srgb, var(--base) 70%, var(--surface)); flex-wrap:wrap; }
+.lights { display:flex; gap:7px; }
+.lights i { width:12px; height:12px; border-radius:50%; background:#ec6a5e; }
+.lights i:nth-child(2) { background:#f4bf4f; } .lights i:nth-child(3) { background:#61c554; }
+.wtb .wt { font-weight:650; font-size:13px; }
+.wtb .wt small { font-weight:500; color:var(--dim); font-size:12px; margin-left:6px; }
+.wtb .seg { gap:2px; }
+.wtb .seg.first { margin-left:auto; }
+.wtb .seg button { white-space:nowrap; padding:2px 10px; }
+.wtb .seg button[disabled] { opacity:.45; cursor:default; }
+.wtb .ob { color:var(--dim); font-size:12px; font-family:var(--mono); padding:3px 8px; border-radius:6px; }
+.wtb .ob:hover { background:var(--overlay); color:var(--text); }
+.whead { padding:16px 18px 8px; display:grid; gap:8px; }
+.whead h3 { margin:0; font-size:18px; font-weight:650; }
+.whead p { margin:0; color:var(--dim); font-size:12px; max-width:86ch; line-height:1.5; text-wrap:pretty; }
+.wsug { margin:6px 18px 4px; }
+
+/* A and E: lanes as rows */
+.grid { display:grid; margin:6px 0 0; border-top:1px solid var(--edge); }
+.grid > div { border-bottom:1px solid var(--edge); border-right:1px solid var(--edge); padding:10px 10px 12px; min-width:0; display:grid; gap:8px; align-content:start; }
+.grid .ch { background:var(--base); padding:10px 10px 8px; gap:3px; }
+.cn { font-weight:650; font-size:13px; display:flex; gap:8px; align-items:baseline; }
+.cm { font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; }
+.ch .bar { height:3px; }
+.grid .cur { background:color-mix(in srgb, var(--raised) 60%, transparent); }
+.grid .ch.cur { background:color-mix(in srgb, var(--raised) 60%, var(--base)); }
+.corner { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; align-content:end; }
+.lh { cursor:pointer; gap:3px !important; }
+.lh:hover { background:color-mix(in srgb, var(--text) 4%, transparent); }
+.lh b { font-size:13px; font-weight:650; }
+.lh .src2 { font-family:var(--mono); font-size:11px; color:var(--faint); overflow-wrap:anywhere; }
+.lh .lc { font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; }
+.lh .bar { height:3px; margin-top:2px; }
+.lh.fallback b { font-family:var(--mono); font-size:12px; }
+.lh.unlaned b { color:var(--dim); font-weight:600; }
+.lh.sel { box-shadow:inset 3px 0 0 var(--sage); }
+.donec { background:color-mix(in srgb, var(--overlay) 25%, transparent); }
+
+
+/* C: the track first */
+.tgrid { display:grid; border-top:1px solid var(--edge); margin-top:2px; }
+.tgrid .stack { padding:10px 8px 12px; display:grid; gap:6px; align-content:start; border-right:1px solid var(--edge); min-width:0; }
+.tgrid .stack:last-child { border-right:0; }
+.tgrid .stack.cur { background:color-mix(in srgb, var(--raised) 60%, transparent); }
+.tgrid .stack.r { background:color-mix(in srgb, var(--overlay) 25%, transparent); }
+.lnl { font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); }
+.tc { background:var(--surface); border:1px solid var(--edge); border-radius:10px; padding:6px 8px 6px; display:grid; gap:3px; }
+.tc .eh { display:flex; align-items:baseline; gap:8px; }
+.tc .en { font-weight:600; font-size:12.5px; min-width:0; }
+.tc .ec { margin-left:auto; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tc .bar { height:3px; }
+.tc .nx { font-size:11.5px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tc .item { padding:2px 0; grid-template-columns:16px 1fr; gap:6px; font-size:12px; }
+.tc .item .box { width:13px; height:13px; margin-top:2px; }
+.early { padding:8px 14px 12px; font-size:11.5px; color:var(--faint); border-top:1px solid var(--edge); }
+
+/* D: the report */
+.rep { padding:6px 0 28px; display:grid; justify-items:center; }
+.rep > div { width:min(78ch, 100% - 40px); }
+.rep h4 { margin:26px 0 4px; font-size:17px; font-weight:650; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.rep h4 .cm { font-size:11.5px; font-weight:400; }
+.rep h4 .bar { width:140px; height:4px; align-self:center; }
+.rep h5 { margin:16px 0 4px; font-size:13px; font-weight:650; display:flex; gap:8px; align-items:baseline; }
+.rep h5 .src2 { font-family:var(--mono); font-size:11px; color:var(--faint); font-weight:400; }
+.rep p { margin:4px 0; font-size:13px; line-height:1.55; color:var(--dim); text-wrap:pretty; }
+.rep .dw { margin:6px 0 0; font-size:12px; color:var(--dim); }
+.rep .dw b { color:var(--text); font-weight:600; }
+.rep .dw ul { margin:2px 0 0; padding-left:18px; }
+.rep .er { display:grid; grid-template-columns:minmax(0, 1fr) 90px 52px; gap:10px; align-items:center; font-size:12.5px; padding:3px 0; }
+.rep .er .bar { height:3px; }
+.rep .er .n { font-size:11px; color:var(--dim); text-align:right; font-variant-numeric:tabular-nums; }
+.rep .er.alld span:first-child { color:var(--faint); text-decoration:line-through; }
+.rep .sub { padding-left:14px; }
+.rep .item { padding:3px 2px; font-size:12.5px; }
+.rep .reached { font-size:12px; color:var(--dim); display:grid; gap:4px; margin-top:12px; }
+.rep .reached b { color:var(--moss); }
+
+/* Shared card pieces */
+.ep { background:var(--surface); border:1px solid var(--edge); border-radius:10px; padding:7px 8px 6px; display:grid; gap:3px; }
+.ep .eh { display:flex; align-items:baseline; gap:8px; padding:0 2px; }
+.ep .en { font-weight:600; font-size:12.5px; min-width:0; }
+.ep .ec { margin-left:auto; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ep .bar { height:3px; margin:2px 2px 3px; flex:none; }
+.ep.alld .en, .tc.alld .en { color:var(--faint); text-decoration:line-through; }
+.ep .item { padding:3px 2px; grid-template-columns:16px 1fr; gap:6px; font-size:12.5px; }
+.ep .item .box { width:13px; height:13px; margin-top:2px; }
+.ep.lot { background:none; border-color:var(--overlay); }
+.ep.lot .en { font-weight:500; color:var(--dim); }
+.morel { justify-self:start; font-size:11px !important; color:var(--faint) !important; padding:2px 2px 0 !important; }
+.morel:hover { color:var(--text) !important; }
+.tgrp { display:grid; gap:3px; padding:2px 2px; }
+.tgrp .tr { display:flex; gap:8px; align-items:baseline; font-size:12.5px; }
+.tgrp .tr span:first-child { font-weight:500; }
+.tally { margin-left:auto; display:flex; gap:6px; font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tally .p { color:var(--moss); } .tally .n { color:var(--dim); }
+.tgrp .bar { height:3px; }
+.dl { font-size:11.5px; color:var(--faint); display:flex; gap:6px; align-items:baseline; padding:1px 2px; }
+.dl .ck { color:var(--moss); }
+.cell-items { display:grid; gap:0; }
+.win .item { grid-template-columns:16px 1fr; gap:6px; padding:4px 3px; font-size:12.5px; }
+.win .item .box { width:13px; height:13px; margin-top:2px; }
+.item .box { cursor:pointer; }
+.item .box:hover { border-color:var(--moss); }
+.item.snoozed .txt { color:var(--dim); }
+.unl-sug { border:1px dashed color-mix(in srgb, var(--sage) 50%, transparent); border-radius:8px; padding:6px 8px; font-size:11.5px; color:var(--dim); display:grid; gap:4px; }
+.unl-sug button { justify-self:end; color:var(--sage) !important; font-weight:600; font-size:11px; }
+
+/* ===== Notes, the table and questions ===== */
+.notes { display:grid; gap:10px; max-width:84ch; font-size:13.5px; }
+.notes h2 { margin:0; }
+.notes p { margin:0; }
+.notes ol, .notes ul { margin:0; padding-left:22px; display:grid; gap:7px; }
+.why { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 16px; font-size:13px; color:var(--ink-dim); max-width:96ch; }
+.why b { color:var(--ink); }
+table.cmp { border-collapse:collapse; font-size:12.5px; width:100%; max-width:1180px; }
+table.cmp th, table.cmp td { text-align:left; vertical-align:top; padding:7px 10px; border-bottom:1px solid var(--rule); }
+table.cmp th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-dim); font-weight:600; }
+table.cmp td:first-child { font-weight:650; white-space:nowrap; }
+table.cmp .g { color:#3d7a3f; } table.cmp .b { color:#b04e2b; }
+:root[data-theme="dark"] table.cmp .g { color:#85c54c; } :root[data-theme="dark"] table.cmp .b { color:#d0633d; }
+/* ===== Round 3 ===== */
+.mention { display:inline-block; font-family:var(--mono); font-size:10.5px; font-weight:500; padding:0 5px; border-radius:5px; line-height:16px; color:var(--dim); background:var(--overlay); white-space:nowrap; }
+.msline .own { margin-left:auto; font-size:11.5px; color:var(--dim); }
+.file .tl { color:#0d7895; }
+:root[data-theme="dark"] .file .tl { color:#1398b9; }
+.dwc { border-color:color-mix(in srgb, var(--moss) 35%, var(--edge)); }
+.mr { display:flex; justify-content:flex-end; font-size:11px; color:var(--faint); padding:4px 2px 0; }
+.mrb { color:var(--sage) !important; font-weight:600 !important; font-size:11.5px !important; }
+.lh.dwrow { cursor:default; }
+.lh.dwrow:hover { background:none; }
+.grid .tc .item { padding:2px 0; }
+.win { position:relative; }
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.18); z-index:5; }
+.shw { position:relative; display:inline-flex; }
+.win .wtb .shb { width:28px; height:24px; display:grid; place-items:center; border-radius:6px; color:var(--text); }
+.win .wtb .shb:hover, .win .wtb .shb[aria-expanded="true"] { background:var(--overlay); }
+.shb svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.smenu2 { position:absolute; z-index:7; top:30px; right:0; min-width:190px; display:grid; padding:5px; border-radius:9px; background:var(--surface); border:1px solid var(--edge); box-shadow:var(--shadow); font-family:var(--app); font-size:13px; }
+.smenu2.alone { position:static; }
+.win .smenu2 button, .smenu2 button { display:flex; align-items:center; gap:9px; padding:4px 8px; border-radius:5px; text-align:left; color:var(--text); background:none; border:0; font:inherit; cursor:pointer; }
+.win .smenu2 button:hover, .smenu2 button:hover { background:var(--sage); color:var(--base); }
+.smenu2 hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; width:auto; }
+.smenu2 .faint { padding:3px 8px; color:var(--faint); }
+.sic { width:20px; height:20px; border-radius:5px; display:grid; place-items:center; font-size:11px; color:#fff; flex:none; }
+.sic-mail { background:#2f86e8; } .sic-messages { background:#34c759; } .sic-notes { background:#e8b923; } .sic-airdrop { background:#1a9be0; } .sic-save { background:var(--overlay); color:var(--text); }
+.mail, .savep { background:var(--surface); color:var(--text); border:1px solid var(--edge); border-radius:12px; box-shadow:var(--shadow); font-family:var(--app); font-size:13px; overflow:hidden; box-sizing:border-box; width:min(640px, 100%); }
+.mail.inwin, .savep.inwin { position:absolute; z-index:6; top:46px; left:50%; transform:translateX(-50%); width:min(640px, 94%); max-height:calc(100% - 70px); overflow:auto; }
+.savep.inwin { border-radius:0 0 12px 12px; }
+.mhead { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--edge); background:color-mix(in srgb, var(--base) 70%, var(--surface)); }
+.mhead b { font-size:12.5px; font-weight:600; flex:1; text-align:center; }
+.win .mhead button { color:var(--dim); padding:0 4px; }
+.mrow { display:flex; gap:8px; padding:5px 14px; border-bottom:1px solid var(--edge); font-size:12.5px; }
+.mrow > span:first-child { color:var(--dim); min-width:56px; text-align:right; }
+.mail .hp { padding:12px 18px 16px; font-size:12.5px; }
+.savep { padding:14px 16px 12px; display:grid; gap:8px; }
+.srow { display:flex; align-items:center; gap:10px; font-size:12.5px; }
+.srow > span:first-child { color:var(--dim); min-width:60px; text-align:right; }
+.srow .fld { flex:1; padding:3px 8px; border:1px solid var(--edge); border-radius:6px; background:var(--base); font-family:var(--mono); font-size:12px; }
+.srow .fld.pop { flex:none; font-family:var(--app); }
+.savep pre { margin:2px 0 0; max-height:250px; overflow:auto; padding:10px 12px; font:11.5px/1.55 var(--mono); white-space:pre-wrap; background:var(--base); border:1px solid var(--edge); border-radius:8px; }
+.savep .do { justify-content:flex-end; gap:6px; margin:0; }
+.win .savep .do button, .savep .do button { font-size:12px; padding:3px 14px; border-radius:6px; background:var(--overlay); color:var(--text); border:0; font-family:inherit; }
+.win .savep .do button:last-child, .savep .do button:last-child { background:var(--sage); color:var(--base); }
+.fbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 14px; border-bottom:1px solid var(--edge); font-size:12px; color:var(--dim); }
+.fbar select { font:inherit; font-size:12px; color:var(--text); background:var(--overlay); border:0; border-radius:6px; padding:2px 6px; }
+.dstrip { margin:0 16px 10px; padding:8px 10px; border:1px solid var(--edge); border-radius:8px; background:color-mix(in srgb, var(--moss) 6%, var(--surface)); }
+.dstrip > div { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:4px; font-size:12px; }
+.dsi b { color:var(--moss); }
+.qp li.qp-settled .qp-q { color:var(--ink-dim); text-decoration:line-through; text-decoration-color:color-mix(in srgb, var(--ink-dim) 50%, transparent); }
+.qp li.qp-settled .qp-sn { font-size:11.5px; color:var(--ink-dim); margin-top:4px; font-style:italic; }
+.updated { border-left:3px solid var(--sage, #0d7895); padding:6px 10px; margin:10px 0 0; font-size:13px; max-width:84ch; background:color-mix(in srgb, #0d7895 7%, transparent); }
+.hp h3 { margin:0; font-size:17px; } .hp .sub { margin:2px 0 8px; color:var(--dim); font-size:12px; }
+.hp h5 { margin:12px 0 4px; font-size:12.5px; }
+.hp ul { margin:0; padding-left:18px; display:grid; gap:3px; }
+.hp ul.xb li.dn { color:var(--faint); text-decoration:line-through; }
+.hp .er { display:grid; grid-template-columns:minmax(0, 1fr) 100px 40px; gap:10px; align-items:center; padding:3px 0; }
+.hp .er .n { font-size:11px; color:var(--dim); text-align:right; }
+.hp .bar { height:4px; }
+.menus { display:flex; flex-wrap:wrap; gap:24px; margin-top:4px; align-items:flex-start; }
+.menus figure { margin:0; display:grid; gap:6px; font-family:var(--app); }
+.menus figcaption { font-family:var(--ui); font-size:12px; color:var(--ink-dim); }
+.menus .menu span.hl { font-weight:600; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Project plan, round 4</h1>
+    <p class="lede">The whole design in one page, up to date with Bruce’s answers: <code>PROJECT.md</code> as decided (no TOML), milestones as flags, and Today on the line between them. It replaces <a href="project-plan-r3.html">round 3</a> and the <a href="project-plan-milestones.html">milestones page</a>.</p>
+  </header>
+
+  <div class="bar-top">
+    <label>Look <span class="pseg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span></label>
+    <label>PROJECT.md <span class="pseg" id="hasfile"><button aria-pressed="true" data-v="yes">The sample</button><button aria-pressed="false" data-v="no">None</button></span></label>
+    <label>1.0 is <span class="pseg" id="state"><button aria-pressed="true" data-v="on">Ahead of its target</button><button aria-pressed="false" data-v="late">Past its target</button><button aria-pressed="false" data-v="none">Without a target</button></span></label>
+    <button class="pact" id="reset">Start over</button>
+  </div>
+
+  <div class="cols">
+    <section>
+      <div class="capt"><b>The panel</b>Now, and where that is: the stretch from the last flag to the next. A click lists every milestone. Below are only the lanes with work in this milestone; the rest is one line.</div>
+      <div id="side"></div>
+    </section>
+    <section id="sample">
+      <div class="capt" id="filecap"><b>PROJECT.md</b></div>
+      <div class="file" id="file"></div>
+      <div class="wrote" id="wrote"></div>
+    </section>
+  </div>
+
+  <section id="window">
+    <div class="capt" style="max-width:none"><b>The full view</b>Track has equal columns, each holding the work that leads to its flag. Lanes has real dates. The filters narrow the window, and Share sends what it shows.</div>
+    <div id="full"></div>
+  </section>
+
+  <section class="notes" id="share" style="max-width:none">
+    <h2>Share…</h2>
+    <p style="max-width:84ch; font-size:13px">The report (round 2's D) is the system share menu (<code>NSSharingServicePicker</code> on macOS, the share sheet on iOS), with no options: what the window shows is what gets shared, so the filters above the plan are the only settings. Mail, Messages and Notes get the report as HTML; Save As… (and AirDrop) writes it as Markdown, <code>Space Command progress 2026-12-15.md</code>. It's in three places, all plain <b>Share…</b>: the window's share button, the panel's ⋮ menu and the plan card's right-click menu. From the panel, it shares the window's last view. The drawings below follow the window's filters live. Its done list could still share the engine's completions log with the MCP's planned recap (<code>docs/design/mcp/use-cases.md</code> › use case 12).</p>
+    <div class="menus" id="menus"></div>
+  </section>
+
+  <section class="notes" id="rules">
+    <h2>What this round shows</h2>
+    <ol>
+      <li><b>PROJECT.md, as decided.</b> A milestone is a heading with a goal, a list of fields (Owner, Target, Reached, Needs) and its exit boxes, which are outcomes only. Lane headings carry their source and an owner, with no tag.</li>
+      <li><b>A milestone is a flag.</b> Green once reached, dark and large for the current one, faint for later ones, and a dashed pole without a target.</li>
+      <li><b>Today is a position</b>, a Sage flag facing forward. The line is time and never green; only bars show work done.</li>
+      <li><b>Late is shown, not judged.</b> The stretch from the flag to Today turns Terracotta, with the days late. Nothing predicts a finish date.</li>
+      <li><b>Track</b> keeps equal columns. Flags stand at the end of their column, so Today falls inside the current one.</li>
+      <li><b>Lanes</b> tries a true date scale. Done work is a bar on its day; open work has no dates, so it waits between Today and its flag. Click an epic to open it. Later holds milestones without a target, and work in no milestone has a dashed edge.</li>
+      <li><b>Done work</b> moved below the plan, so the flags come first.</li>
+      <li><b>Not settled:</b> who can be an owner (a person, a lane or an agent), so the sample’s owners are only illustrations. 1.0’s target is invented.</li>
+    </ol>
+  </section>
+</div>
+
+<script src="questions-panel.js"></script>
+<script>
+// ---------- Data: this repo on 2026-12-15, cut down ----------
+let uid = 0;
+const I = (t, o = {}) => ({ id: 'i' + (++uid), t, tags: o.tags || [], src: o.src || '', done: !!o.done, snooze: (o.tags || []).includes('#snooze') });
+
+const EPICS = {
+  p26: { name: 'Phase 26 · Beta fixes', base: 3, items: [I('The panel stays in front with Keep panel in front set to Never (T282)')] },
+  p18: { name: 'Phase 18 · Playtest', base: 1, items: [] },
+  p21: { name: 'Phase 21 · Review', base: 2, items: [
+    I('Accessibility, after the beta: VoiceOver, keyboard-only use, Reduce Motion, contrast'),
+    I('Code review and security review of the whole app'),
+    I('Every inference visible and overridable'),
+    I('Release readiness: signing, notarization, the appcast, the privacy manifest')] },
+  p23: { name: 'Phase 23 · Launch site', base: 9, items: [
+    I('At launch, /changelog/ lists releases rather than builds'),
+    I('Links in: AlternativeTo and MacUpdate listings'),
+    I('hugo-warped-product in its own repo, once a second site shares it', { tags: ['#snooze'] })] },
+  p24: { name: 'Phase 24 · Next features', base: 1, items: [
+    I('An MCP server for Claude Code, in six phases; next, the engine split'),
+    I('Claude knows your edits made in Space Command (T175)'),
+    I('The plugin logs every sc writes and sc answers run'),
+    I('Count how each Questions copy is answered'),
+    I('Tray popover: focus, the next few items, one health row'),
+    I('Tray only: the popover as the only window'),
+    I('A setting for what a left-click on the mark opens')] },
+  p25: { name: 'Phase 25 · Small features', base: 14, items: [] },
+  p27: { name: 'Phase 27 · Downloads on GitHub Releases', base: 4, items: [] },
+  p19: { name: 'Phase 19 · Beta', base: 2, items: [] },
+  p20: { name: 'Phase 20 · Before 1.0', base: 5, items: [] },
+  p17: { name: 'Phase 17 · Wrap-up', base: 2, items: [] },
+  p1:  { name: 'Phases 1–16 · Built', base: 16, items: [] },
+  obs: { name: 'Helper · obsidian-command', base: 1, items: [] },
+};
+Object.entries(EPICS).forEach(([k, e]) => { e.id = k; e.short = e.name.split(' · ')[0]; });
+const LOTS = {
+  fut: { id: 'fut', name: 'Future', lot: true, items: [
+    I('The warpedvisions.org series page links space-command.ca'),
+    I('More teaser-line variants for the palette image'),
+    I('Project plan: PROJECT.md, a full view and a sidebar view'),
+    I('Porting study: Linux first, as a headless engine')] },
+  v2c: { id: 'v2c', name: '2.0 candidates', lot: true, items: [
+    I('System Reminders as a special project'),
+    I('The current focus in VS Code’s status bar'),
+    I('Send to a running session through a channel'),
+    I('Sources of truth served through the MCP'),
+    I('Sleeper agents: Send to Agent queues a task')] },
+};
+const TESTS = [
+  { name: 'Reading and writing files', p: 19, items: ['T288. Clicking a failed test box goes on to not run', 'T274. Callout tasks, numbered boxes, a folder renamed while closed', 'T271. A watched folder that can’t be read keeps its tasks', 'T270. Squash waits for an open item nested under a done one'] },
+  { name: 'First run and the panel', p: 22, items: ['T282. Keep panel in front’s Never lets other windows cover the panel', 'T280. Launch at login follows System Settings', 'T281. VoiceOver presses the panel’s menus and chips', 'T269. An “off” from before 0.173.2 is asked about once'] },
+  { name: 'Today, Tasks and Projects', p: 42, items: ['T284. A tagged heading’s checkboxes and tagged lines share one group', 'T287. Squash Phase writes a short form'] },
+  { name: 'Focus', p: 23, items: [] },
+  { name: 'Posts and Preview', p: 47, items: ['T277. An Eleventy preview answers only on this Mac', 'T279. Quitting stops every preview server', 'T275. Stopping a Preview stops its whole server', 'T272. Unpublish a TOML post with a [params] table', 'T267. Preview on a Hugo site whose path has a space'] },
+  { name: 'Clipboard and Q&A', p: 33, items: ['T276. A big image copy lists without a beachball', 'T268. A private copy never fills the waiting tile'] },
+  { name: 'Integrations', p: 7, items: [] },
+  { name: 'Later, not this pass', p: 8, items: [] },
+].map(g => ({ ...g, items: g.items.map(t => I(t, { src: 'TESTING.md' })) }));
+
+const OWN = {
+  inbound: [I('Redraw the agent map once the lanes settle', { src: 'PROJECT.md' }), I('Point CLAUDE.md › Sessions at these swimlanes', { src: 'PROJECT.md', tags: ['#p2'] }), I('Try a PROJECT.md on w42', { src: 'PROJECT.md' })],
+  site: [I('Retake the help shots for 0.175', { src: 'PROJECT.md' })],
+  bugs: [I('A bug report form for GitHub Issues', { src: 'PROJECT.md' })],
+};
+const BUGS = [I('A test box’s click never gets back to not run (0.175.3)', { src: 'BUGS.md', tags: ['#p1'] })];
+const TODOS = [I('Triage the open hand tests: retire, merge', { src: 'TODO.md' }), I('Run the rest, area by area, Posts and Preview first', { src: 'TODO.md' }), I('Accessibility, after the beta: the offscreen checks first', { src: 'TODO.md' })];
+
+// Milestones, with round 2's fields. 1.0's target is invented for the sample.
+const X = (t, done) => I(t, { src: 'PROJECT.md', done });
+const MILESTONES = [
+  { id: 'beta', name: 'Beta', owner: 'Bruce', target: '2026-12-08', reached: '2026-12-08', needs: ['p17', 'p20', 'p19'],
+    goal: 'The first free build, downloadable with no key, signup or expiry.',
+    exit: [X('A notarized build shipped by tools/release.sh', true), X('The download page live', true)] },
+  { id: 'gh', name: 'Downloads on GitHub', owner: '@space-command-app', reached: '2026-12-12', needs: ['p27'],
+    goal: 'The app’s zips move to GitHub Releases; the update feed stays on space-command.ca.',
+    exit: [X('Zips on a GitHub pre-release for each beta', true), X('Old /releases/ links still work', true)] },
+  { id: 'v1', name: '1.0', owner: 'Bruce', target: '2027-01-15', needs: ['p26', 'p18', 'p21', 'p23', 'bugs', 'tests'],
+    goal: 'The first release that isn’t a beta: the beta’s fixes, the hand tests run, accessibility and the whole-app review, then the launch site.',
+    exit: [X('BUGS.md › Open is empty'), X('Every hand test passed on one build'), X('Accessibility and the whole-app review done'), X('The launch site live, with /changelog/ by release')] },
+  { id: 'v2', name: '2.0', owner: '@space-command-app', needs: ['p24'],
+    goal: 'The MCP server, so Claude Code sessions read and write the plan through Space Command.',
+    exit: [X('The MCP server ships in the plugin'), X('Recap and Send to Agent work on the demo world')] },
+];
+MILESTONES.forEach(m => { m.isReached = !!m.reached; });
+
+const LANES_FILE = [
+  { id: 'inbound', name: 'Inbound', src: null, owner: '@space-command-commander', own: OWN.inbound },
+  { id: 'epics', name: 'Epics', src: 'PLAN.md', epics: ['p26', 'p18', 'p21', 'p24', 'p25', 'p27', 'p19', 'p20', 'p17', 'p1', 'obs'], lots: ['fut', 'v2c'] },
+  { id: 'site', name: 'Site and help', src: 'PLAN.md › Phase 23', owner: '@space-command-web', epics: ['p23'], own: OWN.site },
+  { id: 'bugs', name: 'Bugs', src: 'BUGS.md', owner: '@space-command-qa', items: BUGS, own: OWN.bugs },
+  { id: 'tests', name: 'Tests', src: 'TESTING.md', tests: true },
+  { id: 'todo', name: 'Not in a lane', src: 'TODO.md', items: TODOS, unlaned: true },
+];
+const LANES_NONE = [
+  { id: 'plan', name: 'PLAN.md', epics: ['p26', 'p18', 'p21', 'p23', 'p24', 'p25', 'p27', 'p19', 'p20', 'p17', 'p1', 'obs'], lots: ['fut', 'v2c'], fallback: true },
+  { id: 'bugs', name: 'BUGS.md', items: BUGS, fallback: true },
+  { id: 'tests', name: 'TESTING.md', tests: true, fallback: true },
+  { id: 'todo', name: 'TODO.md', items: TODOS, fallback: true },
+];
+const STORY = 'A native macOS sidebar that reads the plain Markdown a project already keeps. Version 1 is free, and in beta since 2026-12-08. Aiming now for 1.0: the beta’s fixes, the hand tests run, accessibility and the whole-app review, then the launch site.';
+const LANE_LINES = [
+  ['## Swimlanes', 'h'], [''],
+  ['### Inbound @space-command-commander', 'h', 'l-inbound'], [''], ['@inbound'], [''],
+  ['### Epics `PLAN.md`', 'h', 'l-epics'], [''],
+  ['### Site and help `PLAN.md › Phase 23` @space-command-web', 'h', 'l-site'], [''], ['@site'], [''],
+  ['### Bugs `BUGS.md` @space-command-qa', 'h', 'l-bugs'], [''], ['@bugs'], [''],
+  ['### Tests `TESTING.md`', 'h', 'l-tests'],
+];
+const STARTER = [
+  ['# space-command', 'h'], [''], ['What this project is, and what it’s aiming for now.', 'dim'], [''],
+  ['## Milestones', 'h'], [''], ['### First milestone', 'h'], [''], ['What it’s for, in a sentence or two.', 'dim'], [''], ['- Needs: the epics and lanes it takes', 'dim'], [''],
+  ['## Swimlanes', 'h'], [''], ['### Inbound', 'h'], [''],
+  ['### Epics `PLAN.md`', 'h', 'l-plan'], [''], ['### Bugs `BUGS.md`', 'h', 'l-bugs'], [''], ['### Tests `TESTING.md`', 'h', 'l-tests'], [''], ['### To do `TODO.md`', 'h', 'l-todo'],
+];
+
+// ---------- State ----------
+let look, hasFile = true, cut, shape, form = 'C', share, filters, ticked, openEpics, openLanes, msOpen, selLane, sug, starter, changed, wrote;
+function startOver() {
+  look = document.documentElement.dataset.theme || 'light';
+  cut = 'ms'; shape = 'C'; share = { menu: false, view: null }; filters = { scope: 'all', lane: 'all', period: '7' }; ticked = new Set(); openEpics = new Set(); openLanes = new Set(hasFile ? [] : ['plan']); msOpen = false; selLane = null;
+  sug = false; starter = 'none'; changed = new Set(); wrote = '';
+}
+
+// ---------- Model ----------
+const isDone = i => i.done !== ticked.has(i.id);
+const prog = e => { const d = e.base + e.items.filter(isDone).length; return { d, n: e.base + e.items.length }; };
+const started = e => { const { d, n } = prog(e); return d > 0 && d < n; };
+const alldone = e => { const { d, n } = prog(e); return d === n; };
+const hot = i => i.tags.some(t => ['#focus', '#p0', '#p1'].includes(t));
+const withMs = () => hasFile;
+const msOf = key => withMs() ? MILESTONES.find(m => m.needs.includes(key)) : null;
+const curMs = () => withMs() ? MILESTONES.find(m => !m.isReached) : null;
+const lanes = () => hasFile ? LANES_FILE : LANES_NONE;
+const pct = (d, n) => n ? Math.round(d / n * 100) : 0;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// The placement mode: E is a board; C is the track (or plain columns without milestones); A, B and D take the cut.
+const mode = () => !withMs() ? 'nnl' : shape === 'C' || cut === 'ms' ? 'track' : 'nnl';
+
+function columns() {
+  const md = mode();
+  if (md === 'track') return [...MILESTONES.map(m => ({ k: m.id, name: m.name, m, cur: m === curMs(), r: m.isReached })), { k: 'un', name: 'Unscheduled' }];
+  if (md === 'ms') return [{ k: 'done', name: 'Done', narrow: true }, ...MILESTONES.filter(m => !m.isReached).map(m => ({ k: m.id, name: m.name, m, cur: m === curMs() })), { k: 'un', name: 'Unscheduled' }];
+  return [{ k: 'done', name: 'Done', narrow: true }, { k: 'now', name: 'Now', cur: true }, { k: 'next', name: 'Next' }, { k: 'later', name: 'Later' }];
+}
+function colEpic(e) {
+  const md = mode(), m = msOf(e.id);
+  if (md === 'track') return m ? m.id : alldone(e) ? 'early' : 'un';
+  if (md === 'ms') { if (m && m.isReached) return 'done'; if (m) return m.id; return alldone(e) ? 'done' : 'un'; }
+  if (alldone(e)) return 'done';
+  if (started(e)) return 'now';
+  if (!withMs()) return 'next';
+  return m && m === curMs() ? 'next' : 'later';
+}
+function colItem(i, laneKey) {
+  const md = mode(), m = msOf(laneKey);
+  if (md === 'track' || md === 'ms') return m ? m.id : 'un';
+  if (hot(i)) return 'now';
+  if (!withMs()) return 'next';
+  return m && m === curMs() ? 'next' : 'later';
+}
+function colTests(g) {
+  const md = mode(), m = msOf('tests'), open = g.items.filter(i => !isDone(i)).length;
+  if (md === 'track') return m ? m.id : 'un';
+  if (!g.items.length) return 'done';
+  if (md === 'ms') return m ? m.id : 'un';
+  return (!withMs() || (m && m === curMs())) ? 'next' : 'later';
+}
+const colLot = () => ({ track: 'un', ms: 'un', nnl: 'later' })[mode()];
+function things(L, k) {
+  return {
+    epics: (L.epics || []).map(x => EPICS[x]).filter(e => colEpic(e) === k),
+    tests: L.tests ? TESTS.filter(g => colTests(g) === k) : [],
+    loose: [...(L.items || []), ...(L.own || [])].filter(i => colItem(i, L.id) === k),
+    lots: (L.lots || []).map(x => LOTS[x]).filter(() => colLot() === k),
+  };
+}
+const empty = t => !t.epics.length && !t.tests.length && !t.loose.length && !t.lots.length;
+
+function laneStats(L) {
+  let d = 0, n = 0; const open = [];
+  (L.epics || []).forEach(k => { const e = EPICS[k], p = prog(e); d += p.d; n += p.n; e.items.forEach(i => { if (!isDone(i) && !i.snooze) open.push({ i, e }); }); });
+  [...(L.items || []), ...(L.own || [])].forEach(i => { n++; if (isDone(i)) d++; else open.push({ i }); });
+  if (L.tests) TESTS.forEach(g => { d += g.p; n += g.p + g.items.length; g.items.forEach(i => { if (isDone(i)) d++; else open.push({ i, g }); }); });
+  return { d, n, open };
+}
+function nextOf(L) {
+  const c = curMs();
+  const rank = o => (o.e && started(o.e) && (!c || msOf(o.e.id) === c) ? 0 : (o.e && c && msOf(o.e.id) === c) ? 1 : (!o.e && hot(o.i)) ? 0 : o.e ? 3 : 2);
+  return laneStats(L).open.slice().sort((a, b) => rank(a) - rank(b))[0];
+}
+// A milestone's progress: its epics, the lanes it names, and (form C) its exit boxes.
+function msProg(m) {
+  let d = 0, n = 0;
+  m.needs.forEach(k => {
+    if (EPICS[k]) { const p = prog(EPICS[k]); d += p.d; n += p.n; }
+    // Tests count by area (an area is done once all its tests pass), so 200 passed tests don't swamp the rest.
+    else if (k === 'tests') TESTS.forEach(g => { n++; if (g.items.every(isDone)) d++; });
+    else { const L = LANES_FILE.find(l => l.id === k); if (L) { const s = laneStats(L); d += s.d; n += s.n; } }
+  });
+  m.exit.forEach(i => { n++; if (isDone(i)) d++; }); // exit boxes count (form C, decided)
+  return { d, n, open: n - d };
+}
+
+// ---------- Dates ----------
+const M3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const nth = d => d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
+let NOW = '2026-12-15', TODAY = new Date(2026, 11, 15), state = 'on';
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addDays = (s, n) => { const d = dOf(s); d.setDate(d.getDate() + n); return iso(d); };
+const daysTo = (a, b) => Math.round((dOf(b) - dOf(a)) / 864e5);
+function setState(v) {
+  state = v; NOW = v === 'late' ? '2027-01-20' : '2026-12-15'; TODAY = dOf(NOW);
+  MILESTONES.find(m => m.id === 'v1').target = v === 'none' ? undefined : '2027-01-15';
+}
+const dOf = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmt = iso => {
+  const t = dOf(iso), days = Math.round((TODAY - t) / 864e5);
+  if (days === 0) return 'today'; if (days === 1) return 'yesterday'; if (days === -1) return 'tomorrow';
+  if (days > 0 && days < 7) return `${days} days ago`; if (days < 0 && days > -7) return `in ${-days} days`;
+  return `${M3[t.getMonth()]} ${nth(t.getDate())}`;
+};
+const count = (c, w) => `${c} ${w}${c === 1 ? '' : 's'}`;
+const lateBy = m => m.target && !m.reached ? Math.max(0, daysTo(m.target, NOW)) : 0;
+const when = m => lateBy(m) ? `${count(lateBy(m), 'day')} late` : !m.target ? 'no target' : NOW === m.target ? 'due today' : `${count(daysTo(NOW, m.target), 'day')} left`;
+const whenH = m => lateBy(m) ? `<span class="late-t">${when(m)}</span>` : when(m);
+// Where the flag (f) and Today (t) stand on the current stretch, 0 to 1. Past the target the stretch grows to reach
+// Today. Without a target, or a last milestone to measure from, t is null: Today is drawn, but not to scale.
+function spot(m) {
+  const p = MILESTONES[MILESTONES.indexOf(m) - 1], a = p && p.reached;
+  if (!m.target || !a || daysTo(a, m.target) <= 0) return { f: 1, t: null };
+  return lateBy(m) ? { f: daysTo(a, m.target) / daysTo(a, NOW), t: 1 } : { f: 1, t: daysTo(a, NOW) / daysTo(a, m.target) };
+}
+const msDate = m => m.reached ? `reached ${fmt(m.reached)}` : m.target ? `target ${fmt(m.target)}` : 'no target';
+
+// ---------- Pieces ----------
+const chip = t => `<span class="tag ${t === '#p0' ? 'p0' : t === '#p1' ? 'p1' : t === '#p2' ? 'p2' : t === '#snooze' ? 'snooze' : 'cat'}">${t}</span>`;
+function itemRow(i, ctx) {
+  const d = isDone(i);
+  return `<div class="item ${d ? 'done' : ''} ${i.snooze ? 'snoozed' : ''}"><span class="box" data-tick="${i.id}" role="checkbox" aria-checked="${d}" title="${d ? 'Reopen' : 'Complete (Space)'}"></span><span class="txt">${esc(i.t)}${i.tags.map(chip).join('')}${ctx ? `<span class="ctx">${esc(ctx)}</span>` : ''}</span></div>`;
+}
+const bar = (d, n) => `<div class="bar"><i style="width:${pct(d, n)}%"></i></div>`;
+const FULL_SVG = '<svg viewBox="0 0 14 14"><path d="M8.5 1.5h4v4M12.5 1.5 8 6M5.5 12.5h-4v-4M1.5 12.5 6 8"/></svg>';
+
+// The line, flags and Today. The line is time, so it's never Moss.
+const tod = (left, label = '') => `<div class="tod" style="left:${left}">${label ? `<b>${label}</b>` : ''}</div>`;
+const flag = (c, left, name = '') => `<div class="flag ${c}" style="left:${left}"><b>${name}</b></div>`;
+const rail = (c, a, b, u = '%') => `<div class="rl ${c}" style="left:${a}${u};width:${Math.max(0, b - a)}${u}"></div>`;
+// The track's head: equal columns, each ending at its flag, so Today falls inside the current one.
+function track(cols) {
+  const c = curMs();
+  const top = cols.map(({ m }) => {
+    if (!m) return '<div class="mhd"></div>';
+    if (m.isReached) return `<div class="mhd">${rail(m === MILESTONES[0] ? 'from' : '', 0, 100)}${flag('r', '100%', '✓ ' + m.name)}</div>`;
+    const nod = m.target ? '' : ' nodate';
+    if (m !== c) return `<div class="mhd">${rail('open', 0, 100)}${flag('later' + nod, '100%', m.name)}</div>`;
+    const s = spot(m), t = s.t === null ? 16 : s.t * 100, f = s.f * 100;
+    return `<div class="mhd">${lateBy(m) ? rail('', 0, f) + rail('late', f, 100) : rail('', 0, t) + rail(m.target ? 'ahead' : 'open', t, 100)}${flag('cur' + nod, f + '%', m.name)}${tod(t + '%', `Today · ${short(NOW)}`)}</div>`;
+  }).join('');
+  const foot = cols.map((x, i) => {
+    const m = x.m, last = i === cols.length - 1 ? 'last' : '';
+    if (!m) return `<div class="mhf ${last}"><div class="d"><b>${x.name}</b></div><span>Not in a milestone</span></div>`;
+    const p = msProg(m), prev = MILESTONES[MILESTONES.indexOf(m) - 1], off = m.reached && m.target ? daysTo(m.target, m.reached) : null;
+    const txt = m.isReached ? `Reached${off === 0 ? ' on target' : off > 0 ? `, ${count(off, 'day')} late` : off < 0 ? `, ${count(-off, 'day')} early` : prev && prev.reached ? `, ${count(daysTo(prev.reached, m.reached), 'day')} after ${prev.name}` : ''}` : `${pct(p.d, p.n)}% · ${p.open} open${m === c ? ` · ${whenH(m)}` : ''}`;
+    return `<div class="mhf ${x.cur ? 'cur' : ''} ${last}" title="${esc(m.goal)}"><div class="d"><b>${m.reached ? short(m.reached) : m.target ? short(m.target) : 'No target'}</b>${ownerHTML(m.owner)}</div>${bar(m.isReached ? 1 : p.d, m.isReached ? 1 : p.n)}<span>${txt}</span></div>`;
+  }).join('');
+  return top + foot;
+}
+function epicCard(e) {
+  const more = openEpics.has(e.id);
+  if (e.lot) {
+    const shown = more ? e.items : e.items.slice(0, 2);
+    return `<div class="ep lot"><div class="eh"><span class="en">${e.name}</span><span class="ec">${e.items.filter(i => !isDone(i)).length} open</span></div>${shown.map(i => itemRow(i)).join('')}${e.items.length > 2 ? `<button class="morel" data-more="${e.id}">${more ? 'Fewer' : `${e.items.length - 2} more`}</button>` : ''}</div>`;
+  }
+  const { d, n } = prog(e);
+  const shown = more ? e.items : e.items.slice(0, 3);
+  return `<div class="ep ${d === n ? 'alld' : ''}"><div class="eh"><span class="en">${e.name}</span><span class="ec">${d} of ${n}</span></div>${bar(d, n)}${shown.map(i => itemRow(i)).join('')}${e.items.length > 3 ? `<button class="morel" data-more="${e.id}">${more ? 'Fewer' : `${e.items.length - 3} more`}</button>` : ''}</div>`;
+}
+function testCard(g) {
+  const open = g.items.filter(i => !isDone(i)).length, n = g.p + g.items.length, p = n - open;
+  const more = openEpics.has('t' + g.name);
+  return `<div class="ep"><div class="tgrp"><div class="tr"><span>${esc(g.name)}</span><span class="tally"><span class="p">${p} ✓</span>${open ? `<span class="n">${open} to run</span>` : ''}</span></div>${bar(p, n)}</div>${more ? g.items.map(i => itemRow(i)).join('') : ''}${g.items.length ? `<button class="morel" data-more="t${g.name}">${more ? 'Fewer' : `Show ${g.items.length}`}</button>` : ''}</div>`;
+}
+const looseCtx = (L, i) => (L.fallback || L.unlaned || i.src === 'PROJECT.md') ? '' : i.src;
+function cell(L, col) {
+  const t = things(L, col.k), parts = [];
+  if (col.k === 'done') {
+    t.epics.forEach(e => parts.push(`<div class="dl"><span class="ck">✓</span>${e.name}</div>`));
+    t.tests.forEach(g => parts.push(`<div class="dl"><span class="ck">✓</span>${esc(g.name)} · ${g.p}</div>`));
+    return parts.join('');
+  }
+  t.epics.forEach(e => parts.push(epicCard(e)));
+  t.tests.forEach(g => parts.push(testCard(g)));
+  if (t.loose.length) parts.push(`<div class="cell-items">${t.loose.map(i => itemRow(i, looseCtx(L, i))).join('')}</div>`);
+  t.lots.forEach(e => parts.push(epicCard(e)));
+  return parts.join('');
+}
+function colStats(col, Ls) {
+  let open = 0, d = 0, n = 0;
+  Ls.forEach(L => {
+    const t = things(L, col.k);
+    t.epics.forEach(e => { const p = prog(e); d += p.d; n += p.n; open += p.n - p.d; });
+    t.tests.forEach(g => { const o = g.items.filter(i => !isDone(i)).length; open += o; n += g.p + g.items.length; d += g.p + g.items.length - o; });
+    t.loose.forEach(i => { n++; if (isDone(i)) d++; else open++; });
+  });
+  return { open, d, n };
+}
+function colHead(c, Ls, cls = 'ch') {
+  const s = colStats(c, Ls);
+  let meta;
+  if (c.k === 'done') meta = withMs() ? MILESTONES.filter(m => m.isReached).map(m => `${m.name} · ${fmt(m.reached)}`).join('<br>') : 'Finished epics';
+  else if (c.m) { const p = msProg(c.m); meta = `${c.m.owner ? `${ownerHTML(c.m.owner)} · ` : ''}${msDate(c.m)} · ${p.open} open · ${pct(p.d, p.n)}%`; }
+  else meta = `${s.open} open`;
+  const sub = c.k === 'now' ? 'started' : c.k === 'next' ? (curMs() ? `the rest of ${curMs().name}` : 'not started') : c.k === 'later' ? (withMs() ? 'after that' : 'parked') : '';
+  const b = c.m ? (p => bar(p.d, p.n))(msProg(c.m)) : (['now', 'next', 'doing', 'todo'].includes(c.k) && s.n ? bar(s.d, s.n) : '');
+  return `<div class="${cls} ${c.cur ? 'cur' : ''} ${c.k === 'done' ? 'donec' : ''}"><span class="cn">${c.name}${sub ? `<span class="cm">${sub}</span>` : ''}</span><span class="cm">${meta}</span>${b}${cls === 'bh' && c.m ? `<span class="goal">${esc(c.m.goal)}</span>` : ''}</div>`;
+}
+function laneHead(L) {
+  const s = laneStats(L);
+  const src = L.fallback ? '' : L.unlaned ? `<span class="src2">${L.src}</span>` : `<span class="src2">${L.src || 'PROJECT.md'}${L.src && L.own ? ' + its own' : ''}</span>`;
+  const unl = L.unlaned ? `<div class="unl-sug">${L.items.length} open tasks no lane names.<button data-a="addlane">Add Lane…</button></div>` : '';
+  return `<div class="lh ${L.fallback ? 'fallback' : ''} ${L.unlaned ? 'unlaned' : ''} ${selLane === L.id ? 'sel' : ''}" data-lane="${L.id}" title="Show its heading in PROJECT.md"><b>${L.name}</b>${src}${L.owner ? ownerHTML(L.owner) : ''}<span class="lc">${s.open.length} open</span>${L.unlaned ? '' : bar(s.d, s.n)}${unl}</div>`;
+}
+
+// Owners: a person by name, an agent by its mention (a chip, never a tag).
+const ownerHTML = o => !o ? '' : o[0] === '@' ? `<span class="mention">${esc(o)}</span>` : esc(o);
+const ready = m => { const p = msProg(m); return !m.isReached && p.d === p.n; };
+// The Done when card: a milestone's exit boxes, and Mark Reached once everything is done.
+function doneCard(m, label = true) {
+  const p = msProg(m), k = 'x' + m.id, open = m === curMs() || openEpics.has(k);
+  const xd = m.exit.filter(isDone).length;
+  if (m.isReached) return `<div class="dl"><span class="ck">✓</span>Done when: ${xd} of ${m.exit.length}</div>`;
+  if (!open) return `<div class="tc">${label ? '<span class="lnl">Done when</span>' : ''}<div class="eh"><span class="en" style="font-weight:500">${m.exit.length} exit boxes</span><span class="ec">${xd} of ${m.exit.length}</span></div><button class="morel" data-more="${k}">Show</button></div>`;
+  const mr = ready(m)
+    ? `<div class="mr"><button class="mrb" data-reach="${m.id}">Mark Reached</button></div>`
+    : `<div class="mr"><span>Mark Reached once the last ${p.open} ${p.open === 1 ? 'is' : 'are'} done</span></div>`;
+  return `<div class="tc dwc">${label ? `<span class="lnl">Done when</span>` : ''}${m.exit.map(i => itemRow(i)).join('')}${mr}${m !== curMs() ? `<button class="morel" data-more="${k}">Fold</button>` : ''}</div>`;
+}
+
+// The view's filters narrow what the window shows (and so what Share sends).
+const viewLanes = () => { const Ls = lanes(); return filters.lane === 'all' || !Ls.some(L => L.id === filters.lane) ? Ls : Ls.filter(L => L.id === filters.lane); };
+const viewCols = () => { const cs = columns(), c = curMs(); return filters.scope === 'ms' && c && cs.some(x => x.m === c) ? cs.filter(x => x.m === c) : cs; };
+// A: lanes as rows, with a Done when row above them.
+function shapeRows() {
+  const cols = viewCols(), Ls = viewLanes();
+  const tmpl = `190px ${cols.map(c => c.narrow ? '170px' : 'minmax(0, 1fr)').join(' ')}`;
+  let g = `<div class="corner">Lanes</div>` + cols.map(c => colHead(c, Ls)).join('');
+  if (cols.some(c => c.m)) {
+    g += `<div class="lh dwrow"><b>Done when</b><span class="src2">PROJECT.md</span><span class="lc">exit boxes</span></div>`;
+    g += cols.map(c => `<div class="${c.cur ? 'cur' : ''} ${c.k === 'done' ? 'donec' : ''}">${c.m ? doneCard(c.m, false) : c.k === 'done' ? MILESTONES.filter(m => m.isReached).map(m => `<div class="dl"><span class="ck">✓</span>${m.name} · ${m.exit.length} of ${m.exit.length}</div>`).join('') : ''}</div>`).join('');
+  }
+  Ls.forEach(L => { g += laneHead(L) + cols.map(c => `<div class="${c.cur ? 'cur' : ''} ${c.k === 'done' ? 'donec' : ''}">${cell(L, c)}</div>`).join(''); });
+  return `<div class="grid" style="grid-template-columns:${tmpl}">${g}</div>`;
+}
+// Lanes, to scale: flags and Today run down through every lane. Done work is a bar on its day; open work has no
+// dates, so it sits between Today and its flag, in no order.
+function shapeDated() {
+  const Ls = viewLanes(), c = curMs(), from = sinceOf(filters.period), all = filters.scope === 'all';
+  const tgt = c && c.target, far = [NOW, tgt || NOW].sort()[1];
+  const A = filters.period === '30' && from < '2026-12-01' ? from : '2026-12-01', Z = addDays(far, tgt && !lateBy(c) ? 16 : 39);
+  const span = daysTo(A, Z) + 1, x = d => daysTo(A, d) / span * 100, t = x(NOW), g = tgt ? x(tgt) : null, late = c && lateBy(c);
+  const end = g !== null && !late ? g : 100, rs = MILESTONES.filter(m => m.reached && m.reached >= A);
+  const months = [A]; for (let d = addDays(A.slice(0, 8) + '01', 31); ; d = addDays(d, 31)) { d = d.slice(0, 8) + '01'; if (d > Z) break; if (d > A) months.push(d); }
+  const step = span > 70 ? 14 : 7; let wk = ''; for (let d = addDays(A, (8 - dOf(A).getDay()) % 7 || 7); d < Z; d = addDays(d, step)) wk += `<span class="wkt" style="left:${x(d)}%">${dOf(d).getDate()}</span>`;
+  const under = `${months.slice(1).map(m => `<i class="grid1" style="left:${x(m)}%"></i>`).join('')}${late ? `<i class="latez" style="left:${g}%;width:${t - g}%"></i>` : ''}${rs.map(m => `<i class="pole" style="left:${x(m.reached)}%;--pc:var(--moss)"></i>`).join('')}${g !== null ? `<i class="pole" style="left:${g}%;--pc:var(--text)"></i>` : ''}`;
+  const laterMs = all ? MILESTONES.filter(m => !m.isReached && (m !== c || !m.target)) : [], cols = `150px minmax(0, 1fr)${all ? ' 150px' : ''}`;
+  const chp = (a, b, more, cls = '') => `<span class="chp ${cls}" ${more ? `data-more="${more}" title="Show its tasks"` : ''}>${a}<small>${b}</small></span>`;
+  const left = e => prog(e).n - prog(e).d;
+  const axis = `<div class="axis">${under}${months.map(m => `<span class="mo" style="left:${x(m)}%">${M3[dOf(m).getMonth()]}</span>`).join('')}${wk}${rail('', 0, t)}${late ? rail('late', g, t) : ''}${rail('ahead', t, 100)}
+    ${rs.map((m, i) => flag('r' + (i % 2 ? ' hi' : ''), x(m.reached) + '%', '✓ ' + (m.id === 'gh' ? 'GitHub' : m.name))).join('')}${g !== null ? flag('cur', g + '%', c.name) : ''}
+    <div class="tod" style="left:${t}%;top:26px;bottom:0"><b>Today · ${short(NOW)}${late ? ` · ${when(c)}` : ''}</b></div></div>`;
+  const row = (head, marks, work, lat) => `${head}<div class="lane2">${under}${marks.map(([d, n]) => `<span class="dd" style="left:${x(d)}%;--c:${Math.min(n, 5)}" title="${n} done on ${short(d)}"></span>`).join('')}${tod(t + '%')}<div class="chips" style="margin-left:${t}%;width:${end - t}%">${work}</div></div>${all ? `<div class="lat">${lat}</div>` : ''}`;
+  const rows = Ls.map(L => {
+    const cnt = {}, add = d => { if (from && d >= from && d >= A) cnt[d] = (cnt[d] || 0) + 1; };
+    DONE_LOG.forEach(([d, k]) => { if (laneOfEpic(k) === L.id && (all || !c || c.needs.includes(k))) add(d); });
+    const its = [...(L.epics || []).flatMap(k => EPICS[k].items), ...(L.items || []), ...(L.own || []), ...(L.tests ? TESTS.flatMap(q => q.items) : [])];
+    its.forEach(i => { if (ticked.has(i.id) && isDone(i)) add(NOW); });
+    const w = c ? things(L, c.id) : { epics: [], tests: [], loose: [] }, work = [];
+    w.epics.filter(e => !alldone(e)).forEach(e => work.push(openEpics.has(e.id) ? epicCard(e).replace('class="eh"', `class="eh" data-more="${e.id}" style="cursor:pointer" title="Fold"`).replace(/<button class="morel".*?<\/button>/, '') : chp(e.short, `${left(e)} left`, e.id)));
+    if (w.tests.length) { const o = w.tests.reduce((a, q) => a + q.items.filter(i => !isDone(i)).length, 0); if (o) work.push(chp('Hand tests', `${o} to run`)); }
+    if (w.loose.length) work.push(`<div class="tc">${w.loose.map(i => itemRow(i)).join('')}</div>`);
+    const lat = [];
+    laterMs.filter(m => m !== c).forEach(m => things(L, m.id).epics.filter(e => !alldone(e)).forEach(e => lat.push(chp(e.short, `${left(e)} left`))));
+    const u = things(L, 'un'), un = u.loose.filter(i => !isDone(i)).length;
+    if (un) lat.push(chp('No milestone', un, '', 'un')); u.lots.forEach(e => lat.push(chp(e.name, e.items.filter(i => !isDone(i)).length, '', 'un')));
+    return row(laneHead(L), Object.entries(cnt), work.join(''), lat.join(''));
+  }).join('');
+  const xb = m => m.exit.filter(i => !isDone(i)).length;
+  const dw = row('<div class="lh dwrow"><b>Done when</b><span class="src2">PROJECT.md</span></div>', [], c ? doneCard(c, false) : '', laterMs.filter(m => m !== c).map(m => chp(m.name, `${xb(m)} to meet`)).join(''));
+  return `<div class="mscroll"><div class="dtl" style="grid-template-columns:${cols}"><div></div>${axis}${all ? `<div class="lat"><b style="font-size:11.5px;color:var(--dim)">Later</b>${laterMs.map(m => chp(`<b>${m.name}</b>`, m.target ? short(m.target) : 'no target')).join('')}</div>` : ''}${dw}${rows}</div></div>
+    <div class="keyl">${from ? `<span><span class="dd" style="--c:1"></span>Done that day, since ${short(from)}; taller is more</span>` : ''}<span>Open work is placed by milestone, not by day.</span></div>`;
+}
+// C: the track is the axis; each station stacks its work, labelled by lane, its Done when card first.
+function shapeTrack() {
+  const cols = viewCols(), Ls = viewLanes(), N = cols.length;
+  const head = withMs() ? track(cols) : cols.map((c, i) => `<div class="mhf ${c.cur ? 'cur' : ''} ${i === N - 1 ? 'last' : ''}"><div class="d"><b>${c.name}</b><span>${c.k === 'done' ? '' : colStats(c, Ls).open + Ls.flatMap(L => things(L, c.k).lots).reduce((a, l) => a + l.items.filter(i => !isDone(i)).length, 0) + ' open'}</span></div></div>`).join('');
+  const stacks = cols.map(c => {
+    const parts = [];
+    if (c.m) parts.push(doneCard(c.m));
+    Ls.forEach(L => {
+      const t = things(L, c.k), lab = `<span class="lnl">${L.name}</span>`;
+      if (c.k === 'done' || c.r) { t.epics.forEach(e => parts.push(`<div class="dl"><span class="ck">✓</span>${e.name}</div>`)); return; }
+      t.epics.forEach(e => {
+        const { d, n } = prog(e), nx = e.items.find(i => !isDone(i) && !i.snooze);
+        parts.push(`<div class="tc ${d === n ? 'alld' : ''}">${lab}<div class="eh"><span class="en">${e.name}</span><span class="ec">${d} of ${n}</span></div>${bar(d, n)}${nx ? `<div class="nx">${esc(nx.t)}</div>` : ''}</div>`);
+      });
+      if (t.tests.length) {
+        const o = t.tests.reduce((a, g) => a + g.items.filter(i => !isDone(i)).length, 0), n = t.tests.reduce((a, g) => a + g.p + g.items.length, 0);
+        parts.push(`<div class="tc">${lab}<div class="eh"><span class="en">Hand tests</span><span class="ec">${o} to run</span></div>${bar(n - o, n)}</div>`);
+      }
+      if (t.loose.length) parts.push(`<div class="tc">${lab}${t.loose.slice(0, 3).map(i => itemRow(i)).join('')}${t.loose.length > 3 ? `<span class="cm">${t.loose.length - 3} more</span>` : ''}</div>`);
+      t.lots.forEach(e => parts.push(`<div class="tc"><span class="lnl">Parking lot</span><div class="eh"><span class="en" style="font-weight:500;color:var(--dim)">${e.name}</span><span class="ec">${e.items.length} open</span></div></div>`));
+    });
+    return `<div class="stack ${c.cur ? 'cur' : ''} ${c.r || c.k === 'done' ? 'r' : ''}">${parts.join('')}</div>`;
+  }).join('');
+  const early = withMs() ? Ls.flatMap(L => things(L, 'early').epics).map(e => e.short).join(', ') : '';
+  return `<div class="mscroll"><div class="tgrid" style="border-top:0;margin-top:0;grid-template-columns:repeat(${N}, minmax(0, 1fr))">${head}${stacks}</div></div>${early ? `<div class="early">Done, and in no milestone: ${early}.</div>` : ''}`;
+}
+
+// ---------- Share (the system share menu; the view's filters decide what's in it) ----------
+// What finished when, as the engine's completions log would have it (from PLAN.md).
+const DONE_LOG = [
+  ['2026-12-12', 'p26', 'A tagged heading’s section is one group again (0.175.3)'],
+  ['2026-12-12', 'p23', 'The download link in the setup help'],
+  ['2026-12-12', 'p23', 'Lighter screenshots: WebP at 1x and 2x, lazy below the fold'],
+  ['2026-12-12', 'p23', 'The full site on the theme: home, help, changelog, privacy, 404'],
+  ['2026-12-12', 'p27', 'Sparkle follows GitHub’s download redirect'],
+  ['2026-12-09', 'p27', 'release.sh uploads each zip to a GitHub pre-release'],
+  ['2026-12-09', 'p27', 'The privacy page names GitHub for downloads and updates'],
+  ['2026-12-09', 'p26', 'Snooze dates in the Obsidian and VS Code integrations'],
+  ['2026-12-08', 'p19', 'The first beta, live on /download/'],
+  ['2026-12-08', 'p20', 'The copy log removed (0.171.7)'],
+  ['2026-11-25', 'p25', 'A project’s focus is its project page (0.170.3)'],
+  ['2026-11-19', 'p20', 'The usage log removed (0.169.2)'],
+];
+const short = iso => { const t = dOf(iso); return `${M3[t.getMonth()]} ${nth(t.getDate())}`; };
+const sinceOf = p => p === '7' ? addDays(NOW, -7) : p === '30' ? addDays(NOW, -30) : null;
+const laneOfEpic = k => (lanes().find(L => (L.epics || []).includes(k)) || {}).id;
+// What's in view: the milestone (or whole plan), the lane, and the period of done work.
+function inView() {
+  const c = curMs(), from = sinceOf(filters.period);
+  const msList = !withMs() ? [] : filters.scope === 'ms' && c ? [c] : MILESTONES.filter(m => !m.isReached);
+  const epicOk = k => (effLane() === 'all' || laneOfEpic(k) === effLane()) && (filters.scope === 'all' || !c || c.needs.includes(k));
+  const done = from ? DONE_LOG.filter(([d, k]) => d >= from && epicOk(k)).map(([d, k, t]) => ({ d, e: EPICS[k], t })) : [];
+  if (from) ticked.forEach(id => { const it = allItems().find(i => i.id === id); if (it && isDone(it)) done.unshift({ d: NOW, e: null, t: it.t }); });
+  const reached = withMs() && from && filters.scope === 'all' ? MILESTONES.filter(m => m.reached && m.reached >= from) : [];
+  const next = [];
+  msList.forEach(m => m.needs.filter(k => EPICS[k] && epicOk(k)).map(k => EPICS[k]).filter(e => !alldone(e)).forEach(e => { const i = e.items.find(x => !isDone(x) && !x.snooze); if (i) next.push({ e, t: i.t }); }));
+  const L = lanes().find(x => x.id === effLane());
+  if (L) [...(L.items || []), ...(L.own || [])].filter(i => !isDone(i) && !i.snooze).slice(0, 3).forEach(i => next.push({ e: { short: L.name }, t: i.t }));
+  return { from, msList, done, reached, next };
+}
+const PROJ = () => hasFile ? 'Space Command' : 'space-command';
+const effLane = () => lanes().some(L => L.id === filters.lane) ? filters.lane : 'all';
+const laneName = () => { const L = lanes().find(L => L.id === effLane()); return L ? ` · ${L.name}` : ''; };
+function shareMarkdown() {
+  const D = inView(), L = [];
+  L.push(`# ${PROJ()} progress, ${short(NOW)}${laneName()}`, '');
+  D.msList.forEach(m => { const p = msProg(m); L.push(`**${m.name}** · ${pct(p.d, p.n)}% · ${p.open} open · ${m.target ? `target ${m.target}, ${when(m)}` : 'no target'}${m.owner ? ` · owner ${m.owner}` : ''}`); });
+  L.push('');
+  if (D.reached.length) { L.push('## Reached', ''); D.reached.forEach(m => L.push(`- ${m.name}, ${short(m.reached)}`)); L.push(''); }
+  if (D.from) { L.push(`## Done since ${short(D.from)} (${D.done.length})`, ''); D.done.forEach(x => L.push(`- ${x.e ? `${x.e.short}: ` : ''}${x.t} (${short(x.d)})`)); if (!D.done.length) L.push('- Nothing finished in this period.'); L.push(''); }
+  if (D.next.length) { L.push('## Next', ''); D.next.forEach(x => L.push(`- ${x.e.short}: ${x.t}`)); L.push(''); }
+  D.msList.forEach(m => { L.push(`## ${m.name}: done when`, ''); m.exit.forEach(i => L.push(`- [${isDone(i) ? 'x' : ' '}] ${i.t}`)); L.push(''); });
+  return L.join('\n').trim();
+}
+function shareHTML() {
+  const D = inView();
+  let h = `<h3>${PROJ()} progress</h3><p class="sub">${short(NOW)}${laneName()}</p>`;
+  D.msList.forEach(m => { const p = msProg(m); h += `<div class="er"><span><b>${m.name}</b> <span class="cm">${m.target ? `target ${short(m.target)}, ${whenH(m)}` : 'no target'}${m.owner ? ` · ${ownerHTML(m.owner)}` : ''}</span></span>${bar(p.d, p.n)}<span class="n">${pct(p.d, p.n)}%</span></div>`; });
+  if (D.reached.length) h += `<h5>Reached</h5><ul>${D.reached.map(m => `<li><b style="color:var(--moss)">✓</b> ${m.name}, ${short(m.reached)}</li>`).join('')}</ul>`;
+  if (D.from) h += `<h5>Done since ${short(D.from)} <span class="cm">${D.done.length}</span></h5><ul>${D.done.map(x => `<li>${x.e ? `<span class="cm">${x.e.short}</span> ` : ''}${esc(x.t)} <span class="cm">${short(x.d)}</span></li>`).join('') || '<li>Nothing finished in this period.</li>'}</ul>`;
+  if (D.next.length) h += `<h5>Next</h5><ul>${D.next.map(x => `<li><span class="cm">${x.e.short}</span> ${esc(x.t)}</li>`).join('')}</ul>`;
+  D.msList.forEach(m => { h += `<h5>${m.name}: done when</h5><ul class="xb">${m.exit.map(i => `<li class="${isDone(i) ? 'dn' : ''}">${esc(i.t)}</li>`).join('')}</ul>`; });
+  return h;
+}
+const SHARE_SVG = '<svg viewBox="0 0 16 16"><path d="M8 10V1.8M5 4.6 8 1.6l3 3"/><path d="M5.5 6.5H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1.5"/></svg>';
+// The system share menu, as NSSharingServicePicker draws it.
+function shareMenu() {
+  const it = (k, icon, label) => `<button data-sv="${k}"><span class="sic sic-${k}">${icon}</span>${label}</button>`;
+  return `<div class="smenu2" role="menu">${it('mail', '✉', 'Mail')}${it('messages', '💬', 'Messages')}${it('notes', '✎', 'Notes')}${it('airdrop', '◎', 'AirDrop')}<hr>${it('save', '↓', 'Save As…')}<hr><span class="faint">Edit Extensions…</span></div>`;
+}
+function mailDraw(inWin) {
+  return `<div class="mail ${inWin ? 'inwin' : ''}" data-look="${look}"><div class="mhead"><span class="lights"><i></i><i></i><i></i></span><b>${PROJ()} progress, ${short(NOW)}</b>${inWin ? '<button data-a="sclose" title="Close">✕</button>' : ''}</div>
+    <div class="mrow"><span>To:</span><span class="ph">&nbsp;</span></div><div class="mrow"><span>Subject:</span><span>${PROJ()} progress, ${short(NOW)}${laneName()}</span></div>
+    <div class="hp">${shareHTML()}</div></div>`;
+}
+function saveDraw(inWin) {
+  return `<div class="savep ${inWin ? 'inwin' : ''}" data-look="${look}">
+    <div class="srow"><span>Save As:</span><span class="fld">${PROJ()} progress ${NOW}.md</span></div>
+    <div class="srow"><span>Where:</span><span class="fld pop">space-command-app ▾</span></div>
+    <pre>${esc(shareMarkdown())}</pre>
+    <div class="do"><button ${inWin ? 'data-a="sclose"' : ''}>Cancel</button><button ${inWin ? 'data-a="ssaved"' : ''}>Save</button></div></div>`;
+}
+function menus() {
+  const m1 = `<div class="menu"><span>Open Plan <small>⌘⇧P</small></span><span class="hl">Share…</span><hr><span>Quiet</span><hr><span>Settings… <small>⌘,</small></span><span>Help</span><hr><span>Quit <small>⌘Q</small></span></div>`;
+  const m2 = `<div class="menu"><span>Open Plan <small>⌘⇧P</small></span><span class="hl">Share…</span><hr><span>Open PROJECT.md</span><span>Show in Finder</span><hr><span>Copy</span></div>`;
+  return `<figure data-look="${look}"><figcaption>The panel's ⋮ menu</figcaption>${m1}</figure><figure data-look="${look}"><figcaption>The plan card's right-click menu</figcaption>${m2}</figure>
+    <figure data-look="${look}"><figcaption>The share button's menu (the system's)</figcaption>${shareMenu().replace('smenu2', 'smenu2 alone')}</figure>
+    <figure><figcaption>Mail: the report as HTML, as the view shows it now</figcaption>${mailDraw(false)}</figure>
+    <figure><figcaption>Save As…: the report as Markdown</figcaption>${saveDraw(false)}</figure>`;
+}
+// The view's filters, in the window's second toolbar row: what you see is what gets shared.
+function filterBar() {
+  const c = curMs();
+  const sel = (k, opts) => `<select data-filter="${k}">${opts.map(([v, l]) => `<option value="${v}" ${filters[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  return `<div class="fbar"><span class="fl">Showing</span>
+    ${withMs() ? sel('scope', [['all', 'Whole plan'], ['ms', c ? `${c.name} only` : 'Current milestone']]) : ''}
+    ${sel('lane', [['all', 'All lanes'], ...lanes().filter(L => !L.unlaned).map(L => [L.id, L.name])])}
+    ${sel('period', [['none', 'No done work'], ['7', 'Done in 7 days'], ['30', 'Done in 30 days']])}</div>`;
+}
+function doneStrip() {
+  const D = inView();
+  if (!D.from) return '';
+  return `<div class="dstrip"><span class="lnl">Done since ${short(D.from)} · ${D.done.length}</span><div>${D.done.map(x => `<span class="dsi"><b>✓</b> ${x.e ? `<span class="cm">${x.e.short}</span> ` : ''}${esc(x.t)}</span>`).join('') || '<span class="cm">Nothing finished in this period.</span>'}</div></div>`;
+}
+
+function suggestion(wide) {
+  if (starter === 'written') return '';
+  return `<div class="suggest x ${sug ? 'open' : ''}" data-a="sug">
+    <p><b>Plan this project in a PROJECT.md?</b>${wide ? ' Lanes and milestones over the files it already keeps.' : ''}</p>
+    <div class="more"><span class="why">Found PLAN.md, BUGS.md, TESTING.md and TODO.md. A starter names a lane for each and leaves one milestone for you to fill in. Nothing else changes.</span>
+      <div class="do"><button data-a="notnow">Not Now</button><button data-a="show">${starter === 'shown' ? 'Hide Starter' : 'Show Starter'}</button><button data-a="create">Create PROJECT.md</button></div></div>
+  </div>`;
+}
+
+function full() {
+  const showSug = !hasFile && starter !== 'written';
+  const title = PROJ();
+
+  const head = `<div class="whead"><h3>${title}</h3>${hasFile ? `<p>${esc(STORY)}</p>` : ''}</div>`;
+  const body = shape === 'C' ? shapeTrack() : withMs() && cut === 'ms' ? shapeDated() : shapeRows();
+  const sh = (v, label) => `<button data-shape="${v}" aria-pressed="${shape === v}">${label}</button>`;
+  const cb = (v, label) => `<button data-cut="${v}" aria-pressed="${(withMs() ? cut : 'nnl') === v}" ${v === 'ms' && !withMs() ? 'disabled title="Dates come from a PROJECT.md"' : ''}>${label}</button>`;
+  const overlay = share.view === 'mail' ? `<div class="scrim" data-a="sclose"></div>${mailDraw(true)}` : share.view === 'save' ? `<div class="scrim" data-a="sclose"></div>${saveDraw(true)}` : '';
+  return `<div class="win" data-look="${look}">
+    <div class="wtb"><span class="lights"><i></i><i></i><i></i></span><span class="wt">${title}<small>Plan</small></span>
+      <span class="seg first" title="Shape">${sh('C', 'Track')}${sh('A', 'Lanes')}</span>
+      ${shape === 'A' ? `<span class="seg" title="Cut">${cb('ms', 'Dates')}${cb('nnl', 'Now · Next · Later')}</span>` : ''}
+      <span class="shw"><button class="shb" data-a="smenu" title="Share" aria-label="Share" aria-expanded="${share.menu}">${SHARE_SVG}</button>${share.menu ? shareMenu() : ''}</span>
+      <button class="ob" ${hasFile || starter === 'written' ? 'title="Open PROJECT.md"' : 'disabled style="opacity:.45" title="No PROJECT.md yet"'}>PROJECT.md →</button></div>
+    ${filterBar()}
+    ${head}${showSug ? `<div class="wsug">${suggestion(true)}</div>` : ''}${body}${doneStrip()}${overlay}
+  </div>`;
+}
+
+// ---------- The sidebar ----------
+function sideLaneBody(L) {
+  const parts = [], c = curMs(), here = !c || c.needs.includes(L.id), eps = (L.epics || []).map(k => EPICS[k]).filter(e => !c || msOf(e.id) === c), open = eps.filter(e => !alldone(e));
+  const order = e => { const m = msOf(e.id); return m ? MILESTONES.indexOf(m) : 9; };
+  open.sort((a, b) => order(a) - order(b)).forEach(e => {
+    const { d, n } = prog(e), now = started(e) && (!c || msOf(e.id) === c);
+    parts.push(`<div class="phase ${now ? 'now' : ''}" data-more="${e.id}"><span>${e.name}</span><div class="bar" style="--w:${pct(d, n)}%"><i></i></div><span>${d}/${n}</span></div>`);
+    if (openEpics.has(e.id)) parts.push(`<div class="sub">${e.items.map(i => itemRow(i)).join('')}</div>`);
+  });
+  const doneN = eps.length - open.length;
+  if (doneN) parts.push(`<div class="fold">✓ ${doneN} epic${doneN > 1 ? 's' : ''} done</div>`);
+  if (L.tests) {
+    TESTS.filter(g => g.items.length).forEach(g => {
+      const o = g.items.filter(i => !isDone(i)).length, n = g.p + g.items.length;
+      parts.push(`<div class="phase" data-more="t${g.name}"><span>${esc(g.name)}</span><div class="bar" style="--w:${pct(n - o, n)}%"><i></i></div><span>${o} to run</span></div>`);
+      if (openEpics.has('t' + g.name)) parts.push(`<div class="sub">${g.items.map(i => itemRow(i)).join('')}</div>`);
+    });
+    parts.push(`<div class="fold">✓ ${TESTS.filter(g => !g.items.length).length} areas passed</div>`);
+  }
+  if (here) [...(L.items || []), ...(L.own || [])].forEach(i => parts.push(itemRow(i, L.own && L.own.includes(i) ? 'PROJECT.md' : '')));
+  if (L.lots && !c) parts.push(`<div class="fold">${L.lots.map(k => `${LOTS[k].name} · ${LOTS[k].items.length}`).join('  ·  ')}</div>`);
+  return `<div class="lbody">${parts.join('')}</div>`;
+}
+// What a lane has open in the current milestone: the panel lists only lanes with some.
+function laneNow(L, c) {
+  const it = (L.epics || []).filter(k => c.needs.includes(k)).flatMap(k => EPICS[k].items.map(i => ({ i, e: EPICS[k] })));
+  if (c.needs.includes(L.id)) it.push(...[...(L.items || []), ...(L.own || [])].map(i => ({ i })), ...(L.tests ? TESTS.flatMap(g => g.items.map(i => ({ i }))) : []));
+  const open = it.filter(o => !isDone(o.i)), live = open.filter(o => !o.i.snooze);
+  return { open, next: live.find(o => o.e && started(o.e)) || live[0] };
+}
+function strip(c) {
+  const W = 328, k = MILESTONES.indexOf(c), prev = MILESTONES[k - 1], more = MILESTONES[k + 1], A = prev ? 52 : 0, B = more ? 260 : W - 2, s = spot(c);
+  const f = A + (B - A) * s.f, t = s.t === null ? A + 34 : A + (B - A) * s.t, l = lateBy(c);
+  return `<div class="strip">${prev ? rail('from', 0, A, 'px') : ''}${rail('', A, Math.min(t, f), 'px')}${l ? rail('late', f, t, 'px') : rail(c.target ? 'ahead' : 'open', t, f, 'px')}${more ? rail('open', Math.max(t, f), W, 'px') : ''}
+    ${k > 1 ? flag('mini r', '20px') : ''}${prev ? flag('mini r', A + 'px') : ''}${flag('cur' + (c.target ? '' : ' nodate'), f + 'px', c.name)}${more ? flag('mini later' + (more.target ? '' : ' nodate'), '326px') : ''}${tod(t + 'px', l ? 'Today' : `Today · ${short(NOW)}`)}</div>
+    <div class="labs">${prev ? `<span style="left:40px"><b>${prev.name}</b><br>${short(prev.reached)}</span>` : ''}<span class="e" style="right:${W - f}px"><b>${c.name}</b><br>${c.target ? short(c.target) : 'no target'}</span>${more ? `<span class="e" style="right:2px"><b>${more.name}</b><br>${more.target ? short(more.target) : 'no target'}</span>` : ''}</div>`;
+}
+function side() {
+  const c = curMs(), full = `<button class="full" data-a="full" style="margin-left:auto" title="Open the full plan (⌘⇧P)" aria-label="Open the full plan">${FULL_SVG}</button>`;
+  let ms, rows, rest = '';
+  const laneRow = (L, cnt, nx) => { const s = laneStats(L), open = openLanes.has(L.id); return `<div class="lane ${open ? 'open' : ''} ${L.fallback ? 'fallback' : ''}" data-lane-s="${L.id}"><div class="lr" data-toggle="${L.id}"><span class="ln">${L.name}</span>${L.fallback ? '' : `<span class="ls">${L.src || 'PROJECT.md'}</span>`}<span class="lc">${cnt} ${L.tests ? 'to run' : 'open'}</span></div>${open ? sideLaneBody(L) : `<div class="nx">${nx ? `${nx.e ? `<span class="ctx2">${nx.e.short} · </span>` : ''}${esc(nx.i.t)}` : '<span class="ctx2">Nothing open</span>'}</div>`}</div>`; };
+  if (c) {
+    const p = msProg(c);
+    const row = (cls, name, d, det = '') => `<div class="vrow ${cls}"><span class="vf"><i></i></span><b style="${cls === 'c' || cls === 't' ? '' : 'font-weight:500'}">${name}</b><span class="vd">${d}</span>${det ? `<div class="vdet">${det}</div>` : ''}</div>`;
+    const td = row('t', 'Today', short(NOW));
+    const det = `${esc(c.goal)}${c.exit.map(i => itemRow(i)).join('')}${ready(c) ? `<div class="mr"><button class="mrb" data-reach="${c.id}">Mark Reached</button></div>` : `<span class="cm">Mark Reached once the last ${p.open} ${p.open === 1 ? 'is' : 'are'} done</span>`}`;
+    const list = msOpen ? `<div class="mall">${MILESTONES.map(m => m.isReached ? row('r', m.name, `reached ${short(m.reached)}`) : m === c ? (r => lateBy(c) ? r + td : td + r)(row('c', m.name, `${m.target ? short(m.target) + ' · ' : ''}${whenH(m)}`, det)) : row('l', m.name, `${m.target ? short(m.target) : 'no target'} · ${msProg(m).open} open`)).join('')}</div>` : '';
+    ms = `<div class="mnow" data-a="ms" title="${msOpen ? 'Hide' : 'Show'} every milestone"><div class="r1"><b>${c.name}</b><span>milestone ${MILESTONES.indexOf(c) + 1} of ${MILESTONES.length}</span><span class="own">${ownerHTML(c.owner)}</span>${full.replace('margin-left:auto', '')}</div>${strip(c)}<div class="mwk"><b>${pct(p.d, p.n)}%</b>${bar(p.d, p.n)}<span>${p.open} open · ${whenH(c)}</span></div></div>${list}`;
+    rows = LANES_FILE.map(L => [L, laneNow(L, c)]).filter(([, n]) => n.open.length).map(([L, n]) => laneRow(L, n.open.length, n.next)).join('');
+    const un = [...MILESTONES.filter(m => !m.isReached && m !== c).map(m => [m.name, msProg(m).open]),
+      ...LANES_FILE.filter(L => !msOf(L.id)).map(L => [L.unlaned ? L.src : L.name, [...(L.items || []), ...(L.own || [])].filter(i => !isDone(i)).length]),
+      ...Object.values(LOTS).map(l => [l.name, l.items.filter(i => !isDone(i)).length])].filter(([, n]) => n);
+    if (un.length) rest = `<div class="mrest">Not in ${c.name}: ${un.map(([a, n]) => `${a} · ${n}`).join(', ')}</div>`;
+  } else {
+    ms = `<div class="msline" style="cursor:default;align-items:center"><b>Plan</b><span>${withMs() ? 'every milestone reached' : 'no milestones'}</span>${full}</div>`;
+    rows = lanes().filter(L => !L.unlaned).map(L => laneRow(L, laneStats(L).open.length, nextOf(L))).join('');
+  }
+  return `<div class="sc side" data-look="${look}">
+    <div class="dt-top"><button class="back" title="Back to Today">‹</button><span class="title">space-command <span class="scope" style="display:inline"><small>▾</small></span></span></div>
+    <div class="card lead"><div class="hl1"><span class="health" style="background:var(--moss)"></span><b>Healthy</b> · active today · 0.175.3</div></div>
+    ${!hasFile && starter !== 'written' ? suggestion(false) : ''}
+    <div class="card plan">${ms}${rows}${rest}</div>
+    <div class="proj stub"><div class="sec"><h4><span>PLAN.md</span></h4><div class="phase now"><span>Phase 26 · Beta fixes</span><div class="bar" style="--w:75%"><i></i></div><span>3/4</span></div><div class="item"><span class="box"></span><span class="txt">The panel stays in front with Keep panel in front set to Never</span></div></div></div>
+  </div>`;
+}
+
+// ---------- The file, as decided (format.md › The format so far) ----------
+const needsOf = m => m.needs.map(k => EPICS[k] ? EPICS[k].short : LANES_FILE.find(l => l.id === k).name);
+function msLines(m) {
+  const L = [], add = (s, cls = '', key) => L.push({ s, cls: cls + ' ms-part', key });
+  add(`### ${m.name}`, 'h', 'm-' + m.id); add('');
+  add(m.goal); add('');
+  {
+    if (m.owner) add(`- Owner: ${m.owner}`);
+    if (m.target) add(`- Target: ${m.target}`);
+    if (m.reached) add(`- Reached: ${m.reached}`, '', 'reached-' + m.id);
+    add(`- Needs: ${needsOf(m).join(', ')}`); add('');
+  }
+  m.exit.forEach(i => add(`- [${isDone(i) ? 'x' : ' '}] ${i.t}`, '', i.id));
+  add('');
+  return L;
+}
+function sampleLines() {
+  const L = [], add = (s, cls = '', key) => L.push({ s, cls, key });
+  add('# Space Command', 'h'); add(''); add(STORY, 'dim'); add(''); add('## Milestones', 'h'); add('');
+  MILESTONES.forEach(m => L.push(...msLines(m)));
+  LANE_LINES.forEach(([s, cls, key]) => {
+    if (s && s[0] === '@') { OWN[s.slice(1)].forEach(i => add(`- [${isDone(i) ? 'x' : ' '}] ${i.t}${i.tags.length ? ' ' + i.tags.join(' ') : ''}`, '', i.id)); return; }
+    add(s, cls || '', key);
+  });
+  return L;
+}
+const linesHTML = L => L.map(l => `<div class="${l.cls}${l.key && changed.has(l.key) ? ' chg' : ''}${l.key && selLane && l.key === 'l-' + selLane ? ' sel' : ''}">${esc(l.s) || ' '}</div>`).join('');
+function fileView() {
+  const cap = document.getElementById('filecap'), el = document.getElementById('file');
+  if (!hasFile && starter === 'none') {
+    cap.innerHTML = '<b>No PROJECT.md</b>The project keeps PLAN.md, BUGS.md, TESTING.md and TODO.md, and nothing on top of them.';
+    el.className = 'file none';
+    el.innerHTML = 'Lanes come from the task files the app already knows, one a file, and there are no milestones. Nothing is written until you pick Create in the dashed card.';
+    return;
+  }
+  if (!hasFile) {
+    cap.innerHTML = starter === 'written' ? '<b>PROJECT.md</b>The starter, as Create wrote it. ⌘Z takes it back.' : '<b>PROJECT.md, not written</b>What Create would write: a lane a file, and one milestone to fill in.';
+    el.className = 'file' + (starter === 'shown' ? ' starter' : '');
+    el.innerHTML = linesHTML(STARTER.map(([s, cls, key]) => ({ s, cls: cls || '', key })));
+    return;
+  }
+  cap.innerHTML = '<b>PROJECT.md</b>The sample, in the format as decided. The milestones are tinted. 1.0’s target is invented.';
+  el.className = 'file';
+  el.innerHTML = linesHTML(sampleLines());
+}
+
+// ---------- Paint and events ----------
+function paint() {
+  document.getElementById('side').innerHTML = side();
+  document.getElementById('full').innerHTML = full();
+  document.getElementById('menus').innerHTML = menus();
+  fileView();
+  document.getElementById('wrote').textContent = wrote;
+
+  changed = new Set();
+}
+const allItems = () => [...Object.values(EPICS), ...Object.values(LOTS)].flatMap(e => e.items).concat(TESTS.flatMap(g => g.items), OWN.inbound, OWN.site, OWN.bugs, BUGS, TODOS, MILESTONES.flatMap(m => m.exit));
+
+async function onClick(e) {
+  const t = e.target;
+  const tick = t.closest('[data-tick]');
+  if (tick) {
+    const id = tick.dataset.tick, it = allItems().find(i => i.id === id);
+    ticked.has(id) ? ticked.delete(id) : ticked.add(id);
+    changed.add(id);
+    const where = it.src || 'PLAN.md';
+    wrote = `${isDone(it) ? 'Ticked' : 'Reopened'} “${it.t}” in ${where}.${where === 'PROJECT.md' ? '' : ' PROJECT.md is unchanged.'}`;
+    return paint();
+  }
+  const rb = t.closest('[data-reach]');
+  if (rb) {
+    const m = MILESTONES.find(x => x.id === rb.dataset.reach);
+    m.reached = NOW; m.isReached = true; changed.add('reached-' + m.id);
+    wrote = `Mark Reached wrote - Reached: ${NOW} for ${m.name}. ⌘Z takes it back.`;
+    return paint();
+  }
+  const sh = t.closest('[data-shape]'); if (sh) { shape = sh.dataset.shape; return paint(); }
+  const cb = t.closest('[data-cut]'); if (cb && !cb.disabled) { cut = cb.dataset.cut; return paint(); }
+  const more = t.closest('[data-more]'); if (more) { const k = more.dataset.more; openEpics.has(k) ? openEpics.delete(k) : openEpics.add(k); return paint(); }
+  const a = t.closest('[data-a]')?.dataset.a;
+  if (a === 'full') { document.getElementById('full').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const sv = t.closest('[data-sv]');
+  if (sv) {
+    const k = sv.dataset.sv; share.menu = false;
+    if (k === 'mail' || k === 'save') share.view = k;
+    else wrote = { messages: 'Messages gets the report as text, as it appears in Mail.', notes: 'Notes gets the report as a new note, formatted as in Mail.', airdrop: 'AirDrop sends the Markdown file, as Save As would write it.' }[k];
+    return paint();
+  }
+  if (a === 'smenu') { share.menu = !share.menu; return paint(); }
+  if (a === 'sclose') { share.view = null; return paint(); }
+  if (a === 'ssaved') { share.view = null; wrote = `Saved \u201c${PROJ()} progress ${NOW}.md\u201d in the project folder.`; return paint(); }
+  if (a === 'notnow') { sug = false; starter = 'none'; wrote = 'Not Now: the card goes until the project gains another task file.'; return paint(); }
+  if (a === 'show') { starter = starter === 'shown' ? 'none' : 'shown'; return paint(); }
+  if (a === 'create') { starter = 'written'; sug = false; wrote = 'Created PROJECT.md in the project’s root. ⌘Z takes it back.'; return paint(); }
+  if (a === 'addlane') { wrote = 'Add Lane… would offer a heading for TODO.md under ## Swimlanes, shown before it’s written.'; return paint(); }
+  if (a === 'sug') { sug = !sug; return paint(); }
+  if (a === 'ms') { msOpen = !msOpen; return paint(); }
+  const tog = t.closest('[data-toggle]'); if (tog) { const k = tog.dataset.toggle; openLanes.has(k) ? openLanes.delete(k) : openLanes.add(k); return paint(); }
+  const ls = t.closest('[data-lane-s]'); if (ls && !ls.classList.contains('open')) { openLanes.add(ls.dataset.laneS); return paint(); }
+  const lh = t.closest('[data-lane]');
+  if (lh) { selLane = selLane === lh.dataset.lane ? null : lh.dataset.lane; paint(); document.querySelector('#file .sel')?.scrollIntoView({ block: 'nearest' }); }
+}
+['side', 'full'].forEach(id => document.getElementById(id).addEventListener('click', onClick));
+document.getElementById('full').addEventListener('change', e => { const f = e.target.closest('[data-filter]'); if (f) { filters[f.dataset.filter] = f.value; paint(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (share.menu || share.view)) { share.menu = false; share.view = null; paint(); } });
+
+function pseg(id, set) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    set(b.dataset.v); paint();
+  });
+}
+pseg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+pseg('hasfile', v => { hasFile = v === 'yes'; starter = 'none'; sug = false; selLane = null; wrote = ''; openLanes = new Set(hasFile ? [] : ['plan']); });
+pseg('state', v => { setState(v); });
+document.getElementById('reset').addEventListener('click', () => { MILESTONES.forEach(m => { if (m.id === 'v1' || m.id === 'v2') { m.reached = undefined; m.isReached = false; } }); startOver(); paint(); });
+
+// ---------- Questions ----------
+QuestionsPanel.mount({ key: 'project-plan-r4', title: 'Questions, round 4', questions: [
+  { q: 'Is the panel’s context enough to place 1.0 in the plan: the last flag, the next one, and “milestone 3 of 4”?', options: ['Enough', 'Too much', 'Needs more'], rec: 0, target: '#side' },
+  { q: 'The panel lists only lanes with work in the current milestone, and the rest in one line?', options: ['Yes', 'Show every lane'], rec: 0, target: '#side' },
+  { q: 'In Track, flags stand at the end of their column, so Today falls inside the current one?', options: ['Yes', 'Centre them again'], rec: 0, target: '#window' },
+  { q: 'Lanes becomes the dated view, replacing round 3’s milestone columns there?', options: ['Yes', 'Keep the columns', 'Offer both'], rec: 0, target: '#window' },
+  { q: 'Which other dated points get a marker in Lanes?', options: ['None yet', 'Releases', 'Releases and snooze dates'], rec: 1, target: '#window' },
+] });
+
+// ---------- Start ----------
+const QP = new URLSearchParams(location.search);
+const th = QP.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.dataset.theme = th;
+document.querySelectorAll('#look button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === th));
+if (QP.get('file') === 'none') { hasFile = false; document.querySelectorAll('#hasfile button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'no')); }
+startOver();
+if (/^[AC]$/.test(QP.get('shape') || '')) shape = QP.get('shape');
+if (/^(on|late|none)$/.test(QP.get('state') || '')) { setState(QP.get('state')); document.querySelectorAll('#state button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state)); }
+if (QP.get('share')) { const v = QP.get('share'); if (v === 'mail' || v === 'save') share.view = v; else share.menu = true; }
+if (QP.get('cut') === 'nnl') cut = 'nnl';
+paint();
+</script>

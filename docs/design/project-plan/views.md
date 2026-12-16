@@ -65,6 +65,10 @@ Bruce's calls (2026-12-15):
 
 As drawn, waiting on Bruce: a milestone is a point, so it's a flag; the work is the stretch before it; Today is a position, a Sage flag facing forward. The line shows time and is never Moss; only bars show work. In Track a flag stands at the end of its column, so Today falls inside the current one. In Lanes, flags and Today run down through every lane, done work is a bar on its day, and open work waits between Today and its flag, undated. The panel shows the current stretch, small flags for the rest, and only the lanes with work in this milestone; a click lists every milestone. Past its target, the stretch from the flag to Today is Terracotta, with the days late. With no target the line is dashed and Today isn't to scale. 5 questions in the floating panel. `?state=on|late|none` and `?theme=dark|light` open it in a state. The Lanes sample leaves out Inbound and `TODO.md`.
 
+## Round 4 (2026-12-15, `mocks/project-plan-r4.html`)
+
+The current mock, in one page: round 3's window, Share and starter, with the flags and panel from the milestones page, and the sample `PROJECT.md` as `format.md` › The format so far has it (no TOML, fields as a list, lane owners, no tag on lane headings, exit boxes as outcomes). Round 3 and the milestones page stay as records. New in it, not yet Bruce's: the Done since list sits below the plan, so the flags come first; Lanes switches between Dates and Now · Next · Later; in Dates an epic is a chip that opens to its tasks, and work in no milestone sits under Later with a dashed edge. The milestones page's 5 questions carry over. `?state=on|late|none`, `?shape=C|A`, `?file=none`, `?share=1|mail|save` and `?theme=dark|light` open it in a state.
+
 ## Open
 
 From round 1's questions, each with the mock's recommendation:
