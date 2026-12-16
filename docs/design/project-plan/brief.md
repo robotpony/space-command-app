@@ -35,7 +35,7 @@ Not decided (Bruce, 2026-12-14): there's potential, and it will take a few sessi
 ## Open
 
 - Does it fit in Space Command (above)? Decided last, once the format and views have had a few rounds.
-- The commander's lanes: could `CLAUDE.md` › Sessions point to `PROJECT.md`'s swimlanes, so agents and the app read the same list? (Round 1, question 6; recommended: yes, later.) This repo would be the first real test.
+- The commander's lanes: answered (Bruce, 2026-12-14): `CLAUDE.md` › Sessions stays their source, and the starter fills in lane owners from it.
 
 ## From the warped-claude commander (2026-12-14, recommendations, not decided)
 

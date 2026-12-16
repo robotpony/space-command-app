@@ -2,6 +2,7 @@
 
 A plan for a project's work across the files it already keeps: a `PROJECT.md` naming swimlanes and milestones on top of `PLAN.md`, `BUGS.md` and the rest, with a full view and a brief one. Part of the [design log](../README.md). Exploring since 2026-12-14; whether it belongs in Space Command at all is still open, and the format will take a few sessions to iron out (Bruce, 2026-12-14). Tracked in `PLAN.md` › Future.
 
+- [`questions.md`](questions.md): every question waiting on Bruce, in one list. Pick up here.
 - [`brief.md`](brief.md): what it is, why, does it fit in Space Command, and what's decided. Start here.
 - [`format.md`](format.md): the `PROJECT.md` format: sections, swimlanes and their sources, milestones, and the sample.
 - [`views.md`](views.md): the full view and the sidebar view, round by round.
