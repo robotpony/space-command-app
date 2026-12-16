@@ -2,7 +2,7 @@
 
 Every question waiting on Bruce, as of 2026-12-15, in one list. Where this differs from an Open list in [`brief.md`](brief.md), [`format.md`](format.md) or [`views.md`](views.md), this one is current. Part of [`project-plan/`](README.md).
 
-To pick this up: answer by number ("1-7 yes" is enough where the recommendation is right). The sample the questions refer to is `format.md` › The format so far, and the latest mock is `../mocks/project-plan-r3.html` (`tools/preview-mocks.sh project-plan-r3.html`).
+To pick this up: answer by number ("1-7 yes" is enough where the recommendation is right). The sample the questions refer to is `format.md` › The format so far, and the current mock is `../mocks/project-plan-r4.html` (`tools/preview-mocks.sh project-plan-r4.html`), which has questions 17-21 in its floating panel as 1-5.
 
 ## Open
 
@@ -17,6 +17,16 @@ To pick this up: answer by number ("1-7 yes" is enough where the recommendation 
 14. **Share… from the panel:** does it share whatever view the window last showed? Recommended: yes.
 15. **Other share targets:** do Messages and Notes get the HTML report, and AirDrop the Markdown file? Recommended: yes.
 16. **T288, the test box (a bug, not part of the plan):** should a click on a failed test go back to not run, so the box cycles not run, pass, fail, not run? Recommended: yes. It replaces question 27 of 2026-10-21 (`../tasks.md` › Clicks), and the fix waits on this.
+
+From round 4 of the mock (numbered 1-5 in its panel):
+
+17. **The panel's context:** is the last flag, the next one and "milestone 3 of 4" enough to place 1.0 in the plan? Recommended: enough.
+18. **The panel's lanes:** does it list only lanes with work in the current milestone, with the rest in one line? Recommended: yes.
+19. **Track's flags:** do they stand at the end of their column, so Today falls inside the current one? Recommended: yes.
+20. **Lanes by date:** does Lanes become the dated view, replacing round 3's milestone columns there? Recommended: yes.
+21. **Other dated points:** which get a marker in Lanes: none yet, releases, or releases and snooze dates? Recommended: releases.
+
+Round 4 also made choices Bruce hasn't confirmed (`views.md` › Round 4): Done since sits below the plan, Lanes switches between Dates and Now · Next · Later, and an epic in Dates is a chip that opens to its tasks.
 
 ## Waiting on others
 
