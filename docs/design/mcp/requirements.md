@@ -1,6 +1,6 @@
 # Requirements
 
-The MCP server's requirements, compiled from the decisions in this folder (2026-12-07, updated 2026-12-12 from questions 209–229). MUST, SHOULD and MAY are used as in RFC 2119. Each points to the file that records its decision; a requirement marked proposed isn't decided yet. Part of the [MCP server's design](README.md).
+The MCP server's requirements, compiled from the decisions in this folder (2026-12-07, updated 2026-12-12 from questions 209–232, and 2026-12-20 for consistency). MUST, SHOULD and MAY are used as in RFC 2119. Each points to the file that records its decision; a requirement marked proposed isn't decided yet. Part of the [MCP server's design](README.md).
 
 ## Access
 
@@ -14,7 +14,7 @@ The MCP server's requirements, compiled from the decisions in this folder (2026-
 
 - **R1.** The server MUST serve focus and Today, a project's tasks, plan phases, hand tests and failed tests, and bugs. (brief)
 - **R2.** Posts, drafts and project health MUST be left out of the first tool set. (brief › First tool set)
-- **R3.** Finding items MUST take text and filters: project, kind, file, phase or section, open or done, priority, and snoozed or not. (use case 3)
+- **R3.** Finding items MUST take text and filters: project, kind, file, phase or section, open or done, priority, snoozed or not, and a hand test's state. (use case 3)
 - **R4.** Every read MUST apply Space Command's tag rules: code blocks, aliases, and the line, block and file levels. (use case 3)
 - **R5.** Every item returned MUST carry its handle. A single item SHOULD come with its file, section and the spec it points to. (use cases 3 and 8)
 - **R6.** "What's next" MUST cover the current phase and its open items, open bugs, untested hand tests, the focus and recent panel edits. (use case 2)
@@ -24,7 +24,7 @@ The MCP server's requirements, compiled from the decisions in this folder (2026-
 ## Handles
 
 - **H1.** An item's handle MUST be its Core `Anchor`, serialized as one opaque string, with the line as a hint. (architecture › Item handles)
-- **H2.** A write MUST go ahead when the hash matches exactly one line in the file, wherever it has moved, and MUST be refused when it matches none or several. It MUST NOT guess. (architecture)
+- **H2.** A write MUST go ahead when the handle finds exactly one line in the file, wherever it has moved, and MUST be refused when it matches none or several. It MUST NOT guess. (architecture)
 - **H3.** Every write MUST return the handles it changed. (architecture)
 - **H4.** Sections and phases MUST have handles too, so they can be read, squashed and moved without listing their items. (architecture › Section and phase handles)
 
@@ -42,7 +42,7 @@ The MCP server's requirements, compiled from the decisions in this folder (2026-
 - **W1.** Every file write MUST go through the engine's verified writer and its write log, recording whether the panel or which session made it. (architecture)
 - **W2.** Sessions MUST be able to write only while Settings › Integrations › Claude Code allows it. (ui › Settings)
 - **W3.** With writes off, the write tools SHOULD NOT be registered. Proposed. (architecture)
-- **W4.** The server MUST be able to complete and reopen an item; add an item to a file and section, in that file's format, with a priority; squash a phase or section; move an item or phase; carry open items into a new file; pass or fail a hand test with a note; and set priority and focus. (use cases 4 to 9)
+- **W4.** The server MUST be able to complete and reopen an item; add an item to a file and section, in that file's format, with a priority; squash a phase or section; move an item or phase; carry open items into a new file; pass or fail a hand test with a note; and set priority, snooze and focus. (use cases 4 to 9, 11)
 - **W5.** Adding an item MUST look for a near match first. When one exists, it MUST write nothing and return the matches, so the session can ask the user. (server › The tool set)
 - **W6.** The server MUST NOT offer undo. The panel's ⌘Z MUST undo only the panel's own writes. (architecture)
 - **W7.** A state change MUST take several handles in one call, and MUST report a result for each, not all or nothing. (server › The tool set)
@@ -78,7 +78,7 @@ The MCP server's requirements, compiled from the decisions in this folder (2026-
 
 ## Teaching and presentation
 
-- **T1.** The server's instructions MUST carry Space Command's formats, the Q&A rules and the conventions list. (server › Conventions the instructions teach)
+- **T1.** The server MUST teach Space Command's formats, the Q&A rules and the conventions list; T5 says which go in the instructions. (server › Conventions the instructions teach)
 - **T2.** Every recipe MUST also ship as a prompt (a slash command), so the help page and the prompts are one list. (brief › How we present it)
 - **T3.** Each recipe MUST say what it reads and what it changes. (brief › How we present it)
 - **T4.** Tools MUST be listed only in a reference, never as the way in. (brief › How we present it)

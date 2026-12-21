@@ -4,7 +4,7 @@ What the server says to a session (its instructions, tool descriptions and promp
 
 ## The tool set
 
-Drafted 2026-12-12 by the commander, from the decisions in round 8 (`../claude.md`, questions 209–229). Approved by the user the same day, with the three points below settled (round 9, questions 230–232). Tool names are placeholders; Claude Code shows them as `mcp__space-command__status` and so on.
+Drafted 2026-12-12 by the commander, from the decisions in round 8 (`../claude.md`, questions 209–229). Approved by the user the same day, with the three points below settled (round 9, questions 230–232). Tool names are placeholders; from a plugin, Claude Code shows them as `mcp__plugin_space-command_space-command__status` and so on ([`research.md`](research.md) › What Claude Code allows).
 
 ### What a session acts on
 
@@ -32,7 +32,7 @@ Seven, four reading and three writing. With writes off in Settings, the three wr
 | `add` | `kind` (task, idea, bug, test); `text`; `project`, `file`, `section` and `priority`, all optional; `confirm` | The new item's handle and where it went. If a near match exists and `confirm` isn't set, nothing is written and the matches come back, so the session asks the user | 6, 7 |
 | `reorganize` | `action`: squash (a section or file's done items), move (an item or section, before or after a handle, or into a file), or carry (a file or section's open items into another file); the handles and target | The handles changed, as one logged write per file | 5 |
 
-Each maps to code Core has: `update` to `Mutation` (complete, reopen, setPriority, snooze, focus, setTest), `add` to `NewTask`, `reorganize` to `PhaseSquash` and `BlockMover`, `find` and `status` to the index's queries.
+What Core has, checked against the code on 2026-12-20: `update` maps to `Mutation` (complete, reopen, setPriority, snooze, focus, setTest), squash to `PhaseSquash` (a phase, not yet any section or file), and `find` and `status` start from the index's queries. `add` starts from `NewTask`, which writes tasks only: placing bugs, ideas and tests, and the near-match check, are new. So are `reorganize`'s move and carry: `BlockMover` only moves a `###` bug between open and fixed sections. Section handles are new too, since an `Anchor` names an item's line.
 
 Later phases add `review` (a file or link, a title and its questions, written as a `` `#review` `` task; phase 5) and `recap` (a period and project, read from the completions log; phase 6). A task sent from the panel needs no tool of its own: it shows in `status`, and the agent ticks it with `update`.
 
@@ -51,7 +51,7 @@ Version 2 follows the generic file shapes only (question 213). Decided (the user
 
 ### Instructions and prompts
 
-The instructions stay short, since they load into every session (question 217):
+The instructions stay short, since they load into every session (question 217), and Claude Code cuts them at 4,096 characters:
 
 1. What Space Command is, and that "here" is the session's git folder.
 2. Call `status` when starting work or asked what's next.
@@ -84,7 +84,7 @@ The seed for the server's instructions, from the commander's briefs to other ses
 
 ## Recipes (draft, 2026-12-07)
 
-How the help page and the server's prompts present the MCP (`brief.md` › Decided › How we present it). Each heading is an outcome. Each recipe gives the prompt to paste, the slash command the server ships for it, and what it reads and changes. The prompts start from the user's own (`use-cases.md` › Example prompts by use case), so they read the way the user types. Slash command names are placeholders until the tool set is settled; Claude Code puts the plugin's name in front (`/space-command:next`). Tags in a prompt are written as the user would type them.
+How the help page and the server's prompts present the MCP (`brief.md` › Decided › How we present it). Each heading is an outcome. Each recipe gives the prompt to paste, the slash command the server ships for it, and what it reads and changes. The prompts start from the user's own (`use-cases.md` › Example prompts by use case), so they read the way the user types. Slash command names are placeholders until the tool set is settled; the `/space-command:next` form is a plugin skill's; an MCP prompt's is `/mcp__…__next` ([`questions.md`](questions.md), question 2). Tags in a prompt are written as the user would type them.
 
 ### Try these first
 
@@ -137,7 +137,7 @@ squash the plan, then move phase 19 after phase 20.
 carry last month's open tasks and ideas into this month's log. I'll review before committing.
 ```
 
-`/space-command:squash`. Reads: finished items by phase or section. Changes: removes finished items, moves items and phases, and copies open items into a new file, as one logged write per file.
+`/space-command:squash`. Reads: finished items by phase or section. Changes: folds a phase's finished items into one "Done (squashed)" line, moves items and phases, and carries open items into a new file, as one logged write per file.
 
 ### File it where it belongs
 
@@ -199,7 +199,7 @@ recap my week: what I finished in each project, anything published, and what's s
 build a TODO.md with a ranked list of tasks for me to work through, in Space Command's format.
 ```
 
-`/space-command:setup`. Reads: the formats, from the server's instructions. Changes: the new file. This replaces the briefs the commander sends other projects' sessions today (use case 10).
+`/space-command:setup`. Reads: the `formats` prompt. Changes: the new file. This replaces the briefs the commander sends other projects' sessions today (use case 10).
 
 ### Learn how it works
 
@@ -226,7 +226,7 @@ What the MCP needs written, and who writes it (proposed, 2026-12-07).
 
 **In the product** (drafted by the MCP session, built by the coder):
 
-8. The server's instructions: the formats, the Q&A rules and the conventions list (Conventions the instructions teach).
+8. The server's instructions (the Q&A rules and the conventions list), and the `formats` prompt with the file formats in full.
 9. Tool descriptions and prompts, kept in step with the recipes page as one list.
 
 **For developers** (coder): `integrations/claude-code/README.md` and its changelog, `CHANGELOG.md` entries, `CLAUDE.md`'s build notes for the launch switch and the relay's scripted test, and hand tests in `TESTING.md` for each phase.

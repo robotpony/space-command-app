@@ -56,3 +56,16 @@ Answering a session's numbered questions is the biggest use by far. It takes a q
 
 Decided 2026-12-05 (the user): the plugin logs every `sc writes` and `sc answers` run, empty ones included (gap 1), and the app counts how each questions copy is answered: Copy Answers, Send to Session, or not at all (gap 2). The tool set is drafted from the current data now, without waiting for that logging. Built in app 0.170.7 and plugin 0.3.1 (551cf709): `hooks.jsonl` and `questions.jsonl` in `~/Library/Application Support/Space Command/`, 30 days each, which also give wait times (gap 4). Fields: `claude.md` › Research logs, as built.
 
+## What Claude Code allows (2026-12-20)
+
+Checked by an agent against Claude Code's docs (code.claude.com/docs, mostly `mcp`, `hooks`, `sub-agents` and `channels`). It read them through a summarizing fetch, so check the wording before building on a point.
+
+- **Names.** A plugin's tools are `mcp__plugin_<plugin>_<server>__<tool>`. A plugin skill is `/<plugin>:<skill>`. An MCP prompt is run by typing `/mcp__<server>__<prompt>`; whether a plugin's prompts get a longer name isn't documented.
+- **Prompts are for the user to run.** Nothing documents Claude reading one by itself. It can load a plugin skill when it's relevant, and read an MCP resource through a tool.
+- **Limits.** A server's instructions are cut at 4,096 characters. With tool search on (the default), only tool names and the instructions load at the start; descriptions load when a tool is looked up.
+- **Which session.** An MCP server gets `CLAUDE_PROJECT_DIR`, and no documented session id or name. Hooks get `session_id`, and `session_title` at SessionStart and UserPromptSubmit when a title is set.
+- **Which agent.** Subagents share the session's MCP connection. Hooks on their tool calls carry `agent_id` and `agent_type`; nothing documents the server being told.
+- **Turning tools on and off.** An interactive session honours `list_changed`, so the write tools can come and go with the setting.
+- **Failure.** Restarting a stdio server that exits isn't documented; Reconnect in `/mcp` is the way back.
+- **Next prompt.** UserPromptSubmit also fires when a background agent reports back and when another session sends a message, so answers can arrive before the user types.
+- **Channels** are still a research preview, and one from our own marketplace needs the development flag.

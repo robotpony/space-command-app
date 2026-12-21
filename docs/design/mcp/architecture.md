@@ -27,7 +27,11 @@ How the MCP server is built: the engine process it talks to, how items are named
 ## Open
 
 - **What happens when the engine isn't running.** How the relay answers a session then, and how the app starts or waits for it.
-- **Where a session's name comes from.** `hooks.jsonl` has each session's id and folder but not its name; the SessionStart hook has to pass one the relay can match (question 229).
+- **Where a session's name comes from.** `hooks.jsonl` has each session's id and folder but not its name; the SessionStart hook has to pass one the relay can match (question 229). Claude Code documents no session id or name for an MCP server, so the match needs a spike ([`research.md`](research.md) › What Claude Code allows).
+- **Which agent called.** Background agents share their session's connection, so the relay sees one caller for a commander and all its lanes ([`questions.md`](questions.md), question 1).
+- **Folder access.** Whether a launch agent can read the folders the user granted the app, or macOS asks again. Not tested.
+- **When the app is missing or has moved.** The plugin points at a binary in the app bundle; how it finds the app, and what a session sees when it can't.
+- **The project plan.** Lanes, owners and claims (`../project-plan/format.md`) could add a lane filter to `find` and a claim to `update`. Nothing here depends on them until that format is decided.
 
 ## Build plan (proposed, 2026-12-07)
 
@@ -35,7 +39,7 @@ From a review of the spec (the user, 2026-12-07). Phases 2 and 3 land on main, t
 
 1. **Finish the spec** (MCP session, then the commander). The tool set, the open items that block a build, and the engine's shape. Done 2026-12-12: the tool set approved, the engine's shape decided; what's still Open above can be settled during phases 2 and 3.
 2. **Split out the engine** (coder, nothing a user would notice). A new `SpaceCommandEngine` package target, running in the app's process. Into it go what the engine needs that lives in the app today: writes, squash and the write log (`App/Sources/Library.swift`, `WriteLog.swift`), app-kept focus and prompts (`UserDefaults` in `Tasks.swift`), settings (`Preferences.swift`, and `UserDefaults` across the app), the question log, answer drops and focus file (`QuestionLog.swift`, `AnswerDrops.swift`, `FocusFileWriter.swift`), and Posts' squashed drafts. Plus the read queries "what's next" and "find" need, and the completions log. One API that the app and the relay both call, tested with `swift test`, then a full hand-test pass.
-3. **The engine process, reads and questions.** The app becomes a client behind the switch. The relay serves the instructions, the prompts, the read tools and posting questions.
+3. **The engine process, reads and questions.** The app becomes a client behind the switch. The relay serves the instructions, the prompts, the read tools and posting questions, and the copy-questions Stop hook starts skipping connected sessions (question 219).
 4. **File writes.** Tick and reopen, add an item, squash and move, pass or fail a test, priority and focus. The writes setting, and each write logged with the session that made it.
-5. **The agent loop.** Send to agent, review requests and `` `#review` `` across Core and the shared integrations; the Stop hook and `sc answers` adapted or retired.
+5. **The agent loop.** Send to agent, review requests and `` `#review` `` across Core and the shared integrations; how a sent task reaches the agent's next prompt (through `sc answers`, or beside it) is settled here.
 6. **Recap and presentation.** Recap on the completions log, the help's recipes and the site page.
